@@ -1,3 +1,39 @@
+## Flex Table and v38.03 (2026-11-23)
+
+The standard generated game now uses **MrStump Flex Table** at the exact captured
+scale (**width 2.0, depth 1.5**, green felt). The approved Workshop table scene
+is in `config/flex_table.json`: four legs, four edges, tabletop and the Lua
+control button. `scripts/flex_table.py` installs these **ten** objects and sets
+`Table_None` / `GameMode: Flex Table`; it does not import the **14 extra/duplicate
+HandTrigger and LayoutZone objects** produced by the previous Additive Load.
+The four original player hand zones and existing layout zone remain unchanged.
+
+For the current version, place the rulebook at
+`docs/Leaf_and_Let_Die_v38-03.pdf` (this patch includes a size-optimized,
+visually checked 23-page copy of the supplied PDF). From the project root:
+
+```bash
+./scripts/rebuild_layout.sh    # requires the pre-existing docs/Box Illustrations.pdf
+./scripts/rebuild_rulebook.sh  # uses newest versioned rulebook, v38-03
+./scripts/publish.sh           # publishes to the configured Steam Snap / Proton path
+```
+
+If you only need to add/repair the table, use `bash scripts/rebuild_table.sh`
+then `./scripts/publish.sh`. Publishing also ensures the Flex Table even if
+another component-only rebuild started from an old RPG-table save.
+The patch includes a ready-to-stage `output/TS_Save_latest.json` based on the approved pre-import layout, plus the updated scripts. The live TTS save is **not modified until publish**. The in-game local SaveName
+is derived from the PDF (`LOCAL v38.03`), and the `Generated` file remains
+`TS_Save_latest.json`. A cloud release still needs a hosted rulebook URL.
+
+Do not simply merge the entire `TS_Save_14.json`: that manual additive save has
+several duplicate hand/layout zones. The Flex Table uses hosted Steam Workshop
+asset bundles and an Imgur felt texture; internet access is required for TTS
+to load these resources. Confirm table dimensions, scripts/buttons, hand zones,
+object physics and PDF visually in TTS after publishing. **TTS runtime was not
+available for the automated tests.**
+
+---
+
 # Leaf & Let Die — Tabletop Simulator build system
 
 > **Project handoff / context for ChatGPT and human maintainers.** This repository creates and updates a **Tabletop Simulator (TTS) simulation of the physical retail game**, including cards, dice, trays, four player boxes, a Game Box placard and a readable PDF rulebook and a prototype-photo PDF. The current purpose is a **blind-playtest setup**, not an automated implementation of game rules. TTS users manipulate the pieces themselves.
@@ -199,11 +235,58 @@ The PDF rules are selected from the highest numeric `docs/Leaf_and_Let_Die_vNN-N
 - **Inspect the active config.** `config/tts_workflow.conf` determines both the TTS save directory and filename, and is tailored to one Ubuntu/Steam Proton installation. Modify if the installation moves.
 - **Dependencies.** The scripts require Python 3; image builders import Pillow (`PIL`). The workflow also uses standard shell tools (`bash`, `tar`, `zip`/archive handling) on Linux. If needed, install Pillow in the project's Python environment.
 
-### Pack limitations — important for ChatGPT handoffs
+### Pack contents and limitations — important for ChatGPT handoffs
 
-`./scripts/pack.sh` currently copies `scripts/`, `tools/`, `config/`, selected `generated/` directories, and **`assets/trays/`**. It also includes `assets/files.txt` (a **list of asset filenames**, not their contents) and copies the **published TTS save** if available, falling back to the staged save. It does **not** currently include the actual `assets/card_data/` CSV contents, the full card/box/player image library, or `docs/`.
+Run `./scripts/pack.sh --help` for the current options. The wrapper delegates to
+`scripts/tts_workflow.sh pack`. With no options, it creates the same lightweight
+snapshot as before:
 
-**Therefore the pack is a diagnostic snapshot, not a complete reproducible-source backup.** For a ChatGPT conversation involving card changes, also attach the four CSV files or explicitly extend `pack.sh` to include `assets/card_data/`. For rulebook/cover changes, attach the PDF or cover art as needed. Always state whether the source save or the published save should be treated as authoritative for the latest placements.
+| Included by default | Details |
+| --- | --- |
+| `README.md`, `scripts/`, `tools/`, `config/` | Entire named directories, including any caches inside them |
+| `generated/vp_tray/`, `generated/wisp_butterfly_tray/`, `generated/token_tray/`, `generated/dice_trays/`, `generated/player_box/`, `generated/game_box/` | Generated meshes, textures and test saves |
+| `assets/trays/`, `assets/card_data/` | Actual tray artwork and all four canonical card CSVs |
+| `assets/files.txt` | Newly generated inventory of **all** regular source asset filenames, even ones not packed; not a content/checksum manifest |
+| `source/TS_Save_latest.json` | Configured published save takes precedence; staged `output/` save is the fallback |
+
+Missing default directories/files are skipped, except a save is required. All
+other assets (Plant/Round/Wisp images, token and player artwork, etc.), `docs/`,
+other generated and source files, `output/` (apart from the selected save), Git
+history and other root files/directories are excluded unless explicitly described.
+
+```bash
+./scripts/pack.sh                                      # unchanged default
+./scripts/pack.sh --asset tokens --asset plants/roots   # add two folders
+./scripts/pack.sh --asset 'assets/tokens/Token_Growth_Pop_5.png'
+./scripts/pack.sh --asset 'player/Player Box Supply.jpg'
+./scripts/pack.sh --all-assets                          # entire asset tree
+./scripts/pack.sh --include-docs                        # default + documents
+./scripts/pack.sh --all-assets --include-docs            # assets and documents
+```
+
+`--asset PATH` is repeatable and additive to the default subset. Use literal file
+or directory paths, relative to `assets/` (an `assets/` prefix is also accepted).
+Directories are recursive. Quote names containing spaces or square brackets;
+shell glob patterns are not expanded by the script. Explicit missing or unsafe
+paths fail rather than silently creating an incomplete pack. `--all-assets`
+cannot be combined with `--asset`. `--include-docs` can accompany either mode.
+Copies preserve symlinks in included trees rather than fetching their targets.
+The generated `assets/files.txt` replaces any old copy of that inventory.
+
+Each run prints the selection and the actual save path, creates a timestamped
+`output/leaf-tts-pack-*.tgz` plus a matching `.contents.txt` containing the exact
+`tar -tzf` member listing, and copies both to `~/Downloads/`. The selected save
+is also backed up under `output/backups/`; no live TTS save is changed. To inspect
+an archive independently, use `tar -tzf ~/Downloads/leaf-tts-pack-YYYYMMDD-HHMMSS.tgz`.
+
+**A pack is a sharing/diagnostic snapshot, not a full project backup**, even with
+all assets and docs. It does not fetch remote TTS assets or verify that artwork,
+CSV definitions, generated objects and the live save agree. The separate
+`unpack.sh` is a restricted patch installer, not a full-pack restore utility;
+its asset allowlist remains limited to trays, card data and the inventory.
+Always state whether the source save or the published save is authoritative for
+latest placements. Choose only the additional artwork needed for a task to avoid
+unnecessarily large uploads.
 
 ## Instructions for a future ChatGPT conversation
 

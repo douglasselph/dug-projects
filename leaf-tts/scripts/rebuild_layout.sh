@@ -15,4 +15,5 @@ if [[ ! -f "$SAVE" ]]; then
 fi
 python3 scripts/generate_card_config.py
 python3 scripts/apply_game_box_layout.py --save "$SAVE"
+python3 scripts/apply_flex_table.py --save "$SAVE"
 echo 'Layout staged. Run ./scripts/publish.sh.'

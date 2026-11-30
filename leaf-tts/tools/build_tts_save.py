@@ -652,6 +652,8 @@ def main():
     output_dir.mkdir(parents=True, exist_ok=True)
     output = output_dir / f'Leaf_and_Let_Die_cards_dice_tokens_players_glade_helpers_{a.mode}.json'
     sys.path.insert(0, str(project / 'scripts'))
+    from flex_table import apply_flex_table
+    apply_flex_table(game, project / 'config/flex_table.json')
     from validate_card_save import validate_save
     validate_save(game, json.loads(catalog_file.read_text(encoding='utf-8')), str(output))
     output.write_text(json.dumps(game, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')

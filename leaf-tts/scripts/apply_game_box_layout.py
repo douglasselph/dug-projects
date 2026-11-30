@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from box_illustrations import add_box_illustrations, PDF_GUID as ILLUSTRATIONS_GUID
 from rulebook import update_rulebook
+from save_release import revision
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--save', type=Path, default=Path('output/TS_Save_latest.json'))
@@ -327,7 +328,7 @@ for o in walk(objs):
 notes=data.get('TabStates',{}).get('0')
 if notes and notes.get('title')=='Rules':
     notes['body'] = (
-        'Leaf & Let Die — Blind Playtest v37.01. Start by taking the Rulebook PDF '
+        f'Leaf & Let Die — Blind Playtest {revision(data)}. Start by taking the Rulebook PDF '
         'out of the Game Box Sack and following its First Game instructions. '
         'The Game Box placard is an approximate packaging simulation; all game trays '
         'and player supplies are arranged on it for unpacking.'
