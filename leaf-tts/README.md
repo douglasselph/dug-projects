@@ -55,6 +55,7 @@ Run these commands **from the `leaf-tts/` project root**, with your Python envir
 | Rebuild the Critter/nutrient token tray | `./scripts/rebuild_token.sh` then `./scripts/publish.sh` |
 | Rebuild the Wisp/Butterfly tray | `./scripts/rebuild_wisp.sh` then `./scripts/publish.sh` |
 | Rebuild the Victory Point tray | `./scripts/rebuild_vp.sh` then `./scripts/publish.sh` |
+| Add/rebuild the Growth Pop sack | `./scripts/rebuild_growth_pop.sh` then `./scripts/publish.sh` |
 | Share current save and scripts for troubleshooting | `./scripts/pack.sh` (see **Pack limitations** below) |
 
 A typical card-text-only edit is:
@@ -75,6 +76,24 @@ A typical physical-component edit is:
 ```
 
 **Do not run `publish.sh` between every rebuild** if you are making several changes. Each rebuild normally picks up the staged save and updates it; publish once after reviewing the complete result. Running a rebuild does **not** itself publish to TTS.
+
+## Growth Pop sack (optional playtest components)
+
+Run `./scripts/rebuild_growth_pop.sh` to add a native finite TTS bag named
+**Growth Pop** on the Game Box placard, beside the Plant Card Catalog. It holds
+four 5+, four 8+, and one 11+ individually removable, stackable tokens using
+`assets/tokens/Token_Growth_Pop_{5,8,11}.png` as both faces. To use 7+ instead,
+provide `Token_Growth_Pop_7.png` with matching artwork and run
+`./scripts/rebuild_growth_pop.sh --middle 7`. No artwork is synthesized.
+
+The script prefers the staged setup save and falls back to the published save.
+It modifies only the Growth Pop bag, preserves its position on a repeat rebuild,
+and refuses to recreate pieces if the managed tokens are outside the bag.
+Ordinary incremental rebuilds preserve the top-level bag. It is not added to the
+legacy fresh-game builder. No rules are automated. The new local image URLs
+must be hosted/mapped before a cloud release, just like other local artwork.
+For a diagnostic handoff, use `./scripts/pack.sh --asset tokens` or select the
+three individual artwork files. Publish after staging and reload in TTS.
 
 ## Mental model: three layers
 
