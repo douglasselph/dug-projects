@@ -32,7 +32,7 @@ class UpgradeEffectHandler(
         request: GameEffectRequest
     ): Boolean =
         when (request.effect) {
-            // v38 Compost may Trash its chosen die if its next normal size is
+            // Compost may Trash its chosen die if its next normal size is
             // unavailable (including D20, which has no larger size).
             GameEffect.UPGRADE_DIE_FROM_HAND ->
                 request.actor.dice.hand.isNotEmpty()
@@ -59,7 +59,7 @@ class UpgradeEffectHandler(
             GameEffect.UPGRADE_DIE_FROM_HAND -> {
                 // The player chooses from *all* Hand dice: an available next
                 // size upgrades as before, or an unavailable one may be Trashed
-                // instead. Choosing that target is the decision to use Trash.
+                // instead, with a separate opportunity to keep that exact die.
                 val die = chooseRequiredHandDie(
                     request = request,
                     legalChoices = handChoices(request.actor)
@@ -72,6 +72,8 @@ class UpgradeEffectHandler(
                         die = die
                     )
                 } else {
+                    val target = handChoices(request.actor) { it === die }
+                    chooseOptionalHandDie(request, target) ?: return
                     trashResolver.trashDieFromHand(
                         game = request.game,
                         player = request.actor,

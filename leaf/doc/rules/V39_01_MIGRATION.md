@@ -1,11 +1,37 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**14 December 2026 · Task 03 · setup implemented · full games blocked**
+**14 December 2026 · Task 04 · shared operations implemented, Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+## Task 04 · Dice, resources and Roll Rewards
+
+Reviewed against the v39-01 Sources PDF and the Task 03 checkout in leaf(20261214-233218).tgz. **Next is Task 05, Build, Buy, grafting and Refresh**, after local Kotlin verification. This section supersedes the pre-migration Task 04 inventory rows below.
+
+| Pages and scope | Implementation and focused evidence |
+|---|---|
+| 7–8, 14, 17, 22 · Draw and rewards | Retain PlayerDice.draw and RollResolver. RollResolverTest adds an exhausted partial refill in both modes, with immediate Critter on 1 and Full-only Wisp on 2. SupportActionExecutor now withholds a second Butterfly reward on identical faces. SupportActionExecutorTest covers accepted, rejected and identical 1/2. Ordinary rerolls still reward identical faces. |
+| 8, 14, 22 · face changes | Retain Die and DieValueEffectHandler. D4 is excluded from flip targets. V39SharedOperationsTest checks opposite face, D4 unchanged, cap, floor, Set and Discard with no roll or reward. |
+| 10, 13, 19, 23 · Water | ResourceEffectHandler delays GAIN_WATER_TOKEN, including Battle_Surge_Bath and Resource_Sunlight_Water. Tokens.normalize releases it at Cultivation or final Battle cleanup, never between Strikes. Total inventory remains visible. PlayerBoardView also exposes pending and spendable Water. Both offer builders, SupportActionExecutor and token withdrawal enforce eligibility. AssetProvenance keeps ready origins ahead of pending gains. V39SharedOperationsTest covers mixed ages, both actions, Bath, cleanup, location and supply. |
+| 19 · Root_05_04 | Added a test at the shared transfer boundary using the registered Root Well definition. Only the token gained by that effect enters ready inventory immediately. Earlier ordinary gains stay pending. Task 12 must call this transfer when implementing enhanced targeting, duration and free Battle use. The full effect remains gated. |
+| 8, 10, 14–16 · other resources | Retain Bee +2 and Worm +1 without changing faces, Worm plant flip, immediate Sunlight and delayed Mulch. V39SharedOperationsTest covers Battle placement and return, immediate spending, stored die exclusion and release. Existing SupportActionExecutor and SunlightTokenResolver suites cover flips, placement and stock. |
+| 10, 13, 19, 22 · upgrades and gains | UpgradeResolver claims stock before removing the source. Unavailable Compost now asks chooseOptionalDie for the selected identity only. Null keeps it, acceptance trashes it. Updated decision metadata. No skip to larger stock for ordinary Compost. V39SharedOperationsTest covers both choices, Resource_Compost_Mulch, Surge to Discard and stocked Root_07_01 use-now. UpgradeResolverTest and TrashResolverTest cover D4 return, larger removal, exact identity and ladder limits. Root Awakening missing-target fallback remains a card-specific Task 12 discrepancy. |
+
+### Verification on the Task 04 checkout
+
+- `python3 bin/audit_authoritative_cards.py --out ../m4.json` and `cmp ../m4.json doc/rules/V39_01_CATALOG.json` passed. Official manifest unchanged.
+- `python3 -m unittest discover -s bin/tests -p 'test_authoritative_card_inventory.py'` passed 10 tests.
+- `python3 -m unittest discover -s bin/tests -p 'test_current_card_research_readiness.py'` passed 5 tests.
+- The following Gradle command stopped before compilation. The wrapper could not download missing Gradle 8.13 (network unreachable). Kotlin tests are authored and unverified. Retry with a cached distribution or omit --offline on a connected machine.
+
+```bash
+bash gradlew --offline test --tests '*V39SharedOperationsTest' --tests '*RollResolverTest' --tests '*SupportActionExecutor*Test' --tests '*PlayerDiceTest' --tests '*UpgradeResolverTest' --tests '*TrashResolverTest' --tests '*SunlightTokenResolverTest' --tests '*TokensTest'
+```
+
+No training, balance conclusions or changes to weights, overrides or official CSVs. All 29 effect gates remain in place.
 
 ## Task 03 · Game modes and starting inventory
 
-**Next is Task 04, dice, resources and Roll Rewards.** Setup implemented. Kotlin verification pending. Both modes remain subject to the existing card readiness gate. No training or full-game claims.
+**Historical Task 03 handoff.** Setup implemented. Kotlin verification pending. Both modes remain subject to the existing card readiness gate. No training or full-game claims.
 
 Use `GameConfig.baseline(numPlayers = 3, seed = 39L, gameMode = GameMode.TRAINING)` for Training. Omitting gameMode selects FULL. Policy training is independent of tabletop mode. Full resolves unfilled slots randomly with the mechanical RNG. Explicit Full Grove, seed, supply and exact-deck controls remain available for research. Training rejects conflicting cards and nonempty Wisp decks.
 

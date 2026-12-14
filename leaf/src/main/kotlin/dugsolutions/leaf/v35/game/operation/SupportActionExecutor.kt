@@ -167,8 +167,8 @@ class SupportActionExecutor(
         action: SupportAction.UseWaterReroll,
         battleState: BattleState? = null
     ) {
-        decisionCheck(player.tokens.hasWater) {
-            "Player has no Water token"
+        decisionCheck(player.tokens.canSpendWater) {
+            "Player has no spendable Water this round"
         }
         val die = resolveHandDie(player, action.die)
 
@@ -207,8 +207,8 @@ class SupportActionExecutor(
         player: Player,
         phase: GameEffectPhase
     ) {
-        decisionCheck(player.tokens.hasWater) {
-            "Player has no Water token"
+        decisionCheck(player.tokens.canSpendWater) {
+            "Player has no spendable Water this round"
         }
 
         val faceDownPlants = player.creature.cards.count { it.isFaceDown }
@@ -364,7 +364,9 @@ class SupportActionExecutor(
 
         when (choice) {
             ButterflyRollChoice.ORIGINAL -> die.adjustTo(originalValue)
-            ButterflyRollChoice.REROLLED -> rollResolver.resolveDeferredReward(player, die)
+            ButterflyRollChoice.REROLLED -> {
+                if (die.value != originalValue) rollResolver.resolveDeferredReward(player, die)
+            }
         }
 
         stateCheck(player.butterflies.faceDown(action.butterfly)) {

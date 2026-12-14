@@ -34,7 +34,7 @@ class CrossPlayerEffectHandler : EffectHandler {
                         request.game.grove.tokens.hasWater
 
                     GameEffectPhase.BATTLE ->
-                        request.actor.tokens.waterCount >= 1 &&
+                        request.actor.tokens.canSpendWater &&
                             rootWellBattleChoices(request).isNotEmpty()
                 }
 

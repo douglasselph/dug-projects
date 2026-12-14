@@ -162,9 +162,13 @@ class AssetProvenance {
     private fun roundLineage(lineageId: Long?): RoundEffectConsequenceProvenance? =
         lineageId?.let { id -> _roundEffectConsequences.firstOrNull { it.lineageId == id } }
 
-    fun recordWaterGain(player: Player, source: GameEffectSource, phase: GameEffectPhase) {
+    fun recordWaterGain(player: Player, source: GameEffectSource, phase: GameEffectPhase, immediate: Boolean = false) {
         val lineageId = newRoundLineage(player, GameEffect.GAIN_WATER_TOKEN, source, phase)
-        waterOrigins.getOrPut(player.id) { mutableListOf() }.add(lineageId)
+        // Keep spendable origins before delayed ones, including untracked initial Water.
+        val origins = waterOrigins.getOrPut(player.id) { mutableListOf() }
+        while (origins.size < player.tokens.waterCount - 1) origins.add(0, null)
+        if (immediate) origins.add(player.tokens.spendableWaterCount - 1, lineageId)
+        else origins.add(lineageId)
     }
 
     fun consumeWater(playerId: PlayerId): Long? {

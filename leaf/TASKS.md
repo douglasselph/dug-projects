@@ -1,5 +1,7 @@
 # Leaf & Let Die - Active Research and Engineering Tasks
 
+**December 14, 2026 | v39-01 Task 04** — [Shared dice and resources](doc/rules/V39_01_MIGRATION.md) updated. Catalog matched and 15 Python checks passed. Run focused Kotlin tests locally before Task 05. Gradle bootstrap blocked here. Full games still blocked.
+
 **December 14, 2026 | v39-01 Task 03** — [Training and Full setup](doc/rules/V39_01_MIGRATION.md) implemented. Full is the research default. Mulch belongs to both modes. Vine Yield needs two 1s and a Flower for 2 VP. Catalog unchanged, 15 Python tests passed. Gradle blocked before compilation. Task 04 is next. Keep the 29 pending effect gates in place.
 
 **December 14, 2026 | v39-01 migration** — [Task 02 catalog ingestion](doc/rules/V39_01_MIGRATION.md) implemented. Audit and 15 Python tests passed. Gradle bootstrap blocked before Kotlin compilation. Full games blocked with 29 pending effects. [Manifest](doc/rules/V39_01_CATALOG.json) · [ID and override review](doc/rules/V39_01_CATALOG_CHANGES.md). November evidence below belongs to v38.

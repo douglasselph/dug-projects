@@ -648,7 +648,7 @@ class CultivationBuildCoordinator(
                 )
             }
 
-            if (player.tokens.hasWater) {
+            if (player.tokens.canSpendWater) {
                 add(SupportAction.UseWaterRefresh)
                 handDice.mapTo(this, SupportAction::UseWaterReroll)
             }

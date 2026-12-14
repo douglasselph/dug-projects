@@ -141,6 +141,25 @@ class SupportActionExecutorTest {
     }
 
     @Test
+    fun butterfly_sameKeptFaceNeverPaysTwice() {
+        for (face in 1..2) {
+            val die = FixedRollDie(8, initial = face, rolled = face)
+            val player = player(hand = listOf(die), support = butterflyChoice(ButterflyRollChoice.REROLLED))
+            player.butterflies.add(Butterfly.PURPLE)
+            val fixture = fixture(player)
+            val before = fixture.game.grove.wispDeck.remaining
+            fixture.executor.executeCultivation(
+                fixture.game, player,
+                SupportAction.UseButterfly(Butterfly.PURPLE, HandDieChoice(0, 8, face))
+            )
+            assertTrue(player.butterflies.isFaceDown(Butterfly.PURPLE))
+            assertTrue(player.critters.isEmpty)
+            assertTrue(player.wisps.isEmpty)
+            assertEquals(before, fixture.game.grove.wispDeck.remaining)
+        }
+    }
+
+    @Test
     fun butterfly_rejectedOne_restoresOriginal_andDoesNotGrantCritter() {
         val die = FixedRollDie(8, initial = 7, rolled = 1)
         val player = player(

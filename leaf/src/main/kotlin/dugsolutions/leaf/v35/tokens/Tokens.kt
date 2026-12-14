@@ -7,6 +7,8 @@ class Tokens(
     private val supplyObserver: SharedTokenSupplyObserver = SharedTokenSupplyObserver.NONE
 ) {
     private var _waterCount = 0
+    var pendingWaterCount: Int = 0
+        private set
     private var _sunlightCount = 0
     private val _mulchTokens = mutableListOf<Token.MULCH>()
     private val _pendingMulchTokens = mutableListOf<Token.PENDING_MULCH>()
@@ -35,6 +37,12 @@ class Tokens(
 
     val hasWater: Boolean
         get() = waterCount > 0
+
+    val spendableWaterCount: Int
+        get() = waterCount - pendingWaterCount
+
+    val canSpendWater: Boolean
+        get() = spendableWaterCount > 0
 
     val hasSunlight: Boolean
         get() = sunlightCount > 0
@@ -72,6 +80,13 @@ class Tokens(
         }
     }
 
+    /** Ordinary gains mature at round cleanup, alongside stored Mulch.
+     * add(WATER) is for ready inventory, including returns to the Grove. */
+    fun gainWaterForLater() {
+        _waterCount++
+        pendingWaterCount++
+    }
+
     fun add(token: Token): Tokens {
         when (token) {
             Token.WATER -> {
@@ -98,7 +113,10 @@ class Tokens(
     fun set(token: Token, amount: Int): Tokens {
         require(amount >= 0) { "Token count cannot be negative: $amount" }
         when (token) {
-            Token.WATER -> _waterCount = amount
+            Token.WATER -> {
+                _waterCount = amount
+                pendingWaterCount = 0
+            }
             Token.SUNLIGHT -> _sunlightCount = amount
             is Token.MULCH -> {
                 _mulchTokens.clear()
@@ -120,6 +138,7 @@ class Tokens(
         require(sunlightCount >= 0) { "Sunlight token count cannot be negative: $sunlightCount" }
 
         _waterCount = waterCount
+        pendingWaterCount = 0
         _sunlightCount = sunlightCount
         _mulchTokens.clear()
         _mulchTokens.addAll(mulchTokens)
@@ -127,7 +146,7 @@ class Tokens(
     }
 
     private fun pullWater(): Token? {
-        val success = hasWater
+        val success = canSpendWater
         supplyObserver.onGainAttempt(SharedTokenResource.WATER, success)
         if (!success) return null
         _waterCount--
@@ -157,6 +176,7 @@ class Tokens(
     }
 
     fun normalize() {
+        pendingWaterCount = 0
         for (token in _pendingMulchTokens) {
             add(Token.MULCH(token.sides))
         }

@@ -480,9 +480,11 @@ object GameEffectDecisionRequirements {
             GameEffect.SET_LOWEST_VALUE_DIE_TO_MAX,
             GameEffect.UPGRADE_DIE_AND_USE_NOW,
             GameEffect.UPGRADE_DIE_AND_USE_NOW_NO_REWARDS,
-            GameEffect.UPGRADE_DIE_FROM_HAND,
             GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW ->
                 same(EffectDecisionMechanism.EFFECT_DIE)
+
+            GameEffect.UPGRADE_DIE_FROM_HAND ->
+                same(EffectDecisionMechanism.EFFECT_DIE, EffectDecisionMechanism.EFFECT_OPTIONAL_DIE)
 
             GameEffect.RAISE_DIE_PLUS_1_AND_DRAW_ONE_PER_MAX_DIE ->
                 phased(

@@ -166,8 +166,11 @@ data class PlayerBoardView(
     val mulch: List<MulchView>,
     val pendingMulch: List<MulchView>,
     val butterflies: List<ButterflyView>,
-    val creature: List<CreatureCardView>
+    val creature: List<CreatureCardView>,
+    val pendingWater: Int = 0
 ) {
+    val spendableWater: Int get() = water - pendingWater
+
     val dicePower: Int
         get() = (supply + hand + discard).sumOf { it.sides } +
             mulch.mapNotNull { it.storedDieSides }.sumOf { it.value } +

@@ -8,6 +8,7 @@ import dugsolutions.leaf.v35.common.CardDataFiles
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.effect.GameEffectConverter
 import dugsolutions.leaf.v35.grove.Grove
+import dugsolutions.leaf.v35.game.GameMode
 import dugsolutions.leaf.v35.game.intervention.MechanicalIntervention
 import dugsolutions.leaf.v35.game.intervention.MechanicalRollInterventionRequest
 import dugsolutions.leaf.v35.game.intervention.MechanicalRollSource
@@ -77,6 +78,37 @@ class RollResolverTest {
                 grove = grove,
                 chronicle = chronicle
             )
+    }
+
+    @Test
+    fun partialRefillAndImmediateRewardsInBothModes() {
+        for (mode in GameMode.entries) {
+            val local = if (mode == GameMode.FULL) grove else Grove(
+                selectedCards(), WispDeck(WispCardManager(), IdentityRandomizer(), enabled = false),
+                gameMode = mode
+            )
+            val rolls = RollResolver(local, GameChronicle())
+            val player = playerWithSupply(FixedRollDie(12, 1))
+            player.dice.addToDiscard(FixedRollDie(8, 3)).addToDiscard(FixedRollDie(4, 2))
+            val first = requireNotNull(rolls.draw(player))
+            assertEquals(12, first.die.sides)
+            assertTrue(first.reward is RollRewardResult.CritterGained)
+            assertEquals(1, player.critters.all.size)
+            assertEquals(2, player.dice.discard.size)
+            val second = requireNotNull(rolls.draw(player))
+            assertEquals(4, second.die.sides)
+            assertTrue(player.dice.discard.isEmpty())
+            if (mode == GameMode.FULL) {
+                assertTrue(second.reward is RollRewardResult.WispGained)
+                assertEquals(1, player.wisps.size)
+            } else {
+                assertEquals(RollRewardResult.None, second.reward)
+                assertTrue(player.wisps.isEmpty)
+            }
+            assertEquals(8, requireNotNull(rolls.draw(player)).die.sides)
+            assertNull(rolls.draw(player))
+            assertEquals(3, player.dice.handSize)
+        }
     }
 
     @Test

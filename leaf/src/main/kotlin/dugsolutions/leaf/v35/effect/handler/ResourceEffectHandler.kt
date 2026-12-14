@@ -207,17 +207,25 @@ class ResourceEffectHandler : EffectHandler {
         }
     }
 
-    private fun gainWater(
+    // Shared transfer only. Root Well activation and enhanced targeting remain gated.
+    internal fun gainWater(
         request: GameEffectRequest
     ) {
+        val immediate = when (request.effect) {
+            GameEffect.GAIN_WATER_TOKEN -> false
+            GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT -> true
+            else -> error("Not a Water gain: ${request.effect}")
+        }
         val token = stateNotNull(
             request.game.grove.tokens.pull(Token.WATER)
         ) {
             "Validated Water effect could not take Water from Grove"
         }
-        request.actor.tokens.add(token)
+        if (immediate) request.actor.tokens.add(token)
+        else request.actor.tokens.gainWaterForLater()
         request.game.assetProvenance.recordWaterGain(
             player = request.actor,
+            immediate = immediate,
             source = request.source,
             phase = request.phase
         )

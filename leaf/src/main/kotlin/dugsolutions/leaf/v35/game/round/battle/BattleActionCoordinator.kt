@@ -827,7 +827,7 @@ class BattleActionCoordinator(
                     }
                 }
 
-            if (player.tokens.hasWater) {
+            if (player.tokens.canSpendWater) {
                 add(BattleSupportAction.Shared(SupportAction.UseWaterRefresh))
                 handDice.forEach {
                     add(

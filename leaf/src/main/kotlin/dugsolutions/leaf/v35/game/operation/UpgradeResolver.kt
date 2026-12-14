@@ -165,11 +165,11 @@ class UpgradeResolver {
         }
 
         /* Validate every expected failure before mutating any game state. */
-        stateCheck(player.dice.removeExactFromHand(current) != null) {
-            "Validated Upgrade die could not be removed from Hand: $current"
-        }
         stateCheck(game.grove.graftBed.take(to)) {
             "Validated Upgrade die became unavailable in Graft Bed: $to"
+        }
+        stateCheck(player.dice.removeExactFromHand(current) != null) {
+            "Validated Upgrade die could not be removed from Hand: $current"
         }
 
         if (from == DieSides.D4) {

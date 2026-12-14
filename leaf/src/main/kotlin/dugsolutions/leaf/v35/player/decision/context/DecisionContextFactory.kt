@@ -129,6 +129,7 @@ internal object DecisionContextFactory {
             beeValue = player.critterValues.valueOf(Critter.BEE),
             wormValue = player.critterValues.valueOf(Critter.WORM),
             water = player.tokens.waterCount,
+            pendingWater = player.tokens.pendingWaterCount,
             sunlight = player.tokens.sunlightCount,
             mulch = player.tokens.mulchTokens.mapIndexed { index, token ->
                 MulchView(index, token.sides, pending = false)
