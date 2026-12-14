@@ -42,7 +42,7 @@ class NC05NC08MechanicsTest {
             assertEquals(setOf(EffectDecisionMechanism.EFFECT_DIE), contract.cultivation)
             assertEquals(setOf(EffectDecisionMechanism.EFFECT_DIE), contract.battle)
         }
-        assertTrue(CardEffectReadiness.pending.isEmpty())
+        assertTrue(GameEffect.DISTRIBUTE_FOUR_RAISES in CardEffectReadiness.pending)
     }
 
     @Test

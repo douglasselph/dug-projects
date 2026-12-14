@@ -44,7 +44,7 @@ internal object ExecutableGameFixture {
             .filter { it.effect !in CardEffectReadiness.pending }
             // The separate Battle tests cover the early-Resolve Wisp precisely.
             .filter { it.effect != GameEffect.RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW }
-            .flatMap { card -> List(card.quantity) { card }.asSequence() }
+            .flatMap { card -> List(card.count) { card }.asSequence() }
             .toList().also { cards ->
                 check(cards.isNotEmpty()) { "Executable fixture has no usable Wisps" }
             }

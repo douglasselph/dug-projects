@@ -8,7 +8,7 @@ import dugsolutions.leaf.v35.wisp.domain.WispCards
  * Mutable per-game Wisp draw deck.
  *
  * WispCardManager stores one definition per CSV row. reset() normally expands
- * each definition into its physical number of copies and shuffles them. An
+ * each definition by playable count, excluding the printed event reference. An
  * exact reset order may instead be supplied for deterministic scenarios.
  */
 class WispDeck(
@@ -36,7 +36,7 @@ class WispDeck(
 
         val expanded = wispCardManager.getAllCards().cards
             .flatMap { card ->
-                List(card.quantity) { card }
+                List(card.count) { card }
             }
 
         drawPile = WispCards(
@@ -49,7 +49,7 @@ class WispDeck(
      *
      * The first item in [cards] is the next Wisp drawn. A scenario may use a
      * partial deck, but may not request more physical copies of a card than
-     * its CSV quantity provides.
+     * its playable CSV count provides.
      */
     fun setupExact(cards: List<WispCard>) {
         validatePhysicalCopies(cards)
@@ -69,9 +69,9 @@ class WispDeck(
                 val definition = requireNotNull(wispCardManager.getCard(name)) {
                     "Exact Wisp deck contains unknown card: $name"
                 }
-                require(requested <= definition.quantity) {
+                require(requested <= definition.count) {
                     "Exact Wisp deck requests too many copies of ${definition.name}: " +
-                        "requested=$requested, available=${definition.quantity}"
+                        "requested=$requested, available=${definition.count}"
                 }
             }
 

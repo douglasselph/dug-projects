@@ -78,15 +78,25 @@ class WispCardRegistry(
         }
 
         val quantity = requiredInt(row, columns, "quantity", filePath)
-        require(quantity >= 0) {
-            "'quantity' must be non-negative in $filePath row: $row"
+        val count = requiredInt(row, columns, "count", filePath)
+        val reference = name == "Wisp_Quake"
+        require(reference == (effect == GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE)) {
+            "Wispquake event identity mismatch for $name in $filePath"
+        }
+        val validCopies = if (reference) {
+            quantity == 1 && count == 0 && vpIcon.isNullOrBlank()
+        } else {
+            quantity > 0 && quantity == count && !vpIcon.isNullOrBlank()
+        }
+        require(validCopies) {
+            "Invalid Wisp quantity/count/VP for $name in $filePath: $quantity/$count/$vpIcon"
         }
 
         return WispCard(
             quantity = quantity,
             name = name,
             title = required(row, columns, "title", filePath),
-            count = requiredInt(row, columns, "count", filePath),
+            count = count,
             effect = effect,
             lineIcons = optional(row, columns, "line_icons"),
             lineIconsHeight = optionalInt(
@@ -98,7 +108,9 @@ class WispCardRegistry(
             vpIcon = vpIcon,
             mainBackdrop = optional(row, columns, "main_backdrop").orEmpty(),
             playImmediately = effectText.contains("(Play immediately)", ignoreCase = true),
-            battleOnly = effectText.contains("<battle/>", ignoreCase = true),
+            battleOnly = effectText.contains("<battle/>", ignoreCase = true) ||
+                effect == GameEffect.SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE ||
+                effect == GameEffect.RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW,
             endGameVp = parseEndGameVp(
                 vpIcon = vpIcon,
                 cardName = name

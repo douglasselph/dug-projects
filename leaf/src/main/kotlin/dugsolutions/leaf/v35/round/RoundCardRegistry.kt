@@ -68,18 +68,15 @@ class RoundCardRegistry(
     ): RoundCard {
         val name = required(row, columns, "name", filePath)
 
+        val type = parseType(required(row, columns, "title", filePath), name)
+        val quantity = requiredPositiveInt(row, columns, "quantity", filePath)
+        val expected = if (type == RoundCardType.BATTLE) 1 else 2
+        require(quantity == expected) { "$name in $filePath requires $expected copies, got $quantity" }
+
         return RoundCard(
-            quantity = requiredPositiveInt(
-                row,
-                columns,
-                "quantity",
-                filePath
-            ),
+            quantity = quantity,
             name = name,
-            type = parseType(
-                required(row, columns, "title", filePath),
-                name
-            ),
+            type = type,
             firstEffect = parseEffect(
                 row = row,
                 columns = columns,

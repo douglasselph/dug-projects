@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.baseline.card
 
+import dugsolutions.leaf.v35.effect.CardEffectReadiness
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.player.decision.baseline.card.plant.flower.*
@@ -15,6 +16,56 @@ import dugsolutions.leaf.v35.wisp.domain.WispCard
 class HumanBaselineCardScorerRegistry(
     scorers: List<HumanBaselineCardScorer> = defaultScorers()
 ) {
+    companion object {
+        fun defaultScorers(): List<HumanBaselineCardScorer> = listOf(
+            RootDoubleDownBaseline,
+            RootFourMoreBaseline,
+            RootOnARollBaseline,
+            RootWellBaseline,
+            RootAndScootBaseline,
+            RootAppreciationBaseline,
+            RootDownPaymentBaseline,
+            RootRecallBaseline,
+            RootAwakeningBaseline,
+            RootCauseBaseline,
+            RootKindredBaseline,
+            RootLootBaseline,
+            BerryImportantBaseline,
+            SnipHappensBaseline,
+            VineAndAgainBaseline,
+            VineYieldBaseline,
+            LowAndBeholdBaseline,
+            PartingThornBaseline,
+            RiseAndVineBaseline,
+            VineAndDineBaseline,
+            ReapWhatYouRollBaseline,
+            SaplinkTrellisBaseline,
+            VineAndPunishmentBaseline,
+            VinesTheLimitBaseline,
+            SappingSnapdragonBaseline,
+            AlluringNectarBaseline,
+            PetalToDie4Baseline,
+            SomedaySunflowerBaseline,
+            BeeLovedBloomBaseline,
+            BloomBackboneBaseline,
+            BloomBackflipBaseline,
+            GustOfPetalsBaseline,
+            BurstingBlossomBaseline,
+            ForgetMeNotBaseline,
+            OEdelweissBaseline,
+            QueensBlossomBaseline,
+            WispOfHonorBaseline,
+            BerryPatientBaseline,
+            WhisperingWingsBaseline,
+            PollinatingWispBaseline,
+            PocketedSparkBaseline,
+            WispquakeBaseline,
+            PollenTheftBaseline,
+            OvergrowthBaseline,
+            WispsLastWordBaseline
+        )
+    }
+
     private val byName: Map<String, HumanBaselineCardScorer>
     private val byEffect: Map<GameEffect, List<HumanBaselineCardScorer>>
 
@@ -68,11 +119,11 @@ class HumanBaselineCardScorerRegistry(
 
     fun findByName(name: String): HumanBaselineCardScorer? = byName[name]
 
-    fun forPlant(card: PlantCard): HumanBaselineCardScorer = forName(card.name)
+    fun forPlant(card: PlantCard): HumanBaselineCardScorer = forDefinition(card.name, card.effect)
 
-    fun forPlant(card: CreatureCardView): HumanBaselineCardScorer = forName(card.name)
+    fun forPlant(card: CreatureCardView): HumanBaselineCardScorer = forDefinition(card.name, card.effect)
 
-    fun forWisp(card: WispCard): HumanBaselineCardScorer = forName(card.name)
+    fun forWisp(card: WispCard): HumanBaselineCardScorer = forDefinition(card.name, card.effect)
 
     fun forEffect(effect: GameEffect): List<HumanBaselineCardScorer> = byEffect[effect].orEmpty()
 
@@ -86,53 +137,15 @@ class HumanBaselineCardScorerRegistry(
 
     fun registeredNames(): Set<String> = byName.keys
 
-    companion object {
-        fun defaultScorers(): List<HumanBaselineCardScorer> = listOf(
-            RootDoubleDownBaseline,
-            RootFourMoreBaseline,
-            RootOnARollBaseline,
-            RootWellBaseline,
-            RootAndScootBaseline,
-            RootAppreciationBaseline,
-            RootDownPaymentBaseline,
-            RootRecallBaseline,
-            RootAwakeningBaseline,
-            RootCauseBaseline,
-            RootKindredBaseline,
-            RootLootBaseline,
-            BerryImportantBaseline,
-            SnipHappensBaseline,
-            VineAndAgainBaseline,
-            VineYieldBaseline,
-            LowAndBeholdBaseline,
-            PartingThornBaseline,
-            RiseAndVineBaseline,
-            VineAndDineBaseline,
-            ReapWhatYouRollBaseline,
-            SaplinkTrellisBaseline,
-            VineAndPunishmentBaseline,
-            VinesTheLimitBaseline,
-            SappingSnapdragonBaseline,
-            AlluringNectarBaseline,
-            PetalToDie4Baseline,
-            SomedaySunflowerBaseline,
-            BeeLovedBloomBaseline,
-            BloomBackboneBaseline,
-            BloomBackflipBaseline,
-            GustOfPetalsBaseline,
-            BurstingBlossomBaseline,
-            ForgetMeNotBaseline,
-            OEdelweissBaseline,
-            QueensBlossomBaseline,
-            WispOfHonorBaseline,
-            BerryPatientBaseline,
-            WhisperingWingsBaseline,
-            PollinatingWispBaseline,
-            PocketedSparkBaseline,
-            WispquakeBaseline,
-            PollenTheftBaseline,
-            OvergrowthBaseline,
-            WispsLastWordBaseline
-        )
+    private fun forDefinition(name: String, effect: GameEffect): HumanBaselineCardScorer {
+        CardEffectReadiness.requireImplemented(effect)
+        // The December Kindred now occupies the old Loot slot. Historical Loot keeps
+        // its own scoring only when explicitly loaded with its historical effect.
+        if (name == "Root_07_04" && effect == GameEffect.SET_DIE_TO_MATCH_ANOTHER) {
+            return requireNotNull(forEffect(effect).singleOrNull()) {
+                "No unique Root Kindred scorer for $name / $effect"
+            }
+        }
+        return forName(name)
     }
 }

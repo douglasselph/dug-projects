@@ -10,7 +10,7 @@ object BattlePacingWispDeck {
     fun withoutResolve(manager: WispCardManager, seed: Long): List<WispCard> {
         val cards = manager.getAllCards().cards.filterNot {
             it.effect == GameEffect.RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW
-        }.flatMap { card -> List(card.quantity) { card } }.toMutableList()
+        }.flatMap { card -> List(card.count) { card } }.toMutableList()
         check(cards.isNotEmpty()) { "No experimental Wisps" }
         java.util.Collections.shuffle(cards, Random(seed))
         return cards

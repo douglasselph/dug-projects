@@ -93,14 +93,16 @@ class PlantCardRegistry(
         }
 
         return PlantCard(
-            quantity = requiredInt(row, columns, "quantity", filePath),
+            quantity = requiredInt(row, columns, "quantity", filePath).also {
+                require(it == 6) { "Expected six Plant copies for $name in $filePath, got $it" }
+            },
             name = name,
             title = required(row, columns, "title", filePath),
             type = parseType(required(row, columns, "type", filePath), name),
             cost = requiredInt(row, columns, "cost", filePath),
             lineIcon = optional(row, columns, "line_icon"),
             vpIcon = vpIcon,
-            typeIcon = required(row, columns, "type_icon", filePath),
+            typeIcon = optional(row, columns, "type_icon").orEmpty(),
             fgColor = required(row, columns, "fg_color", filePath),
             textColor = required(row, columns, "text_color", filePath),
             fullImage = required(row, columns, "full_image", filePath),
@@ -122,6 +124,8 @@ class PlantCardRegistry(
             "{{ images.victory_per_vine.url }}" ->
                 PlantScoringRule.PerGraftedVine
 
+            // Bloom Backbone's artwork suffix is not its VP multiplier (v39 p. 20).
+            "{{ images.victory_per_flower2.url }}",
             "{{ images.victory_per_flower.url }}" ->
                 PlantScoringRule.PerGraftedFlower
 

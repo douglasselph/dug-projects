@@ -68,33 +68,44 @@ class DefaultGameEffectExecutor(
 ) : GameEffectExecutor {
 
     override fun supports(effect: GameEffect): Boolean =
-        handlerFor(effect) != null
+        effect !in CardEffectReadiness.pending && handlerFor(effect) != null
 
     override fun canExecute(
         request: GameEffectRequest
     ): Boolean =
         effectiveRequest(request).let { effective ->
-            require(effective.effect !in CardEffectReadiness.pending) {
-                "Card effect ${effective.effect} is recognized but not yet implemented"
-            }
+            CardEffectReadiness.requireImplemented(effective.effect)
             handlerFor(effective.effect)?.canExecute(effective) ?: false
         }
 
-    private fun effectiveRequest(request: GameEffectRequest): GameEffectRequest =
-        when (val source = request.source) {
-            is GameEffectSource.Plant -> request.copy(
-                effect = request.game.effectFor(request.actor, source.card.card)
-            )
-            else -> request
+    private fun effectiveRequest(request: GameEffectRequest): GameEffectRequest {
+        CardEffectReadiness.requireImplemented(request.effect)
+        return when (val source = request.source) {
+            is GameEffectSource.Plant -> {
+                val card = source.card.card
+                CardEffectReadiness.requireImplemented(card.effect)
+                request.copy(effect = request.game.effectFor(request.actor, card))
+            }
+            is GameEffectSource.Wisp -> {
+                CardEffectReadiness.requireImplemented(source.card.effect)
+                request
+            }
+            is GameEffectSource.Round -> {
+                val slot = when (source.slot) {
+                    RoundEffectSlot.FIRST -> source.card.firstEffect
+                    RoundEffectSlot.SECOND -> source.card.secondEffect
+                }
+                CardEffectReadiness.requireImplemented(slot.effect)
+                request
+            }
         }
+    }
 
     override fun execute(
         request: GameEffectRequest
     ) {
         val effective = effectiveRequest(request)
-        require(effective.effect !in CardEffectReadiness.pending) {
-            "Card effect ${effective.effect} is recognized but not yet implemented"
-        }
+        CardEffectReadiness.requireImplemented(effective.effect)
         require(effective.effect != GameEffect.RAISE_DIE_PLUS_3) {
             "Obsolete Sunlight Raise +3 cannot execute; official Sunlight gains a token. " +
                 "Replace outdated Round/research input explicitly."

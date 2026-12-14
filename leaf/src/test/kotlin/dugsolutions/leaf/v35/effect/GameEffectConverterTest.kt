@@ -167,7 +167,7 @@ class GameEffectConverterTest {
                 assertTrue(executor.supports(effect), "Known compatible handler missing for $effect")
             }
         }
-        assertTrue(CardEffectReadiness.pending.isEmpty())
+        assertTrue(GameEffect.DISTRIBUTE_FOUR_RAISES in CardEffectReadiness.pending)
         // Changed quantities or targeting are not approximate legacy aliases.
         assertTrue(converter("Gain up to a D10. Use it now.") == GameEffect.UNKNOWN)
     }
@@ -208,6 +208,39 @@ class GameEffectConverterTest {
             .toSet()
 
         val retiredCompatibilityEffects = setOf(
+            // Superseded by the December exports.
+            GameEffect.CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE,
+            GameEffect.DISCARD_ONE_DIE_DRAW_TWO,
+            GameEffect.DISCARD_UP_TO_2_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
+            GameEffect.DOUBLE_ONE_DIE,
+            GameEffect.DRAW_TWO_DICE,
+            GameEffect.EACH_OPPONENT_TRASH_ONE_WISP,
+            GameEffect.EACH_PLAYER_WITH_WISPS_TRASH_ONE,
+            GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE,
+            GameEffect.FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE,
+            GameEffect.GAIN_ANY_DIE_TO_DISCARD,
+            GameEffect.GAIN_ANY_ROOT_OR_VINE,
+            GameEffect.GAIN_D20_TO_DISCARD,
+            GameEffect.GAIN_ONE_WISP,
+            GameEffect.GAIN_UP_TO_D8_AND_USE_NOW,
+            GameEffect.GAIN_VP_PER_ONE_SHOWING,
+            GameEffect.GAIN_WATER_AND_SPEND_1_TO_REROLL_TWO_OWN_OR_ONE_OPPONENT_BATTLE_DIE,
+            GameEffect.MULCH_DIE_FROM_DISCARD,
+            GameEffect.RAISE_ALL_D8S_PLUS_2,
+            GameEffect.RAISE_ALL_DICE_PLUS_1_PER_GRAFTED_VINE_OR_FLOWER,
+            GameEffect.RAISE_ALL_DICE_PLUS_2,
+            GameEffect.RAISE_DIE_PLUS_1_AND_DRAW_ONE_PER_MAX_DIE,
+            GameEffect.RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE,
+            GameEffect.RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW,
+            GameEffect.RAISE_DIE_PLUS_4,
+            GameEffect.RAISE_ONE_DIE_PLUS_1_PER_GRAFTED_FLOWER,
+            GameEffect.REFRESH_CREATURE,
+            GameEffect.REROLL_ALL_PLAYERS_DICE_KEEP_ONE_OWN,
+            GameEffect.REROLL_ONE_DIE_AND_REROLL_HIGHER_OPPOSING_DICE_IN_STRIKE_ROW,
+            GameEffect.SET_DIE_UP_TO_D12_TO_MAX,
+            GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5,
+            GameEffect.USE_DIE_FROM_DISCARD_NOW,
+
             // Historical official text now superseded by authoritative CSV effects.
             GameEffect.UPGRADE_DIE_AND_USE_NOW,
             GameEffect.DRAW_ONE_DIE_AND_SWAP_TWO_OWN_DICE_RAISE_ONE_PLUS_2_IN_BATTLE,

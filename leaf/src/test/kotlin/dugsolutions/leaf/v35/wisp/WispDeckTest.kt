@@ -39,10 +39,10 @@ class WispDeckTest {
     }
 
     @Test
-    fun reset_expandsDefinitionsByQuantity() {
+    fun reset_expandsDefinitionsByPlayableCount() {
         // Arrange
         val expectedPhysicalCards = manager.getAllCards().cards
-            .sumOf { it.quantity }
+            .sumOf { it.count }
 
         // Act
         deck.reset()
@@ -54,7 +54,7 @@ class WispDeckTest {
     }
 
     @Test
-    fun reset_excludesZeroQuantityWispquakeEventDefinition() {
+    fun reset_excludesZeroCountWispquakeEventDefinition() {
         deck.reset()
 
         assertTrue(deck.cards.cards.none { it.name == "Wisp_Quake" })
@@ -62,7 +62,7 @@ class WispDeckTest {
     }
 
     @Test
-    fun setupExact_rejectsZeroQuantityWispquakeEventDefinition() {
+    fun setupExact_rejectsZeroCountWispquakeEventDefinition() {
         val quake = requireNotNull(manager.getCard("Wisp_Quake"))
 
         assertFailsWith<IllegalArgumentException> {
@@ -74,7 +74,7 @@ class WispDeckTest {
     fun reset_usesRandomizerToShuffleExpandedDeck() {
         // Arrange
         val expanded = manager.getAllCards().cards
-            .flatMap { card -> List(card.quantity) { card } }
+            .flatMap { card -> List(card.count) { card } }
         val expected = expanded.reversed()
 
         // Act

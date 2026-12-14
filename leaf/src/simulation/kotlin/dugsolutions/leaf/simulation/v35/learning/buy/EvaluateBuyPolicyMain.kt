@@ -1601,7 +1601,7 @@ internal fun resolveResearchEnvironmentForSample(
     var ci=0; var bi=0
     val exactRounds = if (roundControlled) options.roundSetup.roundTypes.map { if (it == RoundCardType.CULTIVATION) cultivation[ci++] else battle[bi++] } else null
 
-    val expandedWisps = wispDefinitions.flatMap { card -> List(card.quantity) { card } }
+    val expandedWisps = wispDefinitions.flatMap { card -> List(card.count) { card } }
     val exactWisps = if (!wispControlled) null else when (options.researchEnvironment) {
         "upgrade-rich" -> {
             val rich = expandedWisps.filter { it.supportsNonBuyDieDevelopment() }

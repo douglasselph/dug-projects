@@ -520,7 +520,7 @@ class GameFactoryTest {
         val randomizer = ExactOnlyRandomizer()
         val roundCards = listOf(
             requireNotNull(roundManager.getCard("Resource_Compost_Mulch")),
-            requireNotNull(roundManager.getCard("Battle_Bloom_Burrow"))
+            requireNotNull(roundManager.getCard("Battle_Bubble_Burrow"))
         )
         val wispCards = listOf(
             requireNotNull(wispManager.getCard("Wisp_Award_VP"))

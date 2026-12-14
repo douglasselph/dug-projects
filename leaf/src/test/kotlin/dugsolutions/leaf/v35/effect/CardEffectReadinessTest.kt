@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
 class CardEffectReadinessTest {
 
     @Test
-    fun revisedOfficialWispsAreExecutableAndNoLongerOnThePendingList() {
+    fun officialDeckBlocksTransfersAndNonPhysicalEventBeforePlay() {
         val game = GameEngineTestFixture.game(
             cultivationRounds = 1,
             battleRounds = 0,
@@ -28,7 +28,14 @@ class CardEffectReadinessTest {
         assertTrue(game.grove.wispDeck.cards.cards.any { it.name == "Wisp_Award_VP2" })
         assertFalse(GameEffect.CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE in CardEffectReadiness.pending)
         assertFalse(GameEffect.EACH_PLAYER_WITH_WISPS_TRASH_ONE in CardEffectReadiness.pending)
-        CardEffectReadiness.requireExecutableGame(game)
+        val error = assertFailsWith<IllegalStateException> {
+            val forbidden = RoundExecutor { _, _ -> error("Entered a round before readiness check") }
+            GameRunner(RoundCoordinator(forbidden, forbidden)).run(game)
+        }
+        for (id in listOf("Wisp_Award_VP:", "Wisp_Award_VP2:", "Wisp_Quake:")) {
+            assertTrue(error.message.orEmpty().contains(id))
+        }
+        assertEquals(GameStatus.READY, game.status)
     }
 
     @Test
@@ -44,9 +51,52 @@ class CardEffectReadinessTest {
             assertTrue(GameEffectDecisionRequirements.forEffect(effect) != null)
         }
         assertFalse(executor.supports(GameEffect.RAISE_DIE_PLUS_3))
-        assertTrue(CardEffectReadiness.pending.isEmpty())
-        val game = GameEngineTestFixture.game(cultivationRounds = 1, battleRounds = 1)
+        assertFalse(executor.supports(GameEffect.BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS))
+        val game = GameEngineTestFixture.game(cultivationRounds = 1, battleRounds = 0)
         CardEffectReadiness.requireExecutableGame(game)
+    }
+
+    @Test
+    fun eventIsReachableEvenWhenTheOnlyPhysicalWispHasAnImplementedEffect() {
+        val game = GameEngineTestFixture.game(1, 0, populateWispDeck = true)
+        val deck = game.grove.wispDeck
+        deck.setupExact(listOf(deck.cards.cards.first { it.name == "Wisp_Gain_Green" }))
+        val failure = assertFailsWith<IllegalStateException> {
+            CardEffectReadiness.requireExecutableGame(game)
+        }
+        assertTrue(failure.message.orEmpty().contains("Wisp_Quake"))
+        assertEquals(1, deck.remaining)
+    }
+
+    @Test
+    fun everyPendingEffectRejectsBothQueriesAndExecutionByName() {
+        val actor = EffectTestFixture.player(1)
+        val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
+        val executor = DefaultGameEffectExecutor()
+        assertEquals(29, CardEffectReadiness.pending.size)
+        for (effect in CardEffectReadiness.pending) {
+            val request = EffectTestFixture.request(game, actor, effect)
+            assertFalse(executor.supports(effect))
+            assertTrue(GameEffectDecisionRequirements.forEffect(effect) != null)
+            val query = assertFailsWith<IllegalArgumentException> { executor.canExecute(request) }
+            val execution = assertFailsWith<IllegalArgumentException> { executor.execute(request) }
+            assertTrue(query.message.orEmpty().contains(effect.name))
+            assertTrue(execution.message.orEmpty().contains(effect.name))
+        }
+    }
+
+    @Test
+    fun pendingSourceCannotMasqueradeAsAnImplementedRequest() {
+        val actor = EffectTestFixture.player(1)
+        val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
+        val card = EffectTestFixture.roundCard(GameEffect.IGNORE_SUPPORT_LIMIT_THIS_ROUND)
+        val request = EffectTestFixture.request(
+            game, actor, GameEffect.GAIN_ONE_VP,
+            GameEffectSource.Round(card, RoundEffectSlot.FIRST)
+        )
+        val executor = DefaultGameEffectExecutor()
+        assertFailsWith<IllegalArgumentException> { executor.canExecute(request) }
+        assertFailsWith<IllegalArgumentException> { executor.execute(request) }
     }
 
     @Test

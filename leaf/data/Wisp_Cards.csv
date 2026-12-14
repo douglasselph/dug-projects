@@ -1,9 +1,10 @@
 quantity,name,title,count,effect,line_icons,line_icons_height,vp_icon,main_backdrop
 2,Wisp_Award_VP,Wisp of Honor,2,"Choose 1 player with Wisps. 
-They Trash 1.",,80,{{ images.victory_victory.url }},{{ images.cloud_honor.url }}
-1,Wisp_Award_VP2,Berry Patient,1,Each player with Wisps Trashes 1,,80,{{ images.victory_victory_victory.url }},{{ images.cloud_honor.url }}
-3,Wisp_Gain_Critters,Whispering Wings,3,"Gain any 2 critters
-(🪱/🐝)",,80,{{ images.victory.url }},{{ images.cloud_whispering_wings.url }}
+Look at their Wisps,
+then Steal 1 of your choice.",{{ images.wisp_bg.url }},80,{{ images.victory_victory.url }},{{ images.cloud_honor.url }}
+1,Wisp_Award_VP2,Berry Patient,1,"Each player with Wisps
+must give you 1 Wisp of their choice.",{{ images.wisp_bg.url }},80,{{ images.victory_victory_victory.url }},{{ images.cloud_honor.url }}
+3,Wisp_Gain_Critters,Whispering Wings,3,Gain any 2 critters,{{ images.worm_bee.url }},80,{{ images.victory.url }},{{ images.cloud_whispering_wings.url }}
 4,Wisp_Gain_Green,Pollinating Wisp,4,"Gain or Refresh
 Green Butterfly",{{ images.butterfly_green.url }},160,{{ images.victory.url }},{{ images.cloud_pollinating.url }}
 2,Wisp_Gain_Purple,Pollinating Wisp,2,"Gain or Refresh 
@@ -14,14 +15,13 @@ Red Butterfly",{{ images.butterfly_red.url }},160,{{ images.victory.url }},{{ im
 Yellow Butterfly",{{ images.butterfly_yellow.url }},160,{{ images.victory.url }},{{ images.cloud_pollinating.url }}
 4,Wisp_Mulch_Die,Pocketed Spark,4,"Gain Mulch;
 Store 1 die from your discard on it.",{{ images.mulch.url }},80,{{ images.victory.url }},{{ images.cloud_spark.url }}
-0,Wisp_Quake,Wispquake,0,All players must reroll all their dice. The player that pulled the last wisp may  keep one of theirs.,,,,
-3,Wisp_Swap_Die,Pollen Theft,3,"<battle/> Swap one of your dice
+1,Wisp_Quake,Wispquake,0,"All players reroll their Dice Hand, keeping up to 1 die unchanged (up to 2 for the activating player).",,,,{{ images.cloud_honor.url }}
+3,Wisp_Swap_Die,Pollen Theft,3,"Swap one of your dice
 with an opponent’s 
 same-size die
 (no re-rolls)",{{ images.battle.url }},40,{{ images.victory.url }},{{ images.cloud_theft.url }}
 4,Wisp_Upgrade_Die,Overgrowth,4,"Upgrade +2 steps — 
 skip missing sizes; 
 use gained die now",,40,{{ images.victory.url }},{{ images.cloud_overgrowth.url }}
-2,Wisps_Last_Word,Wisp's Last Word,2,"<battle/>
-Immediately finish any unresolved Strike: 
-Resolve → Doom → Cleanup.",{{ images.battle.url }},40,{{ images.victory.url }},{{ images.cloud_theft.url }}
+2,Wisps_Last_Word,Wisp's Last Word,2,"Immediately finish any unresolved Strike: 
+Resolve→Doom→Cleanup",{{ images.battle.url }},40,{{ images.victory.url }},{{ images.cloud_theft.url }}

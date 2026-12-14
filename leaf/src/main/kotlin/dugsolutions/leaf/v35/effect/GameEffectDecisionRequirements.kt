@@ -39,7 +39,10 @@ enum class EffectDecisionMechanism {
     EFFECT_STRIKE_ROW,
     REWARD_CRITTER,
     WOUND_RESOLUTION,
-    BATTLE_DIE_PLACEMENT
+    BATTLE_DIE_PLACEMENT,
+    EFFECT_DRAW_OR_VINE,
+    EFFECT_WISP_TO_STEAL,
+    EFFECT_WISP_TO_GIVE
 }
 
 /** Phase-aware decision surface for one [GameEffect]. */
@@ -64,6 +67,202 @@ object GameEffectDecisionRequirements {
 
     fun forEffect(effect: GameEffect): GameEffectDecisionRequirement? =
         when (effect) {
+            GameEffect.DOUBLE_DIE_DRAW_IF_MAX ->
+                phased(
+                    cultivation = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE,
+                        EffectDecisionMechanism.REWARD_CRITTER
+                    ),
+                    battle = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE,
+                        EffectDecisionMechanism.REWARD_CRITTER,
+                        EffectDecisionMechanism.BATTLE_DIE_PLACEMENT
+                    )
+                )
+
+            GameEffect.DISTRIBUTE_FOUR_RAISES ->
+                same(EffectDecisionMechanism.EFFECT_DIE)
+
+            GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT ->
+                same()
+
+            GameEffect.TRANSPLANT_GRAFT_PLUS_TWO_READY ->
+                same(
+                    EffectDecisionMechanism.EFFECT_PLANT_EFFECT,
+                    EffectDecisionMechanism.EFFECT_PLANT_MARKET_CARD
+                )
+
+            GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW ->
+                phased(
+                    cultivation = setOf(EffectDecisionMechanism.EFFECT_DICE_SET),
+                    battle = setOf(
+                        EffectDecisionMechanism.EFFECT_DICE_SET,
+                        EffectDecisionMechanism.EFFECT_STRIKE_ROW
+                    )
+                )
+
+            GameEffect.DRAW_CHOSEN_SUPPLY_DIE ->
+                phased(
+                    cultivation = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE_SIZE,
+                        EffectDecisionMechanism.REWARD_CRITTER
+                    ),
+                    battle = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE_SIZE,
+                        EffectDecisionMechanism.REWARD_CRITTER,
+                        EffectDecisionMechanism.BATTLE_DIE_PLACEMENT
+                    )
+                )
+
+            GameEffect.MULCH_CHOSEN_DISCARD_DIE ->
+                same(EffectDecisionMechanism.EFFECT_DIE)
+
+            GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE ->
+                same(EffectDecisionMechanism.EFFECT_PLANT_EFFECT)
+
+            GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS ->
+                same()
+
+            GameEffect.SPEND_CRITTER_TO_RAISE_FIVE ->
+                same(EffectDecisionMechanism.EFFECT_CRITTER_AND_DIE)
+
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT ->
+                phased(
+                    cultivation = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE,
+                        EffectDecisionMechanism.REWARD_CRITTER,
+                        EffectDecisionMechanism.EFFECT_PLANT_EFFECT
+                    ),
+                    battle = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE,
+                        EffectDecisionMechanism.REWARD_CRITTER,
+                        EffectDecisionMechanism.EFFECT_PLANT_EFFECT,
+                        EffectDecisionMechanism.BATTLE_DIE_PLACEMENT
+                    )
+                )
+
+            GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT ->
+                same(EffectDecisionMechanism.EFFECT_PLANT_EFFECT)
+
+            GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT ->
+                same(EffectDecisionMechanism.EFFECT_PLANT_EFFECT)
+
+            GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT ->
+                same(
+                    EffectDecisionMechanism.EFFECT_DIE,
+                    EffectDecisionMechanism.EFFECT_PLANT_EFFECT
+                )
+
+            GameEffect.RAISE_ALL_TWO_PER_FLOWER ->
+                same()
+
+            GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE ->
+                phased(
+                    cultivation = setOf(EffectDecisionMechanism.EFFECT_DIE),
+                    battle = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE,
+                        EffectDecisionMechanism.EFFECT_BATTLE_DIE
+                    )
+                )
+
+            GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE ->
+                phased(
+                    cultivation = setOf(EffectDecisionMechanism.EFFECT_DIE),
+                    battle = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE,
+                        EffectDecisionMechanism.EFFECT_BATTLE_DIE
+                    )
+                )
+
+            GameEffect.REROLL_PER_DISTINCT_SIZE ->
+                phased(
+                    cultivation = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE,
+                        EffectDecisionMechanism.REWARD_CRITTER
+                    ),
+                    battle = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE,
+                        EffectDecisionMechanism.EFFECT_BATTLE_DIE,
+                        EffectDecisionMechanism.REWARD_CRITTER
+                    )
+                )
+
+            GameEffect.ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA ->
+                phased(
+                    cultivation = setOf(
+                        EffectDecisionMechanism.EFFECT_PLANT_EFFECT,
+                        EffectDecisionMechanism.REWARD_CRITTER
+                    ),
+                    battle = setOf(
+                        EffectDecisionMechanism.EFFECT_PLANT_EFFECT,
+                        EffectDecisionMechanism.REWARD_CRITTER,
+                        EffectDecisionMechanism.BATTLE_DIE_PLACEMENT
+                    )
+                )
+
+            GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE ->
+                phased(
+                    cultivation = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE,
+                        EffectDecisionMechanism.REWARD_CRITTER,
+                        EffectDecisionMechanism.EFFECT_PLANT_EFFECT
+                    ),
+                    battle = setOf(
+                        EffectDecisionMechanism.EFFECT_DIE,
+                        EffectDecisionMechanism.REWARD_CRITTER,
+                        EffectDecisionMechanism.EFFECT_PLANT_EFFECT,
+                        EffectDecisionMechanism.BATTLE_DIE_PLACEMENT
+                    )
+                )
+
+            GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE ->
+                phased(
+                    cultivation = setOf(
+                        EffectDecisionMechanism.EFFECT_DRAW_OR_VINE,
+                        EffectDecisionMechanism.EFFECT_PLANT_EFFECT,
+                        EffectDecisionMechanism.REWARD_CRITTER
+                    ),
+                    battle = setOf(
+                        EffectDecisionMechanism.EFFECT_DRAW_OR_VINE,
+                        EffectDecisionMechanism.EFFECT_PLANT_EFFECT,
+                        EffectDecisionMechanism.REWARD_CRITTER,
+                        EffectDecisionMechanism.BATTLE_DIE_PLACEMENT
+                    )
+                )
+
+            GameEffect.IGNORE_SUPPORT_LIMIT_THIS_ROUND ->
+                same()
+
+            GameEffect.UPGRADE_DISCARD_IN_PLACE ->
+                phased(
+                    cultivation = setOf(),
+                    battle = setOf(EffectDecisionMechanism.EFFECT_DIE)
+                )
+
+            GameEffect.GAIN_UP_TO_D10_TO_DISCARD ->
+                phased(
+                    cultivation = setOf(),
+                    battle = setOf(EffectDecisionMechanism.EFFECT_DIE_SIZE)
+                )
+
+            GameEffect.SPARE_OWN_DOOMED_DICE ->
+                same()
+
+            GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP ->
+                same(
+                    EffectDecisionMechanism.EFFECT_PLAYER,
+                    EffectDecisionMechanism.EFFECT_WISP_TO_STEAL
+                )
+
+            GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR ->
+                same(EffectDecisionMechanism.EFFECT_WISP_TO_GIVE)
+
+            GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE ->
+                same(
+                    EffectDecisionMechanism.EFFECT_DICE_SET,
+                    EffectDecisionMechanism.REWARD_CRITTER
+                )
+
             GameEffect.UNKNOWN,
             GameEffect.RAISE_DIE_PLUS_3 -> null // Retired or unknown; never fabricate a legal decision
             GameEffect.RESEARCH_NO_EFFECT -> same()
@@ -255,7 +454,10 @@ object GameEffectDecisionRequirements {
                 same(EffectDecisionMechanism.EFFECT_WISPS_TO_KEEP)
 
             GameEffect.CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE ->
-                same(EffectDecisionMechanism.EFFECT_PLAYER, EffectDecisionMechanism.EFFECT_WISPS_TO_KEEP)
+                same(
+                    EffectDecisionMechanism.EFFECT_PLAYER,
+                    EffectDecisionMechanism.EFFECT_WISPS_TO_KEEP
+                )
 
             GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE ->
                 same(EffectDecisionMechanism.EFFECT_O_EDELWEISS)

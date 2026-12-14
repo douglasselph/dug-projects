@@ -1,9 +1,29 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**14 December 2026 · Task 01 complete · implementation pending**
+**14 December 2026 · Task 02 · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
 
-**Next — Task 02, catalog ingestion and readiness.** Keep the four source exports intact. Validate their exact hashes, load definitions, distinguish pending implementations from unknown text and fail closed for unsupported games. Do not promote the old empty pending list to v39 evidence. No production change, simulation or training in this checkpoint.
+## Task 02 · Catalog ingestion
+
+**Implemented, awaiting Kotlin verification. Next is Task 03 (setup and modes).** The exact four exports are installed. [Generated manifest](V39_01_CATALOG.json) · [Reused IDs and stale overrides](V39_01_CATALOG_CHANGES.md). The v39 PDF remains a project source. The Task 01 comparison below describes the pre-installation baseline.
+
+Catalog SHA-256 fingerprint `80763a4fe4c1b47cad3d0f270ac25dbe54b39b16745645b992362d4d973a97ce`. All four files match the approved hashes. 12 Roots, 12 Vines and 12 Flowers × 6 copies = 216. Six Battle × 1 and six Cultivation × 2 = 18. Twelve Wisp definitions include one printed event reference. Eleven playable identities expand to 32, with zero reference copies allowed in normal or exact draws.
+
+- Static reconciliation of CSV text against normalized literal registrations found 72/72 mapped slots and 60 distinct effects. All have explicit decision metadata. Of those, 31 have non-pending handler routes and 29 are pending (30 slots, because Swell occurs twice). This is source inspection. It does not certify those handlers against v39 gameplay.
+- The 28 new pending identities and previously deferred Barkskin reject support, legality and execution. The full-game check inspects the actual market, seat effects, original and effective Round slots, held Wisps, deck and reachable last-draw event. Wispquake resolution belongs to Task 10. Do not inject the reference as an immediate Wisp. Explicit tests can still load catalogs or exercise supported handlers and restricted fixtures directly.
+- All four cost-11 Vines require chained activations and only two Battle cards currently have both slots routed. A ready nine-stack Grove or three-Battle deck cannot be built from these exports yet. Older lifecycle and scheduler fixtures that assume those sets, old Battle IDs or v38 mechanics will need migration. Do not substitute retired cards, remove the gate or treat the existing research suite as green.
+- Bloom Backbone's blank type artwork is optional. Its VP is one per Flower. Kindred's new ID uses its matching scorer on typed lookup. Older ID-only policy lookups still need the Task 16 review. No policy tuning, historical data rewrites, training or new research runs.
+
+### Verification on leaf(20261214-225337).tgz
+
+| Command | Result |
+|---|---|
+| `python3 bin/audit_authoritative_cards.py --out doc/rules/V39_01_CATALOG.json` | Passed. Second output compared byte-for-byte equal. |
+| `python3 -m unittest discover -s bin/tests -p 'test_authoritative_card_inventory.py'` | 10 passed, including approved hashes, copy counts, scoring and invalid references. |
+| `python3 -m unittest discover -s bin/tests -p 'test_current_card_research_readiness.py'` | 5 passed on fixtures. No game execution. |
+| `bash gradlew --offline test --tests '*OfficialCatalogTest' --tests '*CardEffectReadinessTest' --tests '*GameEffectConverterTest' --tests '*CardRegistryTest' --tests '*WispDeckTest' integrationTest --tests '*CardEffectContractTest'` | Wrapper could not download uncached Gradle 8.13. Network unreachable before compilation. Run without --offline on a connected machine. |
+
+## Task 01 · Pre-installation snapshot
 
 ## Designer decisions · 14 December
 

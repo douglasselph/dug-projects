@@ -231,7 +231,7 @@ class RoundDeckTest {
     @Test
     fun setupExact_preservesProvidedOrderWithoutShuffling() {
         val first = requireNotNull(manager.getCard("Resource_Compost_Mulch"))
-        val second = requireNotNull(manager.getCard("Battle_Bloom_Burrow"))
+        val second = requireNotNull(manager.getCard("Battle_Bubble_Burrow"))
 
         deck.setupExact(listOf(first, second))
 
@@ -243,7 +243,7 @@ class RoundDeckTest {
 
     @Test
     fun setupExact_rejectsMoreCopiesThanPhysicalQuantity() {
-        val card = requireNotNull(manager.getCard("Battle_Bloom_Burrow"))
+        val card = requireNotNull(manager.getCard("Battle_Bubble_Burrow"))
 
         assertFailsWith<IllegalArgumentException> {
             deck.setupExact(listOf(card, card))

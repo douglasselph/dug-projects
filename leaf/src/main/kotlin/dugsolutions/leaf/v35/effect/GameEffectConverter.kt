@@ -68,7 +68,40 @@ class GameEffectConverter(
 
         private val effectsByText: Map<String, GameEffect> = buildMap {
 
-            // Current authoritative catalog wordings. Preserve old aliases below
+            // v39-01. Match the exact export wording after presentation normalization.
+            register("""Raise x2 one die. If its max, draw 1 die.""", GameEffect.DOUBLE_DIE_DRAW_IF_MAX)
+            register("""Raise any die by 1, four times (same die allowed).""", GameEffect.DISTRIBUTE_FOUR_RAISES)
+            register("""Gain 1 Water. You may reroll up to 2 dice when using Water. <battle/> Playing a Water costs no Support Action.""", GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT)
+            register("""Swap a grafted card for one costing 2 more. Place the new card face up.""", GameEffect.TRANSPLANT_GRAFT_PLUS_TWO_READY)
+            register("""You may discard up to 3 dice from your Dice Supply. <battle/> Withdraw all your dice from one Strike Square. You no longer participate in that strike.""", GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW)
+            register("""Draw any die from your Dice Supply""", GameEffect.DRAW_CHOSEN_SUPPLY_DIE)
+            register("""Mulch any die from your Dice Discard Bin.""", GameEffect.MULCH_CHOSEN_DISCARD_DIE)
+            register("""Flip one of your cards, <battle/> or, flip 1 opponent's Root or Vine card.""", GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE)
+            register("""Gain 1 VP if you have a die showing a 1. With a Flower, gain 1 more VP for a second 1.""", GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS)
+            register("""Spend a worm or bee to Raise any die by 5""", GameEffect.SPEND_CRITTER_TO_RAISE_FIVE)
+            register("""Discard 1 die; draw 2. Activate 1 Ready Root.""", GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT)
+            register("""Raise all your D8s +4. Activate 1 Ready Root.""", GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT)
+            register("""Raise all your dice +2. Activate 1 Ready Root.""", GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT)
+            register("""Set a die up to a D12 to its maximum value. Activate 1 Ready Root.""", GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT)
+            register("""Raise all your dice by 2 per grafted Flower""", GameEffect.RAISE_ALL_TWO_PER_FLOWER)
+            register("""Raise one die by 2 per grafted Vine. <battle/> Reduce any die by 2 per grafted Vine.""", GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE)
+            register("""Flip one of your dice. <battle/> Flip an opponent's die in a later strike.""", GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE)
+            register("""Reroll 1 die per distinct die size in your Dice Hand. <battle/> One reroll may instead target an opposing die of your choice.""", GameEffect.REROLL_PER_DISTINCT_SIZE)
+            register("""Activate 1 Ready Vine. Draw 1 die for each die showing its maximum value, up to 2 dice.""", GameEffect.ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA)
+            register("""Choose any 1 die from your Discard. Use it now. Activate 1 Ready Vine.""", GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE)
+            register("""Draw 1 die. Draw 1 more die or activate 1 Ready Vine.""", GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE)
+            register("""For the rest of this Round, ignore the limit of 2 Support Actions per Strike""", GameEffect.IGNORE_SUPPORT_LIMIT_THIS_ROUND)
+            register("""Upgrade any 1 Die in your Dice Discard Bin. Keep the new die there.""", GameEffect.UPGRADE_DISCARD_IN_PLACE)
+            register("""Gain up to a D10. Place in Discard.""", GameEffect.GAIN_UP_TO_D10_TO_DISCARD)
+            register("""This round, if Doom would trash your die, spare it. Do not select a replacement.""", GameEffect.SPARE_OWN_DOOMED_DICE)
+            register("""Choose 1 player with Wisps. Look at their Wisps, then Steal 1 of your choice.""", GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP)
+            register("""Each player with Wisps must give you 1 Wisp of their choice.""", GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR)
+            register("""Gain any 2 critters""", GameEffect.GAIN_ANY_TWO_CRITTERS)
+            register("""All players reroll their Dice Hand, keeping up to 1 die unchanged (up to 2 for the activating player).""", GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE)
+            register("""Swap one of your dice with an opponent’s same-size die (no re-rolls)""", GameEffect.SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE)
+            register("""Immediately finish any unresolved Strike: Resolve→Doom→Cleanup""", GameEffect.RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW)
+
+            // Earlier catalog wordings. Preserve old aliases below
             // for explicit historical replay, never as substitute mechanics.
             register("""Upgrade 1 die by 2 steps if it shows 3; otherwise, 1 step. Use the new die now.""", GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW)
             register("""Gain 1 worm. Each worm <worm/> is worth 1 more this round. <battle/> Playing a Worm costs no Support Action.""", GameEffect.GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT)

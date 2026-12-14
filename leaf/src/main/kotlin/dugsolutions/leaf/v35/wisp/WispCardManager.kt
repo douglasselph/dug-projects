@@ -7,7 +7,7 @@ import dugsolutions.leaf.v35.wisp.domain.WispCards
  * Application-wide catalog of Wisp card definitions.
  *
  * Physical copies are not expanded here. WispDeck expands each definition
- * according to its quantity when a game deck is reset.
+ * according to its playable count when a game deck is reset.
  */
 class WispCardManager {
 

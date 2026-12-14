@@ -1,6 +1,6 @@
 # Leaf & Let Die - Active Research and Engineering Tasks
 
-**December 14, 2026 | v39-01 migration** — [Task 01 inventory and designer rulings](doc/rules/V39_01_MIGRATION.md) complete (documentation only). Next is Task 02, catalog ingestion and readiness. The November results below describe the prior implementation.
+**December 14, 2026 | v39-01 migration** — [Task 02 catalog ingestion](doc/rules/V39_01_MIGRATION.md) implemented. Audit and 15 Python tests passed. Gradle bootstrap blocked before Kotlin compilation. Full games blocked with 29 pending effects. [Manifest](doc/rules/V39_01_CATALOG.json) · [ID and override review](doc/rules/V39_01_CATALOG_CHANGES.md). Next is Task 03, setup and modes. November evidence below belongs to v38.
 
 **Status date:** November 13, 2026 — all revised official effect identities now have implementation routes (`CardEffectReadiness.pending` is empty), but individual card-effect balance is not certified. **NC-25/26 mechanical gate PASS:** the newly uploaded `leaf-current-card-mechanics-20261113-131420.tgz` records 1,807 passed `test`, 88 passed `integrationTest`, and 253 passed `simulationTest` cases (one additional simulation test skipped). It includes the previously repaired integration tests, and its official catalog fingerprint is `1c3ae395d2c24db6db70954b7d81b15b1f4ee6afcec8eb31c0e5a3b12c808ea9`. HEAD at test was `c726183563828c8a580d8dd4e2f9372e8a21965f`; working tree was recorded dirty/unknown. This confirms the regression stage, not full deterministic coverage of every effect, clean source parity or balanced cards.
 

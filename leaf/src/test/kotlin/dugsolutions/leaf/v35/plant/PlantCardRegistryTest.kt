@@ -41,7 +41,7 @@ class PlantCardRegistryTest {
         assertEquals("{{ images.root_reinforced_full.url }}", card.fullImage)
         assertEquals("{{ images.back_root2.url }}", card.backgroundImage)
         assertEquals("{{ images.cc_root_double_down.url }}", card.cardBackgroundImage)
-        assertEquals(GameEffect.DOUBLE_ONE_DIE, card.effect)
+        assertEquals(GameEffect.DOUBLE_DIE_DRAW_IF_MAX, card.effect)
         assertEquals(PlantScoringRule.Fixed(1), card.scoringRule)
     }
 
@@ -50,15 +50,23 @@ class PlantCardRegistryTest {
         registry.loadFromCsv(CardDataFiles.dataPath(CardDataFiles.VF_CARD_LIST))
 
         assertEquals(
-            PlantScoringRule.Fixed(1),
+            PlantScoringRule.Fixed(2),
             assertNotNull(registry.getCard("Vine_07_01")).scoringRule
         )
         assertEquals(
-            PlantScoringRule.Fixed(1),
+            PlantScoringRule.Fixed(2),
             assertNotNull(registry.getCard("Vine_09_03")).scoringRule
         )
         assertEquals(
             PlantScoringRule.PerGraftedFlower,
+            assertNotNull(registry.getCard("Flower_11_02")).scoringRule
+        )
+        assertEquals(
+            PlantScoringRule.PerGraftedVine,
+            assertNotNull(registry.getCard("Flower_11_03")).scoringRule
+        )
+        assertEquals(
+            PlantScoringRule.Fixed(1),
             assertNotNull(registry.getCard("Vine_07_04")).scoringRule
         )
         assertEquals(
@@ -86,7 +94,7 @@ class PlantCardRegistryTest {
         assertEquals(11, card.cost)
         assertEquals("{{ images.back_flower.url }}", card.backgroundImage)
         assertEquals(
-            GameEffect.RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW,
+            GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE,
             card.effect
         )
     }
