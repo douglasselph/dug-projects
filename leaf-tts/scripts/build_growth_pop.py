@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Stage a finite Growth Pop sack in an existing local TTS setup save."""
+"""Stage a finite Growth Pop sack in an existing local TTS setup save.
+
+The first implementation used transparent cutout Custom_Token objects. Those
+looked visually wrong in TTS for the supplied PNGs, because the transparent
+background remained visible as a floating cutout. Rebuild these as the same
+opaque, rounded Custom_Tile token style used by the player Main Action tokens.
+"""
 import argparse
 from collections import Counter
 import json
@@ -11,6 +17,16 @@ ROOT = Path(__file__).resolve().parent.parent
 BAG_GUID = 'f0e100'
 TOKEN_GUIDS = [f'{0xf0e101 + i:06x}' for i in range(9)]
 MANAGED = {BAG_GUID, *TOKEN_GUIDS}
+
+# Match the Main Action token physical footprint and rounded token shape.
+CARD_LONG_UNITS = 3.06
+PLANT_CARD_HEIGHT_IN = 3.5
+DICE_REFERENCE_CORRECTION = 1.67
+TILE_BASE_UNITS = 2.0
+UNITS_PER_INCH = CARD_LONG_UNITS / PLANT_CARD_HEIGHT_IN * DICE_REFERENCE_CORRECTION
+MAIN_ACTION_SIZE_IN = (1.1875, 1.1875)
+MAIN_ACTION_TILE_TYPE = 3
+MAIN_ACTION_THICKNESS = 0.10
 
 
 def walk(objects):
@@ -32,16 +48,48 @@ def base_object(kind, guid, name, description):
                 Grid=True, Snap=True, LuaScript='', LuaScriptState='', XmlUI='')
 
 
+def tile_scales(width_in, height_in, image_aspect):
+    """Mirror tools/build_tts_save.py scaling for Custom_Tile pieces."""
+    if image_aspect <= 0:
+        raise ValueError('Invalid image aspect ratio')
+    return (round(width_in * UNITS_PER_INCH / TILE_BASE_UNITS / image_aspect, 6),
+            round(height_in * UNITS_PER_INCH / TILE_BASE_UNITS, 6))
+
+
+def growth_pop_tile(url, guid, nickname, description, png_path):
+    from PIL import Image
+
+    with Image.open(png_path) as img:
+        iw, ih = img.size
+    scale_x, scale_z = tile_scales(*MAIN_ACTION_SIZE_IN, iw / ih)
+
+    token = base_object('Custom_Tile', guid, nickname, description)
+    token['Transform'] = transform()
+    token['Transform'].update(scaleX=scale_x, scaleY=1.0, scaleZ=scale_z)
+    token['Hands'] = False
+    token['CustomImage'] = {
+        'ImageURL': url, 'ImageSecondaryURL': url,
+        'ImageScalar': 1.0, 'WidthScale': 0.0,
+        'CustomTile': {
+            'Type': MAIN_ACTION_TILE_TYPE,
+            'Thickness': MAIN_ACTION_THICKNESS,
+            'Stackable': True,
+            'Stretch': True,
+        },
+    }
+    return token
+
+
 def apply_growth_pop(data, root=ROOT, middle=8):
     if middle not in (7, 8):
         raise ValueError('Middle threshold must be 7 or 8')
     counts = {5: 4, middle: 4, 11: 1}
-    urls = {}
+    artwork = {}
     for threshold in counts:
         path = root / 'assets' / 'tokens' / f'Token_Growth_Pop_{threshold}.png'
         if not path.is_file():
             raise ValueError(f'Missing artwork: {path}')
-        urls[threshold] = 'Z:' + path.resolve().as_posix()
+        artwork[threshold] = (path, 'Z:' + path.resolve().as_posix())
 
     objects = data['ObjectStates']
     all_objects = list(walk(objects))
@@ -54,7 +102,7 @@ def apply_growth_pop(data, root=ROOT, middle=8):
                 or existing.get('Nickname') != 'Growth Pop'
                 or Counter(obj.get('GUID') for obj in managed) != Counter(MANAGED)
                 or Counter(obj.get('GUID') for obj in existing.get('ContainedObjects', [])) != Counter(TOKEN_GUIDS)
-                or any(obj.get('Name') != 'Custom_Token' or not obj.get('Nickname', '').startswith('Growth Pop ')
+                or any(obj.get('Name') not in ('Custom_Token', 'Custom_Tile') or not obj.get('Nickname', '').startswith('Growth Pop ')
                        for obj in existing.get('ContainedObjects', []))):
             raise ValueError('Growth Pop GUID collision or tokens outside their sack; restore the setup save before rebuilding.')
     if any(obj.get('Nickname') == 'Growth Pop' and obj is not existing for obj in all_objects):
@@ -67,17 +115,11 @@ def apply_growth_pop(data, root=ROOT, middle=8):
     bag['ContainedObjects'] = []
     guids = iter(TOKEN_GUIDS)
     for threshold, quantity in counts.items():
+        png_path, url = artwork[threshold]
         for _ in range(quantity):
-            token = base_object('Custom_Token', next(guids), f'Growth Pop {threshold}+',
-                                f'Growth Pop token — {threshold}+ Plant cards.')
-            token['Transform'] = transform(scale=0.87)
-            token['Hands'] = False
-            token['CustomImage'] = {
-                'ImageURL': urls[threshold], 'ImageSecondaryURL': urls[threshold],
-                'ImageScalar': 1.0, 'WidthScale': 0.0,
-                'CustomToken': {'Thickness': 0.1, 'MergeDistancePixels': 2.0,
-                                'StandUp': False, 'Stackable': True},
-            }
+            token = growth_pop_tile(
+                url, next(guids), f'Growth Pop {threshold}+',
+                f'Growth Pop token — {threshold}+ Plant cards.', png_path)
             bag['ContainedObjects'].append(token)
     if existing is None:
         objects.append(bag)
