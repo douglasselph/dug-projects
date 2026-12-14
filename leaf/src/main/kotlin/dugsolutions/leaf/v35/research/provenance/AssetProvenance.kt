@@ -212,11 +212,11 @@ class AssetProvenance {
         sunlightOrigins.getOrPut(player.id) { mutableListOf() }.add(lineageId)
     }
 
-    fun consumeSunlight(playerId: PlayerId): Long? {
+    fun consumeSunlight(playerId: PlayerId, phase: GameEffectPhase = GameEffectPhase.BATTLE): Long? {
         val origins = sunlightOrigins[playerId] ?: return null
         val lineageId = if (origins.isEmpty()) null else origins.removeAt(0)
         roundLineage(lineageId)?.spentOrUsed = true
-        roundLineage(lineageId)?.usePhase = GameEffectPhase.BATTLE
+        roundLineage(lineageId)?.usePhase = phase
         return lineageId
     }
 

@@ -39,6 +39,8 @@ class Game(
     /** Narrow game-local research provenance; never consulted by gameplay decisions. */
     val assetProvenance: AssetProvenance = AssetProvenance()
 ) {
+    internal val pendingBuild = mutableListOf<dugsolutions.leaf.v35.game.round.cultivation.PendingBuild>()
+
     val eventRollRandomness: EventRollRandomness? =
         if (config.eventBasedDieRolls) EventRollRandomness(
             masterSeed = requireNotNull(config.seed) {

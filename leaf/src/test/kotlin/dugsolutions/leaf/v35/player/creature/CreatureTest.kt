@@ -482,6 +482,41 @@ class CreatureTest {
         )
     }
 
+    @Test
+    fun countChangesAreAtomicAndRejectedChangesAreSilent() {
+        val creature = Creature()
+        val changes = mutableListOf<Creature.Change>()
+        creature.onChange = { changes.add(it) }
+        val inner = creature.graft(vine(), placement(CreatureSide.LEFT, -1, 0))
+        val outer = creature.graft(flower(), placement(CreatureSide.LEFT, -1, 1))
+        assertNull(creature.snip(inner.id))
+        assertNull(creature.replaceGraft(inner.id, flower(), CreatureCard.Facing.FACE_UP))
+        assertNull(creature.replaceGraft(outer.id, root(), CreatureCard.Facing.FACE_UP))
+        val next = requireNotNull(creature.replaceGraft(outer.id, vine("New"), CreatureCard.Facing.FACE_UP))
+        assertEquals(outer.position, next.position)
+        assertTrue(next.isFaceUp)
+        assertNull(creature.get(outer.id))
+        assertEquals(outer, changes.last().removed)
+        assertEquals(next, changes.last().added)
+        creature.faceDown(next.id)
+        assertTrue(creature.snip(next.id) != null)
+        assertEquals(listOf(0 to 1, 1 to 2, 2 to 2, 2 to 1), changes.map { it.before to it.after })
+    }
+
+    @Test
+    fun joinedVinesCanStayConnectedThroughTheOtherBranchButNotThroughCoreTop() {
+        val c = Creature()
+        val left = c.graft(vine(), placement(CreatureSide.LEFT, -1, 0))
+        c.graft(vine(), placement(CreatureSide.LEFT, -1, 1))
+        c.graft(vine(), placement(CreatureSide.LEFT, 0, 1))
+        assertFalse(c.canSnip(left.id))
+        c.graft(vine(), placement(CreatureSide.RIGHT, 1, 0))
+        c.graft(vine(), placement(CreatureSide.RIGHT, 1, 1))
+        assertTrue(c.canSnip(left.id))
+        assertTrue(c.snip(left.id) != null)
+        assertFalse(c.canGraft(flower(), placement(CreatureSide.RIGHT, 2, 2)))
+    }
+
     private fun placement(
         side: CreatureSide,
         x: Int,

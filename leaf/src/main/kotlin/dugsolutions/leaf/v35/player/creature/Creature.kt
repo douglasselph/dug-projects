@@ -18,15 +18,23 @@ import dugsolutions.leaf.v35.plant.domain.PlantType
  * initial Root/Vine branch from the Supply/Core.
  */
 class Creature {
-    /** Optional read-only research hooks; no callbacks unless a recorder is attached. */
-    var onGraft: ((CreatureCard) -> Unit)? = null
-    var onSnip: ((CreatureCard) -> Unit)? = null
-
-
     companion object {
         val PLANT_CORE_POSITION = CreaturePosition(0, 0)
         val DICE_SUPPLY_POSITION = CreaturePosition(0, -1)
     }
+
+    /** One event per committed structural change, independent of research hooks. */
+    data class Change(
+        val before: Int,
+        val after: Int,
+        val removed: CreatureCard?,
+        val added: CreatureCard?
+    )
+
+    var onChange: ((Change) -> Unit)? = null
+    var onGraft: ((CreatureCard) -> Unit)? = null
+    var onSnip: ((CreatureCard) -> Unit)? = null
+    var onReplacement: ((CreatureCard, CreatureCard) -> Unit)? = null
 
     private val cardsById = linkedMapOf<CreatureCardId, CreatureCard>()
     private var nextCardId = 1
@@ -100,6 +108,7 @@ class Creature {
         )
 
         cardsById[grafted.id] = grafted
+        onChange?.invoke(Change(size - 1, size, null, grafted))
         onGraft?.invoke(grafted)
         return grafted
     }
@@ -138,8 +147,35 @@ class Creature {
     fun snip(id: CreatureCardId): CreatureCard? {
         if (!canSnip(id)) return null
         val removed = cardsById.remove(id)
-        if (removed != null) onSnip?.invoke(removed)
+        if (removed != null) {
+            onChange?.invoke(Change(size + 1, size, removed, null))
+            onSnip?.invoke(removed)
+        }
         return removed
+    }
+
+    /** Geometry only. The acquiring effect owns cost, stock and facing. */
+    fun canReplace(id: CreatureCardId, card: PlantCard): Boolean {
+        val old = get(id) ?: return false
+        val others = cards.filterNot { it.id == id }
+        val attached = when (card.type) {
+            PlantType.ROOT -> old.card.type == PlantType.ROOT
+            PlantType.VINE, PlantType.FLOWER ->
+                (card.type == PlantType.VINE && old.position.y == 0 && kotlin.math.abs(old.position.x) == 1) ||
+                    others.any { it.card.type == PlantType.VINE && it.position.supports(old.position) }
+        }
+        return attached && connected(others + old.copy(card = card))
+    }
+
+    fun replaceGraft(id: CreatureCardId, card: PlantCard, facing: CreatureCard.Facing): CreatureCard? {
+        if (!canReplace(id, card)) return null
+        val old = cardsById.getValue(id)
+        val replacement = old.copy(id = CreatureCardId(nextCardId++), card = card, facing = facing)
+        cardsById.remove(id)
+        cardsById[replacement.id] = replacement
+        onChange?.invoke(Change(size, size, old, replacement))
+        onReplacement?.invoke(old, replacement)
+        return replacement
     }
 
     fun clear() {
@@ -261,143 +297,44 @@ class Creature {
     ): Boolean {
         val remaining = cards.filterNot { it.id == excluding }
 
-        return CreatureSide.entries.all { side ->
-            rootsAreConnected(
-                remaining = remaining,
-                side = side
-            ) &&
-                vinesAreConnected(
-                    remaining = remaining,
-                    side = side
-                ) &&
-                flowersAreConnected(
-                    remaining = remaining,
-                    side = side
-                )
-        }
+        return connected(remaining)
     }
 
-    private fun rootsAreConnected(
-        remaining: List<CreatureCard>,
-        side: CreatureSide
+    // Side records growth history. Branches can meet above the Core.
+    private fun connected(remaining: List<CreatureCard>): Boolean {
+        val roots = remaining.filter { it.card.type == PlantType.ROOT }
+        val vines = remaining.filter { it.card.type == PlantType.VINE }
+        return reachable(roots, DICE_SUPPLY_POSITION, horizontalOnly = true) &&
+            reachable(vines, PLANT_CORE_POSITION, horizontalOnly = false) &&
+            remaining.filter { it.card.type == PlantType.FLOWER }.all { flower ->
+                vines.any { it.position.supports(flower.position) }
+            }
+    }
+
+    private fun CreaturePosition.supports(target: CreaturePosition): Boolean =
+        GraftDirection.entries.any { move(it) == target }
+
+    private fun reachable(
+        cards: List<CreatureCard>,
+        anchor: CreaturePosition,
+        horizontalOnly: Boolean
     ): Boolean {
-        val sideRoots = remaining.filter {
-            it.side == side &&
-                it.card.type == PlantType.ROOT
-        }
-
-        if (sideRoots.isEmpty()) return true
-
-        val startPosition =
-            when (side) {
-                CreatureSide.LEFT ->
-                    DICE_SUPPLY_POSITION.move(GraftDirection.LEFT)
-
-                CreatureSide.RIGHT ->
-                    DICE_SUPPLY_POSITION.move(GraftDirection.RIGHT)
-            }
-
-        val start = sideRoots.firstOrNull {
-            it.position == startPosition
-        } ?: return false
-
-        return connectedCount(
-            start = start,
-            candidates = sideRoots,
-            adjacent = { first, second ->
-                first.position.y == second.position.y &&
-                    kotlin.math.abs(first.position.x - second.position.x) == 1
-            }
-        ) == sideRoots.size
-    }
-
-    private fun vinesAreConnected(
-        remaining: List<CreatureCard>,
-        side: CreatureSide
-    ): Boolean {
-        val sideVines = remaining.filter {
-            it.side == side &&
-                it.card.type == PlantType.VINE
-        }
-
-        if (sideVines.isEmpty()) return true
-
-        val startPosition =
-            when (side) {
-                CreatureSide.LEFT ->
-                    PLANT_CORE_POSITION.move(GraftDirection.LEFT)
-
-                CreatureSide.RIGHT ->
-                    PLANT_CORE_POSITION.move(GraftDirection.RIGHT)
-            }
-
-        val start = sideVines.firstOrNull {
-            it.position == startPosition
-        } ?: return false
-
-        return connectedCount(
-            start = start,
-            candidates = sideVines,
-            adjacent = { first, second ->
-                first.position.isOrthogonallyAdjacentTo(second.position)
-            }
-        ) == sideVines.size
-    }
-
-    private fun flowersAreConnected(
-        remaining: List<CreatureCard>,
-        side: CreatureSide
-    ): Boolean {
-        val sideVines = remaining.filter {
-            it.side == side &&
-                it.card.type == PlantType.VINE
-        }
-
-        val sideFlowers = remaining.filter {
-            it.side == side &&
-                it.card.type == PlantType.FLOWER
-        }
-
-        return sideFlowers.all { flower ->
-            sideVines.any { vine ->
-                flower.position.isOrthogonallyAdjacentTo(vine.position)
-            }
-        }
-    }
-
-    private fun connectedCount(
-        start: CreatureCard,
-        candidates: List<CreatureCard>,
-        adjacent: (CreatureCard, CreatureCard) -> Boolean
-    ): Int {
-        val visited = mutableSetOf<CreatureCardId>()
-        val queue = ArrayDeque<CreatureCard>()
-
-        visited += start.id
-        queue.addLast(start)
-
+        val remaining = cards.map { it.position }.toMutableSet()
+        val queue = ArrayDeque<CreaturePosition>()
+        queue.add(anchor)
         while (queue.isNotEmpty()) {
-            val current = queue.removeFirst()
-
-            candidates.forEach { candidate ->
-                if (
-                    candidate.id !in visited &&
-                    adjacent(current, candidate)
-                ) {
-                    visited += candidate.id
-                    queue.addLast(candidate)
-                }
+            val position = queue.removeFirst()
+            val neighbors = remaining.filter { next ->
+                val dx = kotlin.math.abs(position.x - next.x)
+                val dy = kotlin.math.abs(position.y - next.y)
+                dx + dy == 1 && (!horizontalOnly || dy == 0) &&
+                    (position != anchor || dy == 0)
+            }
+            for (next in neighbors) {
+                remaining.remove(next)
+                queue.addLast(next)
             }
         }
-
-        return visited.size
-    }
-
-    private fun CreaturePosition.isOrthogonallyAdjacentTo(
-        other: CreaturePosition
-    ): Boolean {
-        val dx = kotlin.math.abs(x - other.x)
-        val dy = kotlin.math.abs(y - other.y)
-        return dx + dy == 1
+        return remaining.isEmpty()
     }
 }

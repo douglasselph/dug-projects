@@ -501,7 +501,7 @@ class CultivationBuildCoordinatorTest {
     }
 
     @Test
-    fun execute_processesPlayersInDeterministicPlayerOrder() {
+    fun execute_interleavesDecisionsInDeterministicSeatingOrder() {
         val order = mutableListOf<Int>()
         val first = player(1, emptyList(), RoundEffectStrategy { order += 1 })
         val second = player(2, emptyList(), RoundEffectStrategy { order += 2 })
@@ -510,7 +510,7 @@ class CultivationBuildCoordinatorTest {
         fixture.coordinator.execute(fixture.game, fixture.card)
 
         // Each strategy is asked twice for Main Actions and once to choose Done.
-        assertEquals(listOf(1, 1, 1, 2, 2, 2), order)
+        assertEquals(listOf(1, 2, 1, 2, 1, 2), order)
     }
 
     @Test

@@ -2,10 +2,22 @@ package dugsolutions.leaf.v35.game.round.cultivation
 
 import dugsolutions.leaf.v35.chronicle.domain.ChroniclePhase
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
+import dugsolutions.leaf.v35.common.CardDataFiles
+import dugsolutions.leaf.v35.effect.DefaultGameEffectExecutor
+import dugsolutions.leaf.v35.effect.GameEffectConverter
+import dugsolutions.leaf.v35.player.decision.cultivation.BuildContest
+import dugsolutions.leaf.v35.random.die.DieSides
+import dugsolutions.leaf.v35.round.RoundCardRegistry
+import dugsolutions.leaf.v35.tokens.Butterfly
+import dugsolutions.leaf.v35.tokens.Token
 import dugsolutions.leaf.v35.effect.GameEffectExecutor
 import dugsolutions.leaf.v35.effect.GameEffectRequest
 import dugsolutions.leaf.v35.game.Game
 import dugsolutions.leaf.v35.game.GameEngineTestFixture
+import dugsolutions.leaf.v35.game.operation.RefreshResolver
+import dugsolutions.leaf.v35.game.operation.RollResolver
+import dugsolutions.leaf.v35.game.operation.SupportActionExecutor
+import dugsolutions.leaf.v35.player.decision.support.SupportAction
 import dugsolutions.leaf.v35.game.round.RoundCoordinator
 import dugsolutions.leaf.v35.game.round.RoundExecutor
 import dugsolutions.leaf.v35.player.Player
@@ -157,6 +169,157 @@ class CultivationRoundTest {
         assertEquals(listOf(firstDie), first.dice.hand)
         assertTrue(first.dice.discard.isEmpty())
         assertTrue(game.chronicle.entries.isEmpty())
+    }
+
+    private fun official(id: String): RoundCard {
+        val registry = RoundCardRegistry(GameEffectConverter())
+        registry.loadFromCsv(CardDataFiles.dataPath(CardDataFiles.ROUND_CARD_LIST))
+        return requireNotNull(registry.getCard(id))
+    }
+
+    private class ClaimThenDraw(private val challenge: Boolean) : CultivationStrategy {
+        var replacements = 0
+        override fun chooseAction(request: ChooseCultivationActionRequest): CultivationAction =
+            when (request.mainActionsRemaining) {
+                2 -> CultivationAction.Main(CultivationMainAction.RoundEffect1)
+                1 -> CultivationAction.Main(CultivationMainAction.Draw)
+                else -> CultivationAction.Done
+            }
+
+        override fun objectToShortage(request: BuildContest): Boolean {
+            assertEquals(1, request.available)
+            assertEquals(2, request.contenders)
+            return challenge
+        }
+
+        override fun chooseReplacement(request: ChooseCultivationActionRequest): CultivationAction {
+            replacements++
+            assertTrue(CultivationAction.Main(CultivationMainAction.RoundEffect1) !in request.legalChoices)
+            return request.legalChoices.first { it == CultivationAction.Main(CultivationMainAction.Draw) }
+        }
+    }
+
+    @Test
+    fun lastD6IsClaimedOnceAndLoserDrawsWithoutReorderingBuy() {
+        for (challenge in listOf(false, true)) {
+            val plans = listOf(ClaimThenDraw(challenge), ClaimThenDraw(challenge))
+            fun seat(id: Int, face: Int) = Player(
+                PlayerId(id), DecisionDirector.mechanicalControl().copy(
+                    cultivation = plans[id - 1], buy = DoneBuyStrategy()
+                ),
+                dice = PlayerDice(hand = listOf(die(4, 3)), supply = listOf(die(8, face), die(20, 19)))
+            )
+            val first = seat(1, 4)
+            val second = seat(2, 7)
+            val game = game(first, second)
+            repeat(8) { assertTrue(game.grove.graftBed.take(DieSides.D6)) }
+            val round = CultivationRound(DefaultGameEffectExecutor())
+            val built = round.executeBuildActions(game, official("Resource_Compost_Mulch"))
+            assertEquals(4, built.actions.size)
+            assertEquals(if (challenge) 1 else 0, game.grove.graftBed.count(DieSides.D6))
+            assertEquals(if (challenge) 2 else 0, game.pendingBuild.size)
+            if (challenge) {
+                assertTrue(first.dice.discard.isEmpty() && second.dice.discard.isEmpty())
+                assertFailsWith<IllegalStateException> { round.executeCleanup(game) }
+            }
+            val buy = round.executeBuy(game)
+            assertEquals(listOf(second.id, first.id), buy.order)
+            val winner = if (challenge) second else first
+            val loser = if (challenge) first else second
+            assertEquals(6, winner.dice.discard.single().sides)
+            assertEquals(1, winner.dice.handSize)
+            assertEquals(3, loser.dice.handSize)
+            assertTrue(loser.dice.hand.any { it.value == 19 })
+            assertEquals(1, plans.sumOf { it.replacements })
+            assertTrue(game.pendingBuild.isEmpty())
+            assertEquals(1, game.grove.graftBed.count(DieSides.D4))
+            assertEquals(0, game.grove.graftBed.count(DieSides.D6))
+            assertEquals(4, round.executeCleanup(game).totalDiscardedDice)
+        }
+    }
+
+    @Test
+    fun contestedWaterIsSettledBeforeEachPlayersPurchaseAndMaturesOnlyAtCleanup() {
+        val seen = mutableListOf<Pair<Int, Int>>()
+        fun seat(id: Int, face: Int): Player {
+            val buyer = object : BuyStrategy {
+                override fun choosePurchase(request: ChoosePurchaseRequest): BuyChoice {
+                    val board = request.context.self.board
+                    seen += id to board.pendingWater
+                    assertEquals(0, board.spendableWater)
+                    return BuyChoice.Done
+                }
+                override fun choosePayment(request: ChoosePaymentRequest) = error("No purchase")
+            }
+            return Player(PlayerId(id), DecisionDirector.mechanicalControl().copy(
+                cultivation = ClaimThenDraw(true), buy = buyer
+            ), dice = PlayerDice(supply = listOf(die(12, face), die(20, 17))))
+        }
+        val first = seat(1, 6)
+        val second = seat(2, 9)
+        val game = game(first, second)
+        game.grove.tokens.set(Token.WATER, 1)
+        val round = CultivationRound(DefaultGameEffectExecutor())
+        round.executeBuildActions(game, official("Resource_Water_Compost"))
+        assertEquals(1, game.grove.tokens.waterCount)
+        round.executeBuy(game)
+        assertEquals(listOf(2 to 1, 1 to 0), seen)
+        assertEquals(0, game.grove.tokens.waterCount)
+        round.executeCleanup(game)
+        assertEquals(1, second.tokens.spendableWaterCount)
+        assertEquals(0, first.tokens.waterCount)
+    }
+
+    @Test
+    fun sunlightAfterBothTokensGrantsOneAdditionalDraw() {
+        val strategy = object : CultivationStrategy {
+            override fun chooseAction(request: ChooseCultivationActionRequest): CultivationAction =
+                if (request.mainActionsRemaining == 0) CultivationAction.Done
+                else CultivationAction.Main(CultivationMainAction.Draw)
+
+            override fun chooseSunlightMain(request: ChooseCultivationActionRequest) =
+                if (request.mainActionsRemaining == 0) CultivationMainAction.Draw else null
+        }
+        val first = Player(PlayerId(1), DecisionDirector.mechanicalControl().copy(
+            cultivation = strategy, buy = DoneBuyStrategy()
+        ), dice = PlayerDice(supply = List(3) { die(6, 4) }))
+        val second = player(2, emptyList(), DoneBuyStrategy())
+        val game = game(first, second)
+        first.tokens.add(requireNotNull(game.grove.tokens.pull(Token.SUNLIGHT)))
+        val round = CultivationRound(DefaultGameEffectExecutor())
+        val build = round.executeBuildActions(game, official("Resource_Water_Compost"))
+        assertEquals(2, build.actions.count { it.playerId == first.id })
+        assertEquals(3, first.dice.handSize)
+        assertEquals(0, first.tokens.sunlightCount)
+        assertEquals(9, game.grove.tokens.sunlightCount)
+        assertEquals(1, game.chronicle.entries.filterIsInstance<GameEntry.SunlightMainAction>().size)
+    }
+
+    @Test
+    fun spentPurchaseWaitsWithMixedFacesUntilWaterRefreshesTheGroup() {
+        val actor = player(1, listOf(die(20, 20)), BuyOnePlantStrategy())
+        val game = game(actor, player(2, emptyList(), DoneBuyStrategy()))
+        val plant = game.config.selectedPlantCards.first()
+        val existing = actor.creature.graft(plant, actor.creature.legalPlacements(plant).first())
+        actor.creature.faceUp(existing.id)
+        actor.butterflies.add(Butterfly.GREEN)
+        actor.butterflies.faceDown(Butterfly.GREEN)
+        requireNotNull(game.grove.tokens.pull(Token.WATER))
+        actor.tokens.gainWaterForLater()
+        val round = CultivationRound(DefaultGameEffectExecutor())
+        round.executeBuy(game)
+        assertEquals(2, actor.creature.size)
+        assertTrue(actor.creature.cards.last().isFaceDown)
+        assertTrue(round.executeCleanup(game).refreshedPlayers.isEmpty())
+        assertTrue(actor.creature.cards.last().isFaceDown)
+        assertTrue(actor.butterflies.isFaceDown(Butterfly.GREEN))
+        assertTrue(actor.tokens.canSpendWater)
+        SupportActionExecutor(
+            RollResolver(game.grove, game.chronicle), RefreshResolver(game.chronicle), DefaultGameEffectExecutor()
+        ).executeCultivation(game, actor, SupportAction.UseWaterRefresh)
+        assertTrue(actor.creature.cards.all { it.isFaceUp })
+        assertTrue(actor.butterflies.isFaceUp(Butterfly.GREEN))
+        assertEquals(9, game.grove.tokens.waterCount)
     }
 
     private fun game(first: Player, second: Player): Game =

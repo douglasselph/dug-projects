@@ -78,7 +78,26 @@ class ChooseCultivationActionRequest(
     }
 }
 
+/** A competing acquisition observed before any player takes the component. */
+data class BuildContest(
+    val component: String,
+    val available: Int,
+    val contenders: Int,
+    val action: CultivationMainAction,
+    val context: DecisionContext
+)
+
 interface CultivationStrategy {
+    /** Deterministic default for simultaneous claims exceeding stock. */
+    fun objectToShortage(request: BuildContest): Boolean = true
+
+    /** A lost claim may be declined. The normal Main policy still validates the substitute. */
+    fun chooseReplacement(request: ChooseCultivationActionRequest): CultivationAction? =
+        chooseAction(request)
+
+    /** Optional extra Main. A null choice keeps the token for later. */
+    fun chooseSunlightMain(request: ChooseCultivationActionRequest): CultivationMainAction? = null
+
     fun chooseAction(
         request: ChooseCultivationActionRequest
     ): CultivationAction

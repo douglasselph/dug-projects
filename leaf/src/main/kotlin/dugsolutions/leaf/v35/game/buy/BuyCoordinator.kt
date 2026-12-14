@@ -73,6 +73,12 @@ class BuyCoordinator(
 
         val purchases = mutableListOf<PurchaseResult>()
         order.forEach { player ->
+            // Order is fixed before any deferred acquisition can change a Hand.
+            val claims = game.pendingBuild.filter { it.owner == player.id }
+            claims.forEach {
+                game.pendingBuild.remove(it)
+                it.resolve()
+            }
             var purchasesMadeThisBuy = 0
             while (true) {
                 val context = DecisionContextFactory.create(game, player)

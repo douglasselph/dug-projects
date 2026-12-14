@@ -49,7 +49,9 @@ data class GameEffectRequest(
      * Vine and Again and O Edelweiss use it to permit legitimate nested Plant
      * effects while rejecting cycles such as A -> B -> A.
      */
-    val plantEffectPath: List<CreatureCardId> = emptyList()
+    val plantEffectPath: List<CreatureCardId> = emptyList(),
+    /** Exact live target already selected for a simultaneous acquisition. */
+    internal val buildTarget: dugsolutions.leaf.v35.random.die.Die? = null
 )
 
 /**

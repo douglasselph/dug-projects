@@ -51,13 +51,20 @@ internal fun chooseRequiredHandDie(
     request: GameEffectRequest,
     legalChoices: List<EffectDieChoice>,
     requiredBattleRow: StrikeRow? = null
-): Die =
-    chooseRequiredDie(
+): Die {
+    request.buildTarget?.let { target ->
+        decisionCheck(legalChoices.any { request.actor.dice.hand.getOrNull(it.index) === target }) {
+            "Reserved Build target is no longer legal"
+        }
+        return target
+    }
+    return chooseRequiredDie(
         request = request,
         legalChoices = legalChoices,
         requiredBattleRow = requiredBattleRow,
         resolve = { resolveHandDie(request.actor, it) }
     )
+}
 
 internal fun chooseRequiredDiscardDie(
     request: GameEffectRequest,

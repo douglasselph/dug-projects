@@ -44,7 +44,7 @@ class BuyOrderTest {
 
         val result = BuyOrder.determine(players, randomizer)
 
-        assertEquals(2, result.first().id.value)
+        assertEquals(listOf(2, 3, 1), result.map { it.id.value })
         assertEquals(5, randomizer.calls)
         assertEquals(handsBefore, players.map { it.dice.hand.map(Die::value) })
     }
@@ -74,6 +74,8 @@ class BuyOrderTest {
         private val rolls = ArrayDeque(rolls.toList())
         var calls = 0
         override fun nextInt(from: Int, until: Int): Int {
+            assertEquals(1, from)
+            assertEquals(21, until)
             calls++
             return rolls.removeFirstOrNull() ?: from
         }

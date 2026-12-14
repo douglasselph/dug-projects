@@ -1,11 +1,45 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**14 December 2026 · Task 04 · shared operations implemented, Kotlin verification pending · full games blocked**
+**14 December 2026 · Task 05 · Build through Cleanup, Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+## Task 05 · Build, Buy, grafting and Refresh
+
+Reviewed the December 14 checkout leaf(20261214-234143).tgz against v39-01 pp. 9–12, 16, 19 and 22. **Next is Task 06, Strike scoring and finishing**, after the focused Gradle checks below. These notes supersede the Task 05 baseline rows.
+
+### Timing and decisions
+
+1. Opening Draw stays in seat order. During simultaneous Build the simulator asks each active seat for one decision per pass. Supports take effect at their decision. Main choices are collected before resolving that pass in seating order. A Support uses no normal Main token. The two normal Main tokens are local to each Build. The first-game walkthrough on p. 9 is instructional and does not constrain the research policies.
+2. For matching direct acquisitions that exceed stock, the seats that would miss out can object through CultivationStrategy.objectToShortage. Default yes is a deterministic simulation assumption. No objection means immediate seat-order allocation. An objection delays the entire competing group. Further claims for the same contested component wait too. Queuing neither transfers nor reserves physical supply. This approximates a real table's immediate objection window with one decision pass. It does not model speech or reaction time.
+3. Direct claims cover the six Cultivation pairs (Water, Mulch, Sunlight and Compost), exact-size upgrades including stocked Awakening, fixed die gains and Appreciation's available Worm. The target die is chosen once and checked by identity. A pending activation cannot be selected again. No generic speculation about random rewards or embedded choices inside chained, steal or pending card effects. Those effects need their own acquisition integration in their card tasks. The p. 19 Awakening missing-size rule remains Task 12.
+4. BuyOrder compares descending Hand faces after Build, with missing dice below any face. Only exact leaders roll D20s until a single winner remains. BuyCoordinator fixes clockwise order once, resolves that seat's pending actions in commitment order and then offers purchases. An unavailable claim can be declined or replaced through chooseReplacement and the normal Main policy, using the remaining live legal Main choices. A replacement does not spend another token or change Buy order. Build results report token commitments. Chronicle MainAction entries record the actions actually executed. Diagnostic markers flag contests and unavailable claims.
+5. Each Buy offer rechecks current stock, placement and affordability. Each payment checks individual dice and current Critter values, returns spent Critters and discards payment dice. No change carries forward. Bought dice enter Discard, ordinary Plants enter Spent. Cleanup rejects unresolved claims, discards remaining Hand dice, refreshes a nonempty all-Spent Creature and its Butterflies together and matures pending Water and Mulch. Mixed faces remain unchanged until an explicit Refresh.
+6. A separate optional chooseSunlightMain decision can spend Sunlight before, between or after normal Mains. Existing policies default to saving it, preserving valuation choices. The Chronicle distinguishes the extra Main and tracks its Cultivation funding. No Battle mechanics, tuning or training changes.
+
+### Geometry and milestone boundary
+
+Creature uses a unit grid with Core at (0,0) and Supply at (0,-1). Roots grow horizontally. Only horizontal neighbors can start a Vine branch at the Core. Further Vines and terminal Flowers can grow left, right or above a Vine. Occupied and diagonal placements are excluded. Branch side records origin. Snip checks actual remaining connectivity from the two anchors, including Vine branches meeting above the Core. Existing Vine edges are undirected for connectivity. A Flower needs a surviving Vine beside or below it and cannot connect other cards.
+
+Equal cells approximate physical card sizes. The model has no artwork connector offsets, space limits, rotations or physical table obstructions. It allows a bridge above the Core where cell adjacency permits one. Check the physical layout if those dimensions prevent an edge from meeting.
+
+Creature.onChange reports one committed count transition with removed and added identities. Graft adds one, snip subtracts one and replaceGraft keeps the count constant with a fresh copy ID. Rejected operations and facing changes emit nothing. The development tracker records replacement separately from snipping. Geometry checks only, with Transplant cost, exchange, activation and Ready behavior owned by Task 12. No Growth Pops awarded here.
+
+### Verification
+
+- Added regression cases in CultivationRoundTest for the last D6 with and without objection, a larger fallback draw, contested Water visible at purchase time, extra Sunlight Draw and mixed-face purchases with later Water Refresh. Updated the deterministic pass-order assertion in CultivationBuildCoordinatorTest.
+- BuyOrderTest verifies the D20 bounds and clockwise order after a repeated tie. BuyCoordinatorTest covers a depleted D6 stack and a D8 alternative alongside existing split-payment, stale-resource and overpayment checks. CreatureTest exercises a bridge, rejected removal, replacement and atomic counts. Existing first-graft, empty Creature, partial Refresh and Butterfly cases remain.
+- `python3 bin/audit_authoritative_cards.py --out ../m5.json` and `cmp ../m5.json doc/rules/V39_01_CATALOG.json` passed. The four official exports and manifest are unchanged.
+- `python3 -m unittest discover -s bin/tests -p 'test_authoritative_card_inventory.py'` passed 10 tests. `python3 -m unittest discover -s bin/tests -p 'test_current_card_research_readiness.py'` passed 5.
+- Independent Python model checks covered 4,672 hand tables at 2–4 seats and 87 shortage/order cases. These check assumptions only and do not execute Kotlin.
+- The command below stopped before compilation when the wrapper tried to fetch missing Gradle 8.13 and reported network unreachable. Retry locally with the distribution cached or omit --offline on a connected machine. Kotlin results remain unknown. Historical evidence and the 29 pending gates are unchanged.
+
+```bash
+bash gradlew --offline test --tests '*CultivationBuildCoordinatorTest' --tests '*CultivationRoundTest' --tests '*CultivationCleanupCoordinatorTest' --tests '*BuyOrderTest' --tests '*BuyCoordinatorTest' --tests '*CreatureTest' --tests '*CreatureGeometryTest' --tests '*RefreshResolverTest' --tests '*GraftResolverTest' --tests '*V39SharedOperationsTest'
+```
 
 ## Task 04 · Dice, resources and Roll Rewards
 
-Reviewed against the v39-01 Sources PDF and the Task 03 checkout in leaf(20261214-233218).tgz. **Next is Task 05, Build, Buy, grafting and Refresh**, after local Kotlin verification. This section supersedes the pre-migration Task 04 inventory rows below.
+Reviewed against the v39-01 Sources PDF and the Task 03 checkout in leaf(20261214-233218).tgz. Historical Task 04 handoff. This section supersedes the pre-migration Task 04 inventory rows below.
 
 | Pages and scope | Implementation and focused evidence |
 |---|---|

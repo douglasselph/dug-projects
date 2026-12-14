@@ -66,6 +66,10 @@ class PlayerDevelopmentTracker private constructor(private val player: Player) {
             acquired(player.dice.stableDieId(die), die.sides, "STARTING")
         }
         player.creature.onGraft = ::grafted
+        player.creature.onReplacement = { old, replacement ->
+            plants[old.id.value]?.fate = "REPLACED"
+            grafted(replacement)
+        }
         player.creature.onSnip = { snipped ->
             plants[snipped.id.value]?.fate = "SNIPPED"
         }

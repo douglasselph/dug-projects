@@ -516,6 +516,29 @@ class BuyCoordinatorTest {
         assertTrue(second.dice.discard.isEmpty())
     }
 
+    @Test
+    fun nextBuyerChoosesAnAlternativeAfterTheLastD6IsBought() {
+        fun buyer(id: Int, face: Int) = player(id, listOf(die(12, face)), purchaseOnce(
+            item = { options ->
+                val dice = options.filterIsInstance<BuyItem.Die>()
+                if (id == 2) assertFalse(dice.any { it.sides == DieSides.D6 })
+                dice.firstOrNull { it.sides == DieSides.D6 } ?: dice.first { it.sides == DieSides.D8 }
+            },
+            payment = { BuyPayment(dice = it.availableDice) }
+        ))
+        val first = buyer(1, 10)
+        val second = buyer(2, 8)
+        val fixture = fixture(first, second)
+        repeat(8) { assertTrue(fixture.game.grove.graftBed.take(DieSides.D6)) }
+        val result = fixture.coordinator.execute(fixture.game)
+        assertEquals(listOf(6, 8), result.purchases.map { it.cost })
+        assertEquals(listOf(4, 0), result.purchases.map { it.overpayment })
+        assertEquals(listOf(6, 12), first.dice.discard.map { it.sides }.sorted())
+        assertEquals(listOf(8, 12), second.dice.discard.map { it.sides }.sorted())
+        assertEquals(0, fixture.game.grove.graftBed.count(DieSides.D6))
+        assertTrue(first.dice.hand.isEmpty() && second.dice.hand.isEmpty())
+    }
+
     private fun fixture(
         first: Player,
         second: Player,

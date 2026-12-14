@@ -7,6 +7,14 @@ import dugsolutions.leaf.v35.error.stateCheck
 import dugsolutions.leaf.v35.chronicle.domain.ChroniclePhase
 import dugsolutions.leaf.v35.chronicle.domain.MainActionKind
 import dugsolutions.leaf.v35.chronicle.domain.Moment
+import dugsolutions.leaf.v35.chronicle.domain.SupportActionKind
+import dugsolutions.leaf.v35.effect.GameEffect
+import dugsolutions.leaf.v35.effect.handler.chooseRequiredHandDie
+import dugsolutions.leaf.v35.effect.handler.handChoices
+import dugsolutions.leaf.v35.game.operation.SunlightTokenResolver
+import dugsolutions.leaf.v35.game.operation.UpgradeResolver
+import dugsolutions.leaf.v35.player.decision.cultivation.BuildContest
+import dugsolutions.leaf.v35.random.die.DieSides
 import dugsolutions.leaf.v35.effect.GameEffectExecutor
 import dugsolutions.leaf.v35.effect.GameEffectPhase
 import dugsolutions.leaf.v35.effect.GameEffectRequest
@@ -42,7 +50,33 @@ import dugsolutions.leaf.v35.player.decision.wisp.WispPlayDecision
 import dugsolutions.leaf.v35.player.decision.wisp.WispPlayObservation
 import dugsolutions.leaf.v35.tokens.Critter
 
-/** One successfully completed Main Action. */
+internal class PendingBuild(
+    val owner: PlayerId,
+    val component: String,
+    val action: CultivationMainAction,
+    val resolve: () -> Unit
+)
+
+private class BuildSeat(val player: Player) {
+    var used = 0
+    var supports = 0
+    var decisions = 0
+    val seen = mutableSetOf<CultivationDecisionState>()
+}
+
+private class BuildIntent(
+    val player: Player,
+    val choice: CultivationAction.Main,
+    val number: Int?,
+    val request: GameEffectRequest?,
+    val component: String?,
+    val stock: () -> Int
+) {
+    var sunlightOrigin: Long? = null
+    val targetFace = request?.buildTarget?.value
+}
+
+/** One committed Main token, including an acquisition awaiting Buy. */
 data class CultivationActionResult(
     val playerId: PlayerId,
     val actionNumber: Int,
@@ -168,16 +202,17 @@ class CultivationBuildCoordinator(
         val mainActionResults = mutableListOf<CultivationActionResult>()
         val supportActionResults = mutableListOf<CultivationSupportActionResult>()
 
-        game.players.forEach { player ->
-            var mainActionsUsed = 0
-            var supportSequence = 0
-            var decisionCount = 0
-            val seenDecisionStates = mutableSetOf<CultivationDecisionState>()
-
-            while (true) {
-                decisionCount++
+        check(game.pendingBuild.isEmpty()) { "Unresolved claims from an earlier Build" }
+        val active = game.players.map { BuildSeat(it) }.toMutableList()
+        while (active.isNotEmpty()) {
+            val intents = mutableListOf<BuildIntent>()
+            val seats = active.iterator()
+            while (seats.hasNext()) {
+                val seat = seats.next()
+                val player = seat.player
+                seat.decisions++
                 stateCheck(
-                    decisionCount <= MAX_CULTIVATION_DECISIONS_PER_PLAYER,
+                    seat.decisions <= MAX_CULTIVATION_DECISIONS_PER_PLAYER,
                     context = "CultivationBuildCoordinator"
                 ) {
                     "Player ${player.id.value} exceeded " +
@@ -185,7 +220,7 @@ class CultivationBuildCoordinator(
                         "Build may be looping"
                 }
 
-                val mainActionsRemaining = 2 - mainActionsUsed
+                val mainActionsRemaining = 2 - seat.used
                 val legalChoices = legalChoices(
                     game = game,
                     player = player,
@@ -201,7 +236,8 @@ class CultivationBuildCoordinator(
                 // decision for the strategy to make: finish this player's Build even if
                 // fewer than two Main Actions were possible.
                 if (legalChoices.isEmpty()) {
-                    break
+                    seats.remove()
+                    continue
                 }
 
                 val context = DecisionContextFactory.create(game, player)
@@ -211,11 +247,30 @@ class CultivationBuildCoordinator(
                     context = context
                 )
                 stateCheck(
-                    seenDecisionStates.add(decisionState),
+                    seat.seen.add(decisionState),
                     context = "CultivationBuildCoordinator"
                 ) {
                     "Player ${player.id.value} repeated the same Cultivation decision state; " +
                         "Build is not making observable progress and could loop forever"
+                }
+
+                if (player.tokens.hasSunlight) {
+                    val extra = if (mainActionsRemaining > 0) legalChoices.filterIsInstance<CultivationAction.Main>()
+                        else mainActions(game, player, roundCard).map { CultivationAction.Main(it) }
+                    val selected = if (extra.isEmpty()) null else player.decisions.cultivation.chooseSunlightMain(
+                        ChooseCultivationActionRequest(roundCard, mainActionsRemaining, extra, context)
+                    )
+                    if (selected != null) {
+                        decisionCheck(extra.any { it.action == selected }) { "Illegal Sunlight Main" }
+                        val intent = prepare(game, player, roundCard, CultivationAction.Main(selected), null)
+                        stateCheck(SunlightTokenResolver.spend(game, player)) { "Missing Sunlight" }
+                        intent.sunlightOrigin = game.assetProvenance.consumeSunlight(player.id, GameEffectPhase.CULTIVATION)
+                        game.chronicle.record(Moment.SupportAction(
+                            player.id, ChroniclePhase.CULTIVATION, SupportActionKind.SUNLIGHT
+                        ))
+                        intents += intent
+                        continue
+                    }
                 }
 
                 val cultivationChoice = player.decisions.cultivation.chooseAction(
@@ -244,32 +299,10 @@ class CultivationBuildCoordinator(
 
                 when (chosen) {
                     is CultivationAction.Main -> {
-                        decisionCheck(mainActionsUsed < 2) {
-                            "Player ${player.id.value} has already used both Main Actions"
-                        }
-                        val actionNumber = mainActionsUsed + 1
-                        game.chronicle.scoped(
-                            Moment.MainAction(
-                                playerId = player.id,
-                                phase = ChroniclePhase.CULTIVATION,
-                                action = mainActionKind(chosen.action),
-                                actionNumber = actionNumber,
-                                decisionProbabilityPercent = chosen.decisionProbabilityPercent
-                            )
-                        ) {
-                            executeMainAction(
-                                game = game,
-                                player = player,
-                                roundCard = roundCard,
-                                action = chosen.action
-                            )
-                        }
-                        mainActionsUsed = actionNumber
-                        mainActionResults += CultivationActionResult(
-                            playerId = player.id,
-                            actionNumber = mainActionsUsed,
-                            action = chosen.action
-                        )
+                        decisionCheck(seat.used < 2) { "Both Main tokens already used" }
+                        seat.used++
+                        intents += prepare(game, player, roundCard, chosen, seat.used)
+                        mainActionResults += CultivationActionResult(player.id, seat.used, chosen.action)
                     }
 
                     is CultivationAction.Support -> {
@@ -278,23 +311,24 @@ class CultivationBuildCoordinator(
                             player = player,
                             action = chosen.action
                         )
-                        supportSequence++
+                        seat.supports++
                         supportActionResults += CultivationSupportActionResult(
                             playerId = player.id,
-                            sequence = supportSequence,
+                            sequence = seat.supports,
                             action = chosen.action
                         )
                     }
 
                     CultivationAction.Done -> {
                         val hasLegalMain = legalChoices.any { it is CultivationAction.Main }
-                        decisionCheck(mainActionsUsed == 2 || !hasLegalMain) {
+                        decisionCheck(seat.used == 2 || !hasLegalMain) {
                             "Player ${player.id.value} cannot finish Build before using both Main Actions while a legal Main remains"
                         }
-                        break
+                        seats.remove()
                     }
                 }
             }
+            resolvePass(game, roundCard, intents)
         }
 
         return CultivationBuildActionsResult(
@@ -599,6 +633,9 @@ class CultivationBuildCoordinator(
 
             player.creature.cards
                 .filter { it.isFaceUp }
+                .filterNot { card -> game.pendingBuild.any {
+                    it.owner == player.id && (it.action as? CultivationMainAction.ActivatePlant)?.card?.id == card.id
+                } }
                 .filter { card ->
                     effectExecutor.canExecute(
                         GameEffectRequest(
@@ -700,68 +737,137 @@ class CultivationBuildCoordinator(
         )
     }
 
-    private fun executeMainAction(
-        game: Game,
-        player: Player,
-        roundCard: RoundCard,
-        action: CultivationMainAction
-    ) {
-        when (action) {
-            CultivationMainAction.Draw ->
-                stateNotNull(rollResolver.draw(player)) {
-                    "Draw became unavailable for player ${player.id.value}"
-                }
-
-            is CultivationMainAction.ActivatePlant -> {
-                val current = player.creature.get(action.card.id)
-                decisionCheck(current != null && current.isFaceUp && current == action.card) {
-                    "Plant activation target is no longer legal: ${action.card.id}"
-                }
-                val request = GameEffectRequest(
-                    game = game,
-                    actor = player,
-                    effect = game.effectFor(player, current.card),
-                    source = GameEffectSource.Plant(current),
-                    phase = GameEffectPhase.CULTIVATION
-                )
-                effectCheck(effectExecutor.canExecute(request)) {
-                    "Plant effect is no longer executable: ${game.effectFor(player, current.card)}"
-                }
-                effectExecutor.execute(request)
-                stateCheck(player.creature.faceDown(current.id)) {
-                    "Activated Plant could not be flipped face down: ${current.id}"
-                }
-            }
-
+    private fun prepare(
+        game: Game, player: Player, card: RoundCard, choice: CultivationAction.Main, number: Int?
+    ): BuildIntent {
+        fun request(effect: GameEffect, source: GameEffectSource) =
+            GameEffectRequest(game, player, effect, source, GameEffectPhase.CULTIVATION)
+        val action = choice.action
+        val effect = when (action) {
+            CultivationMainAction.Draw -> null
+            is CultivationMainAction.ActivatePlant ->
+                request(game.effectFor(player, action.card.card), GameEffectSource.Plant(action.card))
             CultivationMainAction.RoundEffect1 ->
-                executeRoundEffect(game, player, roundCard, RoundEffectSlot.FIRST)
-
+                request(card.firstEffect.effect, GameEffectSource.Round(card, RoundEffectSlot.FIRST))
             CultivationMainAction.RoundEffect2 ->
-                executeRoundEffect(game, player, roundCard, RoundEffectSlot.SECOND)
+                request(card.secondEffect.effect, GameEffectSource.Round(card, RoundEffectSlot.SECOND))
+        }
+        fun intent(key: String? = null, prepared: GameEffectRequest? = effect, stock: () -> Int = { 0 }) =
+            BuildIntent(player, choice, number, prepared, key, stock)
+        if (effect == null || !effectExecutor.supports(effect.effect)) return intent()
+        val tokens = game.grove.tokens
+        return when (effect.effect) {
+            GameEffect.GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT ->
+                if (game.grove.critters.count(Critter.WORM) == 0) intent()
+                else intent("Worm") { game.grove.critters.count(Critter.WORM) }
+            GameEffect.GAIN_D10_TO_DISCARD -> intent(DieSides.D10.name) { game.grove.graftBed.count(DieSides.D10) }
+            GameEffect.GAIN_D12_TO_DISCARD -> intent(DieSides.D12.name) { game.grove.graftBed.count(DieSides.D12) }
+            GameEffect.GAIN_D20_TO_DISCARD -> intent(DieSides.D20.name) { game.grove.graftBed.count(DieSides.D20) }
+            GameEffect.GAIN_WATER_TOKEN -> intent("Water") { tokens.waterCount }
+            GameEffect.GAIN_SUNLIGHT_TOKEN -> intent("Sunlight") { tokens.sunlightCount }
+            GameEffect.MULCH_DIE_FROM_HAND -> {
+                val target = chooseRequiredHandDie(effect, handChoices(player))
+                intent("Mulch", effect.copy(buildTarget = target)) { tokens.mulchCount }
+            }
+            GameEffect.MULCH_DIE_FROM_DISCARD, GameEffect.GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD ->
+                intent("Mulch") { tokens.mulchCount }
+            GameEffect.UPGRADE_DIE_FROM_HAND,
+            GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW -> {
+                val upgrade = UpgradeResolver()
+                val compost = effect.effect == GameEffect.UPGRADE_DIE_FROM_HAND
+                fun steps(face: Int) = if (!compost && face == 3) 2 else 1
+                val target = chooseRequiredHandDie(effect, handChoices(player) {
+                    compost || upgrade.canUpgradeNormalSteps(game, it, steps(it.value))
+                })
+                val prepared = effect.copy(buildTarget = target)
+                val size = upgrade.normalStep(DieSides.from(target.sides), steps(target.value))
+                if (size == null || !game.grove.graftBed.has(size)) intent(prepared = prepared)
+                else intent(size.name, prepared) { game.grove.graftBed.count(size) }
+            }
+            else -> intent()
         }
     }
 
-    private fun executeRoundEffect(
-        game: Game,
-        player: Player,
-        roundCard: RoundCard,
-        slot: RoundEffectSlot
-    ) {
-        val effect = when (slot) {
-            RoundEffectSlot.FIRST -> roundCard.firstEffect.effect
-            RoundEffectSlot.SECOND -> roundCard.secondEffect.effect
+    private fun resolvePass(game: Game, card: RoundCard, intents: List<BuildIntent>) {
+        val contested = game.pendingBuild.mapTo(mutableSetOf()) { it.component }
+        for ((key, group) in intents.groupBy { it.component }) {
+            if (key == null || key in contested) continue
+            val available = group.first().stock()
+            if (group.size <= available) continue
+            val objection = group.drop(available).any { intent ->
+                intent.player.decisions.cultivation.objectToShortage(BuildContest(
+                    key, available, group.size, intent.choice.action,
+                    DecisionContextFactory.create(game, intent.player)
+                ))
+            }
+            if (objection) contested += key
         }
-        val request = GameEffectRequest(
-            game = game,
-            actor = player,
-            effect = effect,
-            source = GameEffectSource.Round(roundCard, slot),
-            phase = GameEffectPhase.CULTIVATION
-        )
-        effectCheck(effectExecutor.canExecute(request)) {
-            "Round effect is no longer executable: $effect"
+        for (intent in intents) {
+            val key = intent.component
+            if (key != null && key in contested) {
+                game.chronicle.record(Moment.Marker("Build contested: ${intent.player.id.value} $key"))
+                game.pendingBuild += PendingBuild(intent.player.id, key, intent.choice.action) {
+                    resolveIntent(game, card, intent)
+                }
+            } else resolveIntent(game, card, intent)
         }
-        effectExecutor.execute(request)
+    }
+
+    private fun resolveIntent(game: Game, card: RoundCard, original: BuildIntent) {
+        val player = original.player
+        val target = original.request?.buildTarget
+        val faceStillValid = original.request?.effect != GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW ||
+            (original.targetFace == 3) == (target?.value == 3)
+        val available = faceStillValid && (original.component == null || original.stock() > 0) &&
+            (target == null || player.dice.hand.any { it === target }) &&
+            original.choice.action in mainActions(game, player, card)
+        val intent = if (available) original else {
+            val options = mainActions(game, player, card).filterNot { it == original.choice.action }
+                .map { CultivationAction.Main(it) }
+            game.chronicle.record(Moment.Marker("Build unavailable: ${player.id.value} ${original.component}"))
+            if (options.isEmpty()) return
+            val context = DecisionContextFactory.create(game, player)
+            val reference = player.decisions.cultivation.chooseReplacement(
+                ChooseCultivationActionRequest(card, 1, options, context)
+            ) ?: return
+            decisionCheck(reference is CultivationAction.Main && reference in options) {
+                "Illegal replacement for unavailable Build action"
+            }
+            val replacement = applyMainPolicy(game, player, card, 1, options, context, reference)
+            decisionCheck(replacement is CultivationAction.Main && replacement in options) {
+                "Illegal replacement Main policy choice"
+            }
+            prepare(game, player, card, replacement, original.number)
+        }
+        val action = intent.choice.action
+        fun perform() {
+            game.chronicle.scoped(Moment.MainAction(
+                playerId = player.id, phase = ChroniclePhase.CULTIVATION,
+                action = mainActionKind(action), actionNumber = intent.number,
+                decisionProbabilityPercent = intent.choice.decisionProbabilityPercent
+            )) {
+                val request = intent.request
+                if (request == null) {
+                    val roll = stateNotNull(rollResolver.draw(player)) { "Draw became unavailable for ${player.id.value}" }
+                    if (intent.number == null) game.assetProvenance.markSunlightFundedDraw(player.id, roll.die)
+                } else {
+                    effectCheck(effectExecutor.canExecute(request)) { "Build effect became unavailable: ${request.effect}" }
+                    effectExecutor.execute(request)
+                    if (action is CultivationMainAction.ActivatePlant) {
+                        stateCheck(player.creature.faceDown(action.card.id)) { "Activated Plant disappeared" }
+                    }
+                }
+                Unit
+            }
+        }
+        if (intent.number != null) return perform()
+        val plant = (action as? CultivationMainAction.ActivatePlant)?.card
+        game.assetProvenance.withSunlightFunding(player.id, original.sunlightOrigin) { perform() }
+        game.assetProvenance.markSunlightMainAction(original.sunlightOrigin, mainActionKind(action).name, plant?.card?.name)
+        game.chronicle.record(Moment.SunlightMainAction(
+            player.id, mainActionKind(action), plant?.id?.value, plant?.card?.name,
+            plant?.let { game.effectFor(player, it.card) }
+        ))
     }
 
     private fun mainActionKind(action: CultivationMainAction): MainActionKind =

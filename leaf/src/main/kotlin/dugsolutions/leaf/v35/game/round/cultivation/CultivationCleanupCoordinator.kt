@@ -28,6 +28,7 @@ class CultivationCleanupCoordinator(
 ) {
 
     fun execute(game: Game): CultivationCleanupResult {
+        check(game.pendingBuild.isEmpty()) { "Resolve contested Build actions before Cleanup" }
         val results = game.players.map { player ->
             val discarded = player.dice.handSize
             var refreshed = false
