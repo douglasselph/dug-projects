@@ -48,6 +48,7 @@ class Game(
         ) else null
 
     init {
+        require(config.gameMode == grove.gameMode) { "Game and Grove modes disagree" }
         require(!config.sharedPercentileDieRolls || config.eventBasedDieRolls) {
             "sharedPercentileDieRolls requires eventBasedDieRolls=true"
         }

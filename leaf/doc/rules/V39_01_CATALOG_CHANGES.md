@@ -4,7 +4,7 @@ The comparison starts from the November catalog in the December 14 source archiv
 
 ## Card identities
 
-Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show old → new scoring, independently of effect text. Cards with unchanged routes and scoring are included to distinguish formatting changes. Swish and the other pending effects cannot execute. Vine Yield's activation requires only one 1 plus a Flower for 2 VP, overriding the second-1 wording. All Wisp event routing is separate from printed quantity.
+Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show old → new scoring, independently of effect text. Cards with unchanged routes and scoring are included to distinguish formatting changes. Swish and the other pending effects cannot execute. Vine Yield awards 1 VP for at least one 1. Only a second 1 plus a grafted Flower earns the additional VP (maximum 2). All Wisp event routing is separate from printed quantity.
 
 | CSV ID | November → December title | Old GameEffect | Incoming GameEffect and status | VP |
 |---|---|---|---|---|

@@ -34,6 +34,7 @@ class GameSummaryBatchRunner(
                 seed = config.mechanicalSeedAt(sample),
                 strategySeed = config.strategySeedAt(sample),
                 recordDecisionReasoning = false,
+                gameMode = config.gameMode,
                 plantValues = config.plantOverrides
             )
             val game = gameFactory(gameConfig)

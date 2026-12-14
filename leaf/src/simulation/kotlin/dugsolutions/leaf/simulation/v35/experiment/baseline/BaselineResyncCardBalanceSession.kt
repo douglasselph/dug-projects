@@ -6,8 +6,10 @@ import dugsolutions.leaf.simulation.v35.experiment.round.RoundExperimentResearch
 import dugsolutions.leaf.v35.common.FirstGameDefault
 import dugsolutions.leaf.v35.di.appModules
 import dugsolutions.leaf.v35.game.GameConfig
+import dugsolutions.leaf.v35.game.GameMode
 import dugsolutions.leaf.v35.game.GameRoundSetup
 import dugsolutions.leaf.v35.game.GameRunner
+import dugsolutions.leaf.v35.game.PlayerDecisionFactory
 import dugsolutions.leaf.v35.game.di.GameFactory
 import dugsolutions.leaf.v35.plant.PlantCardManager
 import dugsolutions.leaf.v35.plant.PlantCardRegistry
@@ -15,7 +17,6 @@ import dugsolutions.leaf.v35.round.RoundCardManager
 import dugsolutions.leaf.v35.round.RoundCardRegistry
 import dugsolutions.leaf.v35.wisp.WispCardManager
 import dugsolutions.leaf.v35.wisp.WispCardRegistry
-import dugsolutions.leaf.v35.game.PlayerDecisionFactory
 import org.koin.dsl.koinApplication
 
 /** One experiment-wide lifetime: catalog loading, research overrides and Koin are reused. */
@@ -55,12 +56,13 @@ class BaselineResyncCardBalanceSession(
     val plantCount: Int get() = allPlants.size
 
     fun runSample(writer: java.io.PrintWriter, sample: Int) {
-        val grove = resolveResearchGroveForSample(
+        val grove = if (config.gameMode == GameMode.TRAINING) defaults else resolveResearchGroveForSample(
             grovePattern = "000000000", groveSeed = config.groveSeed, sample = sample,
             plantManager = plantManager, defaultGrove = defaults,
             allPlants = allPlants, plantValues = researchPlant.values
         )
         val game = factory(GameConfig(
+            gameMode = config.gameMode,
             selectedPlantCards = grove,
             playerDecisionFactories = List(config.players) { PlayerDecisionFactory.humanBaseline() },
             roundSetup = GameRoundSetup.standard(),

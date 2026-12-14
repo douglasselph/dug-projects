@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.plant
 
+import dugsolutions.leaf.v35.common.FirstGameDefault
+import dugsolutions.leaf.v35.game.GameMode
 import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.plant.domain.PlantType
 import dugsolutions.leaf.v35.random.Randomizer
@@ -17,11 +19,30 @@ class GrovePlantResolver(
     fun resolve(
         overrides: List<PlantCard>,
         randomizer: Randomizer,
-        plantValues: PlantValueResolver = PlantValueResolver.CANONICAL
+        plantValues: PlantValueResolver = PlantValueResolver.CANONICAL,
+        gameMode: GameMode = GameMode.FULL
     ): List<PlantCard> {
         val bySlot = linkedMapOf<PlantSlot, PlantCard>()
 
-        overrides.forEach { suppliedCard ->
+        val fixed = when (gameMode) {
+            GameMode.FULL -> overrides
+            GameMode.TRAINING -> {
+                val prescribed = FirstGameDefault.PLANT_NAMES.map { id ->
+                    requireNotNull(plantCardManager.getCard(id)) { "Missing Training Plant: $id" }
+                }
+                require(overrides.all { it in prescribed }) {
+                    "Training requires the prescribed Grove: ${FirstGameDefault.PLANT_NAMES}"
+                }
+                require(overrides.distinctBy { it.name }.size == overrides.size) {
+                    "Duplicate Training Plant override"
+                }
+                require(prescribed.all { plantValues.effectiveCardFor(it) == it }) {
+                    "Research overrides must not change the prescribed Training Grove"
+                }
+                prescribed
+            }
+        }
+        fixed.forEach { suppliedCard ->
             val catalogCard = plantCardManager.getCard(suppliedCard.name)
             requireNotNull(catalogCard) { "Unknown Plant card override: ${suppliedCard.name}" }
             val effectiveCard = plantValues.effectiveCardFor(catalogCard)

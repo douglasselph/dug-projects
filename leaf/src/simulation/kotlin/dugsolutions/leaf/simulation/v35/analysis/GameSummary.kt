@@ -1,6 +1,7 @@
 package dugsolutions.leaf.simulation.v35.analysis
 
 import dugsolutions.leaf.v35.effect.GameEffect
+import dugsolutions.leaf.v35.game.GameMode
 import dugsolutions.leaf.v35.player.PlayerId
 import dugsolutions.leaf.v35.player.creature.CreatureSide
 import dugsolutions.leaf.v35.tokens.SharedTokenResource
@@ -18,7 +19,8 @@ data class GameSummary(
     val roundsCompleted: Int,
     val winnerIds: List<PlayerId>,
     val players: List<PlayerGameSummary>,
-    val sharedTokenEconomy: List<SharedTokenEconomySummary> = emptyList()
+    val sharedTokenEconomy: List<SharedTokenEconomySummary> = emptyList(),
+    val gameMode: GameMode = GameMode.FULL
 ) {
     init {
         require(roundsCompleted >= 0) { "Completed round count cannot be negative" }

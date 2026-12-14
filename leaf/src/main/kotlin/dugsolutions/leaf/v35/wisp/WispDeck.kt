@@ -14,7 +14,8 @@ import dugsolutions.leaf.v35.wisp.domain.WispCards
 class WispDeck(
     private val wispCardManager: WispCardManager,
     private val randomizer: Randomizer,
-    private val exactResetCards: List<WispCard>? = null
+    private val exactResetCards: List<WispCard>? = null,
+    val enabled: Boolean = true
 ) {
 
     private var drawPile = WispCards(emptyList())
@@ -29,6 +30,10 @@ class WispDeck(
         get() = remaining == 0
 
     fun reset() {
+        if (!enabled) {
+            setupExact(exactResetCards.orEmpty())
+            return
+        }
         exactResetCards?.let {
             setupExact(it)
             return
@@ -52,6 +57,7 @@ class WispDeck(
      * its playable CSV count provides.
      */
     fun setupExact(cards: List<WispCard>) {
+        require(enabled || cards.isEmpty()) { "Training cannot include a Wisp deck" }
         validatePhysicalCopies(cards)
         drawPile = WispCards(cards.toList())
     }

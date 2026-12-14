@@ -9,6 +9,9 @@ data class BatchRunResult(
 ) {
     init {
         require(matchupName.isNotBlank())
+        require(summaries.all { it.gameMode == summaries.first().gameMode }) {
+            "Cannot pool Training and Full results in one batch"
+        }
         require(summaries.isNotEmpty()) { "Batch result requires at least one completed game" }
     }
 

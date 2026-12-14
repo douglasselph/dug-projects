@@ -1,6 +1,7 @@
 package dugsolutions.leaf.simulation.v35.experiment
 
 import dugsolutions.leaf.simulation.v35.experiment.plant.PlantExperimentConfig
+import dugsolutions.leaf.v35.game.GameMode
 
 /**
  * Reproducibility metadata for a future simulation batch.
@@ -15,7 +16,8 @@ data class ExperimentConfig(
     val games: Int,
     val baseSeed: Long? = null,
     val strategyBaseSeed: Long? = baseSeed,
-    val plantOverrides: PlantExperimentConfig = PlantExperimentConfig.EMPTY
+    val plantOverrides: PlantExperimentConfig = PlantExperimentConfig.EMPTY,
+    val gameMode: GameMode = GameMode.FULL
 ) {
     init {
         require(games > 0) { "Simulation experiment must run at least one game" }

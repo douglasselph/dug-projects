@@ -2,7 +2,9 @@
 
 This repository contains the **analysis-only Kotlin rules engine and research tooling** for the board game **Leaf & Let Die**. It is not a player-facing implementation. Its purpose is to make concrete game-design questions **testable, reproducible, and interpretable**.
 
-## December 14, 2026 · v39-01 catalog installed
+## December 14, 2026 · v39-01 setup
+
+GameConfig defaults to GameMode.FULL. Use GameMode.TRAINING for the fixed nine-stack Grove without Wisps, Butterflies or Growth Pops. Both modes include Mulch. Mode is part of batch output and checkpoint identity. Use a fresh output directory per mode.
 
 [Current migration status](doc/rules/V39_01_MIGRATION.md) supersedes v38 catalog and readiness statements below. Full games are blocked. The four official exports are current, with 29 effect identities awaiting implementation. Use the [catalog manifest](doc/rules/V39_01_CATALOG.json) and review [stale overrides](doc/rules/V39_01_CATALOG_CHANGES.md) before reusing any prior setup. Keep v38 evidence separate.
 

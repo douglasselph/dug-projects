@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.grove
 
+import dugsolutions.leaf.v35.game.GameMode
 import dugsolutions.leaf.v35.grove.plant.PlantMarket
 import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.research.token.SharedTokenEconomyTracker
@@ -32,7 +33,8 @@ import dugsolutions.leaf.v35.wisp.WispDeck
 class Grove(
     selectedPlantCards: List<PlantCard>,
     val wispDeck: WispDeck,
-    val sharedTokenStartingSupply: SharedTokenStartingSupply = SharedTokenStartingSupply.CANONICAL
+    val sharedTokenStartingSupply: SharedTokenStartingSupply = SharedTokenStartingSupply.CANONICAL,
+    val gameMode: GameMode = GameMode.FULL
 ) {
 
     companion object {
@@ -59,7 +61,12 @@ class Grove(
     val butterflies =
         Butterflies(supplyObserver = sharedTokenEconomy)
 
+    /** Printed stock, four copies of each milestone. Awards and spending are Task 08. */
+    val startingGrowthPops: Map<Int, Int> =
+        if (gameMode.growthPopsEnabled) mapOf(5 to 4, 8 to 4) else emptyMap()
+
     init {
+        require(gameMode.wispsEnabled == wispDeck.enabled) { "Wisp deck and Grove modes disagree" }
         reset()
     }
 
@@ -90,8 +97,8 @@ class Grove(
         )
 
         butterflies.clear()
-        Butterfly.entries.forEach {
-            butterflies.add(it)
+        if (gameMode.butterfliesEnabled) {
+            Butterfly.entries.forEach { butterflies.add(it) }
         }
 
         wispDeck.reset()

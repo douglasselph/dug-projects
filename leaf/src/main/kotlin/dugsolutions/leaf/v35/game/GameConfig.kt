@@ -94,7 +94,7 @@ fun interface PlayerDecisionFactory {
  */
 class GameConfig(
     /**
-     * Explicit Grove slot overrides. The list may contain zero through nine
+     * Full Game Grove slot overrides. Training uses the prescribed nine cards. The list may contain zero through nine
      * cards; GameFactory fills every unspecified type/cost slot randomly from
      * the loaded Plant catalog using mechanical RNG.
      */
@@ -156,7 +156,8 @@ class GameConfig(
     val decisionExperiment: DecisionExperimentConfiguration? = null,
     val humanScoring: HumanScoringConfiguration = HumanScoringConfiguration.empty(),
     /** Zero-based seats whose Cultivation Main policy is subject to decisionExperiment. Null = all seats (legacy behavior). */
-    val decisionExperimentSeats: Set<Int>? = null
+    val decisionExperimentSeats: Set<Int>? = null,
+    val gameMode: GameMode = GameMode.FULL
 ) {
     val selectedPlantCards: List<PlantCard> =
         selectedPlantCards.toList()
@@ -208,7 +209,8 @@ class GameConfig(
             dieConfig: DieFactory.Config = DieFactory.Config.RANDOM,
             strategySeed: Long? = seed,
             recordDecisionReasoning: Boolean = false,
-            chronicleDetail: Boolean = false
+            chronicleDetail: Boolean = false,
+            gameMode: GameMode = GameMode.FULL
         ): GameConfig {
             require(numPlayers in 2..4) {
                 "Game requires 2 to 4 players: $numPlayers"
@@ -224,7 +226,8 @@ class GameConfig(
                 dieConfig = dieConfig,
                 strategySeed = strategySeed,
                 recordDecisionReasoning = recordDecisionReasoning,
-                chronicleDetail = chronicleDetail
+                chronicleDetail = chronicleDetail,
+                gameMode = gameMode
             )
         }
 
@@ -237,7 +240,8 @@ class GameConfig(
             dieConfig: DieFactory.Config = DieFactory.Config.RANDOM,
             strategySeed: Long? = seed,
             recordDecisionReasoning: Boolean = false,
-            chronicleDetail: Boolean = false
+            chronicleDetail: Boolean = false,
+            gameMode: GameMode = GameMode.FULL
         ): GameConfig {
             require(numPlayers in 2..4) {
                 "Game requires 2 to 4 players: $numPlayers"
@@ -253,7 +257,8 @@ class GameConfig(
                 dieConfig = dieConfig,
                 strategySeed = strategySeed,
                 recordDecisionReasoning = recordDecisionReasoning,
-                chronicleDetail = chronicleDetail
+                chronicleDetail = chronicleDetail,
+                gameMode = gameMode
             )
         }
 
@@ -266,7 +271,8 @@ class GameConfig(
             dieConfig: DieFactory.Config = DieFactory.Config.RANDOM,
             strategySeed: Long? = seed,
             recordDecisionReasoning: Boolean = false,
-            chronicleDetail: Boolean = false
+            chronicleDetail: Boolean = false,
+            gameMode: GameMode = GameMode.FULL
         ): GameConfig =
             humanBaseline(
                 selectedPlantCards = selectedPlantCards,
@@ -276,13 +282,14 @@ class GameConfig(
                 dieConfig = dieConfig,
                 strategySeed = strategySeed,
                 recordDecisionReasoning = recordDecisionReasoning,
-                chronicleDetail = chronicleDetail
+                chronicleDetail = chronicleDetail,
+                gameMode = gameMode
             )
 
         /** Backward-compatible old name for Mechanical Control. */
         @Deprecated(
             message = "Use mechanicalControl()",
-            replaceWith = ReplaceWith("mechanicalControl(selectedPlantCards, numPlayers, roundSetup, seed, dieConfig, strategySeed, recordDecisionReasoning, chronicleDetail)")
+            replaceWith = ReplaceWith("mechanicalControl(selectedPlantCards, numPlayers, roundSetup, seed, dieConfig, strategySeed, recordDecisionReasoning, chronicleDetail, gameMode)")
         )
         fun mechanicalBaseline(
             selectedPlantCards: List<PlantCard> = emptyList(),
@@ -292,7 +299,8 @@ class GameConfig(
             dieConfig: DieFactory.Config = DieFactory.Config.RANDOM,
             strategySeed: Long? = seed,
             recordDecisionReasoning: Boolean = false,
-            chronicleDetail: Boolean = false
+            chronicleDetail: Boolean = false,
+            gameMode: GameMode = GameMode.FULL
         ): GameConfig =
             mechanicalControl(
                 selectedPlantCards = selectedPlantCards,
@@ -302,7 +310,8 @@ class GameConfig(
                 dieConfig = dieConfig,
                 strategySeed = strategySeed,
                 recordDecisionReasoning = recordDecisionReasoning,
-                chronicleDetail = chronicleDetail
+                chronicleDetail = chronicleDetail,
+                gameMode = gameMode
             )
     }
 }

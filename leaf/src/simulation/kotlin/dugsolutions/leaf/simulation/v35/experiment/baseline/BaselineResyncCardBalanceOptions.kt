@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.baseline
 
+import dugsolutions.leaf.v35.game.GameMode
 import java.io.File
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -14,7 +15,8 @@ data class BaselineResyncCardBalanceOptions(
     val groveSeed: Long,
     val plantFile: Path,
     val roundFile: Path,
-    val output: File
+    val output: File,
+    val gameMode: GameMode = GameMode.FULL
 ) {
     init {
         require(start >= 0 && games > 0 && players in 2..4)
@@ -29,6 +31,7 @@ data class BaselineResyncCardBalanceOptions(
             }
             fun string(key: String, default: String): String = options[key] ?: default
             return BaselineResyncCardBalanceOptions(
+                gameMode = GameMode.valueOf(string("game-mode", "FULL").uppercase()),
                 start = string("start", "0").toInt(),
                 games = string("games", "100").toInt(),
                 players = string("players", "4").toInt(),

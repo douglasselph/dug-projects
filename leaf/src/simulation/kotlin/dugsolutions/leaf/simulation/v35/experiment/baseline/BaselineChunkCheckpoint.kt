@@ -112,7 +112,7 @@ class BaselineChunkCheckpoint(
 
         fun fingerprint(options: BaselineResyncCardBalanceOptions, chunkSize: Int, sourceIdentity: String): String {
             val signature = listOf(
-                "checkpoint-v1", if (sourceIdentity == "unversioned") localSourceHash() else sourceIdentity, options.start, options.games, chunkSize,
+                "checkpoint-v2", options.gameMode.name, if (sourceIdentity == "unversioned") localSourceHash() else sourceIdentity, options.start, options.games, chunkSize,
                 options.players, options.baseSeed, options.strategySeed, options.groveSeed,
                 sha256(options.plantFile.toFile()), sha256(options.roundFile.toFile())
             ).joinToString("\n")

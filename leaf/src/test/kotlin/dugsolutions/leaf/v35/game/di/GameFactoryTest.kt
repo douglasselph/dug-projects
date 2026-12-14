@@ -5,12 +5,15 @@ import dugsolutions.leaf.v35.chronicle.domain.Moment
 import dugsolutions.leaf.v35.common.CardDataFiles
 import dugsolutions.leaf.v35.effect.GameEffectConverter
 import dugsolutions.leaf.v35.game.GameConfig
+import dugsolutions.leaf.v35.game.GameMode
 import dugsolutions.leaf.v35.game.GameRoundSetup
 import dugsolutions.leaf.v35.game.PlayerDecisionFactory
+import dugsolutions.leaf.v35.game.operation.RollResolver
+import dugsolutions.leaf.v35.game.operation.RollRewardResult
 import dugsolutions.leaf.v35.grove.di.GroveFactory
-import dugsolutions.leaf.v35.plant.PlantCardRegistry
-import dugsolutions.leaf.v35.plant.PlantCardManager
 import dugsolutions.leaf.v35.plant.GrovePlantResolver
+import dugsolutions.leaf.v35.plant.PlantCardManager
+import dugsolutions.leaf.v35.plant.PlantCardRegistry
 import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.plant.domain.PlantType
 import dugsolutions.leaf.v35.player.decision.DecisionDirector
@@ -21,15 +24,18 @@ import dugsolutions.leaf.v35.random.Randomizer
 import dugsolutions.leaf.v35.random.die.DieSides
 import dugsolutions.leaf.v35.round.RoundCardManager
 import dugsolutions.leaf.v35.round.RoundCardRegistry
+import dugsolutions.leaf.v35.round.domain.RoundCard
 import dugsolutions.leaf.v35.round.domain.RoundCardType
+import dugsolutions.leaf.v35.tokens.Butterfly
 import dugsolutions.leaf.v35.tokens.Critter
 import dugsolutions.leaf.v35.wisp.WispCardManager
 import dugsolutions.leaf.v35.wisp.WispCardRegistry
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 
 class GameFactoryTest {
 
@@ -106,6 +112,116 @@ class GameFactoryTest {
                 grovePlantResolver =
                     GrovePlantResolver(plantManager)
             )
+    }
+
+    @Test
+    fun v39SetupForEveryModeAndSeatCount() {
+        val prescribed = listOf(
+            "Root_05_02", "Root_07_01", "Root_09_03",
+            "Vine_07_04", "Vine_09_01", "Vine_11_04",
+            "Flower_11_03", "Flower_14_02", "Flower_17_04"
+        )
+        val slots = listOf(
+            PlantType.ROOT to 5, PlantType.ROOT to 7, PlantType.ROOT to 9,
+            PlantType.VINE to 7, PlantType.VINE to 9, PlantType.VINE to 11,
+            PlantType.FLOWER to 11, PlantType.FLOWER to 14, PlantType.FLOWER to 17
+        )
+        assertEquals(GameMode.FULL, GameConfig.baseline().gameMode)
+        for (mode in GameMode.entries) for (seats in 2..4) {
+            val full = mode == GameMode.FULL
+            val selections = mutableSetOf<List<String>>()
+            val schedules = mutableSetOf<List<String>>()
+            for (seed in listOf(17L, 39L, 1009L)) {
+                val pools = mutableListOf<List<RoundCard>>()
+                val rng = Randomizer.create(seed)
+                val recording = object : Randomizer by rng {
+                    override fun <T> shuffled(list: List<T>): List<T> {
+                        val result = rng.shuffled(list)
+                        if (list.firstOrNull() is RoundCard) pools.add(result.filterIsInstance<RoundCard>())
+                        return result
+                    }
+                }
+                val config = GameConfig.mechanicalControl(numPlayers = seats, seed = seed, gameMode = mode)
+                val game = factory(config, randomizer = recording)
+                val replay = factory(GameConfig.mechanicalControl(
+                    numPlayers = seats, seed = seed, strategySeed = seed + 100L, gameMode = mode
+                ))
+                val grove = game.grove
+                assertEquals(mode, grove.gameMode)
+                val stacks = grove.plantMarket.stacks
+                assertEquals(slots, stacks.map { it.card.type to it.card.cost })
+                assertTrue(stacks.all { it.remaining == 6 })
+                val names = stacks.map { it.card.name }
+                selections.add(names)
+                if (!full) assertEquals(prescribed, names)
+                assertEquals(names, replay.grove.plantMarket.stacks.map { it.card.name })
+                assertEquals((1..seats).toList(), game.players.map { it.id.value })
+                game.players.forEach { player ->
+                    assertEquals(listOf(4, 4, 4, 6, 6, 6), player.dice.supply.map { it.sides }.sorted())
+                    assertTrue(player.dice.hand.isEmpty() && player.dice.discard.isEmpty())
+                    assertTrue(player.wisps.cards.cards.isEmpty() && player.butterflies.isEmpty)
+                    assertEquals(0, player.critters.size)
+                }
+                assertEquals(listOf(0, 9, 9, 9, 9, 9), DieSides.entries.map(grove.graftBed::count))
+                assertEquals(9, grove.critters.count(Critter.BEE))
+                assertEquals(9, grove.critters.count(Critter.WORM))
+                assertEquals(9, grove.tokens.waterCount)
+                assertEquals(9, grove.tokens.mulchCount)
+                assertEquals(9, grove.tokens.sunlightCount)
+                assertEquals(if (full) 32 else 0, grove.wispDeck.remaining)
+                assertTrue(grove.wispDeck.cards.cards.none { it.name == "Wisp_Quake" })
+                assertEquals(replay.grove.wispDeck.cards.cards, grove.wispDeck.cards.cards)
+                assertEquals(if (full) Butterfly.entries.toSet() else emptySet(), grove.butterflies.all.toSet())
+                assertEquals(if (full) mapOf(5 to 4, 8 to 4) else emptyMap(), grove.startingGrowthPops)
+
+                assertEquals(listOf(12, 6), pools.map { it.size })
+                assertTrue(pools[0].all { it.type == RoundCardType.CULTIVATION })
+                assertTrue(pools[1].all { it.type == RoundCardType.BATTLE })
+                val deck = game.roundDeck.cards.cards
+                assertEquals("CCCBCCBCCB", deck.joinToString("") { it.type.name.take(1) })
+                assertEquals(pools[0].take(7), deck.filter { it.type == RoundCardType.CULTIVATION })
+                assertEquals(pools[1].take(3), deck.filter { it.type == RoundCardType.BATTLE })
+                assertEquals(deck, replay.roundDeck.cards.cards)
+                schedules.add(deck.map { it.name })
+            }
+            if (full) assertTrue(selections.size > 1) else assertEquals(1, selections.size)
+            assertTrue(schedules.size > 1)
+        }
+    }
+
+    @Test
+    fun v39SetupResetAndRollRewardsRespectMode() {
+        for (mode in GameMode.entries) {
+            val game = factory(GameConfig.humanBaseline(numPlayers = 2, seed = 17L, gameMode = mode))
+            val player = game.players.first()
+            val rewards = RollResolver(game.grove, game.chronicle)
+            val die = requireNotNull(player.dice.draw { it.adjustTo(2) })
+            val result = rewards.resolveDeferredReward(player, die)
+            if (mode == GameMode.TRAINING) {
+                assertEquals(RollRewardResult.None, result)
+                assertTrue(player.wisps.cards.cards.isEmpty())
+            } else {
+                assertTrue(result is RollRewardResult.WispGained)
+                assertEquals(31, game.grove.wispDeck.remaining)
+            }
+            die.adjustTo(1)
+            assertTrue(rewards.resolveDeferredReward(player, die) is RollRewardResult.CritterGained)
+            game.grove.reset()
+            assertEquals(if (mode == GameMode.FULL) 32 else 0, game.grove.wispDeck.remaining)
+            assertEquals(if (mode == GameMode.FULL) 4 else 0, game.grove.butterflies.size)
+        }
+    }
+
+    @Test
+    fun v39SetupRejectsIncompatibleTrainingOverrides() {
+        val config = GameConfig.baseline(gameMode = GameMode.TRAINING)
+        val deck = listOf(requireNotNull(wispManager.getCard("Wisp_Gain_Green")))
+        assertFailsWith<IllegalArgumentException> { factory(config, exactWispCards = deck) }
+        assertFailsWith<IllegalArgumentException> { factory(config).grove.wispDeck.setupExact(deck) }
+        assertFailsWith<IllegalArgumentException> {
+            factory(GameConfig.baseline(selectedPlantCards = selectedCards, gameMode = GameMode.TRAINING))
+        }
+        assertEquals(1, factory(GameConfig.baseline(), exactWispCards = deck).grove.wispDeck.remaining)
     }
 
     @Test

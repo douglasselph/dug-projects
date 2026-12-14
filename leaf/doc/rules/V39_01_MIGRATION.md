@@ -1,11 +1,36 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**14 December 2026 · Task 02 · full games blocked**
+**14 December 2026 · Task 03 · setup implemented · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+## Task 03 · Game modes and starting inventory
+
+**Next is Task 04, dice, resources and Roll Rewards.** Setup implemented. Kotlin verification pending. Both modes remain subject to the existing card readiness gate. No training or full-game claims.
+
+Use `GameConfig.baseline(numPlayers = 3, seed = 39L, gameMode = GameMode.TRAINING)` for Training. Omitting gameMode selects FULL. Policy training is independent of tabletop mode. Full resolves unfilled slots randomly with the mechanical RNG. Explicit Full Grove, seed, supply and exact-deck controls remain available for research. Training rejects conflicting cards and nonempty Wisp decks.
+
+| Setup | Training | Full |
+|---|---|---|
+| Grove (pp. 5, 17) | Root Four More, Root Awakening, Root Loot, Vine Yield, Low & Behold, Vine's the Limit, Sapping Snapdragon, Bloom Backflip, Queen's Blossom | Random by default, one design per type/cost slot |
+| Wisp cards and reward for 2 | Empty deck, no shuffle or reward | 32 playable, no reference, 2 gains a Wisp |
+| Butterflies | None | One of each of four colors |
+| Growth Pop starting stock | None | Four 5+ and four 8+ tokens. Earning and use remain Task 08. |
+
+Both modes use six copies per stack. Each of 2–4 players starts with 3D4 and 3D6. Graft Bed starts with zero D4 and nine each of D6, D8, D10, D12, D20. Standard supply is nine each of Bee, Worm, Water, Mulch and Sunlight. **Designer confirmation** — include Mulch in both modes despite the tray illustration on p. 3. A 1 earns a Critter in both. Preserve separate shuffles of 12 Cultivation and six Battle copies and the standard CCC B CC B CC B reveal order. No changes to length variants.
+
+**Run identity.** Game results, summaries, batch reports and Battle opening fingerprints carry mode. Mixed-mode batches are rejected. Baseline resync Kotlin options accept `--game-mode=training` or `--game-mode=full`. The checkpoint signature includes mode and uses a new version, so earlier checkpoints do not qualify for resume. Use separate output directories to preserve historical runs. No weight changes.
+
+**Evidence.** The four CSVs remain byte-identical. `python3 bin/audit_authoritative_cards.py --out ../m3.json` matched the Task 02 manifest. Both Python unittest discovery commands listed under Task 02 passed again (10 + 5). An independent Python check resolved the nine prescribed titles and tested physical pools, six-copy slots and 3/2/2 order for 100 seeds per mode. It does not exercise Kotlin or its random stream.
+
+The Kotlin tests instrument the underlying shuffles and check seeds 17, 39 and 1009 in each mode at 2, 3 and 4 seats, including strategy-seed independence, resets, rewards, invalid configuration and checkpoint separation. The Gradle wrapper with --offline attempted to fetch missing Gradle 8.13 and failed before compilation (network unreachable). Retry on a connected checkout with
+
+```bash
+./gradlew test --tests '*GameFactoryTest.v39Setup*' --tests '*RoundDeckTest' simulationTest --tests '*GameModeReportTest' --tests '*BaselineChunkCheckpointTest'
+```
 
 ## Task 02 · Catalog ingestion
 
-**Implemented, awaiting Kotlin verification. Next is Task 03 (setup and modes).** The exact four exports are installed. [Generated manifest](V39_01_CATALOG.json) · [Reused IDs and stale overrides](V39_01_CATALOG_CHANGES.md). The v39 PDF remains a project source. The Task 01 comparison below describes the pre-installation baseline.
+**Historical Task 02 handoff.** The exact four exports are installed. [Generated manifest](V39_01_CATALOG.json) · [Reused IDs and stale overrides](V39_01_CATALOG_CHANGES.md). The v39 PDF remains a project source. The Task 01 comparison below describes the pre-installation baseline.
 
 Catalog SHA-256 fingerprint `80763a4fe4c1b47cad3d0f270ac25dbe54b39b16745645b992362d4d973a97ce`. All four files match the approved hashes. 12 Roots, 12 Vines and 12 Flowers × 6 copies = 216. Six Battle × 1 and six Cultivation × 2 = 18. Twelve Wisp definitions include one printed event reference. Eleven playable identities expand to 32, with zero reference copies allowed in normal or exact draws.
 
@@ -31,7 +56,7 @@ Catalog SHA-256 fingerprint `80763a4fe4c1b47cad3d0f270ac25dbe54b39b16745645b9923
 |---|---|
 | Growth Pop, pp. 15, 18, 22 | Free of Main tokens. Costs **one normal Support slot** in Battle. With two spent, reject unless Swish lifts the cap. Cultivation has no such cap. |
 | Wisp_Quake, pp. 17, 21, 23 | **32 playable cards**. The one printed reference has count zero. Never shuffle, draw, play or score it. Trigger on the final actual gain. |
-| `Vine_07_04`, p. 20 | **One showing 1 plus any grafted Flower earns 2 VP.** No 1 earns zero, even with a Flower. Multiple 1s do not increase the award. The CSV and bold summary say a second 1 is required. The explanatory paragraph and designer ruling supersede them. Retain the raw wording for recognition and document this override in the official interpretation, separate from experimental overlays. Printed endgame VP remains 1. |
+| `Vine_07_04`, p. 20 | **Corrected designer ruling.** The CSV and short text govern. Zero ones gives 0 VP. One gives 1 VP with or without a Flower. Two or more give 2 VP only with a grafted Flower, otherwise 1 VP. The Almanac paragraph needs the second-1 condition. Printed endgame VP remains 1. |
 
 No outstanding decision from the three plan questions. The following source differences have specific resolutions.
 
@@ -149,7 +174,7 @@ The six retired Battle pairs below leave official selection. Preserve historical
 | 19 · `Vine_07_01` · M | **Shift Happens (7)** · Flip one of your cards, Battle: or, flip 1 opponent's Root or Vine card. | 1 → 2 | `FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE` · ShiftHappensEffect · Miss | Own flip in either phase. In Battle allow opposing Root or Vine either face, never opposing Flower. See `GroveTest`. |
 | 20 · `Vine_07_02` · K | **Vine and Again (7)** · Use the effect of another spent Root or Vine | 1 → 2 | `REUSE_SPENT_ROOT_OR_VINE_EFFECT` · VineAndAgainEffect · Match | Use another Spent Root or Vine without readying it. Guard cycles. See `GrovePlantCodeTest`. |
 | 20 · `Vine_07_03` · K | **Vine and Punishment (7)** · Cultivation: Reroll 1 die. On a 3, draw a die. Battle: Choose 1 Strike row. Reduce all opponent dice there by 3. | 1 → 2 | `REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3` · DefaultGameEffectExecutor · Match | Cultivation reroll earns rewards and draws only on 3. Battle reduces every opposing die in one unresolved row by 3, floor 1. See `PlantCardRegistryTest`. |
-| 20 · `Vine_07_04` · M | **Vine Yield (7) · superseded CSV wording** · Gain 1 VP if you have a die showing a 1. With a Flower, gain 1 more VP for a second 1. | 1/flower → 1 | `RAISE_ONE_DIE_PLUS_1_PER_GRAFTED_FLOWER` · ResourceEffectHandler · Miss | Designer ruling overrides short text. Zero ones gives 0. One or more gives 1 plus 1 with any Flower, capped at 2. See `HumanBaselineEffectStrategyPlantAlignmentTest`. |
+| 20 · `Vine_07_04` · M | **Vine Yield (7)** · Gain 1 VP if you have a die showing a 1. With a Flower, gain 1 more VP for a second 1. | 1/flower → 1 | `RAISE_ONE_DIE_PLUS_1_PER_GRAFTED_FLOWER` · ResourceEffectHandler · Miss | Task 13 tests 0/1/2/3+ ones without a Flower → 0/1/1/1 VP and with a Flower → 0/1/2/2 VP. See `HumanBaselineEffectStrategyPlantAlignmentTest`. |
 | 19 · `Vine_09_01` · K | **Low & Behold (9)** · Set a die showing your lowest value to its maximum | 1 → 2 | `SET_LOWEST_VALUE_DIE_TO_MAX` · DieValueEffectHandler · Match | Choose either tied lowest die across sizes and maximize that die. See `GroveTest`. |
 | 19 · `Vine_09_02` · K | **Parting Thorn (9)** · Cultivation: May flip 1 of your Plant cards. Battle: Choose 1 opponent. They suffer 1 Wound, you choose the card. | 1 → 2 | `FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE` · PartingThornEffect · Match | Optional own flip in Cultivation. In Battle attacker chooses legal wound, including outer Snip. See `HumanBaselineBattleStrategyTest`. |
 | 19 · `Vine_09_03` · K | **Saplink Trellis (9)** · For each Root or Vine, Raise 2 dice +1 | 1 → 2 | `RAISE_TWO_DICE_PLUS_1_PER_ROOT_OR_VINE` · DieValueEffectHandler · Match | Two distinct dice per grafted Root or Vine, including Spent. Reuse pair on next iteration. See `NC05NC08MechanicsTest`. |

@@ -10,7 +10,8 @@ import dugsolutions.leaf.v35.game.scoring.FinalScoringResult
 
 data class GameRunResult(
     val roundsCompleted: Int,
-    val finalScoring: FinalScoringResult
+    val finalScoring: FinalScoringResult,
+    val gameMode: GameMode = GameMode.FULL
 )
 
 /** Runs one fresh Game to completion through its round coordinator. */
@@ -62,7 +63,8 @@ class GameRunner(
 
         return GameRunResult(
             roundsCompleted = roundsCompleted,
-            finalScoring = finalScoring
+            finalScoring = finalScoring,
+            gameMode = game.config.gameMode
         )
     }
 }

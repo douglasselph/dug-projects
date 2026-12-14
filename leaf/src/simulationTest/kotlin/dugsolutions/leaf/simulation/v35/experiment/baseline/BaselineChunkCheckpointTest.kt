@@ -1,11 +1,26 @@
 package dugsolutions.leaf.simulation.v35.experiment.baseline
 
 import dugsolutions.leaf.simulation.v35.experiment.orchestration.ExperimentChunk
+import dugsolutions.leaf.v35.game.GameMode
+import java.nio.file.Files
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
-import java.nio.file.Files
 
 class BaselineChunkCheckpointTest {
+    @Test fun gameModeChangesCheckpointIdentityEvenWithIdenticalSeeds() {
+        val full = BaselineResyncCardBalanceOptions.parse(emptyArray())
+        val training = BaselineResyncCardBalanceOptions.parse(arrayOf("--game-mode=training"))
+        assertEquals(GameMode.FULL, full.gameMode)
+        assertEquals(full.copy(gameMode = GameMode.TRAINING), training)
+        fun key(options: BaselineResyncCardBalanceOptions) =
+            BaselineChunkCheckpoint.fingerprint(options, 100, "fixed-test-source")
+        assertEquals(key(full), key(full.copy()))
+        assertNotEquals(key(full), key(training))
+        assertThrows(IllegalArgumentException::class.java) {
+            BaselineResyncCardBalanceOptions.parse(arrayOf("--game-mode=bogus"))
+        }
+    }
+
     private val header = "sample\tplayers\tcard"
 
     @Test fun `only fully validated chunks may be skipped`() {

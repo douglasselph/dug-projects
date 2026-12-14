@@ -95,7 +95,8 @@ class GameFactory(
             grovePlantResolver.resolve(
                 overrides = config.selectedPlantCards,
                 randomizer = randomizer,
-                plantValues = config.plantValues
+                plantValues = config.plantValues,
+                gameMode = config.gameMode
             )
 
         val grove =
@@ -107,7 +108,8 @@ class GameFactory(
                 exactWispCards =
                     exactWispCards,
                 sharedTokenStartingSupply =
-                    config.sharedTokenStartingSupply
+                    config.sharedTokenStartingSupply,
+                gameMode = config.gameMode
             )
 
         val roundDeck =

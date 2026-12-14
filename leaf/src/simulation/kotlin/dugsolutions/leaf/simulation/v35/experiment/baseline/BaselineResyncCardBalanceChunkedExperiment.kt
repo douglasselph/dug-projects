@@ -71,7 +71,7 @@ class BaselineResyncCardBalanceChunkedExperiment {
                         checkpoint.marker(chunk).delete() // Invalidate any stale marker before rerun.
                         checkpoint.temporary(chunk).delete()
                         checkpoint.log(chunk).writeText("")
-                        checkpoint.logLine(chunk, "BEGIN ${checkpoint.stem(chunk)} (${chunk.games} games), fingerprint=$fingerprint")
+                        checkpoint.logLine(chunk, "BEGIN ${checkpoint.stem(chunk)} (${chunk.games} games), mode=${options.gameMode}, fingerprint=$fingerprint")
                         writer = checkpoint.temporary(chunk).printWriter()
                         checkNotNull(writer).println(BaselineResyncCardBalanceSession.HEADER)
                     },

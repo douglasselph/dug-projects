@@ -23,6 +23,7 @@ data class BattleOpeningFingerprint(val lines: List<String>) {
         /** Covers material pre-engagement state, including draws, setup, resources, deck order and grid. */
         fun capture(game: Game, battle: BattleState): BattleOpeningFingerprint {
             val lines = buildList {
+                add("gameMode=${game.config.gameMode}")
                 add("round=${game.roundNumber}")
                 val card = requireNotNull(game.currentRound) { "Battle card must have been revealed" }
                 require(card.type == RoundCardType.BATTLE)
