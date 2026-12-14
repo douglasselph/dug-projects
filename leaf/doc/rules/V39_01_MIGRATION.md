@@ -3,6 +3,18 @@
 **14 December 2026 · Task 05 · Build through Cleanup, Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
 
+### Second compiler warning pass
+
+Reviewed 49 diagnostics from the 23:56:11 log against leaf(20261214-235557).tgz. Updated mechanical test names, historical Sunlight references, request parameter names, shadowing, redundant null checks and unused locals. Kept the six public scoring parameters for caller compatibility with parameter-specific suppressions. The decision table still rejects the deprecated Sunlight effect. No changes to valuation, rules, training or data.
+
+`python3 bin/check_sunlight_rule_parity.py` passed and `python3 -m unittest discover -s bin/tests -p 'test_b08_sunlight_parity.py'` passed both tests. `bash gradlew --offline compileKotlin compileTestKotlin` stopped before compilation because the missing Gradle 8.13 distribution could not be downloaded. Verify locally with `./gradlew clean compileKotlin compileTestKotlin --warning-mode all`. Task 06 remains next.
+
+### Post-Task 05 compiler warning cleanup
+
+Replaced deprecated mechanical strategy aliases, isolated intentional compatibility references, removed redundant Battle null checks and renamed a shadowing target. The retired Sunlight enum stays deprecated and rejected. The parity check now follows the existing acquisition preference wrapper and its negative fixture mutates Cultivation Sunlight specifically, avoiding Battle Sunsoak. No scoring or gameplay changes.
+
+`python3 bin/check_sunlight_rule_parity.py` passed. `python3 -m unittest discover -s bin/tests -p 'test_b08_sunlight_parity.py'` passed both tests. `bash gradlew --offline compileKotlin compileTestKotlin` stopped before compilation because Gradle 8.13 could not download. Local warning verification remains pending. Task 06 is still next.
+
 ## Task 05 · Build, Buy, grafting and Refresh
 
 Reviewed the December 14 checkout leaf(20261214-234143).tgz against v39-01 pp. 9–12, 16, 19 and 22. **Next is Task 06, Strike scoring and finishing**, after the focused Gradle checks below. These notes supersede the Task 05 baseline rows.

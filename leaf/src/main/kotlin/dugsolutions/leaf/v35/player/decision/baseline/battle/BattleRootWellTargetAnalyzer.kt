@@ -26,7 +26,7 @@ class BattleRootWellTargetAnalyzer(
         context: DecisionContext,
         choice: RootWellBattleChoice
     ): BattleActionAnalysis<RootWellBattleChoice>? {
-        val battle = context.battle ?: return null
+        if (context.battle == null) return null
         val actorId = context.self.id
 
         val ownChanges = linkedMapOf<dugsolutions.leaf.v35.battle.domain.StrikeRow, Double>()

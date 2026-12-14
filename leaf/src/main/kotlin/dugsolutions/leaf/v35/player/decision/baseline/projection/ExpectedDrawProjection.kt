@@ -56,7 +56,7 @@ object ExpectedDrawProjection {
             val actor = row.forPlayer(context.self.id)
             if (row.closed || actor == null || actor.withdrawn) 0
             else (BattleSquare.MAX_DICE - actor.dice.size).coerceAtLeast(0)
-        } + if (battle != null && removed != null) 1 else 0
+        } + if (removed != null) 1 else 0
         val placeCount = if (battle == null) sides.size else minOf(capacity, sides.size)
         val power = PurchaseThresholdHeuristics.purchasingPower(board)
         val tiers = PurchaseThresholdHeuristics.availableCostTiers(context.grove)

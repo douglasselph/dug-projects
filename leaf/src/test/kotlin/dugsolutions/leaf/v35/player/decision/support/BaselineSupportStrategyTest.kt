@@ -1,11 +1,12 @@
 package dugsolutions.leaf.v35.player.decision.support
 
+import dugsolutions.leaf.v35.player.decision.mechanical.support.MechanicalSupportStrategy
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
 class BaselineSupportStrategyTest {
 
-    private val strategy = BaselineSupportStrategy()
+    private val strategy = MechanicalSupportStrategy()
 
     @Test
     fun chooseButterflyRoll_whenRerollHigher_keepsRerolled() {

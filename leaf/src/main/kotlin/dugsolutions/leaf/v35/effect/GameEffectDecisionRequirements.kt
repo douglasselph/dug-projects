@@ -65,6 +65,7 @@ data class GameEffectDecisionRequirement(
  */
 object GameEffectDecisionRequirements {
 
+    @Suppress("DEPRECATION") // The retired Sunlight identity must have no decision contract.
     fun forEffect(effect: GameEffect): GameEffectDecisionRequirement? =
         when (effect) {
             GameEffect.DOUBLE_DIE_DRAW_IF_MAX ->

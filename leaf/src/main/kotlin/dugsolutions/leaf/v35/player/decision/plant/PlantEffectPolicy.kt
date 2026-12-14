@@ -47,27 +47,27 @@ private class RecordingPlantEffectStrategy(
     private val source: PlantEffectSource,
     private val delegate: EffectStrategy
 ) : EffectStrategy by delegate {
-    override fun chooseDie(r:ChooseEffectDieRequest)=record("DIE",r.legalChoices,delegate.chooseDie(r))
-    override fun chooseBattleDie(r:ChooseEffectBattleDieRequest)=record("BATTLE_DIE",r.legalChoices,delegate.chooseBattleDie(r))
-    override fun chooseRootWellBattle(r:ChooseRootWellBattleRequest)=record("ROOT_WELL",r.legalChoices,delegate.chooseRootWellBattle(r))
-    override fun chooseCrossPlayerDieSwap(r:ChooseEffectCrossPlayerDieSwapRequest)=record("CROSS_SWAP",r.legalChoices,delegate.chooseCrossPlayerDieSwap(r))
-    override fun chooseOptionalDie(r:ChooseOptionalEffectDieRequest)=recordOptional("OPTIONAL_DIE",r.legalChoices,delegate.chooseOptionalDie(r))
-    override fun chooseDice(r:ChooseEffectDiceRequest):EffectDiceChoice{val x=delegate.chooseDice(r);trace("DICE",r.legalChoices.map(::plantEffectChoiceId),plantEffectChoiceId(x),plantEffectChoiceId(x));return x}
-    override fun chooseDiePair(r:ChooseEffectDiePairRequest)=record("DIE_PAIR",r.legalChoices,delegate.chooseDiePair(r))
-    override fun chooseOptionalDiePair(r:ChooseOptionalEffectDiePairRequest)=recordOptional("OPTIONAL_DIE_PAIR",r.legalChoices,delegate.chooseOptionalDiePair(r))
-    override fun chooseCritterAndDie(r:ChooseEffectCritterDieRequest)=record("CRITTER_DIE",r.legalChoices,delegate.chooseCritterAndDie(r))
-    override fun choosePetalD4Source(r:ChoosePetalD4SourceRequest)=record("PETAL_SOURCE",r.legalChoices,delegate.choosePetalD4Source(r))
-    override fun choosePetalToDie4(r:ChoosePetalToDie4Request)=record("PETAL_BRANCH",r.legalChoices,delegate.choosePetalToDie4(r))
-    override fun chooseBeeSource(r:ChooseBeeSourceRequest)=record("BEE_SOURCE",r.legalChoices,delegate.chooseBeeSource(r))
-    override fun chooseButterflyTarget(r:ChooseEffectButterflyTargetRequest)=record("BUTTERFLY",r.legalChoices,delegate.chooseButterflyTarget(r))
-    override fun chooseOptionalPlant(r:ChooseOptionalEffectPlantRequest)=recordOptional("OPTIONAL_PLANT",r.legalChoices,delegate.chooseOptionalPlant(r))
-    override fun chooseOpponentPlantWound(r:ChooseEffectOpponentPlantWoundRequest)=record("OPPONENT_PLANT_WOUND",r.legalChoices,delegate.chooseOpponentPlantWound(r))
-    override fun choosePlantEffect(r:ChooseEffectPlantRequest)=record("PLANT_EFFECT",r.legalChoices,delegate.choosePlantEffect(r))
-    override fun chooseOEdelweiss(r:ChooseOEdelweissRequest)=record("O_EDELWEISS",r.legalChoices,delegate.chooseOEdelweiss(r))
-    override fun chooseWispsToKeep(r:ChooseWispsToKeepRequest):EffectWispsChoice{val x=delegate.chooseWispsToKeep(r);trace("WISPS_KEEP",r.legalChoices.map(::plantEffectChoiceId),plantEffectChoiceId(x),plantEffectChoiceId(x));return x}
-    override fun chooseDieSize(r:ChooseEffectDieSizeRequest)=record("DIE_SIZE",r.legalChoices,delegate.chooseDieSize(r))
-    override fun choosePlayer(r:ChooseEffectPlayerRequest)=record("PLAYER",r.legalChoices,delegate.choosePlayer(r))
-    override fun chooseStrikeRow(r:ChooseEffectStrikeRowRequest)=record("STRIKE_ROW",r.legalChoices,delegate.chooseStrikeRow(r))
+    override fun chooseDie(request: ChooseEffectDieRequest)=record("DIE",request.legalChoices,delegate.chooseDie(request))
+    override fun chooseBattleDie(request: ChooseEffectBattleDieRequest)=record("BATTLE_DIE",request.legalChoices,delegate.chooseBattleDie(request))
+    override fun chooseRootWellBattle(request: ChooseRootWellBattleRequest)=record("ROOT_WELL",request.legalChoices,delegate.chooseRootWellBattle(request))
+    override fun chooseCrossPlayerDieSwap(request: ChooseEffectCrossPlayerDieSwapRequest)=record("CROSS_SWAP",request.legalChoices,delegate.chooseCrossPlayerDieSwap(request))
+    override fun chooseOptionalDie(request: ChooseOptionalEffectDieRequest)=recordOptional("OPTIONAL_DIE",request.legalChoices,delegate.chooseOptionalDie(request))
+    override fun chooseDice(request: ChooseEffectDiceRequest):EffectDiceChoice{val x=delegate.chooseDice(request);trace("DICE",request.legalChoices.map(::plantEffectChoiceId),plantEffectChoiceId(x),plantEffectChoiceId(x));return x}
+    override fun chooseDiePair(request: ChooseEffectDiePairRequest)=record("DIE_PAIR",request.legalChoices,delegate.chooseDiePair(request))
+    override fun chooseOptionalDiePair(request: ChooseOptionalEffectDiePairRequest)=recordOptional("OPTIONAL_DIE_PAIR",request.legalChoices,delegate.chooseOptionalDiePair(request))
+    override fun chooseCritterAndDie(request: ChooseEffectCritterDieRequest)=record("CRITTER_DIE",request.legalChoices,delegate.chooseCritterAndDie(request))
+    override fun choosePetalD4Source(request: ChoosePetalD4SourceRequest)=record("PETAL_SOURCE",request.legalChoices,delegate.choosePetalD4Source(request))
+    override fun choosePetalToDie4(request: ChoosePetalToDie4Request)=record("PETAL_BRANCH",request.legalChoices,delegate.choosePetalToDie4(request))
+    override fun chooseBeeSource(request: ChooseBeeSourceRequest)=record("BEE_SOURCE",request.legalChoices,delegate.chooseBeeSource(request))
+    override fun chooseButterflyTarget(request: ChooseEffectButterflyTargetRequest)=record("BUTTERFLY",request.legalChoices,delegate.chooseButterflyTarget(request))
+    override fun chooseOptionalPlant(request: ChooseOptionalEffectPlantRequest)=recordOptional("OPTIONAL_PLANT",request.legalChoices,delegate.chooseOptionalPlant(request))
+    override fun chooseOpponentPlantWound(request: ChooseEffectOpponentPlantWoundRequest)=record("OPPONENT_PLANT_WOUND",request.legalChoices,delegate.chooseOpponentPlantWound(request))
+    override fun choosePlantEffect(request: ChooseEffectPlantRequest)=record("PLANT_EFFECT",request.legalChoices,delegate.choosePlantEffect(request))
+    override fun chooseOEdelweiss(request: ChooseOEdelweissRequest)=record("O_EDELWEISS",request.legalChoices,delegate.chooseOEdelweiss(request))
+    override fun chooseWispsToKeep(request: ChooseWispsToKeepRequest):EffectWispsChoice{val x=delegate.chooseWispsToKeep(request);trace("WISPS_KEEP",request.legalChoices.map(::plantEffectChoiceId),plantEffectChoiceId(x),plantEffectChoiceId(x));return x}
+    override fun chooseDieSize(request: ChooseEffectDieSizeRequest)=record("DIE_SIZE",request.legalChoices,delegate.chooseDieSize(request))
+    override fun choosePlayer(request: ChooseEffectPlayerRequest)=record("PLAYER",request.legalChoices,delegate.choosePlayer(request))
+    override fun chooseStrikeRow(request: ChooseEffectStrikeRowRequest)=record("STRIKE_ROW",request.legalChoices,delegate.chooseStrikeRow(request))
 
     private fun <T:Any> record(kind:String,legal:List<T>,selected:T):T { val id=plantEffectChoiceId(selected);trace(kind,legal.map(::plantEffectChoiceId),id,id);return selected }
     private fun <T:Any> recordOptional(kind:String,legal:List<T>,selected:T?):T? { val id=plantEffectChoiceId(selected);trace(kind,listOf("NONE")+legal.map(::plantEffectChoiceId),id,id);return selected }

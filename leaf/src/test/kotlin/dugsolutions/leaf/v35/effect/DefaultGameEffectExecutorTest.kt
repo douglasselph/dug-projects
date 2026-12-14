@@ -74,8 +74,8 @@ class DefaultGameEffectExecutorTest {
         val die = FixedDie(8, 2)
         val actor = player(1, hand = listOf(die))
         val game = game(actor)
-        val request = request(game, actor, GameEffect.RAISE_DIE_PLUS_3)
-        assertFalse(executor.supports(GameEffect.RAISE_DIE_PLUS_3))
+        val request = request(game, actor, retiredSunlightEffect)
+        assertFalse(executor.supports(retiredSunlightEffect))
         assertFalse(executor.canExecute(request))
         val error = assertFailsWith<IllegalArgumentException> { executor.execute(request) }
         assertTrue(error.message.orEmpty().contains("Obsolete Sunlight Raise +3"))

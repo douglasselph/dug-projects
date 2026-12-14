@@ -227,15 +227,14 @@ internal class HumanBaselineBuyPlanner(
         budget: Int,
         depth: Int
     ): PlannedStep? = when (category) {
-        Category.DIE -> chooseDieStep(state, group, budget, depth)
+        Category.DIE -> chooseDieStep(state, group, budget)
         Category.PLANT -> choosePlantStep(state, group, budget, depth)
     }
 
     private fun chooseDieStep(
         state: State,
         group: List<DieView>,
-        budget: Int,
-        depth: Int
+        budget: Int
     ): PlannedStep? {
         val affordable = availableDice(state).filter { it.cost <= budget }
         if (affordable.isEmpty()) return null

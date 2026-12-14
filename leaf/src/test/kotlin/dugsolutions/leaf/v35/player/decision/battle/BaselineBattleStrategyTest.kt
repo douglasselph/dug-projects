@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.battle
 
+import dugsolutions.leaf.v35.player.decision.mechanical.battle.MechanicalBattleStrategy
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.support.HandDieChoice
@@ -12,7 +13,7 @@ import kotlin.test.assertEquals
 
 class BaselineBattleStrategyTest {
 
-    private val strategy = BaselineBattleStrategy()
+    private val strategy = MechanicalBattleStrategy()
 
     @Test
     fun firstMain_prefersDrawWhenAvailable() {

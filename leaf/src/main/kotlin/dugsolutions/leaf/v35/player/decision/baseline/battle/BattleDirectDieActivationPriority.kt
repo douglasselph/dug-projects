@@ -35,7 +35,11 @@ class BattleDirectDieActivationPriority(
         }.maxOrNull()
     }
 
-    fun score(context: DecisionContext, effect: GameEffect, intrinsic: PriorityScore): PriorityScore? =
+    fun score(
+        context: DecisionContext,
+        effect: GameEffect,
+        @Suppress("UNUSED_PARAMETER") intrinsic: PriorityScore
+    ): PriorityScore? =
         bestTacticalValue(context, effect)?.let { tactical ->
             BattleProjectedActionScore.fromCompleteProjection(
                 tactical,

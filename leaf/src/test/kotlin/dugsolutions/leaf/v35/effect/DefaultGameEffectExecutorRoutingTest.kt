@@ -290,7 +290,7 @@ class DefaultGameEffectExecutorRoutingTest {
         GameEffect.values()
             .filterNot {
                 it == GameEffect.UNKNOWN ||
-                    it == GameEffect.RAISE_DIE_PLUS_3 ||
+                    it == retiredSunlightEffect ||
                     it in CardEffectReadiness.pending
             }
             .forEach { effect ->
@@ -312,8 +312,7 @@ class DefaultGameEffectExecutorRoutingTest {
     @Test
     fun obsoleteSunlightRaise3_hasNoHandler() {
         val executor = DefaultGameEffectExecutor()
-        @Suppress("DEPRECATION")
-        val obsolete = GameEffect.RAISE_DIE_PLUS_3
+        val obsolete = retiredSunlightEffect
 
         assertFalse(executor.supports(obsolete))
     }

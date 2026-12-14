@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.reward
 
+import dugsolutions.leaf.v35.player.decision.mechanical.reward.MechanicalRewardStrategy
 import dugsolutions.leaf.v35.tokens.Critter
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -7,7 +8,7 @@ import kotlin.test.assertFailsWith
 
 class BaselineRewardStrategyTest {
 
-    private val strategy = BaselineRewardStrategy()
+    private val strategy = MechanicalRewardStrategy()
 
     @Test
     fun chooseCritter_whenBeeAndWormLegalAndOwnedCountsTie_choosesBee() {

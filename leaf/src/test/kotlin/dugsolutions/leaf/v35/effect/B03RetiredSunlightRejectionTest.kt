@@ -6,6 +6,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/** Only for verifying rejection and excluding the retired identity from current catalogs. */
+@Suppress("DEPRECATION")
+internal val retiredSunlightEffect = GameEffect.RAISE_DIE_PLUS_3
+
 class B03RetiredSunlightRejectionTest {
     private val converter = GameEffectConverter()
 
@@ -28,7 +32,7 @@ class B03RetiredSunlightRejectionTest {
     @Test
     fun oldHandlerIsNotAvailableButModernRaiseFourIsUnaffected() {
         val executor = DefaultGameEffectExecutor()
-        assertFalse(executor.supports(GameEffect.RAISE_DIE_PLUS_3))
+        assertFalse(executor.supports(retiredSunlightEffect))
         assertTrue(executor.supports(GameEffect.RAISE_DIE_PLUS_4))
         assertTrue(executor.supports(GameEffect.GAIN_SUNLIGHT_TOKEN))
     }

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.buy
 
+import dugsolutions.leaf.v35.player.decision.mechanical.buy.MechanicalBuyStrategy
 import dugsolutions.leaf.v35.random.die.DieSides
 import dugsolutions.leaf.v35.tokens.Critter
 import org.junit.jupiter.api.Test
@@ -7,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class BaselineBuyStrategyTest {
-    private val strategy = BaselineBuyStrategy()
+    private val strategy = MechanicalBuyStrategy()
 
     @Test
     fun choosePurchase_returnsFirstLegalOption() {

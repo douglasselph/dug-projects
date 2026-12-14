@@ -65,7 +65,9 @@ class MechanicalControlContractTest {
         assertNotSame(first, second)
         assertNotSame(first.buy, second.buy)
         assertNotSame(first.effect, second.effect)
-        assertEquals(first::class, DecisionDirector.mechanicalBaseline()::class)
+        @Suppress("DEPRECATION") // Keep the compatibility factory under test.
+        val legacy = DecisionDirector.mechanicalBaseline()
+        assertEquals(first::class, legacy::class)
     }
 
     @Test

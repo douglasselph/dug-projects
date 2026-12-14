@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.effect
 
+import dugsolutions.leaf.v35.player.decision.mechanical.effect.MechanicalEffectStrategy
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.PlayerId
@@ -18,7 +19,7 @@ class BaselineEffectStrategyTest {
         val first = EffectDieChoice(0, 6, 3)
         val second = EffectDieChoice(1, 8, 5)
 
-        val chosen = BaselineEffectStrategy().chooseDie(
+        val chosen = MechanicalEffectStrategy().chooseDie(
             ChooseEffectDieRequest(
                 effect = GameEffect.RAISE_DIE_PLUS_4,
                 legalChoices = listOf(first, second)
@@ -31,7 +32,7 @@ class BaselineEffectStrategyTest {
     @Test
     fun chooseOptionalDie_returnsFirstChoiceOrNull() {
         val first = EffectDieChoice(0, 6, 3)
-        val strategy = BaselineEffectStrategy()
+        val strategy = MechanicalEffectStrategy()
 
         assertEquals(
             first,
@@ -58,7 +59,7 @@ class BaselineEffectStrategyTest {
     fun combinedTargetChoices_areExplicitAndDeterministic() {
         val first = EffectDieChoice(0, 6, 3)
         val second = EffectDieChoice(1, 8, 5)
-        val strategy = BaselineEffectStrategy()
+        val strategy = MechanicalEffectStrategy()
 
         assertEquals(
             EffectDiceChoice(listOf(first)),
@@ -401,7 +402,7 @@ class BaselineEffectStrategyTest {
 
     @Test
     fun battleRoundResourceChoicesUseFirstLegalOption() {
-        val strategy = BaselineEffectStrategy()
+        val strategy = MechanicalEffectStrategy()
 
         assertEquals(
             DieSides.D8,

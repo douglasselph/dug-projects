@@ -1,35 +1,35 @@
 package dugsolutions.leaf.v35.player.decision
 
-import dugsolutions.leaf.v35.player.decision.battle.BaselineBattleStrategy
+import dugsolutions.leaf.v35.player.decision.mechanical.battle.MechanicalBattleStrategy
 import dugsolutions.leaf.v35.player.decision.battle.BattleMainAction
 import dugsolutions.leaf.v35.player.decision.battle.BattleStrategy
 import dugsolutions.leaf.v35.player.decision.battle.BattleTurnAction
 import dugsolutions.leaf.v35.player.decision.battle.ChooseBattleDiePlacementRequest
 import dugsolutions.leaf.v35.player.decision.battle.ChooseBattleFirstMainActionRequest
 import dugsolutions.leaf.v35.player.decision.battle.ChooseBattleTurnActionRequest
-import dugsolutions.leaf.v35.player.decision.buy.BaselineBuyStrategy
+import dugsolutions.leaf.v35.player.decision.mechanical.buy.MechanicalBuyStrategy
 import dugsolutions.leaf.v35.player.decision.buy.BuyChoice
 import dugsolutions.leaf.v35.player.decision.buy.BuyPayment
 import dugsolutions.leaf.v35.player.decision.buy.BuyStrategy
 import dugsolutions.leaf.v35.player.decision.buy.ChoosePaymentRequest
 import dugsolutions.leaf.v35.player.decision.buy.ChoosePurchaseRequest
-import dugsolutions.leaf.v35.player.decision.cultivation.BaselineCultivationStrategy
+import dugsolutions.leaf.v35.player.decision.mechanical.cultivation.MechanicalCultivationStrategy
 import dugsolutions.leaf.v35.player.decision.cultivation.ChooseCultivationActionRequest
 import dugsolutions.leaf.v35.player.decision.cultivation.CultivationAction
 import dugsolutions.leaf.v35.player.decision.cultivation.CultivationStrategy
-import dugsolutions.leaf.v35.player.decision.placement.BaselineCreaturePlacementStrategy
-import dugsolutions.leaf.v35.player.decision.effect.BaselineEffectStrategy
+import dugsolutions.leaf.v35.player.decision.mechanical.placement.MechanicalCreaturePlacementStrategy
+import dugsolutions.leaf.v35.player.decision.mechanical.effect.MechanicalEffectStrategy
 import dugsolutions.leaf.v35.player.decision.effect.ChooseEffectDieRequest
 import dugsolutions.leaf.v35.player.decision.effect.EffectDieChoice
 import dugsolutions.leaf.v35.player.decision.effect.EffectStrategy
-import dugsolutions.leaf.v35.player.decision.reward.BaselineRewardStrategy
+import dugsolutions.leaf.v35.player.decision.mechanical.reward.MechanicalRewardStrategy
 import dugsolutions.leaf.v35.player.decision.reward.ChooseCritterRequest
 import dugsolutions.leaf.v35.player.decision.reward.RewardStrategy
-import dugsolutions.leaf.v35.player.decision.support.BaselineSupportStrategy
+import dugsolutions.leaf.v35.player.decision.mechanical.support.MechanicalSupportStrategy
 import dugsolutions.leaf.v35.player.decision.support.ButterflyRollChoice
 import dugsolutions.leaf.v35.player.decision.support.ChooseButterflyRollRequest
 import dugsolutions.leaf.v35.player.decision.support.SupportStrategy
-import dugsolutions.leaf.v35.player.decision.wound.BaselineWoundStrategy
+import dugsolutions.leaf.v35.player.decision.mechanical.wound.MechanicalWoundStrategy
 import dugsolutions.leaf.v35.tokens.Critter
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -41,14 +41,14 @@ class DecisionDirectorTest {
     fun mechanicalControl_usesMechanicalStrategies() {
         val director = DecisionDirector.mechanicalControl()
 
-        assertTrue(director.reward is BaselineRewardStrategy)
-        assertTrue(director.wound is BaselineWoundStrategy)
-        assertTrue(director.placement is BaselineCreaturePlacementStrategy)
-        assertTrue(director.cultivation is BaselineCultivationStrategy)
-        assertTrue(director.battle is BaselineBattleStrategy)
-        assertTrue(director.buy is BaselineBuyStrategy)
-        assertTrue(director.support is BaselineSupportStrategy)
-        assertTrue(director.effect is BaselineEffectStrategy)
+        assertTrue(director.reward is MechanicalRewardStrategy)
+        assertTrue(director.wound is MechanicalWoundStrategy)
+        assertTrue(director.placement is MechanicalCreaturePlacementStrategy)
+        assertTrue(director.cultivation is MechanicalCultivationStrategy)
+        assertTrue(director.battle is MechanicalBattleStrategy)
+        assertTrue(director.buy is MechanicalBuyStrategy)
+        assertTrue(director.support is MechanicalSupportStrategy)
+        assertTrue(director.effect is MechanicalEffectStrategy)
     }
 
     @Test

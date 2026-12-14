@@ -94,6 +94,7 @@ class HumanBaselineCultivationStrategy(
     private val modernScoring: HumanScoringConfiguration? = null
 ) : CultivationStrategy {
     override fun chooseAction(request: ChooseCultivationActionRequest): CultivationAction {
+        @Suppress("DEPRECATION") // Reject legacy input at this boundary.
         require(request.roundCard.firstEffect.effect != GameEffect.RAISE_DIE_PLUS_3 &&
             request.roundCard.secondEffect.effect != GameEffect.RAISE_DIE_PLUS_3) {
             "Obsolete Sunlight Raise +3 in Round card '${request.roundCard.name}'; " +

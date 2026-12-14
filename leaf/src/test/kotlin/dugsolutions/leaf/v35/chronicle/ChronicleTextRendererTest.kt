@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.chronicle
 
+import dugsolutions.leaf.v35.effect.retiredSunlightEffect
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.battle.domain.BattleGridCritterSnapshot
 import dugsolutions.leaf.v35.battle.domain.BattleGridDieSnapshot
@@ -638,7 +639,7 @@ class ChronicleTextRendererTest {
                 roundNumber = 1,
                 cardName = "Resource_Sunlight_Water",
                 cardType = RoundCardType.CULTIVATION,
-                firstEffect = GameEffect.RAISE_DIE_PLUS_3,
+                firstEffect = retiredSunlightEffect,
                 secondEffect = GameEffect.GAIN_WATER_TOKEN
             ),
             GameEntry.MainAction(
@@ -653,7 +654,7 @@ class ChronicleTextRendererTest {
             GameEntry.EffectResolved(
                 sequence = 3,
                 playerId = PlayerId(3),
-                effect = GameEffect.RAISE_DIE_PLUS_3,
+                effect = retiredSunlightEffect,
                 sourceKind = EffectSourceKind.ROUND,
                 sourceName = "Resource_Sunlight_Water:FIRST",
                 phase = ChroniclePhase.CULTIVATION,
@@ -662,7 +663,7 @@ class ChronicleTextRendererTest {
             GameEntry.DieValueChanged(
                 sequence = 4,
                 playerId = PlayerId(3),
-                effect = GameEffect.RAISE_DIE_PLUS_3,
+                effect = retiredSunlightEffect,
                 sides = DieSides.D4,
                 before = 1,
                 after = 4,

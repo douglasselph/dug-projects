@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.wound
 
+import dugsolutions.leaf.v35.player.decision.mechanical.wound.MechanicalWoundStrategy
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.plant.domain.PlantType
@@ -13,7 +14,7 @@ import kotlin.test.assertFailsWith
 
 class BaselineWoundStrategyTest {
 
-    private val strategy = BaselineWoundStrategy()
+    private val strategy = MechanicalWoundStrategy()
 
     @Test
     fun choose_returnsFirstLegalChoice() {

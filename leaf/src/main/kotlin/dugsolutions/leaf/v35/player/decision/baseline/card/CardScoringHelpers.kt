@@ -38,7 +38,7 @@ object CardScoringHelpers {
         context: DecisionContext,
         phase: CardPhase,
         effect: GameEffect,
-        cardName: String,
+        @Suppress("UNUSED_PARAMETER") cardName: String,
         base: Int,
         normalPurchasingPower: Int? = null
     ): PriorityScore {
@@ -803,7 +803,7 @@ object CardScoringHelpers {
      * a hard branch-selection threshold.
      */
     fun petalToDie4BattleBranchScore(
-        context: DecisionContext,
+        @Suppress("UNUSED_PARAMETER") context: DecisionContext,
         analysis: dugsolutions.leaf.v35.player.decision.baseline.battle.BattleActionAnalysis<PetalToDie4Choice>
     ): PriorityScore {
         val d4Vp = when (analysis.realization) {

@@ -70,7 +70,11 @@ class BattleCollateralActivationPriority(
     fun bestTacticalValue(context: DecisionContext, effect: GameEffect): Double? =
         targetProjections(context, effect).maxOfOrNull { it.tacticalValue }
 
-    fun score(context: DecisionContext, effect: GameEffect, base: Int): PriorityScore? =
+    fun score(
+        context: DecisionContext,
+        effect: GameEffect,
+        @Suppress("UNUSED_PARAMETER") base: Int
+    ): PriorityScore? =
         bestTacticalValue(context, effect)?.let { projected ->
             BattleProjectedActionScore.fromCompleteProjection(
                 projected, "Best projected complete Battle collateral outcome for $effect"

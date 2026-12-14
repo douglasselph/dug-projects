@@ -1,6 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.cultivation
 
 import dugsolutions.leaf.v35.effect.GameEffect
+import dugsolutions.leaf.v35.player.decision.mechanical.cultivation.MechanicalCultivationStrategy
 import dugsolutions.leaf.v35.player.decision.support.SupportAction
 import dugsolutions.leaf.v35.round.domain.RoundCard
 import dugsolutions.leaf.v35.round.domain.RoundCardEffect
@@ -10,7 +11,7 @@ import kotlin.test.assertEquals
 
 class BaselineCultivationStrategyTest {
 
-    private val strategy = BaselineCultivationStrategy()
+    private val strategy = MechanicalCultivationStrategy()
 
     @Test
     fun chooseAction_whenMainDrawOffered_choosesDraw() {

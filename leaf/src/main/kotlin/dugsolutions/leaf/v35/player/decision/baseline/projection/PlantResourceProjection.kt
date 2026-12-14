@@ -57,7 +57,6 @@ object PlantResourceProjection {
             if (context.grove.bees <= 0) return null
         } else if (context.opponents.none { it.id == ownerId && it.board.bees > 0 }) return null
         val denial = if (ownerId == null) 0 else {
-            val board = context.opponents.first { it.id == ownerId }.board
             BEE_FUTURE + if (context.battle == null) 0 else
                 BattleBeeSourceAnalyzer()(context, ownerId).roundToInt().coerceAtLeast(0)
         }

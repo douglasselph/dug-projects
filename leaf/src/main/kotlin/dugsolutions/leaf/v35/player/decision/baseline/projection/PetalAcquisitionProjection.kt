@@ -113,7 +113,7 @@ object PetalAcquisitionProjection {
                             opponentTotals = affectedRow.players.filter { it.playerId != context.self.id && !it.withdrawn }
                                 .associate { it.playerId.value.toString() to it.total.toDouble() },
                             liveOpponentKeys = affectedRow.players.filter {
-                                it.playerId != context.self.id && !it.withdrawn && context.battle?.isDone(it.playerId) == false
+                                it.playerId != context.self.id && !it.withdrawn && !context.battle.isDone(it.playerId)
                             }.map { it.playerId.value.toString() }.toSet()
                         )
                         val key = source.playerId.value.toString()

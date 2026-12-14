@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.chronicle
 
+import dugsolutions.leaf.v35.effect.retiredSunlightEffect
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.chronicle.domain.BuyOrderCritterSnapshot
 import dugsolutions.leaf.v35.chronicle.domain.BuyOrderDieSnapshot
@@ -11,7 +12,6 @@ import dugsolutions.leaf.v35.chronicle.domain.ChroniclePhase
 import dugsolutions.leaf.v35.chronicle.domain.MainActionKind
 import dugsolutions.leaf.v35.player.PlayerId
 import dugsolutions.leaf.v35.random.die.DieSides
-import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.tokens.Critter
 import org.junit.jupiter.api.Test
 import java.util.concurrent.CountDownLatch
@@ -152,7 +152,7 @@ class GameChronicleTest {
         val recorded = chronicle.record(
             Moment.DieValueChanged(
                 playerId = PlayerId(3),
-                effect = GameEffect.RAISE_DIE_PLUS_3,
+                effect = retiredSunlightEffect,
                 sides = DieSides.D4,
                 before = 1,
                 after = 4
@@ -163,7 +163,7 @@ class GameChronicleTest {
             GameEntry.DieValueChanged(
                 sequence = 1L,
                 playerId = PlayerId(3),
-                effect = GameEffect.RAISE_DIE_PLUS_3,
+                effect = retiredSunlightEffect,
                 sides = DieSides.D4,
                 before = 1,
                 after = 4

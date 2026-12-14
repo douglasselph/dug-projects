@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.round
 
+import dugsolutions.leaf.v35.effect.retiredSunlightEffect
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.chronicle.domain.SunlightTokenChange
 import dugsolutions.leaf.v35.common.CardDataFiles
@@ -57,8 +58,8 @@ class A05SunlightSourceOfTruthTest {
             assertEquals(GameEffect.GAIN_SUNLIGHT_TOKEN, effect.effect, card.name)
         }
         assertFalse(cards.any { card ->
-            card.firstEffect.effect == GameEffect.RAISE_DIE_PLUS_3 ||
-                card.secondEffect.effect == GameEffect.RAISE_DIE_PLUS_3
+            card.firstEffect.effect == retiredSunlightEffect ||
+                card.secondEffect.effect == retiredSunlightEffect
         }, "Legacy Raise +3 must not be selected by any official Round card")
     }
 

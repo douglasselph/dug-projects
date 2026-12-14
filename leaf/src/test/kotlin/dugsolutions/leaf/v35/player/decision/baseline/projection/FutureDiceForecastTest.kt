@@ -17,7 +17,7 @@ class FutureDiceForecastTest {
     private val noRewards = RollRewardOpportunities(false, false)
 
     private fun dice(vararg sides: Int): FutureDiceZones = FutureDiceZones(
-        supply = sides.mapIndexed { index, sides -> FutureDie("d$index", sides) }
+        supply = sides.mapIndexed { index, dieSides -> FutureDie("d$index", dieSides) }
     )
 
     @Test fun `simple six die pool has exact three four and five draw future totals`() {

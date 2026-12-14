@@ -25,7 +25,11 @@ class BattleSappingActivationPriority(
         }.maxOrNull()
     }
 
-    fun score(context: DecisionContext, effect: GameEffect, base: Int): PriorityScore? =
+    fun score(
+        context: DecisionContext,
+        effect: GameEffect,
+        @Suppress("UNUSED_PARAMETER") base: Int
+    ): PriorityScore? =
         bestTacticalValue(context, effect)?.let { tactical ->
             BattleProjectedActionScore.fromCompleteProjection(
                 tactical, "Best complete Sapping Battle realization (same projection as die targeting)")

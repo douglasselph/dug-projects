@@ -40,7 +40,7 @@ class WispquakeEffect : EffectHandler {
             request = request,
             legalChoices = handChoices(request.actor) { die ->
                 request.battleState?.grid?.locationOf(die)?.row?.let { row ->
-                    request.battleState?.grid?.isRowClosed(row) != true
+                    !request.battleState.grid.isRowClosed(row)
                 } ?: true
             }
         )
@@ -76,7 +76,7 @@ class WispquakeEffect : EffectHandler {
             player.dice.hand.filter { die ->
                 val battle = request.battleState
                 val row = battle?.grid?.locationOf(die)?.row
-                row == null || battle?.grid?.isRowClosed(row) != true
+                row == null || !battle.grid.isRowClosed(row)
             }.map { die -> player to die }
         }
 

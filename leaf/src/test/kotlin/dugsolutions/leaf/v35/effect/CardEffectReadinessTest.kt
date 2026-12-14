@@ -50,7 +50,7 @@ class CardEffectReadinessTest {
             assertFalse(effect in CardEffectReadiness.pending)
             assertTrue(GameEffectDecisionRequirements.forEffect(effect) != null)
         }
-        assertFalse(executor.supports(GameEffect.RAISE_DIE_PLUS_3))
+        assertFalse(executor.supports(retiredSunlightEffect))
         assertFalse(executor.supports(GameEffect.BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS))
         val game = GameEngineTestFixture.game(cultivationRounds = 1, battleRounds = 0)
         CardEffectReadiness.requireExecutableGame(game)
@@ -104,7 +104,7 @@ class CardEffectReadinessTest {
         val actor = EffectTestFixture.player(1)
         val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
         val executor = DefaultGameEffectExecutor()
-        val legacy = GameEffect.RAISE_DIE_PLUS_3
+        val legacy = retiredSunlightEffect
         val request = EffectTestFixture.request(game, actor, legacy)
         assertFalse(executor.supports(legacy))
         assertFalse(executor.canExecute(request))

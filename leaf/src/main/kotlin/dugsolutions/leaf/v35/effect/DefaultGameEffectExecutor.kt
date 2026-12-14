@@ -106,6 +106,7 @@ class DefaultGameEffectExecutor(
     ) {
         val effective = effectiveRequest(request)
         CardEffectReadiness.requireImplemented(effective.effect)
+        @Suppress("DEPRECATION") // Reject legacy input at this boundary.
         require(effective.effect != GameEffect.RAISE_DIE_PLUS_3) {
             "Obsolete Sunlight Raise +3 cannot execute; official Sunlight gains a token. " +
                 "Replace outdated Round/research input explicitly."

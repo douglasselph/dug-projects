@@ -467,8 +467,8 @@ class PetalToDie4Effect(
         // Printed variant: "Raise all" means all dice that can still be
         // changed. Locked Strikes remain scored exactly as resolved.
         if (request.phase == GameEffectPhase.BATTLE) {
-            battleHandChoices(request).forEach { choice ->
-                request.actor.dice.hand[choice.index].adjustBy(4)
+            battleHandChoices(request).forEach { target ->
+                request.actor.dice.hand[target.index].adjustBy(4)
             }
         } else {
             request.actor.dice.hand.forEach { it.adjustBy(4) }

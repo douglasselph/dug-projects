@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.placement
 
+import dugsolutions.leaf.v35.player.decision.mechanical.placement.MechanicalCreaturePlacementStrategy
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.plant.domain.PlantType
@@ -13,7 +14,7 @@ import kotlin.test.assertFailsWith
 class BaselineCreaturePlacementStrategyTest {
 
     private val strategy =
-        BaselineCreaturePlacementStrategy()
+        MechanicalCreaturePlacementStrategy()
 
     @Test
     fun choose_returnsFirstLegalPlacement() {
