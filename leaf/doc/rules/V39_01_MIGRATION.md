@@ -1,0 +1,203 @@
+# Leaf & Let Die · v39-01 migration inventory
+
+**14 December 2026 · Task 01 complete · implementation pending**
+[Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+**Next — Task 02, catalog ingestion and readiness.** Keep the four source exports intact. Validate their exact hashes, load definitions, distinguish pending implementations from unknown text and fail closed for unsupported games. Do not promote the old empty pending list to v39 evidence. No production change, simulation or training in this checkpoint.
+
+## Designer decisions · 14 December
+
+| Question | Binding interpretation and regression |
+|---|---|
+| Growth Pop, pp. 15, 18, 22 | Free of Main tokens. Costs **one normal Support slot** in Battle. With two spent, reject unless Swish lifts the cap. Cultivation has no such cap. |
+| Wisp_Quake, pp. 17, 21, 23 | **32 playable cards**. The one printed reference has count zero. Never shuffle, draw, play or score it. Trigger on the final actual gain. |
+| `Vine_07_04`, p. 20 | **One showing 1 plus any grafted Flower earns 2 VP.** No 1 earns zero, even with a Flower. Multiple 1s do not increase the award. The CSV and bold summary say a second 1 is required. The explanatory paragraph and designer ruling supersede them. Retain the raw wording for recognition and document this override in the official interpretation, separate from experimental overlays. Printed endgame VP remains 1. |
+
+No outstanding decision from the three plan questions. The following source differences have specific resolutions.
+
+- Bloom Backbone, p. 20. The icon suffix in `victory_per_flower2` does not double scoring. Map to `PlantScoringRule.PerGraftedFlower` (1 each). Only the Raise uses twice the count. The existing parser recognizes the unsuffixed spelling.
+- Water, pp. 10, 19, 23. Later rounds only for ordinary Water. Root Well explicitly allows newly gained Water for its enhanced use this round. Preserve that exception without making all Water immediately spendable.
+- Pollen Theft and Wisp's Last Word, p. 21. The CSV drops Battle tags. Keep both Battle-only through legal target checks. The former explicitly requires Battle and the latter requires an unresolved Strike.
+- PDF v38 and repository data are distinct baselines. For example, v38 p. 21 describes immediate VP for Berry Patient, the repository CSV trashes Wisps, and v39 transfers one from each eligible donor. Use the v39 PDF and CSV with the rulings above. Older drafts and historical overrides have no authority here.
+
+## Evidence
+
+Input SHA-256 checks passed against the migration plan, including identical project and attached PDFs. The filenames below are the project export basenames after removing staging numbers. For the two Cultivation files use the repository filenames with spaces around the hyphen on installation. The new PDF and exports remain external to this documentation patch.
+
+```text
+46b9ebfedd142705808135b9d394216a26dfdbdbc9c4cc6097508218b1587957  Cultivation_Cards-VF.csv
+172a83437b6736b2a8f0dd4d284acfc73b1a213866dc3c3ba05ffcc6e71617a5  Cultivation_Cards-Root.csv
+551f6fd6a0f721bc43dcb9ae4af07a681e757a450a68fb91735cc9a13147e4e2  Round_Cards.csv
+5860e1a491a38a3348ed3b4cfe049435c029ed83b466e130535d1bb47d0d25cf  Wisp_Cards.csv
+3e6c589d75840b6ebb02c1a6dba7300a13c4438ba54bc23ed538a83211293b54  Leaf_and_Let_Die_v39-01.pdf
+```
+
+### Fresh results on the supplied archive
+
+Run from the repository root. The original official data remained in place.
+
+| Command | Evidence |
+|---|---|
+| `python3 bin/audit_authoritative_cards.py --out ../baseline.json` | PASS. 36 Plants, 12 Wisp definitions, 12 Round definitions. Fingerprint `1c3ae395d2c24db6db70954b7d81b15b1f4ee6afcec8eb31c0e5a3b12c808ea9`. |
+| `python3 -m unittest discover -s bin/tests -p 'test_authoritative_card_inventory.py'` | 8 passed |
+| `python3 -m unittest discover -s bin/tests -p 'test_current_card_research_readiness.py'` | 5 passed. Python fixtures only. |
+| `bash gradlew --offline test integrationTest simulationTest` | Blocked before Gradle started. Wrapper distribution 8.13 absent locally, download failed with Network is unreachable. No Kotlin pass or failure counts. Retry with cached Gradle and dependencies or network access. |
+
+**Historical only.** TASKS records November 13 results of 1,807 unit, 88 integration, 253 simulation passed and one simulation skipped. The matching catalog digest does not establish identical engine source. November 18 observed 0 Compost selections in 65 executable offers. Keep that investigation and incomplete A2 separate from this mechanical migration.
+
+## Rule matrix
+
+Pages use v38 → v39. **Keep** means preserve the intended rule and run the stated regression. **Change** requires implementation or configuration. **Check** flags parity risks even where tabletop rules persist. **Optional** describes variants outside standard acceptance. All Kotlin scenarios below are proposed or existing tests to run, with no runtime certification. Class names refer to the active v35 packages under src/main/kotlin/dugsolutions/leaf, including simulation/v35/experiment/battlepacing. Test names are under src/test.
+
+| Pages | Status · task | Kotlin anchor | Requirement and acceptance case | Test anchor |
+|---|---|---|---|---|
+| 4–7 → 4–6,17 | Change 03 | GameConfig, GameFactory | Add explicit Training and Full modes. Training omits Wisps, Butterflies and Pops. Full includes all three. Verify separate seeded 2/3/4 player builds and strategy RNG independence. | GameFactoryTest |
+| 5 → 5,17 | Change 03 | GrovePlantResolver | Training slots in price order use Root 05_02, 07_01, 09_03, Vine 07_04, 09_01, 11_04, zFlower 11_03, 14_02, 17_04. Full can randomize one design per type and tier. Six copies per stack, nine stacks. Check all 216 printed Plant copies before selection. | GameConfigTest |
+| 5–7 → 5–6 | Keep 03 | GraftBed, SharedTokenStartingSupply | D4 starts empty, nine each D6–D20. Each player gets 3D4 + 3D6, two Main tokens and Gnome. Check finite shared tokens and isolation. Nine per resource is the code default, not a new count inferred from tray text. | GraftBedTest |
+| 5,8 → 5,7 | Keep 03 | RoundDeck, GameConfig | Separate shuffles of 12 Cultivation and six Battle copies. Reveal CCC B CC B CC B. Reverse listing in new setup is bottom-up. No reused physical card. | RoundDeckTest |
+| 8–9 → 7–8,14 | Keep 04 | RollResolver | Draw three lowest sizes first in both phases, refill from Discard only on demand. Opening three D4s. Exercise partial refill and exhausted Supply. | RollResolverTest |
+| 9 → 8,17 | Change 04 | RollResolver | Immediate rewards on every eligible roll and reroll. 1 gives available Bee or Worm, 2 gives Wisp only in Full. Keep die. Exclude scripted no-reward rolls and non-roll changes. | RollResolverTest |
+| 10 → 8,14,22 | Keep 04 | DieValueEffectHandler | Default die location Hand, including unresolved grid. Raise caps, Reduce floors at 1. Flip excludes D4, set and flip earn no reward and preserve location. | DieValueEffectHandlerTest |
+| 9 → 8,11,14,23 | Keep 04 | SupportActionExecutor | Bee +2 or Worm +1 to one purchase or Strike without changing faces. Worm can instead flip a Plant either way. Return spent resources once, including boosted values. | SupportActionExecutorTest |
+| 10 → 9 | Keep 05 | CultivationBuildCoordinator | Two Main tokens, repeat Draw, Ready activation or either shared Round slot. Resolve before spending Plant. Check phase tags, unmarked clauses, unlimited legal Supports and the first-game Draw then Round tutorial separately from ordinary policy. | CultivationBuildCoordinatorTest |
+| 10,12 → 9,11 | Change 05 | CultivationBuildCoordinator, BuyCoordinator | Immediate unless contested. Model objection deterministically. Defer contenders without consuming stock twice. Establish Buy order after Build, resolve each player's claims before their purchases. Loser may substitute a legal Build action. Test one scarce die, no objection, objection and fallback. | BuyCoordinatorTest |
+| 11 → 10,22 | Keep 04,07 | SunlightTokenResolver | Gain from finite supply. Spend for extra normal choice without Main token, paying Battle Support. Test after a normal Main and when out of tokens. Return Sunlight. | SunlightTokenResolverTest |
+| 11 → 10,19,23 | Change 04 | Tokens, SupportActionExecutor | Current hasWater and scalar count cannot distinguish ages. Check both offers and spending with one old and one new token. Reroll own die in place with rewards or Refresh Plants and Butterflies. Test Root Well exception. | SupportActionExecutorTest |
+| 11 → 10 | Keep 04 | Tokens, SupportActionExecutor | Store Hand die outside Hand until later round. Roll back to Hand or open square, earn rewards and return Mulch. Reject same-round release and full grid. Specific card effects can source Discard. | SupportActionExecutorBattleTest |
+| 11 → 10,22 | Check 04 | UpgradeResolver, TrashResolver | Compost next step only D4→6→8→10→12→20 into Discard. Missing next size permits voluntary trash without gain. Test keep/trash, D4 return, larger removal, and no normal step past D20. Separate skip-size effects. | UpgradeResolverTest |
+| 12 → 11 | Keep 05 | BuyOrder | Descending face vector, repeat D20 among exact leaders, clockwise from winner. Test three seats where second-highest player is not next. | BuyOrderTest |
+| 12 → 11 | Keep 05 | BuyCoordinator | Multiple purchases paid separately. Cost printed or die sides. No splitting or change. Discard spent and bought dice. Return Critters, reject insufficient payment and empty stock. | BuyCoordinatorTest |
+| 13 → 12,22 | Keep 05 | Creature, GraftResolver | Root horizontal from Supply or Root. Vine horizontal from Core or horizontal/above Vine. Flower horizontal/above Vine, terminal. Reject overlaps and diagonals. Ordinary graft Spent. Transplant alone uses its replacement exception. | CreatureGeometryTest |
+| 13 → 12,16 | Keep 05 | RefreshResolver, CultivationCleanupCoordinator | Discard remaining Hand, restore tokens. Refresh all Plants and Butterflies together only when all Plants Spent. Test first purchases, mixed faces and explicit Water override. | RefreshResolverTest |
+| 14–15 → 13–14 | Keep 07 | BattleOrder, BattlePlacementResolver | Rank descending with next dice then D20. Leftmost free column. Place high to low, missing dice zero. Preserve Gnome order. Max three dice per square, unlimited Critters. Use-now requires open capacity. | BattleOrderTest |
+| 16 → 15 | Keep 07 | ThreeEngagementBattle | High, Middle, Low. Highest individual die starts, left Gnome wins ties, then clockwise complete turns. Two normal Mains total, at most one per Strike. Test carry and pass. | BattleRoundTest |
+| 16 → 15,18 | Change 07–09 | BattleSupportActionCost | Any order, two paid Supports per Strike. Test pre/post Main, free Plant effects still spend resources, Swish lifts cap and Pop normally costs one. Reset paid slots per row, modifiers per round. | BattleSupportActionCostTest |
+| 16 → 15 | Change 06 | StrikeResolver, StrikeContributionLedger | Replace base 2 plus wounded count in resolution and previews. Attack includes Critters. Each tied leader receives ceil(total/5). All tied get zero. Test 5/6/10/11/60/61 → 1/2/2/3/12/13 and withdrawn, solo and empty rows. | StrikeResolverTest |
+| 16 → 15–16 | Check 06,09 | WoundResolver | Each loser behind by 5+ takes a Wound immediately, Barkskin owner only at 10+. Flip Ready first, else Snip outer without disconnecting, return to stack. No Plant gives no mechanical award. Test 4/5 and 9/10. | WoundResolverTest |
+| 17 → 16 | Change 06,09 | DoomResolver, StrikeFinishCoordinator | Use executeRow, never legacy whole-grid minimum. Trash every individual minimum including lone die. Endure protects owner without selecting replacements. Test tied protected/unprotected dice and empty row. D4 returns, others leave. | DoomResolverTest |
+| 17 → 16,21 | Keep 06 | StrikeFinishCoordinator | After Doom discard survivors and return Critters for that row. Last Word can finish a future row early. No double award or action on closed row. Restore tokens and normal Refresh once at Battle end. | V38CrossEffectStrikeFinishTest |
+| 9,21 → 17,21 | Change 10–11 | WispDeck, WispCardRegistry, RollResolver | Expand only 32 playable copies. Deck reset uses quantity today, registry stores count separately and immediate play depends on text. Grant final card before event. No refill or recursion. Play during Build or paid Battle Support, then trash. No extra hand cap specified. | WispDeckTest |
+| 9 → 17 | Keep 11 | Butterflies, RollResolver | Transfer unique color or Refresh if owned. Reroll own die, keep either, flip Butterfly down. Only a changed kept 1 or 2 earns reward. Test same face, rejected result and Refresh. | RollResolverTest |
+| — → 17–18,22 | Change 08 | Creature, CultivationBuildCoordinator, ThreeEngagementBattle | Full only. Earn permanently at first 5 and 8. Each activates one Ready Plant per round in Build or own Engage. Test shrink/regrow, replacement at constant size, used card removed, both tokens, no Main, no mid-Battle reset. Restore each round. | CultivationBuildCoordinatorTest |
+| 17 → 16,20–21 | Check 15 | FinalScorer, PlantCardRegistry | After last Battle sum earned VP, all grafted cards irrespective of face and Full unplayed Wisps. Count owned D4s across Supply, Hand, Discard and both Mulch states exactly once. Break tie by Plant count then share. Test transferred Butterfly and removed card. | FinalScorerTest |
+| 18 → 18 | Optional | GameConfig, RoundDeck, GameRunner | Preserve standard defaults. Check Battle Bursts 4/4 with two Battles each, Sit and Smash 3/2/1/1 and Classic Split 7+3, 8+4, 9+4 separately. Timed variant finishes current round then jumps to next Battle if in Cultivation. No wall-clock dependency in seeded games. | RoundDeckTest |
+
+## Card migration ledger
+
+**31 of 60 definitions have at least one unmapped effect text** (21 Plants, four Battle cards and six Wisps). Static comparison used the literal registrations in `GameEffectConverter` and its Unicode, punctuation, whitespace and case normalization. All 72 old effect slots matched. 32 of 72 incoming slots miss, including two occurrences of Swell. Missing text can mean a wording change alone. A match does not prove execution. In particular `DefaultGameEffectExecutor` routes Barkskin to `DeferredRoundEffectHandler.canExecute`, which returns false. `StrikeResolver` also still applies a fixed wound margin.
+
+**How to read the tables.** K keeps the action, M changes mechanics, W preserves semantics with a wording or tag adjustment, N introduces a new Round pairing. VP columns compare actual repository icons to the new scoring rule independently. A changed numerical award is mechanical even in K rows. The Kotlin column shows the repository GameEffect constant for that ID or both new slot matches for new pairs. The accompanying class is an inspection or extension point. **Miss** means the incoming wording needs recognition. The last column gives a focused test to run or add. Its anchor is an existing ID reference or the relevant registry suite, not proof that it already covers that case. All card work begins with Task 02 and ends with legal choice, execution and policy checks in 16–17.
+
+Use `GameEffectConverterTest.csvSources_andGameEffects_areInSync`, the three registry tests and `CardEffectReadinessTest` across the whole ledger. Preserve raw titles and tags for provenance. Exercise both phases where permitted, no legal targets, shortage, nested choices and rejected actions without mutation. For every activation chain check state after the first step before selecting the next target. Use `GameEffectDecisionRequirements` and `HumanBaselineCardScorerRegistry` for the decision audit. Do not infer a route from an unchanged ID.
+
+### Presentation versus rules
+
+Art, text colors, backdrop, line breaks, curly apostrophes and illustration icons alone have no gameplay effect. Keep their original CSV bytes. Read VP icons, quantities, phase constraints, effect numbers, costs and selectable targets as rules. Some legacy aliases match despite cosmetic changes. In particular the two Compost punctuation edits already map. The Root_07_04 incoming text already maps to SET_DIE_TO_MATCH_ANOTHER despite the old same-ID Mulch route. Root Kindred moved from cost 9 to 7 and Root Loot from 7 to 9. Training now names Loot at 9. Transplant replaces Down Payment. The old v38 Almanac on pp. 19–21 also includes older entries such as Transplant Tulip and different Rise and Vine / Saplink Trellis prices. Use the repository CSV for the old implementation comparison and the new slots for actual costs.
+
+The six retired Battle pairs below leave official selection. Preserve historical inputs for replay. No one-to-one pairing with the six new IDs is implied.
+
+| v38 p. 14 · repository ID | Old GameEffect slots | Status and test |
+|---|---|---|
+| `Battle_Barkskin_Flow` | BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS + GAIN_ANY_DIE_TO_DISCARD | Retire · RoundCardRegistryTest excludes this ID from official draws. |
+| `Battle_Bloom_Burrow` | GAIN_ONE_VP + GAIN_TWO_WORMS | Retire · RoundCardRegistryTest excludes this ID from official draws. |
+| `Battle_Bloom_Surge` | GAIN_ONE_VP + GAIN_UP_TO_D12_TO_DISCARD | Retire · RoundCardRegistryTest excludes this ID from official draws. |
+| `Battle_Scatter_Swell` | EACH_OPPONENT_TRASH_ONE_WISP + GAIN_UP_TO_D8_AND_USE_NOW | Retire · RoundCardRegistryTest excludes this ID from official draws. |
+| `Battle_Sprawl_Bath` | GAIN_ANY_ROOT_OR_VINE + REFRESH_CREATURE | Retire · RoundCardRegistryTest excludes this ID from official draws. |
+| `Battle_Whisper_Burst` | GAIN_ONE_WISP + GAIN_D20_TO_DISCARD | Retire · RoundCardRegistryTest excludes this ID from official draws. |
+
+### Roots · Task 12
+
+| v39 page · ID · status | Current definition | VP old → new or copies | Kotlin anchor · incoming text | Required behavior and focused regression |
+|---|---|---|---|---|
+| 19 · `Root_05_01` · M | **Root Double Down (5)** · Raise x2 one die. If its max, draw 1 die. | 1 → 1 | `DOUBLE_ONE_DIE` · DieValueEffectHandler · Miss | Doubled 3 on D6 draws one. Doubling 2 does not. See `LearnedPlantEffectPolicyTest`. |
+| 19 · `Root_05_02` · M | **Root Four More (5)** · Raise any die by 1, four times (same die allowed). | 1 → 1 | `RAISE_DIE_PLUS_4` · DieValueEffectHandler · Miss | Allocate four +1 raises as 3+1 or 4+0. Cap per die. See `ResearchEffectDecisionAlignmentTest`. |
+| 19 · `Root_05_03` · K | **Root on a Roll (5)** · Reroll a die until it rolls 3+. Ignore Roll Rewards. | 1 → 1 | `REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS` · RollResolver · Match | Script 1,2,3. Stop on 3 without either reward. See `GrovePlantCodeTest`. |
+| 19 · `Root_05_04` · M | **Root Well (5)** · Gain 1 Water. You may reroll up to 2 dice when using Water. Battle: Playing a Water costs no Support Action. | 1 → 1 | `GAIN_WATER_AND_SPEND_1_TO_REROLL_TWO_OWN_OR_ONE_OPPONENT_BATTLE_DIE` · SupportActionExecutor · Miss | Gain Water usable now. Reroll up to two own dice or Refresh. Free Battle Water ends with round. Remove enemy reroll. See `GrovePlantCodeTest`. |
+| 19 · `Root_07_01` · K | **Root Awakening (7)** · Upgrade 1 die by 2 steps if it shows 3, otherwise, 1 step. Use the new die now. | 1 → 2 | `UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW` · UpgradeEffectHandler · Match | Showing 3 advances two steps, otherwise one. Skip unavailable target upward, claim first, contest or fail safely. Roll now. See `GroveTest`. |
+| 19 · `Root_07_02` · K | **Root Appreciation (7)** · Gain 1 worm. Each worm is worth 1 more this round. Battle: Playing a Worm costs no Support Action. | 1 → 2 | `GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT` · ResourceEffectHandler · Match | Two activations give two Worms and value 3 each. Free Worm support expires after Battle. See `HumanBaselineEffectStrategyPlantAlignmentTest`. |
+| 19 · `Root_07_03` · M | **Root Transplant (7) · formerly Root Down Payment** · Swap a grafted card for one costing 2 more. Place the new card face up. | 1 → 1 | `GAIN_VP_PER_ONE_SHOWING` · GraftResolver · Miss | Replace self or another in place at exactly +2. Require stock and legal geometry, return old copy, leave new Ready with unchanged count. See `OfficialCardSourceTest`. |
+| 19 · `Root_07_04` · M | **Root Kindred (7) · formerly Root Loot** · Set a die to match the value of another | 1 → 2 | `MULCH_DIE_FROM_DISCARD` · DieValueEffectHandler · Match | Move matching from old 09_03. Choose distinct dice. Reject matching above target max. See `PlantCardRegistryTest`. |
+| 19 · `Root_09_01` · M | **Root & Scoot (9)** · You may discard up to 3 dice from your Dice Supply. Battle: Withdraw all your dice from one Strike Square. You no longer participate in that strike. | 1 → 2 | `RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE` · BattleState · Miss | Discard 0–3 Supply dice in either phase. Also withdraw in Battle, discard dice, return Critters and forbid reentry. See `GroveTest`. |
+| 19 · `Root_09_02` · K | **Root Cause (9)** · Flip one of your dice to its opposite face | 1 → 2 | `FLIP_OWN_DIE_TO_OPPOSITE_FACE` · DieValueEffectHandler · Match | Flip opposite without reward. Exclude D4. See `PurchasePriorityTest`. |
+| 19 · `Root_09_03` · M | **Root Loot (9) · formerly Root Kindred** · Draw any die from your Dice Supply | 1 → 2 | `SET_DIE_TO_MATCH_ANOTHER` · DrawEffectHandler · Miss | Choose a nonlowest Supply die, roll and reward. Exclude Discard. See `CultivationMainPolicyTest`. |
+| 19 · `Root_09_04` · M | **Root Recall (9)** · Mulch any die from your Dice Discard Bin. | 1 → 2 | `DISCARD_UP_TO_2_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE` · ResourceEffectHandler · Miss | Reuse old Loot behavior. Store exact Discard die for later only with available Mulch. See `GrovePlantCodeTest`. |
+
+### Vines · Task 13
+
+| v39 page · ID · status | Current definition | VP old → new or copies | Kotlin anchor · incoming text | Required behavior and focused regression |
+|---|---|---|---|---|
+| 19 · `Vine_07_01` · M | **Shift Happens (7)** · Flip one of your cards, Battle: or, flip 1 opponent's Root or Vine card. | 1 → 2 | `FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE` · ShiftHappensEffect · Miss | Own flip in either phase. In Battle allow opposing Root or Vine either face, never opposing Flower. See `GroveTest`. |
+| 20 · `Vine_07_02` · K | **Vine and Again (7)** · Use the effect of another spent Root or Vine | 1 → 2 | `REUSE_SPENT_ROOT_OR_VINE_EFFECT` · VineAndAgainEffect · Match | Use another Spent Root or Vine without readying it. Guard cycles. See `GrovePlantCodeTest`. |
+| 20 · `Vine_07_03` · K | **Vine and Punishment (7)** · Cultivation: Reroll 1 die. On a 3, draw a die. Battle: Choose 1 Strike row. Reduce all opponent dice there by 3. | 1 → 2 | `REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3` · DefaultGameEffectExecutor · Match | Cultivation reroll earns rewards and draws only on 3. Battle reduces every opposing die in one unresolved row by 3, floor 1. See `PlantCardRegistryTest`. |
+| 20 · `Vine_07_04` · M | **Vine Yield (7) · superseded CSV wording** · Gain 1 VP if you have a die showing a 1. With a Flower, gain 1 more VP for a second 1. | 1/flower → 1 | `RAISE_ONE_DIE_PLUS_1_PER_GRAFTED_FLOWER` · ResourceEffectHandler · Miss | Designer ruling overrides short text. Zero ones gives 0. One or more gives 1 plus 1 with any Flower, capped at 2. See `HumanBaselineEffectStrategyPlantAlignmentTest`. |
+| 19 · `Vine_09_01` · K | **Low & Behold (9)** · Set a die showing your lowest value to its maximum | 1 → 2 | `SET_LOWEST_VALUE_DIE_TO_MAX` · DieValueEffectHandler · Match | Choose either tied lowest die across sizes and maximize that die. See `GroveTest`. |
+| 19 · `Vine_09_02` · K | **Parting Thorn (9)** · Cultivation: May flip 1 of your Plant cards. Battle: Choose 1 opponent. They suffer 1 Wound, you choose the card. | 1 → 2 | `FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE` · PartingThornEffect · Match | Optional own flip in Cultivation. In Battle attacker chooses legal wound, including outer Snip. See `HumanBaselineBattleStrategyTest`. |
+| 19 · `Vine_09_03` · K | **Saplink Trellis (9)** · For each Root or Vine, Raise 2 dice +1 | 1 → 2 | `RAISE_TWO_DICE_PLUS_1_PER_ROOT_OR_VINE` · DieValueEffectHandler · Match | Two distinct dice per grafted Root or Vine, including Spent. Reuse pair on next iteration. See `NC05NC08MechanicsTest`. |
+| 20 · `Vine_09_04` · W | **Vine and Dine (9)** · Spend a worm or bee to Raise any die by 5 | 1 → 2 | `TRASH_CRITTER_TO_RAISE_DIE_PLUS_5` · VineAndDineEffect · Miss | Pay one Bee or Worm back to Grove, then +5 capped. Reject unpaid raise. See `GrovePlantCodeTest`. |
+| 19 · `Vine_11_01` · M | **Reap What You Roll (11)** · Discard 1 die, draw 2. Activate 1 Ready Root. | 1 → 2 | `DISCARD_ONE_DIE_DRAW_TWO` · DrawEffectHandler · Miss | Discard one, draw two, place in remaining squares before Ready Root. See `HumanBaselineEffectStrategyPlantAlignmentTest`. |
+| 19 · `Vine_11_02` · M | **Berry Tasty (11)** · Raise all your D8s +4. Activate 1 Ready Root. | 3 → 3 | `RAISE_ALL_D8S_PLUS_2` · DieValueEffectHandler · Miss | Raise every D8 by 4 before Ready Root. Other sizes unchanged. See `PurchasePriorityTest`. |
+| 19 · `Vine_11_03` · M | **Rise and Vine (11)** · Raise all your dice +2. Activate 1 Ready Root. | 2 → 2 | `RAISE_ALL_DICE_PLUS_2` · DieValueEffectHandler · Miss | Raise all dice by 2 before Ready Root without a second Main. See `RevisedRaiseCatalogIntegrationTest`. |
+| 20 · `Vine_11_04` · M | **Vine's the Limit (11)** · Set a die up to a D12 to its maximum value. Activate 1 Ready Root. | 1 → 2 | `SET_DIE_UP_TO_D12_TO_MAX` · DieValueEffectHandler · Miss | Maximize D12 or smaller, exclude D20, then Ready Root. See `ChronicleTextRendererTest`. |
+
+### Flowers · Task 14
+
+| v39 page · ID · status | Current definition | VP old → new or copies | Kotlin anchor · incoming text | Required behavior and focused regression |
+|---|---|---|---|---|
+| 20 · `zFlower_11_01` · K | **Alluring Nectar (11)** · Gain or steal a Butterfly. Turn all your Butterflies face up. Battle: Using a Butterfly costs no Support Action. | 1/butterfly → 1/butterfly | `GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT` · AlluringNectarEffect · Match | Gain or steal one Butterfly, ready all and waive Battle cost this round. See `PlantCardRegistryTest`. |
+| 20 · `zFlower_11_02` · M | **Bloom Backbone (11)** · Raise all your dice by 2 per grafted Flower | 1 → 1/flower | `RAISE_ALL_DICE_PLUS_1_PER_GRAFTED_VINE_OR_FLOWER` · DieValueEffectHandler · Miss | Count self and Spent Flowers. Three Flowers raise all +6 and score 3 for this copy. See `PlantCardRegistryTest`. |
+| 20 · `zFlower_11_03` · M | **Sapping Snapdragon (11)** · Raise one die by 2 per grafted Vine. Battle: Reduce any die by 2 per grafted Vine. | 1 → 1/vine | `RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW` · DieValueEffectHandler · Miss | Two Vines raise one +4 and in Battle also reduce one remaining die by 4. No stolen-pip bonus. See `PlantCardRegistryTest`. |
+| 20 · `zFlower_11_04` · K | **Someday Sunflower (11)** · Gain 2 Sunlight | 1 → 2 | `GAIN_TWO_SUNLIGHT_TOKENS` · SunlightTokenResolver · Match | Gain two Sunlight, spend now subject to normal Battle slots. See `PlantCardRegistryTest`. |
+| 20 · `zFlower_14_01` · K | **Bee-loved Bloom (14)** · Gain or Steal a Bee . Each of your bees is worth 2 more this round. Battle: Using a Bee costs no Support Action. | 1 → 2 | `GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT` · BeeLovedBloomEffect · Match | Acquire or steal Bee. Two activations give value 6 and free Battle use this round. See `PlantCardRegistryTest`. |
+| 20 · `zFlower_14_02` · M | **Bloom Backflip (14)** · Flip one of your dice. Battle: Flip an opponent's die in a later strike. | 1 → 2 | `FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE` · DieValueEffectHandler · Miss | Flip own and in Battle opposing later-row die only. Exclude D4s and closed rows. See `PlantCardRegistryTest`. |
+| 20 · `zFlower_14_03` · M | **Gust of Petals (14)** · Reroll 1 die per distinct die size in your Dice Hand. Battle: One reroll may instead target an opposing die of your choice. | 1 → 2 | `REROLL_ONE_DIE_AND_REROLL_HIGHER_OPPOSING_DICE_IN_STRIKE_ROW` · DieValueEffectHandler · Miss | Freeze distinct size count. Allow repeat rerolls but only one opposing reroll in Battle. See `PlantCardRegistryTest`. |
+| 20 · `zFlower_14_04` · K | **Petal To Die 4 (14)** · Gain a D4. Use it now. Then discard any number of D4's. Draw a die for each D4 discarded. | 1/D4 → 1/D4 | `GAIN_D4_USE_NOW_THEN_CYCLE_D4S` · PetalToDie4Effect · Match | Require available D4, roll now and permit cycling that die. Draw exactly discard count. See `OfficialCardSourceTest`. |
+| 20 · `zFlower_17_01` · M | **Bursting Blossom (17)** · Activate 1 Ready Vine. Draw 1 die for each die showing its maximum value, up to 2 dice. | 1 → 2 | `RAISE_DIE_PLUS_1_AND_DRAW_ONE_PER_MAX_DIE` · DrawEffectHandler · Miss | Activate Ready Vine first. Count maxima afterward, draw 0–2 even with three maxima. See `PlantCardRegistryTest`. |
+| 20 · `zFlower_17_02` · M | **Forget-Me-Not (17)** · Choose any 1 die from your Discard. Use it now. Activate 1 Ready Vine. | 1 → 2 | `USE_DIE_FROM_DISCARD_NOW` · DrawEffectHandler · Miss | Roll selected Discard die, earn reward and place before Ready Vine. See `PlantCardRegistryTest`. |
+| 20 · `zFlower_17_03` · K | **O Edelweiss (17)** · Twice you may play another face-up card or flip another card | 1 → 2 | `PLAY_OR_FLIP_ANOTHER_CARD_TWICE` · OEdelweissEffect · Match | Resolve up to two sequential choices, repeats allowed. Flip but never activate another Edelweiss. See `PlantCardRegistryTest`. |
+| 20 · `zFlower_17_04` · M | **Queen's Blossom (17)** · Draw 1 die. Draw 1 more die or activate 1 Ready Vine. | 1 → 2 | `DRAW_TWO_DICE` · DrawEffectHandler · Miss | Draw first, then choose another draw or Ready Vine. See `PlantCardRegistryTest`. |
+
+### Battle pairs · Task 09
+
+| v39 page · ID · status | Current definition | VP old → new or copies | Kotlin anchor · incoming text | Required behavior and focused regression |
+|---|---|---|---|---|
+| 13 · `Battle_Barkskin_Swish` · N | **Barkskin + Swish** · You suffer a Wound from a Strike only if you lose by 10+ / For the rest of this Round, ignore the limit of 2 Support Actions per Strike | ×1 | `BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS` + — · StrikeResolver · Match / Miss | Barkskin owner loses by 9 vs 10. Swish allows third paid Support now and later Strikes, reset next round. See `RoundCardRegistryTest`. |
+| 13 · `Battle_Bubble_Burrow` · N | **Bubble + Burrow** · Upgrade any 1 Die in your Dice Discard Bin. Keep the new die there. / Gain 2 Worms | ×1 | — + `GAIN_TWO_WORMS` · UpgradeResolver · Miss / Match | Bubble changes a Discard die in place without rolling. Burrow gains two Worms subject to stock. See `RoundCardRegistryTest`. |
+| 13 · `Battle_Surge_Bath` · N | **Surge + Bath** · Gain up to a D12. Place in Discard. / Gain Water token | ×1 | `GAIN_UP_TO_D12_TO_DISCARD` + `GAIN_WATER_TOKEN` · BoundedDieGainEffectHandler · Match / Match | Surge permits lower sizes through D12 to Discard. Bath gives Water, no immediate Refresh. See `RoundCardRegistryTest`. |
+| 13 · `Battle_Surge_Sunsoak` · N | **Surge + Sunsoak** · Gain up to a D12. Place in Discard. / Gain Sunlight token | ×1 | `GAIN_UP_TO_D12_TO_DISCARD` + `GAIN_SUNLIGHT_TOKEN` · SunlightTokenResolver · Match / Match | Surge excludes D20. Sunsoak gains Sunlight usable this turn. See `RoundCardRegistryTest`. |
+| 13 · `Battle_Swell_Bloom` · N | **Swell + Bloom** · Gain up to a D10. Place in Discard. / Gain 1 VP | ×1 | — + `GAIN_ONE_VP` · BoundedDieGainEffectHandler · Miss / Match | Swell permits through D10 to Discard. Bloom adds exactly 1 VP. See `RoundCardRegistryTest`. |
+| 13 · `Battle_Swell_Endure` · N | **Swell + Endure** · Gain up to a D10. Place in Discard. / This round, if Doom would trash your die, spare it. Do not select a replacement. | ×1 | — + — · DoomResolver · Miss / Miss | Swell excludes D12. Endure spares owner's minimum, trashes unprotected ties and never retargets. See `RoundCardRegistryTest`. |
+
+### Cultivation pairs · Task 09
+
+| v39 page · ID · status | Current definition | VP old → new or copies | Kotlin anchor · incoming text | Required behavior and focused regression |
+|---|---|---|---|---|
+| 10 · `Resource_Compost_Mulch` · K | **Compost + Mulch** · Upgrade a die from your hand. / Mulch a die from your hand | ×2 | `UPGRADE_DIE_FROM_HAND` + `MULCH_DIE_FROM_HAND` · UpgradeResolver · Match / Match | Upgrade to Discard or store Hand die on Mulch. Check shortages. See `RoundDeckTest`. |
+| 10 · `Resource_Sunlight_Compost` · W | **Sunlight + Compost** · Gain Sunlight token / Upgrade a die from your hand | ×2 | `GAIN_SUNLIGHT_TOKEN` + `UPGRADE_DIE_FROM_HAND` · SunlightTokenResolver · Match / Match | Sunlight allows another action. Compost replaces Hand die into Discard. See `A05SunlightSourceOfTruthTest`. |
+| 10 · `Resource_Sunlight_Mulch` · K | **Sunlight + Mulch** · Gain Sunlight token / Mulch a die from your hand | ×2 | `GAIN_SUNLIGHT_TOKEN` + `MULCH_DIE_FROM_HAND` · SupportActionExecutor · Match / Match | Spend Sunlight now but release Mulch only later. See `A05SunlightSourceOfTruthTest`. |
+| 10 · `Resource_Sunlight_Water` · K | **Sunlight + Water** · Gain Sunlight token / Gain Water token | ×2 | `GAIN_SUNLIGHT_TOKEN` + `GAIN_WATER_TOKEN` · SupportActionExecutor · Match / Match | Same-round Sunlight versus later-round Water. See `ChronicleTextRendererTest`. |
+| 10 · `Resource_Water_Compost` · W | **Water + Compost** · Gain Water token / Upgrade a die from your hand | ×2 | `GAIN_WATER_TOKEN` + `UPGRADE_DIE_FROM_HAND` · UpgradeResolver · Match / Match | Water cannot Refresh immediately. Compost returns replaced D4. See `RoundCardRegistryTest`. |
+| 10 · `Resource_Water_Mulch` · K | **Water + Mulch** · Gain Water token / Mulch a die from your hand | ×2 | `GAIN_WATER_TOKEN` + `MULCH_DIE_FROM_HAND` · SupportActionExecutor · Match / Match | Both delayed. Mulch stores one specific Hand die. See `RoundCardRegistryTest`. |
+
+### Wisps · Tasks 10–11
+
+| v39 page · ID · status | Current definition | VP old → new or copies | Kotlin anchor · incoming text | Required behavior and focused regression |
+|---|---|---|---|---|
+| 21 · `Wisp_Award_VP` · M | **Wisp of Honor** · Choose 1 player with Wisps. Look at their Wisps, then Steal 1 of your choice. | 2 → 2 · ×2 | `CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE` · WispTrashEffect · Miss | Replace trash with actor inspection of one opponent and theft of chosen Wisp. Exclude empty targets. See `CardEffectReadinessTest`. |
+| 21 · `Wisp_Award_VP2` · M | **Berry Patient** · Each player with Wisps must give you 1 Wisp of their choice. | 3 → 3 · ×1 | `EACH_PLAYER_WITH_WISPS_TRASH_ONE` · WispTrashEffect · Miss | Each other nonempty donor chooses one transfer. Exclude actor, conserve cards. See `CardEffectReadinessTest`. |
+| 21 · `Wisp_Gain_Critters` · W | **Whispering Wings** · Gain any 2 critters | 1 → 1 · ×3 | `GAIN_ANY_TWO_CRITTERS` · ResourceEffectHandler · Miss | Choose two available Critters, mixed or same. See `RevisedWispTrashEffectTest`. |
+| 21 · `Wisp_Gain_Green` · K | **Pollinating Wisp** · Gain or Refresh Green Butterfly | 1 → 1 · ×4 | `GAIN_OR_REFRESH_GREEN_BUTTERFLY` · ResourceEffectHandler · Match | Green transfer or refresh. One owner. See `ChronicleTextRendererTest`. |
+| 21 · `Wisp_Gain_Purple` · K | **Pollinating Wisp** · Gain or Refresh Purple Butterfly | 1 → 1 · ×2 | `GAIN_OR_REFRESH_PURPLE_BUTTERFLY` · ResourceEffectHandler · Match | Purple transfer or refresh. One owner. See `WispCardRegistryTest`. |
+| 21 · `Wisp_Gain_Red` · K | **Pollinating Wisp** · Gain or Refresh Red Butterfly | 1 → 1 · ×4 | `GAIN_OR_REFRESH_RED_BUTTERFLY` · ResourceEffectHandler · Match | Red transfer or refresh. One owner. See `WispCardRegistryTest`. |
+| 21 · `Wisp_Gain_Yellow` · K | **Pollinating Wisp** · Gain or Refresh Yellow Butterfly | 1 → 1 · ×3 | `GAIN_OR_REFRESH_YELLOW_BUTTERFLY` · ResourceEffectHandler · Match | Yellow transfer or refresh. One owner. See `WispCardRegistryTest`. |
+| 21 · `Wisp_Mulch_Die` · K | **Pocketed Spark** · Gain Mulch, Store 1 die from your discard on it. | 1 → 1 · ×4 | `GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD` · ResourceEffectHandler · Match | Require available Mulch and a Discard die. Release later. See `RevisedWispTrashEffectTest`. |
+| 21 · `Wisp_Quake` · M | **Wispquake** · All players reroll their Dice Hand, keeping up to 1 die unchanged (up to 2 for the activating player). | 0 → 0 · ×0 | `REROLL_ALL_PLAYERS_DICE_KEEP_ONE_OWN` · WispquakeEffect · Miss | Reference only. Final gain triggers once. Drawer keeps 0–2, others 0–1, reward rerolls with deck empty. See `WispDeckTest`. |
+| 21 · `Wisp_Swap_Die` · W | **Pollen Theft** · Swap one of your dice with an opponent’s same-size die (no re-rolls) | 1 → 1 · ×3 | `SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE` · CrossPlayerEffectHandler · Miss | Battle only despite lost tag. Exchange equal-size locations without reroll or changing faces. See `BattlePollenTheftEndToEndAlignmentTest`. |
+| 21 · `Wisp_Upgrade_Die` · K | **Overgrowth** · Upgrade +2 steps — skip missing sizes, use gained die now | 1 → 1 · ×4 | `UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW` · OvergrowthEffect · Match | Skip missing sizes. Two, one or zero available steps. Claim first and roll now. See `ChronicleTextRendererTest`. |
+| 21 · `Wisps_Last_Word` · W | **Wisp's Last Word** · Immediately finish any unresolved Strike: Resolve→Doom→Cleanup | 1 → 1 · ×2 | `RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW` · WispLastWordEffect · Miss | Battle only. End current or future row immediately including Doom and Cleanup. Skip subsequent turns and duplicate resolution. See `WispLastWordEffectTest`. |
+
+## Handoff and verification
+
+- **02** — Update `bin/audit_authoritative_cards.py` alongside Kotlin. The current script requires Wisp quantity equal to count, quantity sum 32 and Quake quantity zero. Validate the single named exception (1 printed, 0 playable), require equality elsewhere, 11 playable identities and 32 copies. Enforce the same distinction in `WispDeck.reset` and exact-deck validation. Do not use an immediate-play marker as a substitute for the last-gain event. Test a malformed second exception.
+- **03–08** — Close the rule matrix in sequence. Include the resource age and contested acquisition cases before policy work. Keep the adopted three-Engagement path and legacy selector distinct. No recalibration.
+- **09–15** — Close the ledger by family. Existing anchors include `BoundedDieGainEffectTest`, `WispquakeEffectTest`, `RevisedWispTrashEffectTest`, `WispLastWordEffectTest`, `FreeBattleSupportEffectTest`, `CurrentUseNowEffectsTest`, `OEdelweissEffectTest` and `FinalScorerTest`. Replace old official expectations while retaining explicit historical fixtures. In particular the old actor-only keep test, Wisp trash tests and StrikeResolverTest wound-bonus tests are not current acceptance criteria.
+- **16–17** — Verify baseline and learned compatibility without editing frozen weights. Keep official data separate from research overlays. Record mode, rules, source and catalog identities. Reject incompatible checkpoints. Require focused deterministic cases and repeated seeded traces for Training and Full at 2–4 seats. Re-run the three Gradle suites and catalog checks. Record failures and skips separately. Mechanical parity is a prerequisite for investigating purchase utility, effect utility and strategic diversity, not evidence of balance.
