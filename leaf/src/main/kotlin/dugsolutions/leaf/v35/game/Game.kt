@@ -69,6 +69,20 @@ class Game(
     val players: List<Player> =
         players.toList()
 
+    init {
+        if (config.gameMode.growthPopsEnabled) {
+            for (owner in this.players) {
+                fun observe(before: Int, after: Int) {
+                    owner.growthPops.observe(before, after) { milestone ->
+                        chronicle.record(dugsolutions.leaf.v35.chronicle.domain.Moment.GrowthPop(owner.id, milestone))
+                    }
+                }
+                owner.creature.onSizeChange = { observe(it.before, it.after) }
+                observe(0, owner.creature.cards.size)
+            }
+        }
+    }
+
     /** Read-only after the game: calibrated effect output, not an estimate of caused final VP. */
     val researchEffectOutputs: MutableList<ResearchEffectOutput> = mutableListOf()
 

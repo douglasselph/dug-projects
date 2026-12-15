@@ -17,7 +17,8 @@ data class BattleSupportCapacity(
     val wormMoves: Int = 0,
     val beeMoves: Int = 0,
     val butterflyMoves: Int = 0,
-    val sunlightMoves: Int = 0
+    val sunlightMoves: Int = 0,
+    val growthPopMoves: Int = 0
 ) {
     init {
         require(
@@ -28,7 +29,8 @@ data class BattleSupportCapacity(
                 wormMoves,
                 beeMoves,
                 butterflyMoves,
-                sunlightMoves
+                sunlightMoves,
+                growthPopMoves
             ).all { it >= 0 }
         ) {
             "Battle Support move counts cannot be negative: $this"
@@ -38,7 +40,7 @@ data class BattleSupportCapacity(
     val totalMoves: Int
         get() =
             wispMoves + waterMoves + mulchMoves +
-                wormMoves + beeMoves + butterflyMoves + sunlightMoves
+                wormMoves + beeMoves + butterflyMoves + sunlightMoves + growthPopMoves
 
     companion object {
         val ZERO = BattleSupportCapacity()
@@ -167,6 +169,7 @@ class BattleSupportCapacityAssessor {
                 .filter { it in faceUpButterflies }
                 .distinct()
                 .size,
+            growthPopMoves = shared.filterIsInstance<SupportAction.UseGrowthPop>().distinctBy { it.milestone }.size,
             sunlightMoves = if (supports.any { it is BattleSupportAction.UseSunlight }) board.sunlight else 0
         )
     }
@@ -208,6 +211,7 @@ class BattleSupportCapacityAssessor {
             } else {
                 0
             },
+            growthPopMoves = if (board.creature.any { !it.isFaceDown }) board.availableGrowthPops.size else 0,
             sunlightMoves = board.sunlight
         )
     }

@@ -83,6 +83,7 @@ object CultivationSupportPriority {
                 ).withReservePenalty(context, ReserveResource.MULCH, policy)
             }
 
+            is SupportAction.UseGrowthPop -> PlantActivationPriority.score(context, action.card, cardScorers, policy)
             is SupportAction.UseWormFlip -> {
                 val card = context.self.board.creature.firstOrNull { it.id == action.cardId }
                 if (card == null) {

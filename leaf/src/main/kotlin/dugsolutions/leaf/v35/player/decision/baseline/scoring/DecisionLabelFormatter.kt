@@ -105,6 +105,7 @@ object DecisionLabelFormatter {
                 "UseWaterReroll(D${value.die.sides}=${value.die.value}@${value.die.index})"
             SupportAction.UseWaterRefresh -> "UseWaterRefresh"
             is SupportAction.UseMulch -> "UseMulch(${value.token.sides?.let { "D${it.value}" } ?: "empty"})"
+            is SupportAction.UseGrowthPop -> "GrowthPop(${value.milestone}, card#${value.card.id.value})"
             is SupportAction.UseWormFlip -> "UseWormFlip(card#${value.cardId.value})"
             is SupportAction.UseButterfly ->
                 "UseButterfly(${value.butterfly}, D${value.die.sides}=${value.die.value}@${value.die.index})"

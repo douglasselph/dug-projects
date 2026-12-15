@@ -337,6 +337,9 @@ class GameChronicle : Chronicle {
             is Moment.DieGained -> GameEntry.DieGained(
                 sequence, moment.playerId, moment.sides, hierarchyDepth
             )
+            is Moment.GrowthPop -> GameEntry.GrowthPop(
+                sequence, moment.playerId, moment.milestone, moment.plantCardId, moment.plantName, hierarchyDepth
+            )
             is Moment.SunlightTokenChanged -> GameEntry.SunlightTokenChanged(
                 sequence, moment.playerId, moment.change, hierarchyDepth
             )

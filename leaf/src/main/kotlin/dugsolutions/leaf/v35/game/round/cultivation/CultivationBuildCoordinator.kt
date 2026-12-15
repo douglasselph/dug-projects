@@ -72,6 +72,8 @@ private class BuildIntent(
     val component: String?,
     val stock: () -> Int
 ) {
+    var cancelled = false
+    var pop: SupportAction.UseGrowthPop? = null
     var sunlightOrigin: Long? = null
     val targetFace = request?.buildTarget?.value
 }
@@ -306,11 +308,16 @@ class CultivationBuildCoordinator(
                     }
 
                     is CultivationAction.Support -> {
-                        supportActionExecutor.executeCultivation(
-                            game = game,
-                            player = player,
-                            action = chosen.action
-                        )
+                        val pop = chosen.action as? SupportAction.UseGrowthPop
+                        if (pop != null) {
+                            val activation = CultivationAction.Main(CultivationMainAction.ActivatePlant(pop.card))
+                            val intent = prepare(game, player, roundCard, activation, null)
+                            player.growthPops.reserve(pop.milestone, pop.card.id)
+                            intent.pop = pop
+                            intents += intent
+                        } else {
+                            supportActionExecutor.executeCultivation(game, player, chosen.action)
+                        }
                         seat.supports++
                         supportActionResults += CultivationSupportActionResult(
                             playerId = player.id,
@@ -329,6 +336,9 @@ class CultivationBuildCoordinator(
                 }
             }
             resolvePass(game, roundCard, intents)
+            for (intent in intents.filter { it.cancelled }) {
+                supportActionResults.removeAll { it.playerId == intent.player.id && it.action === intent.pop }
+            }
         }
 
         return CultivationBuildActionsResult(
@@ -606,9 +616,14 @@ class CultivationBuildCoordinator(
         mainActionsRemaining: Int
     ): List<CultivationAction> =
         buildList {
-            if (mainActionsRemaining > 0) {
-                mainActions(game, player, roundCard).mapTo(this) {
-                    CultivationAction.Main(it)
+            val pops = if (game.config.gameMode.growthPopsEnabled) player.growthPops.available else emptyList()
+            if (mainActionsRemaining > 0 || pops.isNotEmpty()) {
+                val mains = mainActions(game, player, roundCard)
+                if (mainActionsRemaining > 0) mains.mapTo(this) { CultivationAction.Main(it) }
+                for (milestone in pops) {
+                    for (plant in mains.filterIsInstance<CultivationMainAction.ActivatePlant>()) {
+                        add(CultivationAction.Support(SupportAction.UseGrowthPop(milestone, plant.card)))
+                    }
                 }
             }
 
@@ -821,6 +836,13 @@ class CultivationBuildCoordinator(
         val available = faceStillValid && (original.component == null || original.stock() > 0) &&
             (target == null || player.dice.hand.any { it === target }) &&
             original.choice.action in mainActions(game, player, card)
+        val pop = original.pop
+        if (!available && pop != null) {
+            original.cancelled = true
+            player.growthPops.cancel(pop.milestone)
+            game.chronicle.record(Moment.Marker("Build cancelled Growth Pop ${pop.milestone} for ${player.id}"))
+            return
+        }
         val intent = if (available) original else {
             val options = mainActions(game, player, card).filterNot { it == original.choice.action }
                 .map { CultivationAction.Main(it) }
@@ -841,11 +863,14 @@ class CultivationBuildCoordinator(
         }
         val action = intent.choice.action
         fun perform() {
-            game.chronicle.scoped(Moment.MainAction(
+            val parent = if (pop != null) {
+                Moment.SupportAction(player.id, ChroniclePhase.CULTIVATION, SupportActionKind.GROWTH_POP)
+            } else Moment.MainAction(
                 playerId = player.id, phase = ChroniclePhase.CULTIVATION,
                 action = mainActionKind(action), actionNumber = intent.number,
                 decisionProbabilityPercent = intent.choice.decisionProbabilityPercent
-            )) {
+            )
+            game.chronicle.scoped(parent) {
                 val request = intent.request
                 if (request == null) {
                     val roll = stateNotNull(rollResolver.draw(player)) { "Draw became unavailable for ${player.id.value}" }
@@ -854,13 +879,18 @@ class CultivationBuildCoordinator(
                     effectCheck(effectExecutor.canExecute(request)) { "Build effect became unavailable: ${request.effect}" }
                     effectExecutor.execute(request)
                     if (action is CultivationMainAction.ActivatePlant) {
-                        stateCheck(player.creature.faceDown(action.card.id)) { "Activated Plant disappeared" }
+                        if (player.creature.get(action.card.id) != null) {
+                            stateCheck(player.creature.faceDown(action.card.id)) { "Could not spend activated Plant" }
+                        }
+                        if (pop != null) game.chronicle.record(
+                            Moment.GrowthPop(player.id, pop.milestone, pop.card.id.value, pop.card.card.name)
+                        )
                     }
                 }
                 Unit
             }
         }
-        if (intent.number != null) return perform()
+        if (pop != null || intent.number != null) return perform()
         val plant = (action as? CultivationMainAction.ActivatePlant)?.card
         game.assetProvenance.withSunlightFunding(player.id, original.sunlightOrigin) { perform() }
         game.assetProvenance.markSunlightMainAction(original.sunlightOrigin, mainActionKind(action).name, plant?.card?.name)

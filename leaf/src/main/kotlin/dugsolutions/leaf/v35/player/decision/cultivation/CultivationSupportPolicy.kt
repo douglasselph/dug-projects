@@ -10,6 +10,7 @@ fun SupportAction.stableCultivationSupportId(): String = when (this) {
     is SupportAction.UseWaterReroll -> "CULT_SUPPORT:WATER_REROLL:D${die.sides}#${die.index}@${die.value}"
     SupportAction.UseWaterRefresh -> "CULT_SUPPORT:WATER_REFRESH"
     is SupportAction.UseMulch -> "CULT_SUPPORT:MULCH:${token.sides?.value ?: 0}"
+    is SupportAction.UseGrowthPop -> "CULT_SUPPORT:GROWTH_POP:${milestone}:${card.id.value}"
     is SupportAction.UseWormFlip -> "CULT_SUPPORT:WORM_FLIP:${cardId.value}"
     is SupportAction.UseButterfly -> "CULT_SUPPORT:BUTTERFLY:${butterfly.name}:D${die.sides}#${die.index}@${die.value}"
 }

@@ -63,6 +63,7 @@ class SupportActionExecutor(
             is SupportAction.UseMulch ->
                 useMulchCultivation(game, player, action)
 
+            is SupportAction.UseGrowthPop -> error("Growth Pops require a Build or Engage activation")
             is SupportAction.UseWormFlip ->
                 useWormFlip(game, player, action)
 
@@ -106,6 +107,7 @@ class SupportActionExecutor(
             is SupportAction.UseMulch ->
                 useMulchBattle(game, player, battleState, action)
 
+            is SupportAction.UseGrowthPop -> error("Growth Pops require a Build or Engage activation")
             is SupportAction.UseWormFlip ->
                 useWormFlip(game, player, action)
 
@@ -415,6 +417,7 @@ class SupportActionExecutor(
             is SupportAction.UseWaterReroll -> SupportActionKind.WATER_REROLL
             SupportAction.UseWaterRefresh -> SupportActionKind.WATER_REFRESH
             is SupportAction.UseMulch -> SupportActionKind.MULCH
+            is SupportAction.UseGrowthPop -> SupportActionKind.GROWTH_POP
             is SupportAction.UseWormFlip -> SupportActionKind.WORM_FLIP
             is SupportAction.UseButterfly -> SupportActionKind.BUTTERFLY
         }

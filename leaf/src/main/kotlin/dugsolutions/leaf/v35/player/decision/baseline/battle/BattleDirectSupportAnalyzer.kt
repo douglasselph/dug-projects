@@ -143,6 +143,7 @@ class BattleDirectSupportAnalyzer(
 
             is SupportAction.PlayWisp,
             SupportAction.UseWaterRefresh,
+            is SupportAction.UseGrowthPop,
             is SupportAction.UseWormFlip -> null
         }
     }

@@ -657,6 +657,7 @@ class HumanBaselineCultivationStrategy(
                 DecisionTag.REFRESH_CREATURE
             )
             is SupportAction.UseMulch -> setOf(DecisionTag.SPEND_MULCH)
+            is SupportAction.UseGrowthPop -> emptySet()
             is SupportAction.UseWormFlip -> setOf(
                 DecisionTag.SPEND_WORM,
                 DecisionTag.REFRESH_CREATURE

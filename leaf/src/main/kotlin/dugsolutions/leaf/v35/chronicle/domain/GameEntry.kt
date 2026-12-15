@@ -363,6 +363,16 @@ sealed interface GameEntry {
         override val hierarchyDepth: Int = 0
     ) : GameEntry
 
+    /** No target denotes acquisition. A physical target denotes activation. */
+    data class GrowthPop(
+        override val sequence: Long,
+        val playerId: PlayerId,
+        val milestone: Int,
+        val plantCardId: Int? = null,
+        val plantName: String? = null,
+        override val hierarchyDepth: Int = 0
+    ) : GameEntry
+
     data class SunlightTokenChanged(
         override val sequence: Long,
         val playerId: PlayerId,

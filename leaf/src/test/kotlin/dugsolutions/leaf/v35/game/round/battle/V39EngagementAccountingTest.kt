@@ -10,6 +10,8 @@ import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.chronicle.domain.BattleMainStage
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.effect.DefaultGameEffectExecutor
+import dugsolutions.leaf.v35.player.decision.support.SupportAction
+import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.game.GameEngineTestFixture
 import dugsolutions.leaf.v35.game.operation.SunlightTokenResolver
 import dugsolutions.leaf.v35.player.FreeBattleSupport
@@ -48,6 +50,42 @@ class V39EngagementAccountingTest {
             })
         }
         state.placeInitialHands()
+    }
+
+    @Test
+    fun growthPopsCostTwoPaidSupportsAndOnlyReturnAfterFinalStrike() {
+        val root = game.config.selectedPlantCards.first().copy(effect = GameEffect.GAIN_ONE_VP)
+        val creature = actor.creature
+        repeat(8) { creature.graft(root, creature.legalPlacements(root).first()) }
+        creature.faceUpAll()
+        val visited = mutableSetOf<StrikeRow>()
+        val result = ThreeEngagementBattle(round).execute(game, state, EngagementPolicy { turn ->
+            val pops = turn.legalSupports.filterIsInstance<BattleSupportAction.Shared>()
+                .filter { it.action is SupportAction.UseGrowthPop }
+            if (turn.playerId != actor.id) {
+                assertTrue(pops.isEmpty())
+                return@EngagementPolicy EngagementChoice.Pass
+            }
+            visited += turn.row
+            assertEquals(2, turn.normalMainsRemaining)
+            if (turn.row == StrikeRow.TOP && turn.actionsAlreadyTaken < 2) {
+                assertEquals(2 - turn.actionsAlreadyTaken, turn.supportSlotsRemaining)
+                assertEquals(1, BattleSupportActionCost.paidSlots(actor, pops.first()))
+                EngagementChoice.Support(pops.first())
+            } else {
+                assertTrue(pops.isEmpty())
+                assertTrue(actor.growthPops.available.isEmpty())
+                assertEquals(2, actor.growthPops.usedOn.values.distinct().size)
+                EngagementChoice.Pass
+            }
+        })
+        assertEquals(StrikeRow.entries.toSet(), visited)
+        assertEquals(listOf(1, 2), result.engagements.first().actions.map { it.supportsUsedInThisTurn })
+        assertEquals(listOf(5, 8), actor.growthPops.available)
+        val events = game.chronicle.entries.filterIsInstance<GameEntry.GrowthPop>()
+        assertEquals(listOf(5, 8, 5, 8), events.map { it.milestone })
+        assertEquals(2, events.mapNotNull { it.plantCardId }.distinct().size)
+        assertTrue(game.chronicle.entries.none { it is GameEntry.MainAction })
     }
 
     @Test

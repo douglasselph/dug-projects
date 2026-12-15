@@ -1,5 +1,7 @@
 # Leaf & Let Die - Active Research and Engineering Tasks
 
+**December 14, 2026 | v39-01 Task 08** — [Growth Pops](doc/rules/V39_01_MIGRATION.md) implemented for Full Build and Engage. Catalog matched and 17 Python checks passed. Gradle bootstrap blocked Kotlin verification. Verify locally before Task 09, Round cards. Existing readiness gates remain.
+
 **December 14, 2026 | v39-01 Task 07** — [Engagement action accounting](doc/rules/V39_01_MIGRATION.md) reviewed and updated. Catalog and 17 Python checks passed. Kotlin verification awaits Gradle 8.13. Next is Task 08, Growth Pops. Official readiness gates remain in force.
 
 **December 14, 2026 | v39-01 Task 06** — [Strike scoring and finishing](doc/rules/V39_01_MIGRATION.md) updated. Run the focused Kotlin checks before Task 07, Engagement action accounting. The catalog matched and 15 Python tests passed. Gradle bootstrap blocked here. Keep historical scoring runs separate.

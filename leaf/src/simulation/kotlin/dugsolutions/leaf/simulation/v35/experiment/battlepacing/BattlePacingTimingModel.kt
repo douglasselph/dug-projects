@@ -239,6 +239,7 @@ private fun actionKind(support: BattleSupportAction): String = when (support) {
         is SupportAction.UseWaterReroll -> "SUPPORT_WATER_REROLL"
         SupportAction.UseWaterRefresh -> "SUPPORT_WATER_REFRESH"
         is SupportAction.UseMulch -> "SUPPORT_MULCH"
+        is SupportAction.UseGrowthPop -> "SUPPORT_GROWTH_POP"
         is SupportAction.UseWormFlip -> "SUPPORT_WORM_FLIP"
         is SupportAction.UseButterfly -> "SUPPORT_BUTTERFLY"
     }
@@ -445,7 +446,7 @@ internal data class BattleTimeEstimate(
 
 private fun executionSeconds(kind: String, p: BattleTimingProfile): Double = when {
     kind == "MAIN_DRAW" -> p.mainDrawSeconds
-    kind == "MAIN_PLANT" -> p.mainPlantSeconds
+    kind == "MAIN_PLANT" || kind == "SUPPORT_GROWTH_POP" -> p.mainPlantSeconds
     kind == "MAIN_ROUND" -> p.mainRoundSeconds
     kind == "SUPPORT_BEE" || kind == "SUPPORT_WORM" -> p.supportCritterSeconds
     kind == "SUPPORT_WISP" -> p.supportWispSeconds

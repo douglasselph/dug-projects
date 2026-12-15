@@ -303,6 +303,14 @@ sealed interface Moment {
         val sides: DieSides
     ) : Moment
 
+    /** No target denotes acquisition. A physical target denotes activation. */
+    data class GrowthPop(
+        val playerId: PlayerId,
+        val milestone: Int,
+        val plantCardId: Int? = null,
+        val plantName: String? = null
+    ) : Moment
+
     /** One Sunlight token transferred between Grove and player. */
     data class SunlightTokenChanged(
         val playerId: PlayerId,
@@ -388,7 +396,8 @@ enum class SupportActionKind {
     BUTTERFLY,
     CRITTER_BEE,
     CRITTER_WORM,
-    SUNLIGHT
+    SUNLIGHT,
+    GROWTH_POP
 }
 enum class EffectSourceKind { PLANT, ROUND, WISP }
 enum class PurchaseKind { PLANT, DIE }

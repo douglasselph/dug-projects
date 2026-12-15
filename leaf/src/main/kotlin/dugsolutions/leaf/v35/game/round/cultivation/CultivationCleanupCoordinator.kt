@@ -51,6 +51,7 @@ class CultivationCleanupCoordinator(
                  * during Build. Cleanup makes it available for the next round.
                  */
                 player.tokens.normalize()
+                player.growthPops.resetRound()
 
                 /* Temporary Critter values last through Buy, then end with round cleanup. */
                 player.critterValues.clearRound()

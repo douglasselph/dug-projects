@@ -171,7 +171,15 @@ class BattleActionCoordinator(
         mainActions(game, player, card, state)
 
     fun researchLegalSupports(game: Game, player: Player, card: RoundCard, state: BattleState): List<BattleSupportAction> =
-        supportActions(game, player, card, state).filter { support ->
+        buildList<BattleSupportAction> {
+            addAll(supportActions(game, player, card, state))
+            if (state.isThreeEngagements && game.config.gameMode.growthPopsEnabled && player.growthPops.available.isNotEmpty()) {
+                val plants = mainActions(game, player, card, state).filterIsInstance<BattleMainAction.ActivatePlant>()
+                for (milestone in player.growthPops.available) {
+                    for (plant in plants) add(BattleSupportAction.Shared(SupportAction.UseGrowthPop(milestone, plant.card)))
+                }
+            }
+        }.filter { support ->
             val shared = (support as? BattleSupportAction.Shared)?.action
             val selectedDie = when (shared) {
                 is SupportAction.UseWaterReroll -> shared.die
@@ -198,7 +206,16 @@ class BattleActionCoordinator(
         require(action in researchLegalSupports(game, player, card, state)) {
             "Illegal experimental Support: $action"
         }
-        executeSupportAction(game, player, card, state, action)
+        val pop = (action as? BattleSupportAction.Shared)?.action as? SupportAction.UseGrowthPop
+        if (pop == null) {
+            executeSupportAction(game, player, card, state, action)
+            return
+        }
+        player.growthPops.reserve(pop.milestone, pop.card.id)
+        game.chronicle.scoped(Moment.SupportAction(player.id, ChroniclePhase.BATTLE, SupportActionKind.GROWTH_POP)) {
+            executeMainAction(game, player, card, state, BattleMainAction.ActivatePlant(pop.card))
+            game.chronicle.record(Moment.GrowthPop(player.id, pop.milestone, pop.card.id.value, pop.card.card.name))
+        }
     }
 
     fun execute(
@@ -961,7 +978,7 @@ class BattleActionCoordinator(
                     "Battle Plant effect is no longer executable: ${game.effectFor(player, current.card)}"
                 }
                 effectExecutor.execute(request)
-                stateCheck(player.creature.faceDown(current.id)) {
+                if (player.creature.get(current.id) != null) stateCheck(player.creature.faceDown(current.id)) {
                     "Activated Battle Plant could not be flipped face down: ${current.id}"
                 }
             }

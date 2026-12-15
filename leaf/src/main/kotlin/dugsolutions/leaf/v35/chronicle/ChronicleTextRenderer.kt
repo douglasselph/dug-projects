@@ -849,6 +849,10 @@ object ChronicleTextRenderer {
             is GameEntry.DieGained ->
                 "${player(entry.playerId)} DIE GAINED ${entry.sides}"
 
+            is GameEntry.GrowthPop ->
+                "${player(entry.playerId)} Growth Pop ${entry.milestone} " +
+                    if (entry.plantCardId == null) "earned" else "used on ${entry.plantName} #${entry.plantCardId}"
+
             is GameEntry.SunlightTokenChanged ->
                 "${player(entry.playerId)} SUNLIGHT ${entry.change}"
 

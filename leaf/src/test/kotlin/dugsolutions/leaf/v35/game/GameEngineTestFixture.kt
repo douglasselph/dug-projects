@@ -33,12 +33,14 @@ internal object GameEngineTestFixture {
         roundValues: RoundValueResolver = RoundValueResolver.CANONICAL,
         battleStructure: BattleStructure = BattleStructure.LEGACY_WHOLE_BATTLE,
         /** Use only mechanically ready Round definitions for tests with recording executors. */
-        executableRoundCardsOnly: Boolean = false
+        executableRoundCardsOnly: Boolean = false,
+        gameMode: GameMode = GameMode.FULL
     ): Game {
         val gamePlayers = players ?: listOf(player(1), player(2))
         val randomizer = Randomizer.create(seed)
         val setup = GameRoundSetup.Ordered(cultivationRounds, battleRounds)
         val config = GameConfig(
+            gameMode = gameMode,
             selectedPlantCards = selectedCards(),
             playerDecisionFactories = List(gamePlayers.size) { PlayerDecisionFactory.humanBaseline() },
             roundSetup = setup,
@@ -68,10 +70,12 @@ internal object GameEngineTestFixture {
             )
         }
         val grove = Grove(
+            gameMode = gameMode,
             selectedPlantCards = config.selectedPlantCards,
             wispDeck = WispDeck(
                 if (populateWispDeck) populatedWispManager() else WispCardManager(),
-                randomizer
+                randomizer,
+                enabled = gameMode.wispsEnabled
             )
         )
 

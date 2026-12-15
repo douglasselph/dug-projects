@@ -93,6 +93,12 @@ class BattleTurnOrchestrator(
         currentFinalMains: Collection<BattleMainAction>,
         legalSupports: Collection<BattleSupportAction>
     ): Boolean {
+        val pop = (support as? BattleSupportAction.Shared)?.action as? SupportAction.UseGrowthPop
+        if (pop != null) {
+            return BattleMainPriority.intrinsicScore(
+                context, roundCard, BattleMainAction.ActivatePlant(pop.card), cardScorers
+            ).total > 0
+        }
         if (support is BattleSupportAction.UseSunlight) {
             return SunlightBattleSpendingValue.observe(
                 context = context,

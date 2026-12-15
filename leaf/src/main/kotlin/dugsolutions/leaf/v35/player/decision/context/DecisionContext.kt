@@ -167,7 +167,9 @@ data class PlayerBoardView(
     val pendingMulch: List<MulchView>,
     val butterflies: List<ButterflyView>,
     val creature: List<CreatureCardView>,
-    val pendingWater: Int = 0
+    val pendingWater: Int = 0,
+    val earnedGrowthPops: List<Int> = emptyList(),
+    val availableGrowthPops: List<Int> = emptyList()
 ) {
     val spendableWater: Int get() = water - pendingWater
 

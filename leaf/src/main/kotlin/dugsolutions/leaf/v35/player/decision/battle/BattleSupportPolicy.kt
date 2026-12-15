@@ -62,6 +62,8 @@ fun BattleTurnAction.stableBattleSupportCandidateId(): BattleSupportCandidateId 
                     BattleSupportCandidateId.Shared("WATER_REFRESH")
                 is SupportAction.UseMulch ->
                     BattleSupportCandidateId.Shared("MULCH")
+                is SupportAction.UseGrowthPop ->
+                    BattleSupportCandidateId.Shared("GROWTH_POP", "${shared.milestone}:${shared.card.id.value}")
                 is SupportAction.UseWormFlip ->
                     BattleSupportCandidateId.Shared("WORM_FLIP", shared.cardId.value.toString())
                 is SupportAction.UseButterfly ->

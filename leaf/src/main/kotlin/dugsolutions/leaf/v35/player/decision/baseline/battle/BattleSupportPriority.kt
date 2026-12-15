@@ -37,6 +37,12 @@ class BattleSupportPriority(
         currentFinalMains: Collection<BattleMainAction>,
         legalSupports: Collection<BattleSupportAction>
     ): PriorityScore {
+        val pop = (action as? BattleSupportAction.Shared)?.action as? SupportAction.UseGrowthPop
+        if (pop != null) {
+            return BattleMainPriority.intrinsicScore(
+                context, roundCard, BattleMainAction.ActivatePlant(pop.card), cardScorers
+            )
+        }
         if (action is BattleSupportAction.UseSunlight) {
             return SunlightBattleSpendingValue.score(
                 context = context,
@@ -85,6 +91,7 @@ class BattleSupportPriority(
                     DecisionTag.REFRESH_CREATURE
                 )
                 is SupportAction.UseMulch -> setOf(DecisionTag.SPEND_MULCH)
+                is SupportAction.UseGrowthPop -> emptySet()
                 is SupportAction.UseWormFlip -> setOf(
                     DecisionTag.SPEND_WORM,
                     DecisionTag.REFRESH_CREATURE
@@ -120,6 +127,11 @@ class BattleSupportPriority(
                     PriorityScore(20 + spent * 15)
                 }
 
+                is SupportAction.UseGrowthPop -> cardScorers.forPlant(shared.card.card).playScore(
+                    context = context,
+                    phase = dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase.BATTLE,
+                    cardName = shared.card.card.name
+                )
                 is SupportAction.UseWormFlip -> {
                     val card = context.self.board.creature.firstOrNull { it.id == shared.cardId }
                     if (card == null) {

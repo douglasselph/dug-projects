@@ -26,6 +26,11 @@ data class HandDieChoice(
  * resources represent the same underlying actions in both phases.
  */
 sealed interface SupportAction {
+    data class UseGrowthPop(
+        val milestone: Int,
+        val card: dugsolutions.leaf.v35.player.creature.CreatureCard
+    ) : SupportAction
+
     /**
      * A Wisp Support choice. [decisionProbabilityPercent] is optional strategy
      * trace metadata: it records the raw willingness percentage that allowed a

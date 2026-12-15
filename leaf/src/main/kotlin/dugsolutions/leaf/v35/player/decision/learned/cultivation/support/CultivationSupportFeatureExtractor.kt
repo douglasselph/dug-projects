@@ -56,6 +56,7 @@ object CultivationSupportFeatureExtractor {
             is SupportAction.UseWaterReroll -> "WATER_REROLL"
             SupportAction.UseWaterRefresh -> "WATER_REFRESH"
             is SupportAction.UseMulch -> "MULCH"
+            is SupportAction.UseGrowthPop -> "GROWTH_POP"
             is SupportAction.UseWormFlip -> "WORM_FLIP"
             is SupportAction.UseButterfly -> "BUTTERFLY"
         }
@@ -91,6 +92,13 @@ object CultivationSupportFeatureExtractor {
                     require(a in request.legalActions)
                     this[CultivationSupportFeature.ACTION_MULCH] = 1
                     this[CultivationSupportFeature.MULCH_STORED_DIE_SIDES] = a.token.sides?.value ?: 0
+                }
+                is SupportAction.UseGrowthPop -> {
+                    require(a in request.legalActions)
+                    val plant = board.creature.first { it.id == a.card.id }
+                    this[CultivationSupportFeature.TARGET_PLANT_COST] = plant.cost
+                    putNamed(LearnedCultivationSupportWeights.plantFeature(plant.name), 1.0)
+                    putNamed(LearnedCultivationSupportWeights.effectFeature(plant.effect), 1.0)
                 }
                 is SupportAction.UseWormFlip -> {
                     require(a in request.legalActions)

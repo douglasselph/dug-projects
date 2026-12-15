@@ -31,6 +31,13 @@ class Creature {
         val added: CreatureCard?
     )
 
+    internal var onSizeChange: ((Change) -> Unit)? = null
+
+    private fun report(change: Change) {
+        onSizeChange?.invoke(change)
+        onChange?.invoke(change)
+    }
+
     var onChange: ((Change) -> Unit)? = null
     var onGraft: ((CreatureCard) -> Unit)? = null
     var onSnip: ((CreatureCard) -> Unit)? = null
@@ -108,7 +115,7 @@ class Creature {
         )
 
         cardsById[grafted.id] = grafted
-        onChange?.invoke(Change(size - 1, size, null, grafted))
+        report(Change(size - 1, size, null, grafted))
         onGraft?.invoke(grafted)
         return grafted
     }
@@ -148,7 +155,7 @@ class Creature {
         if (!canSnip(id)) return null
         val removed = cardsById.remove(id)
         if (removed != null) {
-            onChange?.invoke(Change(size + 1, size, removed, null))
+            report(Change(size + 1, size, removed, null))
             onSnip?.invoke(removed)
         }
         return removed
@@ -173,7 +180,7 @@ class Creature {
         val replacement = old.copy(id = CreatureCardId(nextCardId++), card = card, facing = facing)
         cardsById.remove(id)
         cardsById[replacement.id] = replacement
-        onChange?.invoke(Change(size, size, old, replacement))
+        report(Change(size, size, old, replacement))
         onReplacement?.invoke(old, replacement)
         return replacement
     }

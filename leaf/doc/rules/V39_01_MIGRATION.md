@@ -1,7 +1,22 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**14 December 2026 · Task 07 · Engagement action accounting, Kotlin verification pending · full games blocked**
+**14 December 2026 · Task 08 · Growth Pops, Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+### Task 08 · Growth Pops
+
+Reviewed leaf(20261215-002435).tgz against v39-01 pp. 15, 18 and 22 and the approved one-slot Battle ruling. This entry supersedes the earlier handoff. **Next is Task 09, Round cards**, after local Kotlin verification.
+
+- Full games observe committed Creature changes and count initial grafts for prebuilt seats. GrowthPops records permanent 5 and 8 awards separately from placements by physical card ID. Snipping, replacement, shrinking and regrafting cannot reissue an award. Training skips awards and choices.
+- Build and Engage pair each available milestone with the owner's legal Ready Plant actions. Both use the normal effect request, decision and target validation. A Pop spends no Main or Sunlight. BattleSupportActionCost charges one paid slot through the shared Support rule. Legacy whole-Battle turns have no Engage window.
+- A simultaneous Build reserves the Pop until resolution, including claims deferred to Buy. If the target or required stock is lost, cancel and release the Pop without substituting another Main. This is an implementation choice for invalidated claims. A completed activation stays spent through Refresh or removal. Only round cleanup releases placements, including final Battle Refresh regardless of Refresh eligibility.
+- GameEntry.GrowthPop records owner and award threshold, with physical card ID and name on use. The parent Support records phase. Decision views expose awards and availability. Candidate IDs distinguish milestone and physical copy. Policies reuse Plant valuation and existing feature weights. Pacing estimates use Plant activation time. No training, card data, readiness or frozen weight changes.
+- Added V39GrowthPopTest and focused cases in CultivationBuildCoordinatorTest and V39EngagementAccountingTest covering first crossings, regrowth, replacement, Training, Ready and executable targets, cancellation, Refresh and reuse, removal, paid slots, owner isolation, trace and cleanup across Strikes.
+- Local evidence for this archive only. The authoritative audit matched V39_01_CATALOG.json byte for byte. Python inventory, readiness and Sunlight suites passed 10 + 5 + 2 tests. check_sunlight_rule_parity.py passed. Gradle 8.13 was uncached and the wrapper download failed with Network is unreachable before compilation. Run locally before continuing.
+
+```bash
+./gradlew test --tests '*GrowthPop*' --tests '*V39EngagementAccountingTest' --tests '*CultivationBuildCoordinatorTest' compileSimulationKotlin
+```
 
 ### Task 07 · Engagement action accounting
 

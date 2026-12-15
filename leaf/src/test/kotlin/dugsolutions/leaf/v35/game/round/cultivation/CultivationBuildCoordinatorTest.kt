@@ -527,6 +527,94 @@ class CultivationBuildCoordinatorTest {
         assertTrue(fixture.game.chronicle.entries.isEmpty())
     }
 
+    @Test
+    fun growthPopBuildAfterBothMainsRequiresReadyExecutablePlantAndSurvivesRefreshAndSnip() {
+        val strategy = RoundEffectStrategy()
+        val first = player(1, emptyList(), strategy, supportPolicy = CultivationSupportPolicy { request ->
+            val pop = request.legalActions.filterIsInstance<SupportAction.UseGrowthPop>().firstOrNull()
+            if (pop != null && request.observation.mainActionsRemaining == 0) CultivationSupportDecision.Use(pop)
+            else CultivationSupportDecision.Pass
+        })
+        val fixture = fixture(first, player(2, emptyList(), RoundEffectStrategy()),
+            RecordingEffectExecutor(executable = { it.source !is GameEffectSource.Plant || it.effect == GameEffect.GAIN_ONE_VP }))
+        val vine = plant("Test Vine", GameEffect.GAIN_ONE_VP)
+        val creature = first.creature
+        repeat(4) {
+            val blocked = plant("Blocked")
+            creature.graft(blocked, creature.legalPlacements(blocked).first())
+        }
+        val target = creature.graft(vine, creature.legalPlacements(vine).first())
+        fun build() = fixture.coordinator.executeActions(fixture.game, fixture.card)
+        assertTrue(build().supportActions.isEmpty())
+        assertEquals(listOf(5), first.growthPops.available)
+        val refresh = RefreshResolver(fixture.game.chronicle)
+        assertTrue(refresh.refresh(first))
+        val result = build()
+        assertEquals(2, result.actions.count { it.playerId == first.id })
+        val pop = assertIs<SupportAction.UseGrowthPop>(result.supportActions.single().action)
+        assertEquals(target.id, pop.card.id)
+        assertTrue(requireNotNull(creature.get(target.id)).isFaceDown)
+        assertTrue(refresh.refresh(first))
+        assertTrue(first.growthPops.available.isEmpty())
+        assertTrue(creature.snip(target.id) != null)
+        assertEquals(target.id, first.growthPops.usedOn[5])
+        CultivationCleanupCoordinator(refresh).execute(fixture.game)
+        assertEquals(listOf(5), first.growthPops.available)
+        assertTrue(first.growthPops.usedOn.isEmpty())
+    }
+
+    @Test
+    fun growthPopCancelledWhenEarlierSimultaneousEffectRemovesTarget() {
+        val second = player(2, emptyList(), RoundEffectStrategy(), supportPolicy = CultivationSupportPolicy { request ->
+            CultivationSupportDecision.Use(request.legalActions.filterIsInstance<SupportAction.UseGrowthPop>().single())
+        })
+        val creature = second.creature
+        val vine = plant("Test Vine", GameEffect.GAIN_ONE_VP)
+        repeat(5) { creature.graft(vine, creature.legalPlacements(vine).first()) }
+        val target = creature.cards.last()
+        creature.faceUp(target.id)
+        val effects = RecordingEffectExecutor(onExecute = {
+            if (it.actor !== second && creature.get(target.id) != null) creature.snip(target.id)
+        })
+        val fixture = fixture(player(1, emptyList(), RoundEffectStrategy()), second, effects)
+        val result = fixture.coordinator.executeActions(fixture.game, fixture.card)
+        assertTrue(result.supportActions.isEmpty())
+        assertEquals(listOf(5), second.growthPops.available)
+        assertTrue(effects.requests.none { it.source is GameEffectSource.Plant })
+        assertTrue(fixture.game.chronicle.entries.filterIsInstance<GameEntry.GrowthPop>().all { it.plantCardId == null })
+    }
+
+    @Test
+    fun growthPopCanReuseRefreshedPlantWithSecondAwardEvenIfActivationRemovesIt() {
+        val first = player(1, emptyList(), RoundEffectStrategy(), supportPolicy = CultivationSupportPolicy { request ->
+            CultivationSupportDecision.Use(request.legalActions.filterIsInstance<SupportAction.UseGrowthPop>().first())
+        })
+        val creature = first.creature
+        val vine = plant("Reusable", GameEffect.GAIN_ONE_VP)
+        repeat(8) { creature.graft(vine, creature.legalPlacements(vine).first()) }
+        val target = creature.cards.last()
+        creature.faceUp(target.id)
+        val effects = RecordingEffectExecutor(onExecute = { request ->
+            if (request.actor === first) {
+                when (request.source) {
+                    is GameEffectSource.Round -> creature.faceUp(target.id)
+                    is GameEffectSource.Plant -> if (first.growthPops.available.isEmpty()) {
+                        requireNotNull(creature.snip(target.id))
+                    }
+                    else -> Unit
+                }
+            }
+        })
+        val fixture = fixture(first, player(2, emptyList(), RoundEffectStrategy()), effects)
+        val result = fixture.coordinator.executeActions(fixture.game, fixture.card)
+        assertEquals(2, result.actions.count { it.playerId == first.id })
+        assertEquals(2, result.supportActions.size)
+        assertEquals(mapOf(5 to target.id, 8 to target.id), first.growthPops.usedOn)
+        assertTrue(creature.get(target.id) == null)
+        val events = fixture.game.chronicle.entries.filterIsInstance<GameEntry.GrowthPop>()
+        assertEquals(listOf(target.id.value, target.id.value), events.mapNotNull { it.plantCardId })
+    }
+
     private fun fixture(
         first: Player,
         second: Player,
