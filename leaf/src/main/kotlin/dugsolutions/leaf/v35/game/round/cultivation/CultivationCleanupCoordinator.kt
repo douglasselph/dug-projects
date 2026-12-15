@@ -54,6 +54,7 @@ class CultivationCleanupCoordinator(
                 player.growthPops.resetRound()
 
                 /* Temporary Critter values last through Buy, then end with round cleanup. */
+                player.enhancedWater = false
                 player.critterValues.clearRound()
             }
 

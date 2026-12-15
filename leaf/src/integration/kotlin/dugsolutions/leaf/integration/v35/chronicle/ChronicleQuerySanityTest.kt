@@ -22,8 +22,8 @@ class ChronicleQuerySanityTest {
         val randomizer = ScriptedRandomizer().rolls(
             4, 4, 4,
             3, 3, 3,
-            6, 6,
-            5, 5
+            6, 5, // First Build pass, P1 then P2
+            6, 5
         )
         val p1 = ScriptedDecisionDirector().apply {
             buy.thenPurchase { BuyChoice.Done }

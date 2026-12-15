@@ -51,6 +51,19 @@ class ResearchEffectDecisionAlignmentTest {
     private fun score(name: String, effect: GameEffect, hand: List<DieView>, supply: List<DieView> = emptyList()) =
         registry.forName(name).playScore(context(name, effect, hand, supply), CardPhase.CULTIVATION, name).total
 
+    @Test
+    fun `Four More distributes raises across dice while historical plus four stays on one die`() {
+        val name = "Root_05_02"
+        val current = GameEffect.DISTRIBUTE_FOUR_RAISES
+        fun hand(a: Int, b: Int) = listOf(DieView(0, 6, a), DieView(1, 8, b))
+        // All hands already exceed the only available Buy tier.
+        val capped = score(name, current, hand(6, 8))
+        assertEquals(capped + 6, score(name, current, hand(5, 7)))
+        assertEquals(capped + 12, score(name, current, hand(4, 6)))
+        assertEquals(capped + 12, score(name, current, hand(3, 5)))
+        assertEquals(capped + 6, score(name, GameEffect.RAISE_DIE_PLUS_4, hand(4, 6)))
+    }
+
     @Test fun `Root Four More reacts to stronger and disabled effective effect`() {
         val hand = listOf(DieView(0, 20, 3))
         val normal = score("Root_05_02", GameEffect.RAISE_DIE_PLUS_4, hand)

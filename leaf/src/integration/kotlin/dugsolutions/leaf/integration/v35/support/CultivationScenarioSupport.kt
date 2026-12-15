@@ -1,5 +1,6 @@
 package dugsolutions.leaf.integration.v35.support
 
+import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.Player
 import dugsolutions.leaf.v35.player.creature.CreatureCard
 import dugsolutions.leaf.v35.random.die.DieSides
@@ -98,10 +99,12 @@ fun IntegrationGameHarness.giveNextWisp(playerId: Int): WispCard {
 fun IntegrationGameHarness.graftPlant(
     playerId: Int,
     nameOrTitle: String,
-    faceUp: Boolean = false
+    faceUp: Boolean = false,
+    historicalEffect: GameEffect? = null
 ): CreatureCard {
     val player = player(playerId)
-    val card = catalog.requirePlant(nameOrTitle)
+    val definition = catalog.requirePlant(nameOrTitle)
+    val card = if (historicalEffect == null) definition else definition.copy(effect = historicalEffect)
     val placement = player.creature.legalPlacements(card).firstOrNull()
     checkNotNull(placement) {
         "No legal placement for $nameOrTitle while preparing integration scenario"

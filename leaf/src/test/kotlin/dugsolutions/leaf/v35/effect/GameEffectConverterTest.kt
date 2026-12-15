@@ -167,7 +167,7 @@ class GameEffectConverterTest {
                 assertTrue(executor.supports(effect), "Known compatible handler missing for $effect")
             }
         }
-        assertTrue(GameEffect.DISTRIBUTE_FOUR_RAISES in CardEffectReadiness.pending)
+        assertTrue(DefaultGameEffectExecutor().supports(GameEffect.DISTRIBUTE_FOUR_RAISES))
         // Changed quantities or targeting are not approximate legacy aliases.
         assertTrue(converter("Gain up to a D10. Use it now.") == GameEffect.UNKNOWN)
     }

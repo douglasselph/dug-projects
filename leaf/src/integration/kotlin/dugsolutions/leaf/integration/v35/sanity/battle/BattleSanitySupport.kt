@@ -9,7 +9,7 @@ import dugsolutions.leaf.v35.game.GameRoundSetup
 internal fun battleHarness(
     numPlayers: Int = 2,
     randomizer: ScriptedRandomizer = ScriptedRandomizer(),
-    roundName: String = "Battle_Bloom_Burrow",
+    roundName: String = "Battle_Swell_Bloom",
     wispNames: List<String> = emptyList(),
     decisions: List<ScriptedDecisionDirector> =
         List(numPlayers) { ScriptedDecisionDirector() }

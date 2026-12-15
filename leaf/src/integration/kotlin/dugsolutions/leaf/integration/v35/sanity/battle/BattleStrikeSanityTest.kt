@@ -135,14 +135,11 @@ class BattleStrikeSanityTest {
             checkNotNull(harness.revealNextRound())
             harness.runBattleRankAndPlace()
 
-            p1.effect.thenDie { request ->
-                request.legalChoices.first { it.value == 8 }
-            }
             p1.effect.thenStrikeRow { StrikeRow.TOP }
             p1.battle.thenFirstMain(BattleMainAction.ActivatePlant(rootAndScoot))
-            p2.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-            p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
-            p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+            p2.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+            p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
+            p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
 
             harness.runBattleActions()
             val afterEffect = harness.battleSnapshot()
@@ -176,15 +173,15 @@ class BattleStrikeSanityTest {
             harness.runBattleRankAndPlace()
 
             p1.effect.thenStrikeRow { StrikeRow.TOP }
-            p1.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-            p2.battle.thenFirstMain(BattleMainAction.RoundEffect1)
+            p1.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+            p2.battle.thenFirstMain(BattleMainAction.RoundEffect2)
             p1.battle.thenTurn(
                 BattleTurnAction.Support(
                     BattleSupportAction.Shared(SupportAction.PlayWisp(wisp))
                 )
             )
-            p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
-            p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+            p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
+            p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
 
             harness.runBattleActions()
             val closed = harness.battleSnapshot()

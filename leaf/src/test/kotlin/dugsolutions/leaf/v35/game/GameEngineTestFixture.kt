@@ -34,14 +34,17 @@ internal object GameEngineTestFixture {
         battleStructure: BattleStructure = BattleStructure.LEGACY_WHOLE_BATTLE,
         /** Use only mechanically ready Round definitions for tests with recording executors. */
         executableRoundCardsOnly: Boolean = false,
-        gameMode: GameMode = GameMode.FULL
+        gameMode: GameMode = GameMode.FULL,
+        rootCards: List<PlantCard> = emptyList()
     ): Game {
         val gamePlayers = players ?: listOf(player(1), player(2))
         val randomizer = Randomizer.create(seed)
         val setup = GameRoundSetup.Ordered(cultivationRounds, battleRounds)
         val config = GameConfig(
             gameMode = gameMode,
-            selectedPlantCards = selectedCards(),
+            selectedPlantCards = selectedCards().map { slot ->
+                rootCards.firstOrNull { it.type == slot.type && it.cost == slot.cost } ?: slot
+            },
             playerDecisionFactories = List(gamePlayers.size) { PlayerDecisionFactory.humanBaseline() },
             roundSetup = setup,
             battleStructure = battleStructure, // Historical tests default to the main-source legacy executor.

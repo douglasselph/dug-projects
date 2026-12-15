@@ -69,6 +69,7 @@ class DefaultGameEffectExecutor(
         override fun execute(request: GameEffectRequest, executor: GameEffectExecutor) = Unit
     }
 ) : GameEffectExecutor {
+    private val transplant = dugsolutions.leaf.v35.effect.handler.TransplantEffect()
     private val transfers = WispTransferEffect()
     private val lastDraw = LastDrawWispquakeEffect()
     private val battleModifiers = BattleRoundModifierHandler()
@@ -170,6 +171,10 @@ class DefaultGameEffectExecutor(
         effect: GameEffect
     ): EffectHandler? =
         when (effect) {
+            GameEffect.TRANSPLANT_GRAFT_PLUS_TWO_READY -> transplant
+
+            GameEffect.DISTRIBUTE_FOUR_RAISES,
+            GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW,
             GameEffect.DOUBLE_ONE_DIE,
             GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE,
             GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE,
@@ -198,6 +203,8 @@ class DefaultGameEffectExecutor(
             GameEffect.SET_LOWEST_VALUE_DIE_TO_MAX ->
                 dieValueEffects
 
+            GameEffect.DOUBLE_DIE_DRAW_IF_MAX,
+            GameEffect.DRAW_CHOSEN_SUPPLY_DIE,
             GameEffect.DISCARD_ANY_NUMBER_OF_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
             GameEffect.DISCARD_UP_TO_2_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
             GameEffect.DISCARD_UP_TO_3_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
@@ -234,6 +241,8 @@ class DefaultGameEffectExecutor(
             GameEffect.GAIN_OR_REFRESH_PURPLE_BUTTERFLY,
             GameEffect.GAIN_OR_REFRESH_RED_BUTTERFLY,
             GameEffect.GAIN_OR_REFRESH_YELLOW_BUTTERFLY,
+            GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT,
+            GameEffect.MULCH_CHOSEN_DISCARD_DIE,
             GameEffect.GAIN_WATER_TOKEN,
             GameEffect.STEAL_RANDOM_WISP_FROM_ONE_OPPONENT,
             GameEffect.STEAL_RANDOM_WISP_FROM_ALL_OPPONENTS,

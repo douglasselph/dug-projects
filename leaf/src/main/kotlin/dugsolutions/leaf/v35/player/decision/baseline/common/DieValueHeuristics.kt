@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.baseline.common
 
+import dugsolutions.leaf.v35.game.operation.UpgradeResolver
+import dugsolutions.leaf.v35.random.die.DieSides
 import dugsolutions.leaf.v35.player.decision.context.DieView
 import kotlin.math.max
 import kotlin.math.min
@@ -94,7 +96,11 @@ object DieValueHeuristics {
         else -> null
     }
 
-    /** Fixed ladder, without skipping empty Graft Bed sizes. */
+    fun conditionalAwakeningUpgradeSides(sides: Int, value: Int, bed: Map<DieSides, Int>): Int? =
+        if (bed.isEmpty()) conditionalAwakeningUpgradeSides(sides, value)
+        else UpgradeResolver.awakeningSize(DieSides.from(sides), value) { (bed[it] ?: 0) > 0 }?.value
+
+    /** Nominal target for partial projections that omit the Graft Bed. */
     fun conditionalAwakeningUpgradeSides(sides: Int, value: Int): Int? {
         val one = nextNormalUpgradeSides(sides) ?: return null
         return if (value == 3) nextNormalUpgradeSides(one) else one

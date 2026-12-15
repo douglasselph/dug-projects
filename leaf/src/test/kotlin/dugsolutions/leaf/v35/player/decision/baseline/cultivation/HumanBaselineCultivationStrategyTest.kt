@@ -80,7 +80,7 @@ class HumanBaselineCultivationStrategyTest {
 
         @Test
         fun `same Plant activation can lose or beat Draw based on current effect value`() {
-            val rootFourMore = creature("Root_05_02", GameEffect.RAISE_DIE_PLUS_4, PlantType.ROOT, 5)
+            val rootFourMore = creature("Root_05_02", GameEffect.DISTRIBUTE_FOUR_RAISES, PlantType.ROOT, 5)
             val choices = listOf(
                 CultivationAction.Main(CultivationMainAction.Draw),
                 CultivationAction.Main(CultivationMainAction.ActivatePlant(rootFourMore))
@@ -454,7 +454,7 @@ class HumanBaselineCultivationStrategyTest {
 
         @Test
         fun `Plant activation Buy-threshold scoring uses policy normal purchasing power`() {
-            val rootFourMore = creature("Root_05_02", GameEffect.RAISE_DIE_PLUS_4, PlantType.ROOT, 5)
+            val rootFourMore = creature("Root_05_02", GameEffect.DISTRIBUTE_FOUR_RAISES, PlantType.ROOT, 5)
             val context = context(
                 supply = listOf(DieView(0, 20, 1)),
                 hand = listOf(DieView(0, 10, 5)),

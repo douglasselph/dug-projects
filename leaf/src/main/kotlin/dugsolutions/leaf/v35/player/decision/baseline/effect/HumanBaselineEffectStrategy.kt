@@ -1057,7 +1057,7 @@ class HumanBaselineEffectStrategy(
         effect: GameEffect
     ): PriorityScore? {
         val destination = if (effect == GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW)
-            DieValueHeuristics.conditionalAwakeningUpgradeSides(choice.sides, choice.value)
+            DieValueHeuristics.conditionalAwakeningUpgradeSides(choice.sides, choice.value, context.grove.graftBed)
         else DieValueHeuristics.nextNormalUpgradeSides(choice.sides)
         // The effect handler has already filtered legal choices against Graft Bed
         // inventory. Do not re-check a projected DecisionContext here: that view

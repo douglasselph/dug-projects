@@ -102,7 +102,10 @@ class UpgradeEffectHandler(
                 )
                 val from = DieSides.from(die.sides)
                 val steps = if (conditional && die.value == 3) 2 else 1
-                val to = effectNotNull(upgradeResolver.normalStep(from, steps)) {
+                val destination = if (conditional) UpgradeResolver.awakeningSize(from, die.value) {
+                    request.game.grove.graftBed.has(it)
+                } else upgradeResolver.normalStep(from, steps)
+                val to = effectNotNull(destination) {
                     "Validated Upgrade source had no $steps-step destination: $from"
                 }
 
@@ -192,9 +195,9 @@ class UpgradeEffectHandler(
         return eligible.filter { choice ->
             val die = request.actor.dice.hand.getOrNull(choice.index)
                 ?: return@filter false
-            upgradeResolver.canUpgradeNormalSteps(
-                request.game, die, if (die.value == 3) 2 else 1
-            )
+            UpgradeResolver.awakeningSize(DieSides.from(die.sides), die.value) {
+                request.game.grove.graftBed.has(it)
+            } != null
         }
     }
 

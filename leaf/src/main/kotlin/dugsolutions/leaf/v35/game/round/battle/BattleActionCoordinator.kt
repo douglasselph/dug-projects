@@ -847,12 +847,12 @@ class BattleActionCoordinator(
 
             if (player.tokens.canSpendWater) {
                 add(BattleSupportAction.Shared(SupportAction.UseWaterRefresh))
-                handDice.forEach {
-                    add(
-                        BattleSupportAction.Shared(
-                            SupportAction.UseWaterReroll(it)
-                        )
-                    )
+                val open = handDice.filter { choice ->
+                    val row = battleState.grid.locationOf(player.dice.hand[choice.index])?.row
+                    row != null && !battleState.grid.isRowClosed(row)
+                }
+                SupportAction.UseWaterReroll.choices(open, player.enhancedWater).forEach {
+                    add(BattleSupportAction.Shared(it))
                 }
             }
 

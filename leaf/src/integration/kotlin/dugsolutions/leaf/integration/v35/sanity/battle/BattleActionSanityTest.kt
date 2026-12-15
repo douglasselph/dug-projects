@@ -28,8 +28,8 @@ class BattleActionSanityTest {
     fun `every player takes first main in battle order before any final main`() {
         val decisions = List(3) { ScriptedDecisionDirector() }
         decisions.forEach { director ->
-            director.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-            director.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+            director.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+            director.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
         }
 
         battleHarness(numPlayers = 3, decisions = decisions).use { harness ->
@@ -68,21 +68,21 @@ class BattleActionSanityTest {
     fun `support passes repeat and final main removes player from later passes`() {
         val p1 = ScriptedDecisionDirector()
         val p2 = ScriptedDecisionDirector()
-        p1.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-        p2.battle.thenFirstMain(BattleMainAction.RoundEffect1)
+        p1.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+        p2.battle.thenFirstMain(BattleMainAction.RoundEffect2)
 
         p1.battle.thenTurn(
             BattleTurnAction.Support(
                 BattleSupportAction.PlaceCritter(Critter.BEE, StrikeRow.TOP)
             )
         )
-        p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+        p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
         p1.battle.thenTurn(
             BattleTurnAction.Support(
                 BattleSupportAction.PlaceCritter(Critter.BEE, StrikeRow.MIDDLE)
             )
         )
-        p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+        p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
 
         battleHarness(decisions = listOf(p1, p2)).use { harness ->
             harness.setPlayerDice(1, hand = hand(6, 5, 4))
@@ -112,9 +112,9 @@ class BattleActionSanityTest {
     fun `Human Baseline spends worthwhile Support then reassesses into Final Main and Done`() {
         val p1 = ScriptedDecisionDirector(fallback = DecisionDirector.humanBaseline())
         val p2 = ScriptedDecisionDirector()
-        p1.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-        p2.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-        p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+        p1.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+        p2.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+        p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
 
         battleHarness(decisions = listOf(p1, p2)).use { harness ->
             harness.setPlayerDice(1, hand = hand(7, 5, 4))
@@ -145,9 +145,9 @@ class BattleActionSanityTest {
     fun `Human Baseline takes Final Main immediately when legal Support has no worthwhile path`() {
         val p1 = ScriptedDecisionDirector(fallback = DecisionDirector.humanBaseline())
         val p2 = ScriptedDecisionDirector()
-        p1.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-        p2.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-        p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+        p1.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+        p2.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+        p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
 
         battleHarness(decisions = listOf(p1, p2)).use { harness ->
             harness.setPlayerDice(1, hand = hand(7, 5, 4))
@@ -174,9 +174,9 @@ class BattleActionSanityTest {
         val p2 = ScriptedDecisionDirector()
         p1.battle.thenFirstMain(BattleMainAction.Draw)
         p1.battle.thenPlacement(StrikeRow.BOTTOM)
-        p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
-        p2.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-        p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+        p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
+        p2.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+        p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
 
         battleHarness(randomizer = randomizer, decisions = listOf(p1, p2)).use { harness ->
             harness.setPlayerDice(

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.integration.v35.sanity.buy
 
+import dugsolutions.leaf.integration.v35.support.withLifecycleGrove
 import dugsolutions.leaf.integration.v35.support.ChronicleQueries
 import dugsolutions.leaf.integration.v35.support.GameScenario
 import dugsolutions.leaf.integration.v35.support.IntegrationCatalog
@@ -31,7 +32,7 @@ import java.util.Locale
 class HumanBaselineEarlyPurchaseVarietyIntegrationTest {
 
     @Test
-    fun `early Human Baseline purchases show their variety by purchasing power`() {
+    fun `isolated Grove early Human Baseline purchases show their variety by purchasing power`() {
         val gameCount = Integer.getInteger(GAMES_PROPERTY, DEFAULT_GAMES)
         val playerCount = Integer.getInteger(PLAYERS_PROPERTY, PLAYER_COUNT)
         val commonThreshold = Integer.getInteger(COMMON_THRESHOLD_PROPERTY, DEFAULT_COMMON_THRESHOLD)
@@ -54,7 +55,7 @@ class HumanBaselineEarlyPurchaseVarietyIntegrationTest {
                 decisionFactories = List(playerCount) { PlayerDecisionFactory.humanBaseline() }
             )
 
-            IntegrationGameHarness(scenario).use { harness ->
+            IntegrationGameHarness(scenario.withLifecycleGrove()).use { harness ->
                 harness.runNextRound()
                 harness.runNextRound()
 
@@ -84,9 +85,9 @@ class HumanBaselineEarlyPurchaseVarietyIntegrationTest {
         )
         println("\n$report")
 
-        val reportPath = Path.of("build", "reports", "human-baseline-early-purchase-variety.txt")
+        val reportPath = Path.of("build", "reports", "lifecycle-grove-early-purchase-variety.txt")
         Files.createDirectories(reportPath.parent)
-        Files.writeString(reportPath, report)
+        Files.writeString(reportPath, "Isolated lifecycle Grove, Saplink at 11. Exclude from official results.\n$report")
         println("Purchase-variety report written to ${reportPath.toAbsolutePath()}")
     }
 

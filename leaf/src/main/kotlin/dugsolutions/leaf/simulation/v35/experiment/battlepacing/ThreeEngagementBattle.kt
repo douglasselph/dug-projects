@@ -229,6 +229,7 @@ class ThreeEngagementBattle(
             val opportunities = mutableListOf<EngagementOpportunity>()
             for ((position, id) in order.clockwiseActors.withIndex()) {
                 if (battle.grid.isRowClosed(row)) break // Wisp finished active Strike early
+                if (battle.grid.isPlayerWithdrawn(id, row)) continue
                 val before = currentTotals(row)
                 val opportunityBeforeRows = gridSnapshot()
                 val opportunityBeforePlants = plantSnapshot()
@@ -247,7 +248,7 @@ class ThreeEngagementBattle(
                 var supportsThisTurn = 0 // paid Supports only
                 var freeSupportsThisTurn = 0
                 var actionCount = 0
-                while (!battle.grid.isRowClosed(row)) {
+                while (!battle.grid.isRowClosed(row) && !battle.grid.isPlayerWithdrawn(id, row)) {
                     val remaining = NORMAL_MAINS_PER_BATTLE - normalUsed.getValue(id)
                     val mains = if (remaining > 0 && !normalThisTurn) {
                         actions.researchLegalMains(game, player, card, battle)
@@ -305,6 +306,7 @@ class ThreeEngagementBattle(
                             val beforeResource = when (freeKind) {
                                 FreeBattleSupport.BEE -> player.critters.count(Critter.BEE)
                                 FreeBattleSupport.WORM -> player.critters.count(Critter.WORM)
+                                FreeBattleSupport.WATER -> player.tokens.spendableWaterCount
                                 FreeBattleSupport.BUTTERFLY -> player.butterflies.all.count { player.butterflies.isFaceUp(it) }
                                 null -> 0
                             }
@@ -313,6 +315,7 @@ class ThreeEngagementBattle(
                                 val afterResource = when (freeKind) {
                                     FreeBattleSupport.BEE -> player.critters.count(Critter.BEE)
                                     FreeBattleSupport.WORM -> player.critters.count(Critter.WORM)
+                                    FreeBattleSupport.WATER -> player.tokens.spendableWaterCount
                                     FreeBattleSupport.BUTTERFLY -> player.butterflies.all.count { player.butterflies.isFaceUp(it) }
                                     null -> error("A non-consumptive Support action cannot be free: $next")
                                 }

@@ -38,8 +38,8 @@ class FinalScoringSanityTest {
             harness.player(1).addVp(4)
             harness.graftPlant(1, "Root Four More") // legal Root anchor; fixed 1 VP
             harness.graftPlant(1, "Berry Tasty")    // fixed 3 VP Vine
-            harness.graftPlant(1, "Vine Yield")     // 1 VP per grafted Flower
-            harness.graftPlant(1, "Low & Behold")   // fixed 1 VP Vine
+            harness.graftPlant(1, "Vine Yield")     // fixed 1 VP
+            harness.graftPlant(1, "Low & Behold")   // fixed 2 VP Vine
             harness.graftPlant(1, "Alluring Nectar") // 1 VP per Butterfly; also a Flower
             harness.giveButterfly(1, Butterfly.GREEN)
             harness.giveButterfly(1, Butterfly.PURPLE)
@@ -58,7 +58,7 @@ class FinalScoringSanityTest {
                 harness.catalog.requirePlant("Berry Tasty").scoringRule
             )
             assertEquals(
-                PlantScoringRule.PerGraftedFlower,
+                PlantScoringRule.Fixed(1),
                 harness.catalog.requirePlant("Vine Yield").scoringRule
             )
             assertEquals(
@@ -71,16 +71,16 @@ class FinalScoringSanityTest {
             val result = harness.scoreFinalState()
 
             // P1 Plant VP = Root Four More 1 + Berry Tasty 3
-            //             + Vine Yield 1 (one grafted Flower)
-            //             + Low & Behold 1 + Alluring Nectar 2 = 8.
-            // Wisp VP = 2 + 3 = 5. Total = 4 + 8 + 5 = 17.
+            //             + Vine Yield 1 (fixed)
+            //             + Low & Behold 2 + Alluring Nectar 2 = 9.
+            // Wisp VP = 2 + 3 = 5. Total = 4 + 9 + 5 = 18.
             FinalScoringAssertions.assertScore(
                 result = result,
                 playerId = 1,
                 existingVp = 4,
-                plantVp = 8,
+                plantVp = 9,
                 unplayedWispVp = 5,
-                totalVp = 17,
+                totalVp = 18,
                 graftedPlantCount = 5
             )
 
@@ -138,21 +138,21 @@ class FinalScoringSanityTest {
             harness.graftPlant(1, "Root Four More") // +1
             harness.graftPlant(1, "Berry Tasty")     // +3
 
-            harness.player(2).addVp(8)
+            harness.player(2).addVp(7)
             harness.graftPlant(2, "Root Four More") // +1
-            harness.graftPlant(2, "Low & Behold")   // +1
+            harness.graftPlant(2, "Low & Behold")   // +2
 
             val result = harness.scoreFinalState()
 
             FinalScoringAssertions.assertScore(result, 1, 6, 4, 0, 10, 2)
-            FinalScoringAssertions.assertScore(result, 2, 8, 2, 0, 10, 2)
+            FinalScoringAssertions.assertScore(result, 2, 7, 3, 0, 10, 2)
             FinalScoringAssertions.assertWinners(result, 1, 2)
             randomizer.assertExhausted()
         }
     }
 
     @Test
-    fun `variable Vine Yield counts grafted Flowers rather than Vines`() {
+    fun `Vine Yield is fixed and Bloom Backbone counts grafted Flowers`() {
         scoringHarness().use { harness ->
             harness.graftPlant(1, "Root Four More")
             harness.graftPlant(1, "Berry Tasty")
@@ -164,8 +164,8 @@ class FinalScoringSanityTest {
             val score = FinalScoringAssertions.scoreFor(result, 1)
 
             // Root Four More 1 + Berry Tasty 3 + Vine Yield 1
-            // (one Flower) + Low & Behold 1 + Bloom Backbone 1.
-            assertEquals(7, score.plantVp)
+            // (fixed) + Low & Behold 2 + Bloom Backbone 1 (one Flower).
+            assertEquals(8, score.plantVp)
             assertEquals(5, score.graftedPlantCount)
         }
     }

@@ -102,7 +102,8 @@ object DecisionLabelFormatter {
                 append(')')
             }
             is SupportAction.UseWaterReroll ->
-                "UseWaterReroll(D${value.die.sides}=${value.die.value}@${value.die.index})"
+                "UseWaterReroll(D${value.die.sides}=${value.die.value}@${value.die.index})" +
+                    (value.second?.let { "+D${it.sides}=${it.value}@${it.index}" } ?: "")
             SupportAction.UseWaterRefresh -> "UseWaterRefresh"
             is SupportAction.UseMulch -> "UseMulch(${value.token.sides?.let { "D${it.value}" } ?: "empty"})"
             is SupportAction.UseGrowthPop -> "GrowthPop(${value.milestone}, card#${value.card.id.value})"

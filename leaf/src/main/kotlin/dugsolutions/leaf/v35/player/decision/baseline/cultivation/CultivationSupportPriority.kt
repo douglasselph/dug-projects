@@ -52,10 +52,9 @@ object CultivationSupportPriority {
                 cardScorers.forWisp(action.card).wispPlayScore(context, action.card)
 
             is SupportAction.UseWaterReroll -> {
-                val expectedGain = DieValueHeuristics.expectedRerollGain(
-                    action.die.sides,
-                    action.die.value
-                )
+                val expectedGain = listOfNotNull(action.die, action.second).sumOf {
+                    DieValueHeuristics.expectedRerollGain(it.sides, it.value)
+                }
                 PriorityScore(
                     WATER_REROLL_BASE +
                         (expectedGain * WATER_REROLL_GAIN_MULTIPLIER).roundToInt()

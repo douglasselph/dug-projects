@@ -116,15 +116,13 @@ class BattleDirectSupportAnalyzer(
             }
 
             is SupportAction.UseWaterReroll -> {
-                val row = findDieRow(context, shared.die.index) ?: return null
+                val changes = listOfNotNull(shared.die, shared.second).groupBy {
+                    findDieRow(context, it.index) ?: return null
+                }.mapValues { (_, dice) -> dice.sumOf { DieValueHeuristics.expectedRerollGain(it.sides, it.value) } }
                 val factual = ownTotalChangeAnalyzer(
                     context = context,
                     realization = action as BattleSupportAction,
-                    row = row,
-                    change = DieValueHeuristics.expectedRerollGain(
-                        shared.die.sides,
-                        shared.die.value
-                    ),
+                    changesByRow = changes,
                     mode = BattleAnalysisMode.EXPECTED
                 ) ?: return null
                 val analysis = BattleDirectSupportAnalysis(

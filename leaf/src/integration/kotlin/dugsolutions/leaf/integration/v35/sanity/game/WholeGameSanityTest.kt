@@ -1,5 +1,8 @@
 package dugsolutions.leaf.integration.v35.sanity.game
 
+import kotlin.test.assertFailsWith
+import dugsolutions.leaf.integration.v35.support.LifecycleGrove
+import dugsolutions.leaf.integration.v35.support.withLifecycleGrove
 import dugsolutions.leaf.integration.v35.support.FinalScoringAssertions
 import dugsolutions.leaf.integration.v35.support.GameScenario
 import dugsolutions.leaf.integration.v35.support.IntegrationCatalog
@@ -21,6 +24,17 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class WholeGameSanityTest {
+    @Test
+    fun `official first game remains guarded while required Vine chains are pending`() {
+        IntegrationGameHarness(GameScenario()).use { harness ->
+            assertEquals(IntegrationCatalog.FIRST_GAME_PLANT_NAMES.toSet(),
+                harness.snapshot().grove.plantStacks.map { it.name }.toSet())
+            val failure = assertFailsWith<IllegalStateException> { harness.runGame() }
+            assertTrue(failure.message.orEmpty().contains("Plant Vine_11_04"))
+            assertEquals(0, harness.game.roundNumber)
+        }
+    }
+
 
     @Test
     fun `one Cultivation plus one Battle fully scripted produces exact final score`() {
@@ -30,9 +44,9 @@ class WholeGameSanityTest {
             // Cultivation opening Draws.
             4, 4, 4,
             3, 3, 3,
-            // P1 then P2 each take two Draw Main Actions.
-            6, 6,
-            5, 5,
+            // Two simultaneous Build passes, one Draw per player per pass.
+            6, 5, // First Build pass, P1 then P2
+            6, 5,
             // Battle opening Draws after Supply refill behavior.
             6, 4, 4,
             5, 3, 3,
@@ -49,7 +63,7 @@ class WholeGameSanityTest {
             ),
             exactRoundNames = listOf(
                 "Resource_Sunlight_Water",
-                "Battle_Bloom_Burrow"
+                "Battle_Swell_Bloom"
             ),
             exactWispNames = emptyList(),
             randomizerFactory = { randomizer },
@@ -59,7 +73,7 @@ class WholeGameSanityTest {
             )
         )
 
-        IntegrationGameHarness(scenario).use { harness ->
+        IntegrationGameHarness(scenario.withLifecycleGrove()).use { harness ->
             val result = harness.runGame()
 
             WholeGameAssertions.assertCompletedGame(
@@ -107,7 +121,7 @@ class WholeGameSanityTest {
     }
 
     @Test
-    fun `first-game 6 Cultivation plus 3 Battle mechanical-control game completes with coherent lifecycle`() {
+    fun `isolated 6 Cultivation plus 3 Battle mechanical-control game completes with coherent lifecycle`() {
         val scenario = GameScenario(
             numPlayers = 4,
             selectedPlantNames = IntegrationCatalog.FIRST_GAME_PLANT_NAMES,
@@ -115,10 +129,10 @@ class WholeGameSanityTest {
             seed = 13_579L
         )
 
-        IntegrationGameHarness(scenario).use { harness ->
+        IntegrationGameHarness(scenario.withLifecycleGrove()).use { harness ->
             val initial = harness.snapshot()
             assertEquals(
-                IntegrationCatalog.FIRST_GAME_PLANT_NAMES.toSet(),
+                LifecycleGrove.names.toSet(),
                 initial.grove.plantStacks.map { it.name }.toSet()
             )
 
@@ -138,13 +152,13 @@ class WholeGameSanityTest {
 
 
     @Test
-    fun `3-2-2 four-player Human Baseline game with first-game Plants completes with coherent Chronicle`() {
+    fun `3-2-2 four-player Human Baseline game with lifecycle Plants completes with coherent Chronicle`() {
         val scenario = HumanBaselineSmokeScenario.scenario(seed = 13_579L)
 
-        IntegrationGameHarness(scenario).use { harness ->
+        IntegrationGameHarness(scenario.withLifecycleGrove()).use { harness ->
             val initial = harness.snapshot()
             assertEquals(
-                IntegrationCatalog.FIRST_GAME_PLANT_NAMES.toSet(),
+                LifecycleGrove.names.toSet(),
                 initial.grove.plantStacks.map { it.name }.toSet()
             )
             assertEquals(
@@ -183,7 +197,7 @@ class WholeGameSanityTest {
             seed = 24_680L
         )
 
-        IntegrationGameHarness(scenario).use { harness ->
+        IntegrationGameHarness(scenario.withLifecycleGrove()).use { harness ->
             val result = harness.runGame()
 
             WholeGameAssertions.assertCompletedGame(

@@ -261,14 +261,14 @@ class BattleEnabledPlantAnalyzer(
                     card,
                     dice.filter { located ->
                         val next = if (card.effect == GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW)
-                            DieValueHeuristics.conditionalAwakeningUpgradeSides(located.die.sides, located.die.value)
+                            DieValueHeuristics.conditionalAwakeningUpgradeSides(located.die.sides, located.die.value, context.grove.graftBed)
                         else DieValueHeuristics.nextNormalUpgradeSides(located.die.sides)
                         next != null && (context.grove.graftBed[DieSides.from(next)] ?: 0) > 0
                     },
                     mode = BattleAnalysisMode.EXPECTED
                 ) { die ->
                     val next = if (card.effect == GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW)
-                        DieValueHeuristics.conditionalAwakeningUpgradeSides(die.sides, die.value)
+                        DieValueHeuristics.conditionalAwakeningUpgradeSides(die.sides, die.value, context.grove.graftBed)
                     else DieValueHeuristics.nextNormalUpgradeSides(die.sides)
                     next?.let { DieValueHeuristics.expectedRoll(it) - die.value } ?: 0.0
                 }

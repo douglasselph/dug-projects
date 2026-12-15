@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.effect.handler
 
+import dugsolutions.leaf.v35.player.decision.effect.ChooseEffectDieSizeRequest
+import dugsolutions.leaf.v35.random.die.DieSides
 import dugsolutions.leaf.v35.battle.BattlePlacementResolver
 import dugsolutions.leaf.v35.chronicle.domain.Moment
 import dugsolutions.leaf.v35.error.unsupportedGameEffect
@@ -40,10 +42,19 @@ class DrawEffectHandler(
         const val MAX_REROLL_ATTEMPTS = 1_000
     }
 
+    private fun lootSizes(request: GameEffectRequest): List<DieSides> =
+        request.actor.dice.run { supply.ifEmpty { discard } }
+            .map { DieSides.from(it.sides) }.distinct().sortedBy { it.value }
+
     override fun canExecute(
         request: GameEffectRequest
     ): Boolean =
         when (request.effect) {
+            GameEffect.DRAW_CHOSEN_SUPPLY_DIE ->
+                lootSizes(request).isNotEmpty() && hasBattlePlacementCapacity(request, 1)
+
+            GameEffect.DOUBLE_DIE_DRAW_IF_MAX ->
+                mutableBattleHandChoices(request).isNotEmpty()
             GameEffect.DISCARD_ANY_NUMBER_OF_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
             GameEffect.DISCARD_UP_TO_2_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
             GameEffect.DISCARD_UP_TO_3_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE ->
@@ -131,6 +142,23 @@ class DrawEffectHandler(
         val rollResolver = rollResolver(request, executor)
 
         when (request.effect) {
+            GameEffect.DRAW_CHOSEN_SUPPLY_DIE -> {
+                val sizes = lootSizes(request)
+                val size = request.effectDecisionStrategy().chooseDieSize(
+                    ChooseEffectDieSizeRequest(request.effect, sizes, request.decisionContext())
+                )
+                decisionCheck(size in sizes) { "Root Loot requires an available Supply size" }
+                val drawn = checkNotNull(rollResolver.draw(request.actor, chosenSize = size.value))
+                placeIfBattle(request, drawn, required = true)
+            }
+
+            GameEffect.DOUBLE_DIE_DRAW_IF_MAX -> {
+                val die = chooseRequiredHandDie(request, mutableBattleHandChoices(request))
+                die.adjustBy(die.value)
+                if (die.value == die.sides && hasBattlePlacementCapacity(request, 1)) {
+                    drawAndPlaceIfBattle(request, rollResolver)
+                }
+            }
             GameEffect.DISCARD_ANY_NUMBER_OF_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
             GameEffect.DISCARD_UP_TO_2_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
             GameEffect.DISCARD_UP_TO_3_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE ->

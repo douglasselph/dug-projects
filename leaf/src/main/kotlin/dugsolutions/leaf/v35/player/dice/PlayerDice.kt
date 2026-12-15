@@ -164,12 +164,20 @@ class PlayerDice(
      * Roll Rewards are intentionally NOT handled here. The caller is
      * responsible for resolving them after the returned die is rolled.
      */
-    fun draw(rollDie: (Die) -> Unit = { it.roll() }): Die? {
+    fun draw(rollDie: (Die) -> Unit = { it.roll() }): Die? = drawSize(null, rollDie)
+
+    internal fun drawSize(size: Int?, rollDie: (Die) -> Unit): Die? {
         if (_supply.dice.isEmpty()) {
             refillSupply()
         }
 
-        val die = _supply.drawLowest() ?: return null
+        val die = if (size == null) {
+            _supply.drawLowest() ?: return null
+        } else {
+            val chosen = _supply.dice.firstOrNull { it.sides == size } ?: return null
+            check(_supply.removeExact(chosen))
+            chosen
+        }
         rollDie(die)
         _hand.add(die)
         return die

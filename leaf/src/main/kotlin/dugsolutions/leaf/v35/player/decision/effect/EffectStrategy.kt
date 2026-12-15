@@ -373,6 +373,14 @@ data class EffectPlantChoice(
     val isFaceUp: Boolean
 )
 
+/** Both ends of a legal, in-place Transplant. No live market or creature references. */
+data class TransplantChoice(val target: EffectPlantChoice, val replacementName: String)
+
+class ChooseTransplantRequest(choices: List<TransplantChoice>, val context: DecisionContext) {
+    val legalChoices = choices.toList()
+    init { require(legalChoices.isNotEmpty()) }
+}
+
 class ChooseOptionalEffectPlantRequest(
     val effect: GameEffect,
     legalChoices: List<EffectPlantChoice>,
@@ -692,6 +700,8 @@ interface EffectStrategy {
     fun chooseOEdelweiss(
         request: ChooseOEdelweissRequest
     ): OEdelweissChoice = request.legalChoices.first()
+
+    fun chooseTransplant(request: ChooseTransplantRequest): TransplantChoice = request.legalChoices.first()
 
     fun chooseWispTransfer(request: ChooseWispTransferRequest): EffectWispChoice =
         request.legalChoices.first()

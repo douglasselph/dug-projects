@@ -1,5 +1,6 @@
 package dugsolutions.leaf.integration.v35.support
 
+import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.game.GameConfig
 import dugsolutions.leaf.v35.game.BattleStructure
 import dugsolutions.leaf.v35.game.GameRoundSetup
@@ -72,7 +73,9 @@ data class GameScenario(
             }
 
         return GameConfig(
-            selectedPlantCards = catalog.plants(selectedPlantNames),
+            selectedPlantCards = catalog.plants(selectedPlantNames).map { card ->
+                if (plantValues === LifecycleGrove) LifecycleGrove.effectiveCardFor(card) else card
+            },
             playerDecisionFactories = factories,
             roundSetup = roundSetup,
             battleStructure = battleStructure,
@@ -85,4 +88,24 @@ data class GameScenario(
             plantValues = plantValues
         )
     }
+}
+
+/**
+ * Mirrors the unit lifecycle fixture. All official cost-11 Vines require pending
+ * chains. Only these explicit integration scenarios move Saplink into that slot.
+ */
+internal object LifecycleGrove : PlantValueResolver {
+    val names = listOf(
+        "Root_05_03", "Root_07_02", "Root_09_02",
+        "Vine_07_03", "Vine_09_01", "Vine_09_03",
+        "Flower_11_04", "Flower_14_01", "Flower_17_03"
+    )
+
+    override fun costFor(card: PlantCard): Int = if (card.name == "Vine_09_03") 11 else card.cost
+    override fun isAvailable(card: PlantCard): Boolean = true
+}
+
+internal fun GameScenario.withLifecycleGrove(): GameScenario {
+    require(plantValues === PlantValueResolver.CANONICAL)
+    return copy(selectedPlantNames = LifecycleGrove.names, plantValues = LifecycleGrove)
 }

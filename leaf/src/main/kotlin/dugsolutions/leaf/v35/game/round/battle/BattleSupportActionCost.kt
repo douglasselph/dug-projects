@@ -28,6 +28,7 @@ object BattleSupportActionCost {
             Critter.WORM -> FreeBattleSupport.WORM
         }
         is BattleSupportAction.Shared -> when (action.action) {
+            is SupportAction.UseWaterReroll, SupportAction.UseWaterRefresh -> FreeBattleSupport.WATER
             is SupportAction.UseWormFlip -> FreeBattleSupport.WORM
             is SupportAction.UseButterfly -> FreeBattleSupport.BUTTERFLY
             else -> null

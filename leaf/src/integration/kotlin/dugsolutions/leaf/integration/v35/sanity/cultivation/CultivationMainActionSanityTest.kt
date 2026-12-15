@@ -68,7 +68,7 @@ class CultivationMainActionSanityTest {
                 hand = listOf(DieSpec(DieSides.D6, 1))
             )
             val grafted = harness.graftPlant(1, "Root Four More", faceUp = true)
-            first.effect.thenDie { it.legalChoices.single() }
+            repeat(4) { first.effect.thenDie { it.legalChoices.single() } }
             first.cultivation.thenMain(CultivationMainAction.ActivatePlant(grafted))
             first.cultivation.thenMain(CultivationMainAction.RoundEffect1)
             first.cultivation.thenDone()
@@ -81,7 +81,7 @@ class CultivationMainActionSanityTest {
             assertFalse(snapshot.player(1).plants.single().faceUp)
 
             val effect = ChronicleQueries.effectsFor(harness.chronicleEntries(), PlayerId(1))
-                .single { it.effect == GameEffect.RAISE_DIE_PLUS_4 }
+                .single { it.effect == GameEffect.DISTRIBUTE_FOUR_RAISES }
             assertEquals(EffectSourceKind.PLANT, effect.sourceKind)
             assertEquals("Root_05_02", effect.sourceName)
 

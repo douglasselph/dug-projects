@@ -31,6 +31,10 @@ class UpgradeResolver {
         fun overgrowthSize(from: DieSides, stocked: (DieSides) -> Boolean): DieSides? =
             ladder.asSequence().filter { it.value > from.value && stocked(it) }.take(2).lastOrNull()
 
+        /** Awakening skips shortages only after determining the printed destination. */
+        fun awakeningSize(from: DieSides, face: Int, stocked: (DieSides) -> Boolean): DieSides? =
+            ladder.drop(ladder.indexOf(from) + if (face == 3) 2 else 1).firstOrNull(stocked)
+
         private val ladder = DieSides.entries.sortedBy { it.value }
     }
 

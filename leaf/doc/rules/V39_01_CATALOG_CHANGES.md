@@ -4,22 +4,22 @@ The comparison starts from the November catalog in the December 14 source archiv
 
 ## Card identities
 
-Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show old → new scoring, independently of effect text. Cards with unchanged routes and scoring are included to distinguish formatting changes. All Round slots are routed as of Task 09. Task 10 routes the two transfers and the last-draw event. The 21 pending Plant effects remain blocked. Vine Yield awards 1 VP for at least one 1. Only a second 1 plus a grafted Flower earns the additional VP (maximum 2). All Wisp event routing is separate from printed quantity.
+Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show old → new scoring, independently of effect text. Cards with unchanged routes and scoring are included to distinguish formatting changes. All Round slots are routed as of Task 09. Task 10 routes the two transfers and the last-draw event. Task 12 routes seven Roots for isolated verification. Full games still exclude those seven and the 14 pending Vine and Flower effects. Vine Yield awards 1 VP for at least one 1. Only a second 1 plus a grafted Flower earns the additional VP (maximum 2). All Wisp event routing is separate from printed quantity.
 
 | CSV ID | November → December title | Old GameEffect | Incoming GameEffect and status | VP |
 |---|---|---|---|---|
-| `Root_05_01` | Root Double Down | DOUBLE_ONE_DIE | DOUBLE_DIE_DRAW_IF_MAX (pending) | 1 |
-| `Root_05_02` | Root Four More | RAISE_DIE_PLUS_4 | DISTRIBUTE_FOUR_RAISES (pending) | 1 |
+| `Root_05_01` | Root Double Down | DOUBLE_ONE_DIE | DOUBLE_DIE_DRAW_IF_MAX (routed, awaiting verification) | 1 |
+| `Root_05_02` | Root Four More | RAISE_DIE_PLUS_4 | DISTRIBUTE_FOUR_RAISES (routed, awaiting verification) | 1 |
 | `Root_05_03` | Root on a Roll | REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS | REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS (routed) | 1 |
-| `Root_05_04` | Root Well | GAIN_WATER_AND_SPEND_1_TO_REROLL_TWO_OWN_OR_ONE_OPPONENT_BATTLE_DIE | GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT (pending) | 1 |
+| `Root_05_04` | Root Well | GAIN_WATER_AND_SPEND_1_TO_REROLL_TWO_OWN_OR_ONE_OPPONENT_BATTLE_DIE | GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT (routed, awaiting verification) | 1 |
 | `Root_07_01` | Root Awakening | UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW | UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW (routed) | 1 → 2 |
 | `Root_07_02` | Root Appreciation | GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT | GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT (routed) | 1 → 2 |
-| `Root_07_03` | Root Down Payment → Root Transplant | GAIN_VP_PER_ONE_SHOWING | TRANSPLANT_GRAFT_PLUS_TWO_READY (pending) | 1 |
+| `Root_07_03` | Root Down Payment → Root Transplant | GAIN_VP_PER_ONE_SHOWING | TRANSPLANT_GRAFT_PLUS_TWO_READY (routed, awaiting verification) | 1 |
 | `Root_07_04` | Root Loot → Root Kindred | MULCH_DIE_FROM_DISCARD | SET_DIE_TO_MATCH_ANOTHER (routed) | 1 → 2 |
-| `Root_09_01` | Root & Scoot | RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE | DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW (pending) | 1 → 2 |
+| `Root_09_01` | Root & Scoot | RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE | DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW (routed, awaiting verification) | 1 → 2 |
 | `Root_09_02` | Root Cause | FLIP_OWN_DIE_TO_OPPOSITE_FACE | FLIP_OWN_DIE_TO_OPPOSITE_FACE (routed) | 1 → 2 |
-| `Root_09_03` | Root Kindred → Root Loot | SET_DIE_TO_MATCH_ANOTHER | DRAW_CHOSEN_SUPPLY_DIE (pending) | 1 → 2 |
-| `Root_09_04` | Root Recall | DISCARD_UP_TO_2_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE | MULCH_CHOSEN_DISCARD_DIE (pending) | 1 → 2 |
+| `Root_09_03` | Root Kindred → Root Loot | SET_DIE_TO_MATCH_ANOTHER | DRAW_CHOSEN_SUPPLY_DIE (routed, awaiting verification) | 1 → 2 |
+| `Root_09_04` | Root Recall | DISCARD_UP_TO_2_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE | MULCH_CHOSEN_DISCARD_DIE (routed, awaiting verification) | 1 → 2 |
 | `Vine_07_01` | Shift Happens | FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE | FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE (pending) | 1 → 2 |
 | `Vine_07_02` | Vine and Again | REUSE_SPENT_ROOT_OR_VINE_EFFECT | REUSE_SPENT_ROOT_OR_VINE_EFFECT (routed) | 1 → 2 |
 | `Vine_07_03` | Vine and Punishment | REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 | REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 (routed) | 1 → 2 |

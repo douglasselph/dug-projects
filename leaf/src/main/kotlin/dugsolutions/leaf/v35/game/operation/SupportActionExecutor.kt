@@ -178,34 +178,49 @@ class SupportActionExecutor(
         decisionCheck(player.tokens.canSpendWater) {
             "Player has no spendable Water this round"
         }
-        val die = resolveHandDie(player, action.die)
+        val targets = listOfNotNull(action.die, action.second)
+        decisionCheck(targets.size == 1 || (player.enhancedWater && targets[0].index != targets[1].index)) {
+            "A second distinct Water target requires Root Well"
+        }
+        val dice = targets.map { choice ->
+            val die = resolveHandDie(player, choice)
+            if (battleState != null) {
+                val square = battleState.grid.locationOf(die)
+                decisionCheck(square != null && square.playerId == player.id && !battleState.grid.isRowClosed(square.row)) {
+                    "Water requires one of your dice on an open Strike"
+                }
+            }
+            die
+        }
 
         stateCheck(player.tokens.pull(Token.WATER) != null) {
             "Validated Water token could not be spent"
         }
         val waterLineageId = game.assetProvenance.consumeWater(player.id)
-        val before = die.value
-        val rolled = rollResolver.roll(player, die)
-        val phase = if (battleState == null) GameEffectPhase.CULTIVATION else GameEffectPhase.BATTLE
-        game.assetProvenance.markWaterReroll(
-            lineageId = waterLineageId,
-            player = player,
-            die = die,
-            before = before,
-            after = rolled.die.value,
-            phase = phase
-        )
-        battleState?.grid?.placementOf(die)?.let { placement ->
-            game.assetProvenance.markBattlePlacement(player.id, die, placement.row)
-            game.chronicle.record(
-                Moment.BattleDieRow(
-                    rollSequence = rolled.chronicleSequence,
-                    playerId = player.id,
-                    sides = die.sides,
-                    value = die.value,
-                    row = placement.row
-                )
+        for (die in dice) {
+            val before = die.value
+            val rolled = rollResolver.roll(player, die)
+            val phase = if (battleState == null) GameEffectPhase.CULTIVATION else GameEffectPhase.BATTLE
+            game.assetProvenance.markWaterReroll(
+                lineageId = waterLineageId,
+                player = player,
+                die = die,
+                before = before,
+                after = rolled.die.value,
+                phase = phase
             )
+            battleState?.grid?.placementOf(die)?.let { placement ->
+                game.assetProvenance.markBattlePlacement(player.id, die, placement.row)
+                game.chronicle.record(
+                    Moment.BattleDieRow(
+                        rollSequence = rolled.chronicleSequence,
+                        playerId = player.id,
+                        sides = die.sides,
+                        value = die.value,
+                        row = placement.row
+                    )
+                )
+            }
         }
         game.grove.tokens.add(Token.WATER)
     }

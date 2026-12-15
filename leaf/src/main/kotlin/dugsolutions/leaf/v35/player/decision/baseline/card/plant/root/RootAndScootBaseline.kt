@@ -5,7 +5,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.ConfiguredCardScorer
 
 object RootAndScootBaseline : ConfiguredCardScorer(
     cardNames = setOf("Root_09_01"),
-    effect = GameEffect.RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE,
+    effect = GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW,
     cultivationPlayBase = 40,
     battlePlayBase = 55
 )

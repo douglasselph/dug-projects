@@ -21,7 +21,7 @@ class DeterministicScenarioControlsTest {
             ),
             exactRoundNames = listOf(
                 "Resource_Compost_Mulch",
-                "Battle_Bloom_Burrow"
+                "Battle_Swell_Bloom"
             ),
             exactWispNames = listOf(
                 "Wisp_Award_VP",

@@ -56,8 +56,8 @@ class GameSnapshotIntegrationTest {
             4, 4, 4,
             3, 3, 3,
             // Two baseline Main Draws per player.
-            6, 6,
-            5, 5
+            6, 5, // First Build pass, P1 then P2
+            6, 5
         )
 
         val p1Decisions = ScriptedDecisionDirector().apply {

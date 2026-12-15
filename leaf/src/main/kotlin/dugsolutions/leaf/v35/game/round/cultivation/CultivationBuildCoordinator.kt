@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.game.round.cultivation
 
+import dugsolutions.leaf.v35.effect.handler.TransplantEffect
 import dugsolutions.leaf.v35.error.stateNotNull
 import dugsolutions.leaf.v35.error.effectCheck
 import dugsolutions.leaf.v35.error.decisionCheck
@@ -710,7 +711,7 @@ class CultivationBuildCoordinator(
 
             if (player.tokens.canSpendWater) {
                 add(SupportAction.UseWaterRefresh)
-                handDice.mapTo(this, SupportAction::UseWaterReroll)
+                addAll(SupportAction.UseWaterReroll.choices(handDice, player.enhancedWater))
             }
 
             player.tokens.mulchTokens
@@ -786,24 +787,34 @@ class CultivationBuildCoordinator(
             GameEffect.GAIN_D10_TO_DISCARD -> intent(DieSides.D10.name) { game.grove.graftBed.count(DieSides.D10) }
             GameEffect.GAIN_D12_TO_DISCARD -> intent(DieSides.D12.name) { game.grove.graftBed.count(DieSides.D12) }
             GameEffect.GAIN_D20_TO_DISCARD -> intent(DieSides.D20.name) { game.grove.graftBed.count(DieSides.D20) }
+            GameEffect.TRANSPLANT_GRAFT_PLUS_TWO_READY -> {
+                val pair = TransplantEffect.select(effect)
+                val stack = checkNotNull(game.grove.plantMarket.stackFor(pair.replacementName))
+                intent("Plant:${pair.replacementName}", effect.copy(transplant = pair)) { stack.remaining }
+            }
+            GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT ->
+                if (tokens.hasWater) intent("Water") { tokens.waterCount } else intent()
             GameEffect.GAIN_WATER_TOKEN -> intent("Water") { tokens.waterCount }
             GameEffect.GAIN_SUNLIGHT_TOKEN -> intent("Sunlight") { tokens.sunlightCount }
             GameEffect.MULCH_DIE_FROM_HAND -> {
                 val target = chooseRequiredHandDie(effect, handChoices(player))
                 intent("Mulch", effect.copy(buildTarget = target)) { tokens.mulchCount }
             }
+            GameEffect.MULCH_CHOSEN_DISCARD_DIE,
             GameEffect.MULCH_DIE_FROM_DISCARD, GameEffect.GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD ->
                 intent("Mulch") { tokens.mulchCount }
             GameEffect.UPGRADE_DIE_FROM_HAND,
             GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW -> {
                 val upgrade = UpgradeResolver()
                 val compost = effect.effect == GameEffect.UPGRADE_DIE_FROM_HAND
-                fun steps(face: Int) = if (!compost && face == 3) 2 else 1
+                fun destination(die: dugsolutions.leaf.v35.random.die.Die): DieSides? =
+                    if (compost) upgrade.nextNormalStep(DieSides.from(die.sides))
+                    else UpgradeResolver.awakeningSize(DieSides.from(die.sides), die.value) { game.grove.graftBed.has(it) }
                 val target = chooseRequiredHandDie(effect, handChoices(player) {
-                    compost || upgrade.canUpgradeNormalSteps(game, it, steps(it.value))
+                    compost || destination(it) != null
                 })
                 val prepared = effect.copy(buildTarget = target)
-                val size = upgrade.normalStep(DieSides.from(target.sides), steps(target.value))
+                val size = destination(target)
                 if (size == null || !game.grove.graftBed.has(size)) intent(prepared = prepared)
                 else intent(size.name, prepared) { game.grove.graftBed.count(size) }
             }
@@ -893,7 +904,8 @@ class CultivationBuildCoordinator(
         val target = original.request?.buildTarget
         val faceStillValid = original.request?.effect != GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW ||
             (original.targetFace == 3) == (target?.value == 3)
-        val available = faceStillValid && (original.component == null || original.stock() > 0) &&
+        val pairValid = original.request?.let { it.transplant == null || effectExecutor.canExecute(it) } ?: true
+        val available = pairValid && faceStillValid && (original.component == null || original.stock() > 0) &&
             (target == null || player.dice.hand.any { it === target }) &&
             choice.action in mainActions(game, player, card)
         val pop = original.pop

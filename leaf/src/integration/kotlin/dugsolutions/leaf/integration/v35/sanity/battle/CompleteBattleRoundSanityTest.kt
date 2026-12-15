@@ -33,7 +33,7 @@ class CompleteBattleRoundSanityTest {
             val entries = harness.chronicleEntries()
 
             assertEquals(1, execution.roundNumber)
-            assertEquals("Battle_Bloom_Burrow", execution.card.name)
+            assertEquals("Battle_Swell_Bloom", execution.card.name)
             assertEquals(4, snapshot.player(1).vp)
             assertEquals(0, snapshot.player(2).vp)
             assertTrue(snapshot.player(1).hand.isEmpty())
@@ -77,7 +77,7 @@ class CompleteBattleRoundSanityTest {
             assertTrue(doomIndex < cleanupIndex)
             assertTrue(cleanupIndex < completeIndex)
 
-            ChronicleAssertions.assertRoundLifecycle(entries, 1, "Battle_Bloom_Burrow", RoundCardType.BATTLE)
+            ChronicleAssertions.assertRoundLifecycle(entries, 1, "Battle_Swell_Bloom", RoundCardType.BATTLE)
             ChronicleAssertions.assertNoMarkers(entries)
             ChronicleAssertions.assertSequenceContinuous(entries)
             randomizer.assertExhausted()

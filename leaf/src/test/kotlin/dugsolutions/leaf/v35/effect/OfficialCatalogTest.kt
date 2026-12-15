@@ -62,7 +62,7 @@ class OfficialCatalogTest {
         val kindred = requireNotNull(registry.getCard("Root_07_04"))
         assertEquals(GameEffect.SET_DIE_TO_MATCH_ANOTHER, scorers.forPlant(kindred).effect)
         val transplant = requireNotNull(registry.getCard("Root_07_03"))
-        assertFailsWith<IllegalArgumentException> { scorers.forPlant(transplant) }
+        assertEquals(GameEffect.TRANSPLANT_GRAFT_PLUS_TWO_READY, scorers.forPlant(transplant).effect)
     }
 
     @Test

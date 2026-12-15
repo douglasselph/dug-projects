@@ -29,6 +29,8 @@ class Player(
     val butterflies: Butterflies = Butterflies(),
     val wisps: WispHand = WispHand()
 ) {
+    var enhancedWater: Boolean = false
+        internal set
     val battleModifiers = BattleRoundModifiers()
     val growthPops = GrowthPops()
     val freeBattleSupports: BattleFreeSupportState = BattleFreeSupportState()

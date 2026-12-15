@@ -7,7 +7,8 @@ import dugsolutions.leaf.v35.player.decision.support.SupportAction
 /** Stable research identity for a concrete optional Cultivation Support action. */
 fun SupportAction.stableCultivationSupportId(): String = when (this) {
     is SupportAction.PlayWisp -> "CULT_SUPPORT:WISP:${card.name}"
-    is SupportAction.UseWaterReroll -> "CULT_SUPPORT:WATER_REROLL:D${die.sides}#${die.index}@${die.value}"
+    is SupportAction.UseWaterReroll -> "CULT_SUPPORT:WATER_REROLL:D${die.sides}#${die.index}@${die.value}" +
+        (second?.let { "+D${it.sides}#${it.index}@${it.value}" } ?: "")
     SupportAction.UseWaterRefresh -> "CULT_SUPPORT:WATER_REFRESH"
     is SupportAction.UseMulch -> "CULT_SUPPORT:MULCH:${token.sides?.value ?: 0}"
     is SupportAction.UseGrowthPop -> "CULT_SUPPORT:GROWTH_POP:${milestone}:${card.id.value}"

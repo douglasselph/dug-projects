@@ -62,6 +62,8 @@ private class RecordingPlantEffectStrategy(
     override fun chooseButterflyTarget(request: ChooseEffectButterflyTargetRequest)=record("BUTTERFLY",request.legalChoices,delegate.chooseButterflyTarget(request))
     override fun chooseOptionalPlant(request: ChooseOptionalEffectPlantRequest)=recordOptional("OPTIONAL_PLANT",request.legalChoices,delegate.chooseOptionalPlant(request))
     override fun chooseOpponentPlantWound(request: ChooseEffectOpponentPlantWoundRequest)=record("OPPONENT_PLANT_WOUND",request.legalChoices,delegate.chooseOpponentPlantWound(request))
+    override fun chooseTransplant(request: ChooseTransplantRequest) =
+        record("TRANSPLANT", request.legalChoices, delegate.chooseTransplant(request))
     override fun choosePlantEffect(request: ChooseEffectPlantRequest)=record("PLANT_EFFECT",request.legalChoices,delegate.choosePlantEffect(request))
     override fun chooseOEdelweiss(request: ChooseOEdelweissRequest)=record("O_EDELWEISS",request.legalChoices,delegate.chooseOEdelweiss(request))
     override fun chooseWispsToKeep(request: ChooseWispsToKeepRequest):EffectWispsChoice{val x=delegate.chooseWispsToKeep(request);trace("WISPS_KEEP",request.legalChoices.map(::plantEffectChoiceId),plantEffectChoiceId(x),plantEffectChoiceId(x));return x}
@@ -92,6 +94,7 @@ fun plantEffectChoiceId(v:Any?):String = when(v){
     EffectBeeSourceChoice.Grove -> "BEE:GROVE"
     is EffectBeeSourceChoice.Opponent -> "BEE:P${v.playerId.value}"
     is EffectButterflyTargetChoice -> "BUTTERFLY:${v.ownerId?.value?:-1}:${v.butterfly}"
+    is TransplantChoice -> "TRANSPLANT:${plantEffectChoiceId(v.target)}:${v.replacementName}"
     is EffectPlantChoice -> "PLANT:${v.cardName}:${v.cardId.value}:${v.isFaceUp}"
     is EffectOpponentPlantWoundChoice.Flip -> "WOUND:FLIP:P${v.ownerId.value}:${v.cardName}:${v.cardId.value}"
     is EffectOpponentPlantWoundChoice.Snip -> "WOUND:SNIP:P${v.ownerId.value}:${v.cardName}:${v.cardId.value}"

@@ -82,6 +82,10 @@ object CardScoringHelpers {
         }
 
         when (effect) {
+            GameEffect.DISTRIBUTE_FOUR_RAISES -> {
+                val capacity = revisedRaiseDice.sumOf { (it.sides - it.value).coerceAtLeast(0) }
+                addBestGain(minOf(4, capacity), "Four Raises distributed across eligible dice")
+            }
             GameEffect.DOUBLE_ONE_DIE -> addBestGain(
                 SharedDieEffectOutcome.bestProjectedPips(effect, dice) ?: 0,
                 "Best available doubling gain"
@@ -173,7 +177,7 @@ object CardScoringHelpers {
                     revisedRaiseDice else dice
                 val upgrades = eligibleDice.mapNotNull { die ->
                     val upgradedSides = if (effect == GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW)
-                        DieValueHeuristics.conditionalAwakeningUpgradeSides(die.sides, die.value)
+                        DieValueHeuristics.conditionalAwakeningUpgradeSides(die.sides, die.value, context.grove.graftBed)
                     else DieValueHeuristics.nextNormalUpgradeSides(die.sides)
                     if (upgradedSides == null || (context.grove.graftBed[DieSides.from(upgradedSides)] ?: 0) <= 0) null
                     else ExpectedDrawProjection.upgradeDelta(die.sides, die.value, upgradedSides)
@@ -696,6 +700,7 @@ object CardScoringHelpers {
             GameEffect.RESEARCH_RAISE_DIE_PLUS_20 -> DieValueHeuristics.actualRaiseGain(
                 die.sides, die.value, requireNotNull(SimpleEffectMagnitude.raiseAmount(effect))
             )
+            GameEffect.DISTRIBUTE_FOUR_RAISES,
             GameEffect.RAISE_ANY_DIE_PLUS_1,
             GameEffect.RAISE_D8_PLUS_1,
             GameEffect.RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE,

@@ -62,7 +62,16 @@ sealed interface SupportAction {
                 append(')')
             }
     }
-    data class UseWaterReroll(val die: HandDieChoice) : SupportAction
+    data class UseWaterReroll(val die: HandDieChoice, val second: HandDieChoice? = null) : SupportAction {
+        companion object {
+            fun choices(hand: List<HandDieChoice>, enhanced: Boolean): List<UseWaterReroll> = buildList {
+                hand.forEach { add(UseWaterReroll(it)) }
+                if (enhanced) for (i in hand.indices) for (j in i + 1 until hand.size) {
+                    add(UseWaterReroll(hand[i], hand[j]))
+                }
+            }
+        }
+    }
     data object UseWaterRefresh : SupportAction
     data class UseMulch(val token: Token.MULCH) : SupportAction
     data class UseWormFlip(val cardId: CreatureCardId) : SupportAction

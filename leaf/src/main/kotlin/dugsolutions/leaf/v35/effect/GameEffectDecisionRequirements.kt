@@ -42,7 +42,8 @@ enum class EffectDecisionMechanism {
     BATTLE_DIE_PLACEMENT,
     EFFECT_DRAW_OR_VINE,
     EFFECT_WISP_TO_STEAL,
-    EFFECT_WISP_TO_GIVE
+    EFFECT_WISP_TO_GIVE,
+    EFFECT_TRANSPLANT_PAIR
 }
 
 /** Phase-aware decision surface for one [GameEffect]. */
@@ -88,10 +89,7 @@ object GameEffectDecisionRequirements {
                 same()
 
             GameEffect.TRANSPLANT_GRAFT_PLUS_TWO_READY ->
-                same(
-                    EffectDecisionMechanism.EFFECT_PLANT_EFFECT,
-                    EffectDecisionMechanism.EFFECT_PLANT_MARKET_CARD
-                )
+                same(EffectDecisionMechanism.EFFECT_TRANSPLANT_PAIR)
 
             GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW ->
                 phased(

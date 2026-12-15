@@ -112,6 +112,7 @@ class BattleCleanupCoordinator(
                 /* Stored Mulch and temporary Critter values both roll over/reset here. */
                 player.tokens.normalize()
                 player.growthPops.resetRound()
+                player.enhancedWater = false
                 player.critterValues.clearRound()
                 player.freeBattleSupports.clearBattle()
                 player.battleModifiers.clearBattle()
@@ -202,6 +203,7 @@ class BattleCleanupCoordinator(
                 refreshed = refreshResolver.refreshIfReady(player)
                 player.tokens.normalize()
                 player.growthPops.resetRound()
+                player.enhancedWater = false
                 player.critterValues.clearRound()
                 player.freeBattleSupports.clearBattle()
                 player.battleModifiers.clearBattle()

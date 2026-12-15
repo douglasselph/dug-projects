@@ -4,7 +4,6 @@ import dugsolutions.leaf.v35.battle.BattleState
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.common.CardDataFiles
 import dugsolutions.leaf.v35.effect.*
-import dugsolutions.leaf.v35.effect.handler.ResourceEffectHandler
 import dugsolutions.leaf.v35.error.InvalidDecisionException
 import dugsolutions.leaf.v35.game.GameEngineTestFixture
 import dugsolutions.leaf.v35.game.round.battle.BattleActionCoordinator
@@ -179,15 +178,14 @@ class V39SharedOperationsTest {
         val ordinary = request("Resource_Sunlight_Water", RoundEffectSlot.SECOND)
         effects.execute(ordinary)
         val well = GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT
-        assertFalse(effects.supports(well))
-        // Exercise the transfer boundary only. Task 12 owns the full activation.
+        assertTrue(effects.supports(well))
         val registry = PlantCardRegistry().apply {
             loadFromCsv(CardDataFiles.dataPath(CardDataFiles.ROOT_CARD_LIST))
         }
         val plant = requireNotNull(registry.getCard("Root_05_04"))
         assertEquals(well, plant.effect)
         val graft = actor.creature.graft(plant, actor.creature.legalPlacements(plant).first())
-        ResourceEffectHandler().gainWater(ordinary.copy(effect = well, source = GameEffectSource.Plant(graft)))
+        effects.execute(ordinary.copy(effect = well, source = GameEffectSource.Plant(graft)))
         assertEquals(1, tokens.spendableWaterCount)
         support.executeCultivation(game, actor, SupportAction.UseWaterRefresh)
         assertTrue(actor.creature.get(graft.id)!!.isFaceUp)

@@ -1,5 +1,8 @@
 package dugsolutions.leaf.v35.effect.handler
 
+import dugsolutions.leaf.v35.player.decision.effect.ChooseEffectDiceRequest
+import dugsolutions.leaf.v35.player.decision.effect.EffectDieChoice
+import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.chronicle.domain.Moment
 import dugsolutions.leaf.v35.battle.domain.BattleGridSnapshot
 import dugsolutions.leaf.v35.error.unsupportedGameEffect
@@ -46,6 +49,13 @@ class DieValueEffectHandler : EffectHandler {
         request: GameEffectRequest
     ): Boolean =
         when (request.effect) {
+            GameEffect.DISTRIBUTE_FOUR_RAISES ->
+                raiseTargets(request).isNotEmpty()
+
+            GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW ->
+                if (request.phase == GameEffectPhase.BATTLE) withdrawalRows(request).isNotEmpty()
+                else request.actor.dice.supply.isNotEmpty()
+
             GameEffect.DOUBLE_ONE_DIE,
             GameEffect.RAISE_DIE_PLUS_4,
             GameEffect.RESEARCH_RAISE_DIE_PLUS_20,
@@ -160,6 +170,16 @@ class DieValueEffectHandler : EffectHandler {
         }
 
         when (request.effect) {
+            GameEffect.DISTRIBUTE_FOUR_RAISES -> {
+                repeat(4) {
+                    val choices = raiseTargets(request)
+                    if (choices.isEmpty()) return
+                    chooseRequiredHandDie(request, choices).adjustBy(1)
+                }
+            }
+
+            GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW -> scoot(request)
+
             GameEffect.DOUBLE_ONE_DIE -> {
                 val die = chooseRequiredHandDie(
                     request,
@@ -366,14 +386,40 @@ class DieValueEffectHandler : EffectHandler {
         }
     }
 
+    private fun raiseTargets(request: GameEffectRequest) =
+        (if (request.phase == GameEffectPhase.BATTLE) battleHandChoices(request)
+         else handChoices(request.actor)).filter { it.value < it.sides }
+
+    private fun withdrawalRows(request: GameEffectRequest): List<StrikeRow> {
+        val grid = request.battleState?.grid ?: return emptyList()
+        return actorParticipatingStrikeRows(request).filter {
+            grid.square(request.actor.id, it).dice.isNotEmpty()
+        }
+    }
+
+    private fun scoot(request: GameEffectRequest) {
+        val dice = request.actor.dice
+        val supply = dice.supply.toList()
+        val choices = supply.mapIndexed { index, die -> EffectDieChoice(index, die.sides, die.value) }
+        val limit = minOf(3, choices.size)
+        val selected = if (choices.isEmpty()) emptyList() else request.effectDecisionStrategy().chooseDice(
+            ChooseEffectDiceRequest(request.effect, choices, 0, limit, request.decisionContext())
+        ).selected
+        decisionCheck(selected.size <= limit && selected.all { it in choices } &&
+            selected.distinctBy { it.index }.size == selected.size) { "Illegal Root & Scoot Supply selection" }
+        val row = if (request.phase == GameEffectPhase.BATTLE)
+            chooseRequiredStrikeRow(request, withdrawalRows(request)) else null
+        for (choice in selected) {
+            val die = supply[choice.index]
+            check(dice.removeFromSupply(die) === die)
+            dice.addToDiscard(die)
+        }
+        if (row != null) withdraw(request, row)
+    }
+
     private fun rootAndScootBattle(
         request: GameEffectRequest
     ) {
-        val battleState = battleStateForEffect(
-            request = request,
-            context = "RootAndScoot"
-        )
-
         /* Printed order: first Raise any die +1, then choose the Strike to leave. */
         chooseRequiredHandDie(
             request = request,
@@ -384,6 +430,11 @@ class DieValueEffectHandler : EffectHandler {
             request = request,
             legalChoices = actorParticipatingStrikeRows(request)
         )
+        withdraw(request, row)
+    }
+
+    private fun withdraw(request: GameEffectRequest, row: StrikeRow) {
+        val battleState = battleStateForEffect(request, "RootAndScoot")
         request.game.chronicle.record(
             Moment.RootAndScootWithdrawal(
                 playerId = request.actor.id,

@@ -5,7 +5,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.ConfiguredCardScorer
 
 object RootFourMoreBaseline : ConfiguredCardScorer(
     cardNames = setOf("Root_05_02"),
-    effect = GameEffect.RAISE_DIE_PLUS_4,
+    effect = GameEffect.DISTRIBUTE_FOUR_RAISES,
     cultivationPlayBase = 58,
     battlePlayBase = 68
 )

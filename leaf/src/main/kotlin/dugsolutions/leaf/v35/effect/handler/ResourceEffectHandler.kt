@@ -11,6 +11,7 @@ import dugsolutions.leaf.v35.error.stateCheck
 import dugsolutions.leaf.v35.effect.SimpleEffectMagnitude
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.effect.GameEffectExecutor
+import dugsolutions.leaf.v35.effect.GameEffectPhase
 import dugsolutions.leaf.v35.effect.GameEffectRequest
 import dugsolutions.leaf.v35.effect.GameEffectSource
 import dugsolutions.leaf.v35.game.operation.RefreshResolver
@@ -41,6 +42,7 @@ class ResourceEffectHandler : EffectHandler {
         request: GameEffectRequest
     ): Boolean =
         when (request.effect) {
+            GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT -> true
             GameEffect.GAIN_WATER_TOKEN ->
                 request.game.grove.tokens.hasWater
 
@@ -52,6 +54,7 @@ class ResourceEffectHandler : EffectHandler {
                 request.actor.dice.hand.isNotEmpty() &&
                     hasEmptyMulch(request)
 
+            GameEffect.MULCH_CHOSEN_DISCARD_DIE,
             GameEffect.MULCH_DIE_FROM_DISCARD,
             GameEffect.GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD ->
                 request.actor.dice.discard.isNotEmpty() &&
@@ -119,6 +122,14 @@ class ResourceEffectHandler : EffectHandler {
         }
 
         when (request.effect) {
+            GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT -> {
+                if (request.game.grove.tokens.hasWater) gainWater(request)
+                request.actor.enhancedWater = true
+                if (request.phase == GameEffectPhase.BATTLE) {
+                    request.actor.freeBattleSupports.grant(FreeBattleSupport.WATER)
+                }
+            }
+
             GameEffect.GAIN_WATER_TOKEN ->
                 gainWater(request)
 
@@ -135,6 +146,7 @@ class ResourceEffectHandler : EffectHandler {
             GameEffect.MULCH_DIE_FROM_HAND ->
                 mulchFromHand(request)
 
+            GameEffect.MULCH_CHOSEN_DISCARD_DIE,
             GameEffect.MULCH_DIE_FROM_DISCARD,
             GameEffect.GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD ->
                 mulchFromDiscard(request)
@@ -207,7 +219,7 @@ class ResourceEffectHandler : EffectHandler {
         }
     }
 
-    // Shared transfer only. Root Well activation and enhanced targeting remain gated.
+    // Only Water acquired by Well bypasses the normal round delay.
     internal fun gainWater(
         request: GameEffectRequest
     ) {

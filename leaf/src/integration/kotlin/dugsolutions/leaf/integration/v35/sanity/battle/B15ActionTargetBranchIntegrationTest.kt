@@ -139,13 +139,13 @@ class B15ActionTargetBranchIntegrationTest {
 
     private fun humanBaselineActor() =
         ScriptedDecisionDirector(fallback = DecisionDirector.humanBaseline()).apply {
-            battle.thenFirstMain(BattleMainAction.RoundEffect1)
+            battle.thenFirstMain(BattleMainAction.RoundEffect2)
         }
 
     private fun scriptedOpponent() =
         ScriptedDecisionDirector().apply {
-            battle.thenFirstMain(BattleMainAction.RoundEffect1)
-            battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+            battle.thenFirstMain(BattleMainAction.RoundEffect2)
+            battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
         }
 
     private fun d8Hand(vararg values: Int): List<DieSpec> =

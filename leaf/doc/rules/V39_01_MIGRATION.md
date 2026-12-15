@@ -1,7 +1,43 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**15 December 2026 · Task 11 · Wisp and Butterfly audit, Kotlin verification pending · full games blocked**
+**15 December 2026 · Task 12 · Roots · Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+### Task 12 · Roots
+
+**Integration follow-up, 23:34:45 archive.** The supplied IntelliJ report combines 2,089 tests, 2,047 passed and 42 failed. These are pre-patch results. The Java 23 Byte Buddy transformation warning was separate from the failures.
+
+- 28 failures stopped at the retired Battle_Bloom_Burrow lookup. Use Battle_Swell_Bloom and its second slot for scripted Bloom actions. Scoot with an empty Supply needs only a Strike choice. The whole-Battle tests retain their historical schedule.
+- Two Build fixtures now script alternating players per pass. Three Plant assertions use the current Four More and Well effects. Final scoring in three tests reflects fixed 1 for Vine Yield, 2 for Low & Behold and variable Bloom Backbone.
+- Four full-game runs, the scripted mini-game and the purchase diagnostic opt into the unit lifecycle Grove in integration scope. Saplink occupies the 11 slot because every official 11 Vine is pending. The diagnostic uses a separate report path. A separate test asserts the prescribed Grove still fails before round one. Do not use isolated runs as official balance evidence.
+- Queen's Blossom draw-two and the historical wound comparison use explicit copied effects on test grafts. Current Flower and Vine chains remain gated. No production changes, training, weight updates or readiness changes.
+
+Catalog manifest matched and 17 Python checks passed. The Gradle 8.13 wrapper could not bootstrap offline. Rerun `./gradlew test integrationTest compileSimulationKotlin` and review any newly exposed failures before clearing proven Root gates. Task 13 remains next.
+
+
+Follow-up on the 23:22:46 archive. The user reported 2 failures in 2,000 tests, both in HumanBaselineCultivationStrategyTest. Four More lacked an activation projection after the effect identity changed. The scorer now totals available Raises across eligible dice up to four and applies the existing purchasing-power threshold. Each individual decision is worth at most one Raise. The two policy cases use the official identity and retain their assertions. ResearchEffectDecisionAlignmentTest covers split capacity, saturation and the historical single-die effect. No weights or gates changed. Gradle bootstrap blocked the focused rerun here. Verify locally before advancing.
+
+The Task 12 compile follow-up adds the missing GameEffectPhase import in ResourceEffectHandler for Well. The local Gradle wrapper still cannot fetch 8.13. Readiness gates remain unchanged.
+
+Source archive `leaf(20261215-210547).tgz`. The v39-01 Almanac on p. 19, Build on p. 11 and draw rules on p. 22 govern the [12 identities and VP values](V39_01_CATALOG_CHANGES.md). The handoff below supersedes Task 11. No training or changes to card data, historical evidence, frozen weights or research overrides.
+
+| CSV IDs in suffix order | Checks and implementation |
+|---|---|
+| Root_05_01 through 04 | Double Down doubles to the cap and draws once on a resulting maximum. Four More asks for each uncapped target again. On a Roll logs ignored rewards through the first 3+. Well gains immediately usable Water, leaves ordinary new Water pending and offers single or distinct paired own dice for one Water. Refresh remains an option. |
+| Root_07_01 through 04 | Awakening counts ladder steps before skipping exhausted sizes, rolls the replacement and retains its Battle location. Appreciation stacks +1 per Worm. Transplant selects one legal source and exact +2 stock pair, including itself, checks again before transfer, returns stock and replaces in place with a fresh Ready identity. Kindred excludes a source too large for the target. |
+| Root_09_01 through 04 | Scoot discards up to three Supply dice and withdraws from one occupied own Battle square. Its dice go to Discard and Critters return. The player loses participation and re-entry in that row. Cause excludes D4 and grants no reward. Loot selects a Supply size, refilling from Discard only if empty. Recall needs both a discarded die and empty Grove Mulch and stores it for later. |
+
+Direct Build reserves shared components. Transplant uses one compound choice so incompatible pairs cannot be assembled. Both action coordinators spend the original only if it remains. The existing Creature connectivity model governs placement. Well and Appreciation grant free owner Supports for the remainder of Battle and clear at round cleanup. Interpretation for shortages follows the existing independent bonus pattern. An empty Water supply still permits Well's modifier without creating Water. Double Down retains the Raise if no die or legal Battle space remains. Scoot requires a die in the withdrawn square. No valuation tuning.
+
+**Evidence**. Root export SHA-256 `172a83437b6736b2a8f0dd4d284acfc73b1a213866dc3c3ba05ffcc6e71617a5` matches Sources. The authoritative audit reproduced the committed manifest byte for byte. Static checks matched all twelve title/ID pairs, six copies each, named scorer effects, dispatch and decision declarations. Python unittest discovery in `bin/tests` passed `test_authoritative_card_inventory` (10), `test_current_card_research_readiness` (5) and `test_b08_sunlight_parity` (2). The standalone Sunlight parity check passed.
+
+`V39RootsTest` defines 24 phase scenarios plus identity, invalid decision, shortage, withdrawal and Support checks. The Gradle 8.13 wrapper attempted a download even with `--offline` and failed with network unreachable before compilation. No Kotlin result is claimed. Retry from the repository root with a cached distribution or network access.
+
+```bash
+./gradlew test --tests '*Root*' --tests '*NC05NC08MechanicsTest' --tests '*V39*' --tests '*CardEffectReadinessTest' --tests '*OfficialCatalogTest' --tests '*GameEffectConverterTest' integrationTest --tests '*CardEffectContractTest' compileSimulationKotlin
+```
+
+**Next**. Resolve any failures, run the full test suite and clear only proven entries in `CardEffectReadiness.awaitingRootVerification` with its count assertion. Seven isolated routes remain guarded there. Fourteen other effects remain in `pending`. Task 13 is Vines.
 
 ### Task 11 · Wisp registry and Butterflies
 

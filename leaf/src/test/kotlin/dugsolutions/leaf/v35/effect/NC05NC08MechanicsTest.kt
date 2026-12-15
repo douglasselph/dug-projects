@@ -42,7 +42,7 @@ class NC05NC08MechanicsTest {
             assertEquals(setOf(EffectDecisionMechanism.EFFECT_DIE), contract.cultivation)
             assertEquals(setOf(EffectDecisionMechanism.EFFECT_DIE), contract.battle)
         }
-        assertTrue(GameEffect.DISTRIBUTE_FOUR_RAISES in CardEffectReadiness.pending)
+        assertTrue(DefaultGameEffectExecutor().supports(GameEffect.DISTRIBUTE_FOUR_RAISES))
     }
 
     @Test
@@ -75,16 +75,16 @@ class NC05NC08MechanicsTest {
     }
 
     @Test
-    fun awakeningDoesNotFallBackWhenItsFinalSizeIsMissingAndRejectsBeyondD20() {
+    fun awakeningSkipsMissingDestinationAndRejectsBeyondD20() {
         val source = FixedEffectDie(6, 3)
         val actor = EffectTestFixture.player(1, listOf(source))
         val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
         // D8 remains available, but D10 (the two-step destination) is absent.
         while (game.grove.graftBed.take(DieSides.D10)) { /* deliberately empty D10 */ }
         val request = EffectTestFixture.request(game, actor, awakening)
-        assertFalse(engine.canExecute(request))
-        assertTrue(actor.dice.hand.single() === source)
-        assertEquals(3, source.value)
+        assertTrue(engine.canExecute(request))
+        engine.execute(request)
+        assertEquals(12, actor.dice.hand.single().sides)
         assertTrue(game.grove.graftBed.has(DieSides.D8))
 
         val beyond = FixedEffectDie(12, 3) // D12 + 2 ladder steps is impossible.

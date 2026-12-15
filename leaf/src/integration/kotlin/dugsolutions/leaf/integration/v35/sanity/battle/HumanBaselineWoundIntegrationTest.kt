@@ -1,5 +1,6 @@
 package dugsolutions.leaf.integration.v35.sanity.battle
 
+import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.integration.v35.support.DieSpec
 import dugsolutions.leaf.integration.v35.support.graftPlant
 import dugsolutions.leaf.integration.v35.support.player
@@ -25,7 +26,7 @@ import kotlin.test.assertTrue
 class HumanBaselineWoundIntegrationTest {
 
     @Test
-    fun `real Strike wound uses live Battle context to choose Flip victim`() {
+    fun `real Strike wound uses live Battle context with historical Plant effects`() {
         val wounded = ScriptedDecisionDirector(fallback = DecisionDirector.humanBaseline())
         val opponent = ScriptedDecisionDirector()
 
@@ -33,8 +34,10 @@ class HumanBaselineWoundIntegrationTest {
             harness.setPlayerDice(1, hand = hand(4, 3, 2))
             harness.setPlayerDice(2, hand = hand(9, 3, 1))
 
-            val vinesTheLimit = harness.graftPlant(1, "Vine_11_04", faceUp = true)
-            val queensBlossom = harness.graftPlant(1, "Flower_17_04", faceUp = true)
+            val vinesTheLimit = harness.graftPlant(1, "Vine_11_04", faceUp = true,
+                historicalEffect = GameEffect.SET_DIE_UP_TO_D12_TO_MAX)
+            val queensBlossom = harness.graftPlant(1, "Flower_17_04", faceUp = true,
+                historicalEffect = GameEffect.DRAW_TWO_DICE)
 
             checkNotNull(harness.revealNextRound())
             harness.runBattleRankAndPlace()

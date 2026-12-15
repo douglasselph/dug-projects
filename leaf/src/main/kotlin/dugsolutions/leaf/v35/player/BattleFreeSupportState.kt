@@ -1,7 +1,7 @@
 package dugsolutions.leaf.v35.player
 
-/** The three zero-cost Battle Support permissions granted by active Plant effects. */
-enum class FreeBattleSupport { WORM, BEE, BUTTERFLY }
+/** The zero-cost Battle Support permissions granted by active Plant effects. */
+enum class FreeBattleSupport { WORM, BEE, BUTTERFLY, WATER }
 
 /**
  * Permissions are player-local and last until the end of the Battle, across

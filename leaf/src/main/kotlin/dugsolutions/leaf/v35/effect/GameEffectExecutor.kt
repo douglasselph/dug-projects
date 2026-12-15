@@ -51,7 +51,8 @@ data class GameEffectRequest(
      */
     val plantEffectPath: List<CreatureCardId> = emptyList(),
     /** Exact live target already selected for a simultaneous acquisition. */
-    internal val buildTarget: dugsolutions.leaf.v35.random.die.Die? = null
+    internal val buildTarget: dugsolutions.leaf.v35.random.die.Die? = null,
+    internal val transplant: dugsolutions.leaf.v35.player.decision.effect.TransplantChoice? = null
 )
 
 /**

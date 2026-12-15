@@ -72,7 +72,7 @@ class EffectFamilySanityTest {
     }
 
     @Test
-    fun `current Queens Blossom draws two dice during Cultivation without discarding`() {
+    fun `historical Queens Blossom draws two dice during Cultivation without discarding`() {
         val p1 = ScriptedDecisionDirector()
         val p2 = ScriptedDecisionDirector().apply { finishBuildWithWater() }
         val randomizer = ScriptedRandomizer().rolls(7, 9)
@@ -83,10 +83,12 @@ class EffectFamilySanityTest {
                 supply = listOf(DieSpec(DieSides.D8), DieSpec(DieSides.D10)),
                 hand = listOf(DieSpec(DieSides.D6, 5))
             )
-            // The old Transplant Tulip was replaced by Someday Sunflower.
-            // Queen's Blossom is the current official Flower that draws dice.
+            // Retain the historical draw-two contract until the separate Flower task.
             harness.graftPlant(1, "Berry Tasty")
-            val queen = harness.graftPlant(1, "Flower_17_04", faceUp = true)
+            val current = harness.catalog.requirePlant("Flower_17_04")
+            assertEquals(GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE, current.effect)
+            val queen = harness.graftPlant(1, current.name, faceUp = true,
+                historicalEffect = GameEffect.DRAW_TWO_DICE)
 
             p1.cultivation.thenMain(CultivationMainAction.ActivatePlant(queen))
             p1.cultivation.thenMain(CultivationMainAction.RoundEffect1)
@@ -132,7 +134,7 @@ class EffectFamilySanityTest {
 
             assertEquals(1, snapshot.player(1).water)
             assertEquals(
-                GameEffect.GAIN_WATER_AND_SPEND_1_TO_REROLL_TWO_OWN_OR_ONE_OPPONENT_BATTLE_DIE,
+                GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT,
                 plantEffectsFor(harness, 1).single().effect
             )
             randomizer.assertExhausted()
@@ -153,9 +155,9 @@ class EffectFamilySanityTest {
 
             p1.effect.thenStrikeRow { StrikeRow.TOP }
             p1.battle.thenFirstMain(BattleMainAction.ActivatePlant(vine))
-            p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
-            p2.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-            p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+            p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
+            p2.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+            p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
 
             harness.revealNextRound()
             harness.runBattleRankAndPlace()
@@ -194,7 +196,7 @@ class EffectFamilySanityTest {
                         it.opponentDie.row == StrikeRow.BOTTOM
                 }
             }
-            p1.battle.thenFirstMain(BattleMainAction.RoundEffect1)
+            p1.battle.thenFirstMain(BattleMainAction.RoundEffect2)
             p1.battle.thenTurn(
                 BattleTurnAction.Support(
                     BattleSupportAction.Shared(
@@ -202,9 +204,9 @@ class EffectFamilySanityTest {
                     )
                 )
             )
-            p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
-            p2.battle.thenFirstMain(BattleMainAction.RoundEffect1)
-            p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect1))
+            p1.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
+            p2.battle.thenFirstMain(BattleMainAction.RoundEffect2)
+            p2.battle.thenTurn(BattleTurnAction.FinalMain(BattleMainAction.RoundEffect2))
 
             harness.revealNextRound()
             harness.runBattleRankAndPlace()
@@ -261,7 +263,7 @@ class EffectFamilySanityTest {
             p1.effect.thenPlantEffect { request ->
                 request.legalChoices.single { it.cardName == "Root_05_02" }
             }
-            p1.effect.thenDie { it.legalChoices.single() }
+            repeat(4) { p1.effect.thenDie { it.legalChoices.single() } }
             p1.cultivation.thenMain(CultivationMainAction.ActivatePlant(vineAndAgain))
             p1.cultivation.thenMain(CultivationMainAction.RoundEffect1)
             p1.cultivation.thenDone()
@@ -274,7 +276,7 @@ class EffectFamilySanityTest {
             assertTrue(snapshot.plants.all { !it.faceUp })
             assertEquals(
                 setOf(
-                    GameEffect.RAISE_DIE_PLUS_4,
+                    GameEffect.DISTRIBUTE_FOUR_RAISES,
                     GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT
                 ),
                 plantEffectsFor(harness, 1).map { it.effect }.toSet()

@@ -80,7 +80,7 @@ object CultivationSupportFeatureExtractor {
                     this[CultivationSupportFeature.ACTION_WATER_REROLL] = 1
                     this[CultivationSupportFeature.TARGET_DIE_SIDES] = a.die.sides
                     this[CultivationSupportFeature.TARGET_DIE_VALUE] = a.die.value
-                    this[CultivationSupportFeature.EXPECTED_REROLL_GAIN] = DieValueHeuristics.expectedRerollGain(a.die.sides, a.die.value)
+                    this[CultivationSupportFeature.EXPECTED_REROLL_GAIN] = listOfNotNull(a.die, a.second).sumOf { DieValueHeuristics.expectedRerollGain(it.sides, it.value) }
                 }
                 SupportAction.UseWaterRefresh -> {
                     require(a in request.legalActions)

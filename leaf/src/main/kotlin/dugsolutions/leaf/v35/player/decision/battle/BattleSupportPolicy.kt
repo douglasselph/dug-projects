@@ -56,7 +56,7 @@ fun BattleTurnAction.stableBattleSupportCandidateId(): BattleSupportCandidateId 
                 is SupportAction.UseWaterReroll ->
                     BattleSupportCandidateId.Shared(
                         "WATER_REROLL",
-                        "D${shared.die.sides}@${shared.die.index}"
+                        "D${shared.die.sides}@${shared.die.index}" + (shared.second?.let { "+D${it.sides}@${it.index}" } ?: "")
                     )
                 SupportAction.UseWaterRefresh ->
                     BattleSupportCandidateId.Shared("WATER_REFRESH")

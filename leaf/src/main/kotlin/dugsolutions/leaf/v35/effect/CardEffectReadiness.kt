@@ -5,12 +5,13 @@ import dugsolutions.leaf.v35.game.Game
 /**
  * Catalog effects recognized but not yet implemented. A newly loaded card must
  * never be silently treated as a legacy effect or a legal no-op. Remove an
- * identity from this set only when its real handler, decisions, and tests pass.
+ * identity from the full-game gate only after its handler, decisions and tests pass.
  *
  * This is an implementation checklist, not a game rule or card-data override.
  */
 object CardEffectReadiness {
-    val pending: Set<GameEffect> = setOf(
+    /** Routed for isolated verification. Keep full-game entry closed until the Kotlin suite passes. */
+    internal val awaitingRootVerification = setOf(
         GameEffect.DOUBLE_DIE_DRAW_IF_MAX,
         GameEffect.DISTRIBUTE_FOUR_RAISES,
         GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT,
@@ -18,6 +19,9 @@ object CardEffectReadiness {
         GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW,
         GameEffect.DRAW_CHOSEN_SUPPLY_DIE,
         GameEffect.MULCH_CHOSEN_DISCARD_DIE,
+    )
+
+    val pending: Set<GameEffect> = setOf(
         GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE,
         GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS,
         GameEffect.SPEND_CRITTER_TO_RAISE_FIVE,
@@ -46,40 +50,41 @@ object CardEffectReadiness {
      * research scenarios), rather than silently omitting unsupported options.
      */
     fun requireExecutableGame(game: Game) {
+        val blocked = pending + awaitingRootVerification
         val missing = buildList {
             game.grove.plantMarket.stacks.forEach { stack ->
                 val card = stack.card
-                if (card.effect in pending) add("Plant ${card.name}: ${card.effect}")
+                if (card.effect in blocked) add("Plant ${card.name}: ${card.effect}")
                 game.players.forEachIndexed { seat, player ->
                     val effective = game.effectFor(player, card)
-                    if (effective != card.effect && effective in pending) {
+                    if (effective != card.effect && effective in blocked) {
                         add("Plant ${card.name} seat $seat override: $effective")
                     }
                 }
             }
             game.players.forEach { player ->
                 player.wisps.cards.cards.forEach { card ->
-                    if (card.effect in pending) add("Held Wisp ${card.name}: ${card.effect}")
+                    if (card.effect in blocked) add("Held Wisp ${card.name}: ${card.effect}")
                 }
             }
             game.grove.wispDeck.cards.cards.forEach { card ->
-                if (card.effect in pending) add("Wisp ${card.name}: ${card.effect}")
+                if (card.effect in blocked) add("Wisp ${card.name}: ${card.effect}")
             }
             game.roundDeck.cards.cards.forEach { card ->
                 // Also examine research Round overrides, without allowing an
                 // override to disguise unsupported canonical mechanics.
                 listOf(card, game.config.roundValues.cardFor(card)).forEach { effective ->
-                    if (effective.firstEffect.effect in pending) {
+                    if (effective.firstEffect.effect in blocked) {
                         add("Round ${card.name}/first: ${effective.firstEffect.effect}")
                     }
-                    if (effective.secondEffect.effect in pending) {
+                    if (effective.secondEffect.effect in blocked) {
                         add("Round ${card.name}/second: ${effective.secondEffect.effect}")
                     }
                 }
             }
         }.distinct()
         check(missing.isEmpty()) {
-            "Cannot simulate revised card rules: recognized effects lack implementations (v39-01). " +
+            "Cannot simulate revised card rules: effects need implementation or verification (v39-01). " +
                 "Complete the effect-mechanics tasks before evaluating these cards:\n" +
                 missing.joinToString("\n")
         }

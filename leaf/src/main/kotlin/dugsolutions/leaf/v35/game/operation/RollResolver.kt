@@ -112,10 +112,11 @@ class RollResolver(
     fun draw(
         player: Player,
         rewardPolicy: RollRewardPolicy = RollRewardPolicy.NORMAL,
-        interventionContext: RollInterventionContext? = null
+        interventionContext: RollInterventionContext? = null,
+        chosenSize: Int? = null
     ): RollResolution? {
         val die =
-            player.dice.draw { die ->
+            player.dice.drawSize(chosenSize) { die ->
                 if (eventRolls == null) die.roll()
                 else die.adjustTo(eventRolls.roll(player, die, currentRoundNumber()))
             }

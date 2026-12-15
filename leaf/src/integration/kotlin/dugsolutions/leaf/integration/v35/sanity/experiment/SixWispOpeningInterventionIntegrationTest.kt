@@ -1,5 +1,6 @@
 package dugsolutions.leaf.integration.v35.sanity.experiment
 
+import dugsolutions.leaf.integration.v35.support.withLifecycleGrove
 import dugsolutions.leaf.integration.v35.support.GameScenario
 import dugsolutions.leaf.integration.v35.support.IntegrationGameHarness
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
@@ -49,7 +50,7 @@ class SixWispOpeningInterventionIntegrationTest {
             }
         )
 
-        IntegrationGameHarness(scenario).use { harness ->
+        IntegrationGameHarness(scenario.withLifecycleGrove()).use { harness ->
             harness.runGame()
 
             val openingRequests = recording.calls.filter {

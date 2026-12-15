@@ -24,7 +24,7 @@ class HumanBaselineCardScorerRegistry(
             RootWellBaseline,
             RootAndScootBaseline,
             RootAppreciationBaseline,
-            RootDownPaymentBaseline,
+            RootTransplantBaseline,
             RootRecallBaseline,
             RootAwakeningBaseline,
             RootCauseBaseline,
@@ -139,13 +139,8 @@ class HumanBaselineCardScorerRegistry(
 
     private fun forDefinition(name: String, effect: GameEffect): HumanBaselineCardScorer {
         CardEffectReadiness.requireImplemented(effect)
-        // The December Kindred now occupies the old Loot slot. Historical Loot keeps
-        // its own scoring only when explicitly loaded with its historical effect.
-        if (name == "Root_07_04" && effect == GameEffect.SET_DIE_TO_MATCH_ANOTHER) {
-            return requireNotNull(forEffect(effect).singleOrNull()) {
-                "No unique Root Kindred scorer for $name / $effect"
-            }
-        }
+        // Historical definitions with reused IDs keep their original effect identity.
+        if (name == "Root_09_03" && effect == GameEffect.SET_DIE_TO_MATCH_ANOTHER) return RootKindredBaseline
         return forName(name)
     }
 }
