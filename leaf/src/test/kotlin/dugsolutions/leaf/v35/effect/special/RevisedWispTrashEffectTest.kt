@@ -26,8 +26,13 @@ class RevisedWispTrashEffectTest {
     private val registry = WispCardRegistry(GameEffectConverter()).apply {
         loadFromCsv(CardDataFiles.dataPath(CardDataFiles.WISP_LIST))
     }
-    private val honor = card("Wisp_Award_VP")
-    private val patient = card("Wisp_Award_VP2")
+    // Keep the trash-handler regression scenarios separate from official v39 cards.
+    private val honor = card("Wisp_Award_VP").copy(
+        name = "Fixture_Legacy_Honor", effect = GameEffect.CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE
+    )
+    private val patient = card("Wisp_Award_VP2").copy(
+        name = "Fixture_Legacy_Patient", effect = GameEffect.EACH_PLAYER_WITH_WISPS_TRASH_ONE
+    )
     private val spare = card("Wisp_Gain_Critters")
     private val other = card("Wisp_Mulch_Die")
 
@@ -124,7 +129,15 @@ class RevisedWispTrashEffectTest {
     }
 
     @Test
-    fun converterAndRoutingUseCurrentOfficialEffects() {
+    fun officialEffectsAreDistinctFromIsolatedLegacyTrashHandlers() {
+        val currentHonor = card("Wisp_Award_VP")
+        val currentPatient = card("Wisp_Award_VP2")
+        assertEquals(GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP, currentHonor.effect)
+        assertEquals(GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR, currentPatient.effect)
+        for (current in listOf(currentHonor, currentPatient)) {
+            assertTrue(current.effect in CardEffectReadiness.pending)
+            assertFalse(DefaultGameEffectExecutor().supports(current.effect))
+        }
         assertEquals(GameEffect.CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE, honor.effect)
         assertEquals(GameEffect.EACH_PLAYER_WITH_WISPS_TRASH_ONE, patient.effect)
         assertEquals(2, honor.endGameVp)

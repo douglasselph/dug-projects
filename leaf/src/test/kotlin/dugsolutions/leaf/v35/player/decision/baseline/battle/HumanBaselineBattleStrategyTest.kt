@@ -258,8 +258,8 @@ class HumanBaselineBattleStrategyTest {
             row = StrikeRow.TOP,
             closed = false,
             players = listOf(
-                BattlePlayerRowView(actorId, StrikeRow.TOP, emptyList(), emptyList(), 0, 0, 0, false),
-                BattlePlayerRowView(opponentId, StrikeRow.TOP, emptyList(), emptyList(), 0, 0, 0, false)
+                BattlePlayerRowView(actorId, StrikeRow.TOP, listOf(BattleDieView(0, 6, 5)), emptyList(), 5, 0, 5, false),
+                BattlePlayerRowView(opponentId, StrikeRow.TOP, listOf(BattleDieView(0, 6, 5)), emptyList(), 5, 0, 5, false)
             )
         )
         val context = DecisionContext.EMPTY.copy(

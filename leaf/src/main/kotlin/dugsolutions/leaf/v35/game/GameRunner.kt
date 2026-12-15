@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.game
 
+import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.v35.error.stateNotNull
 import dugsolutions.leaf.v35.error.lifecycleCheck
 import dugsolutions.leaf.v35.effect.CardEffectReadiness
@@ -11,7 +12,8 @@ import dugsolutions.leaf.v35.game.scoring.FinalScoringResult
 data class GameRunResult(
     val roundsCompleted: Int,
     val finalScoring: FinalScoringResult,
-    val gameMode: GameMode = GameMode.FULL
+    val gameMode: GameMode = GameMode.FULL,
+    val strikeScoringVersion: String = "unversioned"
 )
 
 /** Runs one fresh Game to completion through its round coordinator. */
@@ -64,7 +66,8 @@ class GameRunner(
         return GameRunResult(
             roundsCompleted = roundsCompleted,
             finalScoring = finalScoring,
-            gameMode = game.config.gameMode
+            gameMode = game.config.gameMode,
+            strikeScoringVersion = StrikeScoring.VERSION
         )
     }
 }

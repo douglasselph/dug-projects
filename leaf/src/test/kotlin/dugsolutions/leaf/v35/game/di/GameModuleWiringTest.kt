@@ -64,11 +64,12 @@ class GameModuleWiringTest {
             koin.get<WispCardManager>().loadCards(wispRegistry)
             koin.get<RoundCardManager>().loadCards(roundRegistry)
 
-            val selectedPlants = ExecutableGameFixture.plants(plantRegistry)
+            val selectedPlants = ExecutableGameFixture.lifecyclePlants(plantRegistry)
             val roundSetup = GameRoundSetup.Ordered(cultivationRounds = 1, battleRounds = 1)
 
             val game = koin.get<GameFactory>()(
                 GameConfig(
+                    plantValues = ExecutableGameFixture.lifecycleValues,
                     selectedPlantCards = selectedPlants,
                     playerDecisionFactories = List(2) { PlayerDecisionFactory.humanBaseline() },
                     battleStructure = BattleStructure.LEGACY_WHOLE_BATTLE,
@@ -76,7 +77,7 @@ class GameModuleWiringTest {
                     seed = 12345L
                 ),
                 exactRoundCards = ExecutableGameFixture.rounds(roundRegistry, roundSetup),
-                exactWispCards = ExecutableGameFixture.wisps(wispRegistry)
+                exactWispCards = ExecutableGameFixture.lifecycleWisps
             )
 
             val result = koin.get<GameRunner>().run(game)

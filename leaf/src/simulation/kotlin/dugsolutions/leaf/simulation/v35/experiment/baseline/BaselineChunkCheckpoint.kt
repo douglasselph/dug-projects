@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.baseline
 
+import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.simulation.v35.experiment.orchestration.ExperimentChunk
 import java.io.File
 import java.nio.file.Files
@@ -112,7 +113,7 @@ class BaselineChunkCheckpoint(
 
         fun fingerprint(options: BaselineResyncCardBalanceOptions, chunkSize: Int, sourceIdentity: String): String {
             val signature = listOf(
-                "checkpoint-v2", options.gameMode.name, if (sourceIdentity == "unversioned") localSourceHash() else sourceIdentity, options.start, options.games, chunkSize,
+                "checkpoint-v3", StrikeScoring.VERSION, options.gameMode.name, if (sourceIdentity == "unversioned") localSourceHash() else sourceIdentity, options.start, options.games, chunkSize,
                 options.players, options.baseSeed, options.strategySeed, options.groveSeed,
                 sha256(options.plantFile.toFile()), sha256(options.roundFile.toFile())
             ).joinToString("\n")

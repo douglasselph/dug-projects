@@ -40,11 +40,12 @@ class GameIsolationLifecycleTest {
             koin.get<RoundCardManager>().loadCards(roundRegistry)
 
             // This test verifies independent per-game state, not unfinished card effects.
-            val plants = ExecutableGameFixture.plants(plantRegistry)
+            val plants = ExecutableGameFixture.lifecyclePlants(plantRegistry)
             val roundSetup = GameRoundSetup.Ordered(cultivationRounds = 1, battleRounds = 1)
             val rounds = ExecutableGameFixture.rounds(roundRegistry, roundSetup)
-            val wisps = ExecutableGameFixture.wisps(wispRegistry)
+            val wisps = ExecutableGameFixture.lifecycleWisps
             val config = GameConfig(
+                plantValues = ExecutableGameFixture.lifecycleValues,
                 selectedPlantCards = plants,
                 playerDecisionFactories = List(2) { PlayerDecisionFactory.humanBaseline() },
                 battleStructure = BattleStructure.LEGACY_WHOLE_BATTLE,
@@ -73,6 +74,7 @@ class GameIsolationLifecycleTest {
             // Different seeded games share the application services but not a live graph.
             repeat(12) { index ->
                 val independent = factory(GameConfig(
+                    plantValues = ExecutableGameFixture.lifecycleValues,
                     selectedPlantCards = plants,
                     playerDecisionFactories = List(2) { PlayerDecisionFactory.humanBaseline() },
                     battleStructure = BattleStructure.LEGACY_WHOLE_BATTLE,

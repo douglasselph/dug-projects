@@ -34,7 +34,7 @@ class CompleteBattleRoundSanityTest {
 
             assertEquals(1, execution.roundNumber)
             assertEquals("Battle_Bloom_Burrow", execution.card.name)
-            assertEquals(2, snapshot.player(1).vp)
+            assertEquals(4, snapshot.player(1).vp)
             assertEquals(0, snapshot.player(2).vp)
             assertTrue(snapshot.player(1).hand.isEmpty())
             assertTrue(snapshot.player(2).hand.isEmpty())

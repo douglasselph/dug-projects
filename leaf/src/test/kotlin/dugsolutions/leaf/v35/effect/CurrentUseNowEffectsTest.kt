@@ -24,20 +24,27 @@ class CurrentUseNowEffectsTest {
         val scorer = HumanBaselineCardScorerRegistry()
         val expected = mapOf(
             "Flower_14_04" to GameEffect.GAIN_D4_USE_NOW_THEN_CYCLE_D4S,
-            "Flower_17_02" to GameEffect.USE_DIE_FROM_DISCARD_NOW
+            "Flower_17_02" to GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE
         )
         for ((id, effect) in expected) {
             val card = assertNotNull(registry.getCard(id))
             assertEquals(effect, card.effect, id)
-            assertEquals(effect, scorer.forPlant(card).effect, id)
-            assertTrue(executor.supports(effect), id)
-            assertFalse(effect in CardEffectReadiness.pending, id)
+            if (id == "Flower_17_02") {
+                assertTrue(card.effect in CardEffectReadiness.pending, id)
+                assertFalse(executor.supports(card.effect), id)
+                kotlin.test.assertFailsWith<IllegalArgumentException> { scorer.forPlant(card) }
+            } else {
+                assertEquals(effect, scorer.forPlant(card).effect, id)
+                assertTrue(executor.supports(effect), id)
+                assertFalse(effect in CardEffectReadiness.pending, id)
+            }
             assertNotNull(GameEffectDecisionRequirements.forEffect(effect), id)
         }
         assertEquals(setOf(EffectDecisionMechanism.EFFECT_DICE_SET),
             GameEffectDecisionRequirements.forEffect(GameEffect.GAIN_D4_USE_NOW_THEN_CYCLE_D4S)?.cultivation)
-        assertEquals(setOf(EffectDecisionMechanism.EFFECT_DIE),
-            GameEffectDecisionRequirements.forEffect(GameEffect.USE_DIE_FROM_DISCARD_NOW)?.cultivation)
+        assertEquals(setOf(EffectDecisionMechanism.EFFECT_DIE, EffectDecisionMechanism.REWARD_CRITTER,
+            EffectDecisionMechanism.EFFECT_PLANT_EFFECT),
+            GameEffectDecisionRequirements.forEffect(GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE)?.cultivation)
     }
 
     @Test

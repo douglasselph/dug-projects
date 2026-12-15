@@ -102,6 +102,7 @@ class RoundExperimentConfigLoader(
                 "Unknown GameEffect '$expression' for Round card '$cardName' in $sourceName " +
                     "at row $rowNumber; expected an exact GameEffect constant name"
             )
+        @Suppress("DEPRECATION") // Reject legacy research input at the loader boundary.
         require(effect != GameEffect.RAISE_DIE_PLUS_3) {
             "Obsolete Sunlight Raise +3 ('RAISE_DIE_PLUS_3') for Round card '$cardName' " +
                 "in $sourceName at row $rowNumber; official Sunlight is GAIN_SUNLIGHT_TOKEN"

@@ -197,7 +197,7 @@ data class PolicyInteractionOptions(
             require(plantEffectPolicy in setOf("human", "learned")) { "--plant-effect-policy must be human or learned" }
             require(battleSupportPolicy in setOf("human", "learned")) { "--battle-support-policy must be human or learned" }
             require(battleMainPolicy in setOf("human", "learned")) { "--battle-main-policy must be human or learned" }
-            require(mulchRoundCap == null || mulchRoundCap!! >= 0) { "--mulch-round-cap must be nonnegative or unlimited" }
+            require(mulchRoundCap == null || mulchRoundCap >= 0) { "--mulch-round-cap must be nonnegative or unlimited" }
             val sharedTokenStartingSupply = SharedTokenStartingSupply(
                 water = waterSupply, sunlight = sunlightSupply, mulch = mulchSupply, bee = beeSupply, worm = wormSupply
             )

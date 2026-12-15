@@ -23,7 +23,7 @@ import kotlin.test.assertTrue
 class BattleStrikeSanityTest {
 
     @Test
-    fun `single highest player wins each strike and receives two vp`() {
+    fun `single highest player wins each strike and receives one vp per low total`() {
         battleHarness().use { harness ->
             harness.setPlayerDice(1, hand = hand(4, 3, 2))
             harness.setPlayerDice(2, hand = hand(3, 2, 1))
@@ -35,8 +35,8 @@ class BattleStrikeSanityTest {
             assertEquals(3, result.strikes.size)
             assertTrue(result.strikes.all { it.winnerIds == listOf(PlayerId(1)) })
             assertTrue(result.strikes.all { it.wounds.isEmpty() })
-            assertTrue(result.strikes.all { it.vpPerWinner == 2 })
-            assertEquals(6, harness.snapshot().player(1).vp)
+            assertTrue(result.strikes.all { it.vpPerWinner == 1 })
+            assertEquals(3, harness.snapshot().player(1).vp)
             assertEquals(0, harness.snapshot().player(2).vp)
         }
     }
@@ -56,9 +56,9 @@ class BattleStrikeSanityTest {
             val result = harness.runBattleStrikes()
 
             assertTrue(result.strikes.all { it.winnerIds.toSet() == setOf(PlayerId(1), PlayerId(2)) })
-            assertTrue(result.strikes.all { it.vpPerWinner == 2 })
-            assertEquals(6, harness.snapshot().player(1).vp)
-            assertEquals(6, harness.snapshot().player(2).vp)
+            assertEquals(listOf(2, 1, 1), result.strikes.map { it.vpPerWinner })
+            assertEquals(4, harness.snapshot().player(1).vp)
+            assertEquals(4, harness.snapshot().player(2).vp)
             assertEquals(0, harness.snapshot().player(3).vp)
         }
     }
@@ -85,7 +85,7 @@ class BattleStrikeSanityTest {
     }
 
     @Test
-    fun `loser exactly five behind is wounded and winner gets wound bonus vp`() {
+    fun `loser exactly five behind is wounded and winner scores only attack`() {
         battleHarness().use { harness ->
             harness.setPlayerDice(1, hand = hand(8, 4, 2))
             harness.setPlayerDice(2, hand = hand(3, 3, 1))
@@ -98,8 +98,8 @@ class BattleStrikeSanityTest {
 
             assertEquals(listOf(PlayerId(1)), top.winnerIds)
             assertEquals(listOf(PlayerId(2)), top.woundedPlayerIds)
-            assertEquals(3, top.vpPerWinner)
-            assertEquals(7, harness.snapshot().player(1).vp)
+            assertEquals(2, top.vpPerWinner)
+            assertEquals(4, harness.snapshot().player(1).vp)
             assertFalse(harness.snapshot().player(2).plants.single().faceUp)
             assertEquals(1, ChronicleQueries.woundsFor(harness.chronicleEntries(), PlayerId(2)).size)
         }

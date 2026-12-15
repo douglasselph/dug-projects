@@ -6,6 +6,7 @@ import dugsolutions.leaf.simulation.v35.analysis.GameSummary
 object BatchReport {
     fun render(result: BatchRunResult): String = buildString {
         appendLine("Matchup: ${result.matchupName}")
+        appendLine("Strike scoring: ${result.summaries.first().strikeScoringVersion}")
         appendLine("Mode: ${result.summaries.first().gameMode}")
         appendLine("Games: ${result.gamesCompleted}")
         result.summaries.first().players.indices.forEach { seat ->
@@ -20,7 +21,7 @@ object BatchReport {
 
     /** CSV is intentionally summary-level: one row per player per completed game. */
     fun renderCsv(result: BatchRunResult): String = buildString {
-        appendLine("game,mechanical_seed,strategy_seed,seat,player_id,won,win_share,total_vp,battle_strike_vp,wounds_taken,wisps_gained,wisps_played,final_wisps,final_plants,final_plant_cost,final_dice,final_dice_power,game_mode")
+        appendLine("game,mechanical_seed,strategy_seed,seat,player_id,won,win_share,total_vp,battle_strike_vp,wounds_taken,wisps_gained,wisps_played,final_wisps,final_plants,final_plant_cost,final_dice,final_dice_power,strike_scoring_version,game_mode")
         result.summaries.forEachIndexed { gameIndex, summary ->
             summary.players.forEach { player ->
                 appendLine(
@@ -42,6 +43,7 @@ object BatchReport {
                         player.finalPlantPrintedCost,
                         player.finalDiceCount,
                         player.finalDicePower,
+                        summary.strikeScoringVersion,
                         summary.gameMode.name
                     ).joinToString(",")
                 )

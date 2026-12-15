@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.battlepacing
 
+import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.v35.battle.BattleState
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.game.Game
@@ -23,6 +24,7 @@ data class BattleOpeningFingerprint(val lines: List<String>) {
         /** Covers material pre-engagement state, including draws, setup, resources, deck order and grid. */
         fun capture(game: Game, battle: BattleState): BattleOpeningFingerprint {
             val lines = buildList {
+                add("strikeScoring=${StrikeScoring.VERSION}")
                 add("gameMode=${game.config.gameMode}")
                 add("round=${game.roundNumber}")
                 val card = requireNotNull(game.currentRound) { "Battle card must have been revealed" }

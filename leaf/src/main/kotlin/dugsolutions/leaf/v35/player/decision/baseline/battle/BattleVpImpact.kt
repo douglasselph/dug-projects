@@ -1,14 +1,13 @@
 package dugsolutions.leaf.v35.player.decision.baseline.battle
 
+import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.player.PlayerId
 
 /**
  * Minimal row facts needed to project the actor's Strike VP.
  *
- * The real Strike rule awards every winner 2 VP plus 1 VP for each opponent
- * wounded in that row. Doubles allow the same calculation to be reused for
- * expected-value projections without rounding a die expectation early.
+ * Totals include active Critters and may contain fractional die projections.
  */
 data class BattleVpState(
     val row: StrikeRow,
@@ -55,10 +54,7 @@ data class BattleVpImpactResult(
  * richer tactical value used to compare immediate board changes; Strike-VP impact
  * is the simpler gate later used for expensive/cumulative Support commitments.
  *
- * The calculation mirrors `StrikeResolver`: a winner earns 2 VP plus one additional
- * VP for each participating opponent trailing the actor by at least 5. Shared winners
- * therefore receive the same wound bonus from lower players, while an all-player tie
- * (represented by `currentlyWinning == false`) earns 0 VP.
+ * Row assessment excludes withdrawals and marks an all-player tie as unwon.
  */
 class BattleVpImpact {
     operator fun invoke(
@@ -92,15 +88,6 @@ class BattleVpImpact {
 
     private fun vp(state: BattleVpState): Int {
         if (!state.available || !state.currentlyWinning) return 0
-        val wounds = state.opponentTotals.values.count { opponentTotal ->
-            state.ownTotal - opponentTotal >= WOUND_MARGIN - EPSILON
-        }
-        return BASE_STRIKE_VP + wounds
-    }
-
-    private companion object {
-        const val BASE_STRIKE_VP = 2
-        const val WOUND_MARGIN = 5.0
-        const val EPSILON = 1e-9
+        return StrikeScoring.award(state.ownTotal)
     }
 }

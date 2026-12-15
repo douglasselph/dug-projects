@@ -30,7 +30,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** NC-21/22: actual official Round CSV -> handler -> state / Roll Reward / row. */
+/** Current Surge and isolated legacy D8 use-now behavior. */
 class BoundedDieGainEffectTest {
     private val executor = DefaultGameEffectExecutor()
     private val rounds = RoundCardRegistry(dugsolutions.leaf.v35.effect.GameEffectConverter()).apply {
@@ -46,7 +46,7 @@ class BoundedDieGainEffectTest {
         for (size in listOf(DieSides.D6, DieSides.D10, DieSides.D12)) {
             while (game.grove.graftBed.take(size)) Unit
         }
-        val request = request(game, actor, "Battle_Bloom_Surge")
+        val request = request(game, actor, "Battle_Surge_Bath")
         assertTrue(executor.canExecute(request))
         executor.execute(request)
         assertEquals(listOf(DieSides.D8), strategy.seen)
@@ -63,7 +63,7 @@ class BoundedDieGainEffectTest {
         val actor = EffectTestFixture.player(1, effectStrategy = strategy)
         val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
         game.grove.graftBed.returnD4()
-        val request = request(game, actor, "Battle_Bloom_Surge")
+        val request = request(game, actor, "Battle_Surge_Bath")
         assertFailsWith<InvalidDecisionException> { executor.execute(request) }
         assertTrue(DieSides.D4 in strategy.seen)
         assertTrue(actor.dice.discard.isEmpty())
@@ -77,18 +77,18 @@ class BoundedDieGainEffectTest {
         for (sides in DieSides.entries.filter { it.value <= 12 }) {
             while (game.grove.graftBed.take(sides)) Unit
         }
-        assertFalse(executor.canExecute(request(game, actor, "Battle_Bloom_Surge")))
+        assertFalse(executor.canExecute(request(game, actor, "Battle_Surge_Bath")))
         assertEquals(9, game.grove.graftBed.count(DieSides.D20))
     }
 
     @Test
-    fun swellUsesChosenD8NowAndRecordsRollRewardAndActualBattlePlacement() {
+    fun legacySwellUsesChosenD8NowAndRecordsRollRewardAndActualBattlePlacement() {
         val strategy = CapturingSizeChoice()
         val actor = EffectTestFixture.player(1, effectStrategy = strategy)
         val other = EffectTestFixture.player(2)
         val game = withAlwaysOneRoll(EffectTestFixture.game(actor, other))
         val battle = BattleState(listOf(actor, other))
-        val request = request(game, actor, "Battle_Scatter_Swell", battle)
+        val request = request(game, actor, "Fixture_Legacy_Swell", battle)
         assertTrue(executor.canExecute(request))
         executor.execute(request)
         assertEquals(listOf(DieSides.D6, DieSides.D8), strategy.seen)
@@ -103,7 +103,7 @@ class BoundedDieGainEffectTest {
     }
 
     @Test
-    fun swellNeverOffersUseNowWhenAllOwnSquaresAreFullAndNeverOpensLockedRows() {
+    fun legacySwellNeverOffersUseNowWhenAllOwnSquaresAreFullAndNeverOpensLockedRows() {
         val actor = EffectTestFixture.player(1)
         val other = EffectTestFixture.player(2)
         val game = EffectTestFixture.game(actor, other)
@@ -116,7 +116,7 @@ class BoundedDieGainEffectTest {
             }
         }
         val originalHand = actor.dice.hand.toList()
-        val request = request(game, actor, "Battle_Scatter_Swell", battle)
+        val request = request(game, actor, "Fixture_Legacy_Swell", battle)
         assertFalse(executor.canExecute(request))
         assertEquals(9, game.grove.graftBed.count(DieSides.D8))
         // Dice placed on the Battle grid stay in the player's Hand; checking
@@ -132,7 +132,7 @@ class BoundedDieGainEffectTest {
         val freshGame = EffectTestFixture.game(freshActor, freshOther)
         val fresh = BattleState(listOf(freshActor, freshOther))
         fresh.grid.closeRow(StrikeRow.TOP)
-        val legal = request(freshGame, freshActor, "Battle_Scatter_Swell", fresh)
+        val legal = request(freshGame, freshActor, "Fixture_Legacy_Swell", fresh)
         assertTrue(executor.canExecute(legal))
         executor.execute(legal)
         assertEquals(0, fresh.grid.square(freshActor.id, StrikeRow.TOP).dieCount)
@@ -140,25 +140,34 @@ class BoundedDieGainEffectTest {
     }
 
     @Test
-    fun bothNewRoundIdentitiesAreExecutableAndDecisionContractsRemainDistinct() {
-        for ((id, effect) in listOf(
-            "Battle_Bloom_Surge" to GameEffect.GAIN_UP_TO_D12_TO_DISCARD,
-            "Battle_Scatter_Swell" to GameEffect.GAIN_UP_TO_D8_AND_USE_NOW
-        )) {
-            val card = requireNotNull(rounds.getCard(id))
-            assertEquals(effect, card.secondEffect.effect)
+    fun currentSurgeIsExecutableAndSwellCannotFallBackToLegacyD8() {
+        for (id in listOf("Battle_Surge_Bath", "Battle_Surge_Sunsoak")) {
+            val effect = requireNotNull(rounds.getCard(id)).firstEffect.effect
+            assertEquals(GameEffect.GAIN_UP_TO_D12_TO_DISCARD, effect)
             assertTrue(executor.supports(effect))
-            assertFalse(effect in CardEffectReadiness.pending)
+        }
+        for (id in listOf("Battle_Swell_Bloom", "Battle_Swell_Endure")) {
+            val effect = requireNotNull(rounds.getCard(id)).firstEffect.effect
+            assertEquals(GameEffect.GAIN_UP_TO_D10_TO_DISCARD, effect)
+            assertTrue(effect in CardEffectReadiness.pending)
+            assertFalse(executor.supports(effect))
         }
     }
 
     private fun request(game: Game, actor: Player, name: String, battle: BattleState? = null): GameEffectRequest {
-        val round = requireNotNull(rounds.getCard(name))
+        val round = if (name == "Fixture_Legacy_Swell") {
+            val base = requireNotNull(rounds.getCard("Battle_Surge_Bath"))
+            base.copy(name = name, firstEffect = base.firstEffect.copy(
+                title = "Legacy Swell", effect = GameEffect.GAIN_UP_TO_D8_AND_USE_NOW
+            ))
+        } else {
+            requireNotNull(rounds.getCard(name))
+        }
         return GameEffectRequest(
             game = game,
             actor = actor,
-            effect = round.secondEffect.effect,
-            source = GameEffectSource.Round(round, RoundEffectSlot.SECOND),
+            effect = round.firstEffect.effect,
+            source = GameEffectSource.Round(round, RoundEffectSlot.FIRST),
             phase = GameEffectPhase.BATTLE,
             battleState = battle
         )

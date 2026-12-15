@@ -35,6 +35,11 @@ class ExecutableGameFixtureTest {
         assertTrue(tier.all { it.effect in CardEffectReadiness.pending })
         kotlin.test.assertFailsWith<IllegalStateException> { ExecutableGameFixture.plants(plants) }
 
+        val isolated = ExecutableGameFixture.lifecyclePlants(plants)
+        assertEquals(11, isolated.single { it.name == "Vine_09_03" }.cost)
+        assertEquals(9, requireNotNull(plants.getCard("Vine_09_03")).cost)
+        assertTrue(ExecutableGameFixture.lifecycleWisps.isEmpty())
+
         val physicalWisps = ExecutableGameFixture.wisps(wisps)
         assertTrue(physicalWisps.isNotEmpty())
         assertTrue(physicalWisps.none { it.effect in CardEffectReadiness.pending })

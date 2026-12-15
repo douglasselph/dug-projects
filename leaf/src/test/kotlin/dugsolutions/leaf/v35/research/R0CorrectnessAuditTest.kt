@@ -38,7 +38,7 @@ import kotlin.test.assertTrue
 /** R0 correctness tests against the actual canonical CSVs and full GameRunner. */
 class R0CorrectnessAuditTest {
     @Test
-    fun canonicalGroveHasExactlyOneCardPerRequiredSlotAndOriginalSappingEffect() {
+    fun canonicalGroveHasExactlyOneCardPerRequiredSlotAndCurrentSappingEffect() {
         val registry = PlantCardRegistry()
         registry.loadFromCsv(
             CardDataFiles.dataPath(CardDataFiles.ROOT_CARD_LIST),
@@ -59,7 +59,7 @@ class R0CorrectnessAuditTest {
         val sapping = assertNotNull(registry.getCard("Flower_11_03"))
         assertEquals("Sapping Snapdragon", sapping.title)
         assertEquals(11, sapping.cost)
-        assertEquals(GameEffect.RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW, sapping.effect)
+        assertEquals(GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE, sapping.effect)
         assertEquals(sapping, grove.first { it.name == "Flower_11_03" })
     }
 
@@ -109,10 +109,10 @@ class R0CorrectnessAuditTest {
 
             // Noninterference requires two identical executable games, not
             // the entire still-pending revised official effect catalog.
-            val grove = ExecutableGameFixture.plants(plantRegistry)
+            val grove = ExecutableGameFixture.lifecyclePlants(plantRegistry)
             val roundSetup = GameRoundSetup.Ordered(cultivationRounds = 2, battleRounds = 1)
             val exactRounds = ExecutableGameFixture.rounds(roundRegistry, roundSetup)
-            val exactWisps = ExecutableGameFixture.wisps(wispRegistry)
+            val exactWisps = ExecutableGameFixture.lifecycleWisps
             val factory = koin.get<GameFactory>()
             val runner = koin.get<GameRunner>()
             val observations = mutableListOf<BuyDecisionEvent>()
@@ -132,6 +132,7 @@ class R0CorrectnessAuditTest {
                     }
             }
             val normal = GameConfig(
+                plantValues = ExecutableGameFixture.lifecycleValues,
                 selectedPlantCards = grove,
                 playerDecisionFactories = List(2) { PlayerDecisionFactory.humanBaseline() },
                 roundSetup = roundSetup,
@@ -140,6 +141,7 @@ class R0CorrectnessAuditTest {
                 strategySeed = 400721L
             )
             val observed = GameConfig(
+                plantValues = ExecutableGameFixture.lifecycleValues,
                 selectedPlantCards = grove,
                 playerDecisionFactories = listOf(observedFactory, PlayerDecisionFactory.humanBaseline()),
                 roundSetup = roundSetup,

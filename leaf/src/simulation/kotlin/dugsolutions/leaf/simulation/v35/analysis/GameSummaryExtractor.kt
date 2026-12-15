@@ -84,6 +84,7 @@ object GameSummaryExtractor {
         require(runResult.gameMode == game.config.gameMode) { "Run and game modes disagree" }
         return GameSummary(
             gameMode = game.config.gameMode,
+            strikeScoringVersion = runResult.strikeScoringVersion,
             mechanicalSeed = game.config.seed,
             strategySeed = game.config.strategySeed,
             roundsCompleted = runResult.roundsCompleted,

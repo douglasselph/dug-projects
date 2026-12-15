@@ -54,8 +54,8 @@ class BattleSupportReachabilityTest {
         assertEquals(2.5, result.expectedButterflyImprovement)
         assertEquals(2.5, result.cumulativeImprovement)
         assertEquals(3.5, result.projectedOwnTotal)
-        assertEquals(2, result.projectedVpGain)
-        assertTrue(result.meaningfulResultReachable)
+        assertEquals(1, result.projectedVpGain)
+        assertFalse(result.meaningfulResultReachable)
         assertEquals(BattleAnalysisMode.EXPECTED, result.analysis.mode)
     }
 

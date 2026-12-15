@@ -59,13 +59,13 @@ class BattleSpecialEffectEvaluatorsTest {
                     row(
                         StrikeRow.TOP,
                         player(p1, 4, die(0, 6, 4)),
-                        player(p2, 5, die(0, 6, 5))
+                        player(p2, 6, die(0, 6, 6))
                     )
                 )
             )
             val choice = swap(
                 EffectBattleDieChoice(p1, StrikeRow.TOP, EffectDieChoice(0, 6, 4)),
-                EffectBattleDieChoice(p2, StrikeRow.TOP, EffectDieChoice(0, 6, 5))
+                EffectBattleDieChoice(p2, StrikeRow.TOP, EffectDieChoice(0, 6, 6))
             )
 
             val normal = assertNotNull(BattlePollenTheftEvaluator()(context, choice))
@@ -110,6 +110,7 @@ class BattleSpecialEffectEvaluatorsTest {
             val result = assertNotNull(BattleImmediateStrikeResolveEvaluator()(context, StrikeRow.TOP))
 
             assertTrue(result.leadOverEveryOpponent)
+            assertEquals(2, result.currentStrikeVp)
             assertEquals(3, result.activeContenderSupport.getValue(p2).wispMoves)
             assertTrue(result.passesPolicy)
         }

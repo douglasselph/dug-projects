@@ -24,42 +24,42 @@ class BattleVpImpactTest {
         }
 
         @Test
-        fun `winner earns base two VP with no wounds`() {
+        fun `eleven earns three even without wounds`() {
             val impact = evaluator(
                 state(winning = false, own = 9.0, opponents = mapOf(2 to 10.0)),
                 state(winning = true, own = 11.0, opponents = mapOf(2 to 10.0))
             )
 
             assertEquals(0, impact.beforeVp)
-            assertEquals(2, impact.afterVp)
-            assertEquals(2, impact.gain)
+            assertEquals(3, impact.afterVp)
+            assertEquals(3, impact.gain)
         }
 
         @Test
-        fun `winner gains one additional VP for each wounded opponent`() {
+        fun `crossing ten adds one despite two new wounds`() {
             val impact = evaluator(
                 state(winning = true, own = 10.0, opponents = mapOf(2 to 8.0, 3 to 6.0)),
                 state(winning = true, own = 12.0, opponents = mapOf(2 to 7.0, 3 to 6.0))
             )
 
             assertEquals(2, impact.beforeVp)
-            assertEquals(4, impact.afterVp)
-            assertEquals(2, impact.gain)
+            assertEquals(3, impact.afterVp)
+            assertEquals(1, impact.gain)
         }
 
         @Test
-        fun `shared winner still receives wound bonus from lower opponents`() {
+        fun `shared winner receives the full attack award`() {
             val impact = evaluator(
                 state(winning = false, own = 9.0, opponents = mapOf(2 to 10.0, 3 to 4.0)),
                 state(winning = true, own = 10.0, opponents = mapOf(2 to 10.0, 3 to 4.0))
             )
 
-            assertEquals(3, impact.afterVp)
-            assertEquals(3, impact.gain)
+            assertEquals(2, impact.afterVp)
+            assertEquals(2, impact.gain)
         }
 
         @Test
-        fun `expected half-point totals use the real five-point wound boundary`() {
+        fun `fractional projection rounds only after division`() {
             val impact = evaluator(
                 state(winning = true, own = 10.0, opponents = mapOf(2 to 6.0)),
                 state(winning = true, own = 10.5, opponents = mapOf(2 to 5.5))
@@ -87,9 +87,23 @@ class BattleVpImpactTest {
         val impact = evaluator(listOf(top, middle))
 
         assertEquals(2, impact.beforeVp)
-        assertEquals(5, impact.afterVp)
-        assertEquals(3, impact.gain)
-        assertEquals(listOf(2, 1), impact.rowImpacts.map { it.gain })
+        assertEquals(6, impact.afterVp)
+        assertEquals(4, impact.gain)
+        assertEquals(listOf(3, 1), impact.rowImpacts.map { it.gain })
+    }
+
+    @Test
+    fun previewUsesFullAttackBandsRegardlessOfWounds() {
+        for ((total, expected) in mapOf(5 to 1, 6 to 2, 10 to 2, 11 to 3, 41 to 9, 60 to 12, 61 to 13)) {
+            val own = total.toDouble()
+            val solo = state(true, own, emptyMap())
+            val split = state(true, own, mapOf(2 to own, 3 to 1.0))
+            val tied = state(false, own, mapOf(2 to own))
+            assertEquals(expected, evaluator(solo, split).beforeVp)
+            assertEquals(expected, evaluator(solo, split).afterVp)
+            assertEquals(0, evaluator(solo, tied).afterVp)
+            assertEquals(0, evaluator(solo, solo.copy(available = false)).afterVp)
+        }
     }
 
     private fun state(

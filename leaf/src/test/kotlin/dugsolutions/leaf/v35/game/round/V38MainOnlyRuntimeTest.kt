@@ -56,16 +56,18 @@ class V38MainOnlyRuntimeTest {
             }
             koin.get<RoundCardManager>().loadCards(rounds)
 
-            val selection = ExecutableGameFixture.plants(plants)
+            val selection = ExecutableGameFixture.lifecyclePlants(plants)
             val roundSetup = GameRoundSetup.Ordered(cultivationRounds = 1, battleRounds = 1)
             val decisions = List(2) { PlayerDecisionFactory.mechanicalControl() }
             val config = if (structure == null) GameConfig(
+                plantValues = ExecutableGameFixture.lifecycleValues,
                 selectedPlantCards = selection,
                 playerDecisionFactories = decisions,
                 roundSetup = roundSetup,
                 seed = 20261105L,
                 strategySeed = 20261106L
             ) else GameConfig(
+                plantValues = ExecutableGameFixture.lifecycleValues,
                 selectedPlantCards = selection,
                 playerDecisionFactories = decisions,
                 roundSetup = roundSetup,
@@ -77,7 +79,7 @@ class V38MainOnlyRuntimeTest {
             val game = koin.get<GameFactory>()(
                 config,
                 exactRoundCards = ExecutableGameFixture.rounds(rounds, roundSetup),
-                exactWispCards = ExecutableGameFixture.wisps(wisps)
+                exactWispCards = ExecutableGameFixture.lifecycleWisps
             )
             val result = koin.get<GameRunner>().run(game)
 

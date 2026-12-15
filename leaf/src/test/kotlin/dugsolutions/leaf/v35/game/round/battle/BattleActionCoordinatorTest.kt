@@ -451,14 +451,14 @@ class BattleActionCoordinatorTest {
 
     @Test
     fun execute_sunlightFundedWormFlipsTiedStrike_beforeOrdinaryFinalMain() {
-        // TOP ties at 3-3, while the opponent holds MIDDLE at 2-0 and BOTTOM at 1-0.
+        // TOP ties at 5-5, while the opponent holds MIDDLE at 2-0 and BOTTOM at 1-0.
         // One Worm flips only TOP to a win; on MIDDLE it still loses, and on BOTTOM
         // it can at most tie. Do not leave other rows empty (where Worm also wins).
         // The real Human Baseline must recognize this after the coordinator
         // regenerates legal Support choices following the funded Main.
         val strategy = SunlightThenBaselineStrategy()
-        val p1 = player(1, strategy, hand = listOf(fixedDie(4, 3)))
-        val p2 = player(2, finishStrategy("p2"), hand = listOf(fixedDie(4, 3), fixedDie(4, 2), fixedDie(4, 1)))
+        val p1 = player(1, strategy, hand = listOf(fixedDie(6, 5)))
+        val p2 = player(2, finishStrategy("p2"), hand = listOf(fixedDie(6, 5), fixedDie(4, 2), fixedDie(4, 1)))
         val effects = RecordingEffects(onExecute = { request ->
             if (request.effect == GameEffect.GAIN_TWO_WORMS) {
                 request.actor.critters.add(Critter.WORM)

@@ -20,25 +20,31 @@ class NextPlantCatalogIntegrationTest {
         val executor = DefaultGameEffectExecutor()
         val expected = mapOf(
             "Flower_11_04" to Pair("Someday Sunflower", GameEffect.GAIN_TWO_SUNLIGHT_TOKENS),
-            "Flower_14_02" to Pair("Bloom Backflip", GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE)
+            "Flower_14_02" to Pair("Bloom Backflip", GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE)
         )
         for ((id, spec) in expected) {
             val card = assertNotNull(plants.getCard(id))
             assertEquals(spec.first, card.title, id)
             assertEquals(spec.second, card.effect, id)
-            assertEquals(card.effect, scorer.forPlant(card).effect, id)
-            assertTrue(executor.supports(card.effect), id)
-            assertFalse(card.effect in CardEffectReadiness.pending, id)
+            if (id == "Flower_14_02") {
+                assertTrue(card.effect in CardEffectReadiness.pending, id)
+                assertFalse(executor.supports(card.effect), id)
+                kotlin.test.assertFailsWith<IllegalArgumentException> { scorer.forPlant(card) }
+            } else {
+                assertEquals(card.effect, scorer.forPlant(card).effect, id)
+                assertTrue(executor.supports(card.effect), id)
+                assertFalse(card.effect in CardEffectReadiness.pending, id)
+            }
             assertNotNull(GameEffectDecisionRequirements.forEffect(card.effect), id)
         }
         assertEquals(
             setOf(EffectDecisionMechanism.EFFECT_DIE),
-            GameEffectDecisionRequirements.forEffect(GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE)
+            GameEffectDecisionRequirements.forEffect(GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE)
                 ?.cultivation
         )
         assertEquals(
             setOf(EffectDecisionMechanism.EFFECT_DIE, EffectDecisionMechanism.EFFECT_BATTLE_DIE),
-            GameEffectDecisionRequirements.forEffect(GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE)
+            GameEffectDecisionRequirements.forEffect(GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE)
                 ?.battle
         )
         // NC-05/08 are now executable; broader official-catalog parity is

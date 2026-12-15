@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.replay
 
+import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.simulation.v35.analysis.GameSummary
 import dugsolutions.leaf.simulation.v35.analysis.GameSummaryExtractor
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
@@ -32,7 +33,13 @@ data class RecordedReplayGame(
     val forkApplied: Boolean,
     val forcedCompostCount: Int,
     val rollEvents: List<ReplayRollEvent> = emptyList()
-)
+) {
+    init {
+        require(summary.strikeScoringVersion == StrikeScoring.VERSION) {
+            "Incompatible Strike scoring ${summary.strikeScoringVersion}. Replay with the original revision."
+        }
+    }
+}
 
 data class CompostPairedOutcome(
     val fork: CultivationReplayFork,

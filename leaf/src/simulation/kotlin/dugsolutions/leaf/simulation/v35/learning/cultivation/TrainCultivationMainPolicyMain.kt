@@ -197,10 +197,10 @@ private fun evaluateCultivationCandidate(
         ).let { base ->
             if (o.compostBonus == 0.0) base else object : PlayerDecisionFactory {
                 override fun create() = create(dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer.create())
-                override fun create(randomizer: dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer) =
-                    create(randomizer, dugsolutions.leaf.v35.player.decision.trace.DecisionReasoningSink.NONE)
-                override fun create(randomizer: dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer, sink: dugsolutions.leaf.v35.player.decision.trace.DecisionReasoningSink) =
-                    base.create(randomizer, sink).let { it.copy(cultivationMain = FixedCompostBonusPolicy(weights, o.compostBonus)) }
+                override fun create(strategyRandomizer: dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer) =
+                    create(strategyRandomizer, dugsolutions.leaf.v35.player.decision.trace.DecisionReasoningSink.NONE)
+                override fun create(strategyRandomizer: dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer, reasoningSink: dugsolutions.leaf.v35.player.decision.trace.DecisionReasoningSink) =
+                    base.create(strategyRandomizer, reasoningSink).let { it.copy(cultivationMain = FixedCompostBonusPolicy(weights, o.compostBonus)) }
             }
         }
         val opponents = opponentWeights?.let { learnedCultivationFactory(it, buyWeights) }

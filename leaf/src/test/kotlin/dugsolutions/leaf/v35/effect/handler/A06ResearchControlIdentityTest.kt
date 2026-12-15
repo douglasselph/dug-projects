@@ -73,13 +73,13 @@ class A06ResearchControlIdentityTest {
         val well = requireNotNull(cards.getCard("Root_05_04"))
         val queen = requireNotNull(cards.getCard("Flower_17_04"))
         assertEquals("Root Four More", fourMore.title)
-        assertEquals(GameEffect.RAISE_DIE_PLUS_4, fourMore.effect)
+        assertEquals(GameEffect.DISTRIBUTE_FOUR_RAISES, fourMore.effect)
         assertEquals("Root Well", well.title)
         assertEquals(
-            GameEffect.GAIN_WATER_AND_SPEND_1_TO_REROLL_TWO_OWN_OR_ONE_OPPONENT_BATTLE_DIE,
+            GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT,
             well.effect
         )
-        assertEquals(GameEffect.DRAW_TWO_DICE, queen.effect)
+        assertEquals(GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE, queen.effect)
         assertNotEquals(fourMore.effect, well.effect)
     }
 

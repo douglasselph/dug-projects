@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.learning.buy
 
+import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.simulation.v35.analysis.GameSummary
 import dugsolutions.leaf.simulation.v35.analysis.GameSummaryExtractor
 import dugsolutions.leaf.simulation.v35.analysis.SharedTokenEconomySummary
@@ -283,7 +284,8 @@ private fun runOne(factory: GameFactory, runner: GameRunner, grove: List<PlantCa
                 policy = if (index == affectedSeat) variant else "OPPONENT_HUMAN",
                 learner = if (index == affectedSeat) variant else "BASELINE",
                 won = stats.won, finalVp = stats.totalVp,
-                strikeWins = stats.battleStrikeVp / 2,
+                strikeWins = game.chronicle.entries.filterIsInstance<GameEntry.StrikeResolved>()
+                    .count { player.id in it.winnerIds },
                 snapshot = trackers[index].snapshot()
             ))
         }
@@ -383,7 +385,7 @@ internal class RootAndScootResearchAccumulator {
     var wouldEveryoneTie = 0L
     var wouldLoseNoWound = 0L
     var wouldBeWounded = 0L
-    var woundVpDeniedPerWinner = 0L
+    var counterfactualWinnerVp = 0L
     var diceAbandoned = 0L
     var dieValueAbandoned = 0L
     var crittersAbandoned = 0L
@@ -403,12 +405,12 @@ internal class RootAndScootResearchAccumulator {
             val everyoneTied = active.size > 1 && highSquares.size == active.size
             val counterfactualWinners = if (everyoneTied) emptyList() else highSquares.map { it.playerId }
 
+            counterfactualWinnerVp += StrikeScoring.award(high.toDouble()) * counterfactualWinners.size
             when {
                 playerId in counterfactualWinners -> wouldWin++
                 everyoneTied -> wouldEveryoneTie++
                 high - actor.total >= 5 -> {
                     wouldBeWounded++
-                    woundVpDeniedPerWinner += counterfactualWinners.size
                 }
                 else -> wouldLoseNoWound++
             }
@@ -633,8 +635,7 @@ internal class StrikeRowResearchAccumulator {
 
     fun addGame(entries: List<GameEntry>, playerId: PlayerId, gameWinShare: Double) {
         val reveals = entries.withIndex().filter { (it.value as? GameEntry.RoundRevealed)?.cardType == RoundCardType.BATTLE }
-        reveals.forEachIndexed { bi, indexed ->
-            val battle = bi + 1
+        reveals.forEach { indexed ->
             val end = entries.indexOfFirstFrom(indexed.index + 1) { it is GameEntry.RoundCompleted && it.cardType == RoundCardType.BATTLE }
                 .let { if (it < 0) entries.size else it + 1 }
             val segment = entries.subList(indexed.index, end)
@@ -1373,7 +1374,7 @@ private fun printRootAndScootResearch(c: RootAndScootResearchAccumulator, l: Roo
     println("  Would otherwise produce everyone-tied/no-winner row: control=${c.wouldEveryoneTie} (${pctPart(c.wouldEveryoneTie,c.withdrawals)}) learned=${l.wouldEveryoneTie} (${pctPart(l.wouldEveryoneTie,l.withdrawals)})")
     println("  Would otherwise lose without Wound: control=${c.wouldLoseNoWound} (${pctPart(c.wouldLoseNoWound,c.withdrawals)}) learned=${l.wouldLoseNoWound} (${pctPart(l.wouldLoseNoWound,l.withdrawals)})")
     println("  Would otherwise be Wounded: control=${c.wouldBeWounded} (${pctPart(c.wouldBeWounded,c.withdrawals)}) learned=${l.wouldBeWounded} (${pctPart(l.wouldBeWounded,l.withdrawals)})")
-    line("Counterfactual winner wound-VP points denied", c.woundVpDeniedPerWinner, l.woundVpDeniedPerWinner)
+    line("Total leader VP at withdrawal if resolved immediately without withdrawal", c.counterfactualWinnerVp, l.counterfactualWinnerVp)
     println("  Avg dice abandoned / withdrawal: control=${avg(c.diceAbandoned,c.withdrawals)} learned=${avg(l.diceAbandoned,l.withdrawals)}")
     println("  Avg die value abandoned / withdrawal: control=${avg(c.dieValueAbandoned,c.withdrawals)} learned=${avg(l.dieValueAbandoned,l.withdrawals)}")
     println("  Avg Critters abandoned / withdrawal: control=${avg(c.crittersAbandoned,c.withdrawals)} learned=${avg(l.crittersAbandoned,l.withdrawals)}")

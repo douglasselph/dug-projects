@@ -61,7 +61,6 @@ class StrikeResolver(
     private val woundResolver: WoundResolver
 ) {
     companion object {
-        private const val BASE_STRIKE_VP = 2
         private const val WOUND_MARGIN = 5
     }
 
@@ -78,7 +77,7 @@ class StrikeResolver(
 
         return BattleStrikeResolutionResult(
             strikes = StrikeRow.entries
-                .filterNot { battleState.grid.isRowClosed(it) }
+                .filterNot { battleState.grid.isRowClosed(it) || battleState.wasResolved(it) }
                 .map { row ->
                     resolveRow(
                         game = game,
@@ -145,12 +144,7 @@ class StrikeResolver(
                         winningTotal - total.total >= WOUND_MARGIN
                 }
             }
-        val vpPerWinner =
-            if (winners.isEmpty()) {
-                0
-            } else {
-                BASE_STRIKE_VP + woundCandidates.size
-            }
+        val vpPerWinner = winners.firstOrNull()?.let { StrikeScoring.award(it.total.toDouble()) } ?: 0
         val winnerIds = winners.map { it.playerId }
         val woundedIds = woundCandidates.map { it.playerId }
         val contributionLedger = StrikeContributionAnalyzer.analyze(
@@ -159,6 +153,7 @@ class StrikeResolver(
             woundedPlayerIds = woundedIds,
             vpPerWinner = vpPerWinner
         )
+        battleState.beginResolution(row)
         game.assetProvenance.observeStrike(contributionLedger)
         var wounds = emptyList<StrikeWoundResult>()
 

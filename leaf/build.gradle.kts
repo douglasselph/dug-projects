@@ -256,20 +256,6 @@ tasks.register("simulationCheck") {
     dependsOn("compileSimulationKotlin", "simulationTest")
 }
 
-
-kotlin {
-    // Specific compiler options for integration tests
-    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        if (name.contains("compileIntegrationKotlin")) {
-            kotlinOptions {
-                freeCompilerArgs = freeCompilerArgs + listOf(
-                    "-Xplugin-disable=androidx.compose.compiler.plugins.kotlin"
-                )
-            }
-        }
-    }
-}
-
 // Runs one complete Mechanical Control game and writes a human-readable
 // Chronicle under output/smoke/mechanical-control/. This is a visual engine
 // sanity check, not a statistical balance experiment.

@@ -22,7 +22,7 @@ class BattleActionAnalyzerTest {
             )
 
             assertEquals(504.0, analysis.tacticalValue)
-            assertEquals(2, analysis.vpImpact.gain)
+            assertEquals(3, analysis.vpImpact.gain)
             assertEquals(2, analysis.improvementStepCount)
         }
 
@@ -48,11 +48,11 @@ class BattleActionAnalyzerTest {
             assertEquals(BattleTransition.WIN_FLIPPED, analysis.swing.rowSwings.single().transition)
             assertEquals(508.0, analysis.tacticalValue)
             assertEquals(3, analysis.improvementStepCount)
-            assertEquals(2, analysis.vpImpact.gain)
+            assertEquals(3, analysis.vpImpact.gain)
         }
 
         @Test
-        fun `creating a wound is one improvement step and one VP of added Strike value`() {
+        fun `crossing ten adds one VP while creating a wound adds a tactical step`() {
             val analysis = analyze(
                 before = state(margin = 2.0, winning = true, own = 10.0, opponent = 8.0),
                 after = state(margin = 5.0, winning = true, own = 13.0, opponent = 8.0)
@@ -71,7 +71,7 @@ class BattleActionAnalyzerTest {
             )
 
             assertEquals(-504.0, analysis.tacticalValue)
-            assertEquals(-2, analysis.vpImpact.gain)
+            assertEquals(-3, analysis.vpImpact.gain)
             assertEquals(0, analysis.improvementStepCount)
         }
     }
@@ -96,7 +96,7 @@ class BattleActionAnalyzerTest {
             assertEquals(BattleAnalysisMode.EXPECTED, analysis.mode)
             assertEquals("expected D8 into TOP", analysis.realization)
             assertEquals(504.5, analysis.tacticalValue)
-            assertEquals(2, analysis.vpImpact.gain)
+            assertEquals(3, analysis.vpImpact.gain)
         }
 
         @Test

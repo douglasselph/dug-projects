@@ -1,6 +1,11 @@
 package dugsolutions.leaf.v35.effect.special
 
 import dugsolutions.leaf.v35.battle.BattleState
+import dugsolutions.leaf.v35.battle.StrikeFinishCoordinator
+import dugsolutions.leaf.v35.chronicle.domain.GameEntry
+import dugsolutions.leaf.v35.error.InvalidGameStateException
+import dugsolutions.leaf.v35.player.decision.context.DecisionContext
+import kotlin.test.assertFailsWith
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.effect.EffectTestFixture
 import dugsolutions.leaf.v35.effect.FirstEffectChoiceStrategy
@@ -145,6 +150,13 @@ class WispLastWordEffectTest {
         assertTrue(opponent.dice.hand.any { it === opponentTop })
         assertEquals(6, state.frozenResolvedRow(StrikeRow.MIDDLE)!!.squares.first().dice.single().value)
         assertEquals(null, state.finishedStrike(StrikeRow.TOP))
+        assertFailsWith<InvalidGameStateException> {
+            StrikeFinishCoordinator().finish(game, state, StrikeRow.MIDDLE) { DecisionContext.EMPTY }
+        }
+        assertEquals(2, actor.vp)
+        val strikes = game.chronicle.entries.filterIsInstance<GameEntry.StrikeResolved>()
+        assertEquals(StrikeRow.MIDDLE, strikes.single().row)
+        assertEquals(2, strikes.single().vpPerWinner)
     }
 
     @Test

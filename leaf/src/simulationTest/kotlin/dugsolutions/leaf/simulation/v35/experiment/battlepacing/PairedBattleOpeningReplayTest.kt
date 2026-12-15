@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.battlepacing
 
+import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.v35.common.CardDataFiles
 import dugsolutions.leaf.v35.di.appModules
 import dugsolutions.leaf.v35.game.GameConfig
@@ -60,6 +61,7 @@ class PairedBattleOpeningReplayTest {
                     exactWispCards = ImplementedBattleFixture.wisps(koin.get<WispCardManager>()),
                     exactRoundCards = ImplementedBattleFixture.rounds(koin.get<RoundCardManager>())
                 )
+                assertTrue("strikeScoring=${StrikeScoring.VERSION}" in paired.fingerprint.lines)
                 assertEquals(paired.fingerprint, BattleOpeningFingerprint.capture(paired.candidateGame, paired.candidateBattle))
                 assertEquals(paired.fingerprint, BattleOpeningFingerprint.capture(paired.controlGame, paired.controlBattle))
                 assertNotEquals(paired.controlGame, paired.candidateGame)

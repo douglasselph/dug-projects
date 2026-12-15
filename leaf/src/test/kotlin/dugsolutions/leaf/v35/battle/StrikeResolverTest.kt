@@ -12,7 +12,11 @@ import dugsolutions.leaf.v35.player.decision.DecisionDirector
 import dugsolutions.leaf.v35.player.dice.PlayerDice
 import dugsolutions.leaf.v35.random.die.Die
 import dugsolutions.leaf.v35.tokens.Critter
+import dugsolutions.leaf.v35.chronicle.domain.GameEntry
+import dugsolutions.leaf.v35.error.InvalidGameStateException
+import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import org.junit.jupiter.api.Test
+import kotlin.test.assertFailsWith
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -21,7 +25,7 @@ import kotlin.test.assertTrue
 class StrikeResolverTest {
 
     @Test
-    fun singleWinnerGetsTwoVpPlusOneForEveryLoserWounded() {
+    fun boostedCritterCountsButTwoWoundsDoNotAddVp() {
         val p1 = player(1, die(20, 10))
         val p2 = player(2, die(20, 8))
         val p3 = player(3, die(20, 3))
@@ -44,8 +48,8 @@ class StrikeResolverTest {
 
         assertEquals(listOf(PlayerId(1)), result.winnerIds)
         assertEquals(listOf(PlayerId(2), PlayerId(3)), result.woundedPlayerIds)
-        assertEquals(4, result.vpPerWinner)
-        assertEquals(4, p1.vp)
+        assertEquals(3, result.vpPerWinner)
+        assertEquals(3, p1.vp)
         assertEquals(0, p2.vp)
         assertEquals(0, p3.vp)
         assertEquals(
@@ -102,11 +106,11 @@ class StrikeResolverTest {
         assertEquals(listOf(PlayerId(2)), result.woundedPlayerIds)
         assertTrue(!twoPointContribution.individuallyWinnerDecisive)
         assertTrue(twoPointContribution.individuallyWoundDecisive)
-        assertEquals(3, twoPointContribution.associatedBattleVp)
+        assertEquals(2, twoPointContribution.associatedBattleVp)
     }
 
     @Test
-    fun tiedHighPlayersAllWinAndEachGetsSameWoundBonus() {
+    fun tiedHighPlayersEachGetFullAttackAward() {
         val p1 = player(1, die(12, 10))
         val p2 = player(2, die(12, 10))
         val p3 = player(3, die(8, 4))
@@ -117,9 +121,9 @@ class StrikeResolverTest {
 
         assertEquals(listOf(PlayerId(1), PlayerId(2)), result.winnerIds)
         assertEquals(listOf(PlayerId(3)), result.woundedPlayerIds)
-        assertEquals(3, result.vpPerWinner)
-        assertEquals(3, p1.vp)
-        assertEquals(3, p2.vp)
+        assertEquals(2, result.vpPerWinner)
+        assertEquals(2, p1.vp)
+        assertEquals(2, p2.vp)
         assertEquals(0, p3.vp)
     }
 
@@ -172,9 +176,9 @@ class StrikeResolverTest {
         )
         assertEquals(listOf(PlayerId(2)), result.winnerIds)
         assertEquals(listOf(PlayerId(3)), result.woundedPlayerIds)
-        assertEquals(3, result.vpPerWinner)
+        assertEquals(2, result.vpPerWinner)
         assertEquals(0, p1.vp)
-        assertEquals(3, p2.vp)
+        assertEquals(2, p2.vp)
     }
 
     @Test
@@ -188,8 +192,8 @@ class StrikeResolverTest {
         val result = resolver(game).resolveRow(game, state, StrikeRow.TOP)
 
         assertEquals(listOf(PlayerId(2)), result.winnerIds)
-        assertEquals(2, result.vpPerWinner)
-        assertEquals(2, p2.vp)
+        assertEquals(1, result.vpPerWinner)
+        assertEquals(1, p2.vp)
     }
 
     @Test
@@ -227,6 +231,71 @@ class StrikeResolverTest {
         )
         // Strike resolution itself never removes dice from the Grid.
         assertEquals(6, state.grid.diePlacements.size)
+    }
+
+    @Test
+    fun attackBandsIncludeCrittersAndContinueBeyondSixty() {
+        for ((total, expected) in mapOf(5 to 1, 6 to 2, 10 to 2, 11 to 3, 41 to 9, 60 to 12, 61 to 13)) {
+            val dice = when (total) {
+                41 -> listOf(20, 20, 1)
+                60, 61 -> listOf(20, 20, 20)
+                else -> listOf(total)
+            }
+            val leader = player(1, *dice.map { die(20, it) }.toTypedArray())
+            val other = player(2, die(6, 4))
+            val game = GameEngineTestFixture.game(players = listOf(leader, other))
+            val state = BattleState(listOf(leader, other))
+            leader.dice.hand.forEach { state.grid.placeDie(leader, StrikeRow.TOP, it) }
+            state.grid.placeDie(other, StrikeRow.TOP, other.dice.hand.single())
+            if (total == 61) {
+                game.grove.critters.remove(Critter.WORM)
+                leader.critters.add(Critter.WORM)
+                state.grid.placeCritter(leader, StrikeRow.TOP, Critter.WORM)
+            }
+            val result = resolver(game).resolveRow(game, state, StrikeRow.TOP)
+            assertEquals(total, result.winningTotal)
+            assertEquals(expected, result.vpPerWinner, "attack $total")
+            assertFailsWith<InvalidGameStateException> {
+                resolver(game).resolveRow(game, state, StrikeRow.TOP)
+            }
+            assertEquals(expected, leader.vp)
+        }
+    }
+
+    @Test
+    fun exactFiveSnipsBeforeDoomTakesBothIndividualMinimaThenCleanup() {
+        val leader = player(1, die(8, 4), die(6, 2))
+        val loser = player(2, die(6, 2))
+        val game = GameEngineTestFixture.game(players = listOf(leader, loser))
+        val root = graftFaceUpRoot(game, loser)
+        val stack = requireNotNull(game.grove.plantMarket.stackFor(root.card))
+        val before = stack.remaining
+        assertTrue(loser.creature.faceDown(root.id))
+        val state = BattleState(listOf(leader, loser))
+        state.activateThreeEngagements()
+        leader.dice.hand.forEach { state.grid.placeDie(leader, StrikeRow.TOP, it) }
+        state.grid.placeDie(loser, StrikeRow.TOP, loser.dice.hand.single())
+        val worms = game.grove.critters.count(Critter.WORM)
+        game.grove.critters.remove(Critter.WORM)
+        leader.critters.add(Critter.WORM)
+        state.grid.placeCritter(leader, StrikeRow.TOP, Critter.WORM)
+        val finished = StrikeFinishCoordinator().finish(game, state, StrikeRow.TOP) { DecisionContext.EMPTY }
+        assertEquals(2, leader.vp)
+        assertIs<WoundResolution.Snipped>(finished.resolution.wounds.single().resolution)
+        assertEquals(null, loser.creature.get(root.id))
+        assertEquals(before + 1, requireNotNull(game.grove.plantMarket.stackFor(root.card)).remaining)
+        assertEquals(listOf(2, 2), finished.doom.dice.map { it.value })
+        assertEquals(1, finished.cleanup.totalDiscardedDice)
+        assertEquals(4, leader.dice.discard.single().value)
+        assertEquals(1, finished.cleanup.totalReturnedCritters)
+        assertEquals(worms, game.grove.critters.count(Critter.WORM))
+        assertEquals(7, finished.resolution.winningTotal)
+        assertTrue(state.grid.diePlacements.isEmpty())
+        val events = game.chronicle.entries
+        val wound = events.filterIsInstance<GameEntry.Wound>().single()
+        val doom = events.filterIsInstance<GameEntry.Doom>().single()
+        assertTrue(wound.sequence < doom.sequence)
+        assertTrue(doom.sequence < events.filterIsInstance<GameEntry.Cleanup>().first().sequence)
     }
 
     private fun resolver(game: dugsolutions.leaf.v35.game.Game) =

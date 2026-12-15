@@ -1,7 +1,35 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**14 December 2026 · Task 05 · Build through Cleanup, Kotlin verification pending · full games blocked**
+**14 December 2026 · Task 06 · Strike scoring and finishing, Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+### Task 06 · Local build follow-up, rerun pending
+
+The supplied run completed 1,906 unit tests with 30 failures. This patch addresses the following groups without changing production gameplay or frozen policies.
+
+- Three Battle decision fixtures now exercise a two-VP win at six. Pollen Theft also checks rejection at five. The policy minimum remains two.
+- Eight catalog assertions follow v39 identities, scoring icons and decision requirements. Pending effects must reject legacy scoring.
+- Six bounded gain cases exercise first-slot Surge and separate historical D8 use-now fixtures from pending D10 Swell. Eight Wisp cases separate legacy trash handlers from current theft and donation.
+- Five lifecycle, wiring and seeded comparison cases use an isolated cost override for Saplink Trellis (9 to 11) and an empty exact Wisp deck. All official cost-11 Vines and the last-draw event remain pending. The official fixture rejection test remains in place. These runs cannot certify official games.
+
+Removed the unsupported Compose flag and addressed six simulation compiler diagnostics. The JVM bootstrap warning and Gradle deprecation summary require separate runtime diagnostics. The catalog matched and the two catalog suites below passed 15 tests. `python3 bin/check_sunlight_rule_parity.py` and `python3 -m unittest discover -s bin/tests -p 'test_b08_sunlight_parity.py'` passed (two tests). `bash gradlew --offline test compileIntegrationKotlin compileSimulationKotlin --warning-mode all` stopped before compilation because Gradle 8.13 was unavailable. Rerun locally without offline mode. Task 07 remains next after verification.
+
+### Task 06 · Strike scoring and finishing
+
+This entry supersedes the Task 06 inventory rows and earlier handoffs. Source was leaf(20261215-000036).tgz. Next is **07 · Engagement action accounting** after local verification. No training, strategy weight edits, catalog changes or effect gate changes. Barkskin and Endure remain separate Task 09 exceptions.
+
+- **Page 15.** StrikeResolver and BattleVpImpact use StrikeScoring.award on the Attack Total including current Critter values. Individual leader awards at 5, 6, 10, 11, 41, 60 and 61 are 1, 2, 2, 3, 9, 12 and 13. Preserve fractional projections until division. Exclude withdrawals, award each split leader in full, award nobody on a multi-player all-tie or no participation. An uncontested remaining player wins. StrikeContributionLedger and the Chronicle receive the actual award. BattleActionAnalyzer, Support reachability and immediate Wisp valuation share the preview. EvaluateBuyPolicyMain counts recorded wins and reports total hypothetical leader VP at the withdrawal snapshot. A wound has no VP bonus.
+- **Pages 15–16 and 21.** BattleState prevents duplicate resolution even before legacy cleanup. StrikeFinishCoordinator resolves legal wounds at a deficit of five or more, locks the row, invokes DoomResolver.executeRow for every individual minimum, then discards survivors and returns Critters. WispLastWordEffect uses this path during three engagements. ThreeEngagementBattle reuses finishedStrike and performs one final Refresh. The legacy scheduling override retains whole-grid Doom. StrikeResolverTest covers boosted Critters, boundaries, ties, withdrawal, duplicate resolution, Flip, Snip, tied minima and cleanup order. WoundResolverTest checks legal targets. DoomResolverTest and V38CrossEffectStrikeFinishTest cover row isolation and lone dice. WispLastWordEffectTest checks one recorded award and rejection of a second finish.
+- **Run identity.** GameRunner stamps `v39-01-attack-ceil-5`. Summaries and batch reports retain it. BatchRunResult rejects mixed versions. RecordedReplayGame rejects missing or incompatible versions. Paired opening and baseline checkpoint fingerprints include the rule identity. Reproduce older evidence using its original code and data revision. Selecting the legacy schedule alone still uses current scoring. GameModeReportTest and PairedBattleOpeningReplayTest cover these boundaries.
+
+**Verification on this checkout.** Catalog comparison matched byte for byte. The Python suites passed 10 and 5 tests respectively. Static checks confirmed both seven-case test tables and three shared formula call sites. Gradle could not fetch the uncached 8.13 distribution (network unreachable). No Kotlin compilation or test result is claimed. Commands from the project root follow.
+
+```bash
+python3 bin/audit_authoritative_cards.py --out ../m6.json && cmp ../m6.json doc/rules/V39_01_CATALOG.json
+python3 -m unittest discover -s bin/tests -p 'test_authoritative_card_inventory.py'
+python3 -m unittest discover -s bin/tests -p 'test_current_card_research_readiness.py'
+bash gradlew --offline test --tests '*Strike*' --tests '*Battle*' --tests '*WispLastWordEffectTest' --tests '*WoundResolverTest' --tests '*DoomResolverTest' integrationTest --tests '*BattleStrikeSanityTest' --tests '*CompleteBattleRoundSanityTest' simulationTest --tests '*GameModeReportTest' --tests '*PairedBattleOpeningReplayTest'
+```
 
 ### Second compiler warning pass
 

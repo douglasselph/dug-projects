@@ -39,13 +39,16 @@ class BattlePollenTheftEndToEndAlignmentTest {
 
     @Test
     fun `top-level recognizes Pollen Theft when B13-selected swap has meaningful immediate realization`() {
-        val context = context(ownValue = 4, opponentValue = 5)
+        // A swap to 5 wins only one VP, below the two-VP policy threshold.
+        val below = context(ownValue = 4, opponentValue = 5)
+        assertFalse(orchestrate(below, support()).chooseSupport)
+        val context = context(ownValue = 4, opponentValue = 6)
         val support = support()
         val downstream = chooseTarget(context)
         val orchestration = orchestrate(context, support)
 
         assertEquals(4, downstream.ownDie.die.value)
-        assertEquals(5, downstream.opponentDie.die.value)
+        assertEquals(6, downstream.opponentDie.die.value)
         assertTrue(BattleSupportPriority().score(context, support).total > 0)
         assertTrue(orchestration.chooseSupport)
     }

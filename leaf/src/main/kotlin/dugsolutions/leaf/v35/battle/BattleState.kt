@@ -76,6 +76,16 @@ class BattleState(
         BattleGrid(playerIdsInBattleOrder)
 
     private val frozenResolvedRows = mutableMapOf<StrikeRow, BattleGridRowSnapshot>()
+    // A legacy whole-grid resolution leaves rows open until cleanup.
+    private val resolvedRows = mutableSetOf<StrikeRow>()
+    internal fun wasResolved(row: StrikeRow): Boolean = row in resolvedRows
+
+    internal fun beginResolution(row: StrikeRow) {
+        stateCheck(resolvedRows.add(row), context = "BattleState") {
+            "Strike already resolved: $row"
+        }
+    }
+
     private val completedStrikes = mutableMapOf<StrikeRow, FinishedStrike>()
     /** Mode of the actual running scheduler, independent of research config fallback. */
     var isThreeEngagements: Boolean = false

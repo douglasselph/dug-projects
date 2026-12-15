@@ -21,7 +21,7 @@ class CardDataFilesRoundCatalogTest {
     fun sourceRoundDefinitionsIncludeUpdatedSurgeAndSwell() {
         val content = Files.readString(Path.of(CardDataFiles.dataPath(CardDataFiles.ROUND_CARD_LIST)))
         assertTrue(content.contains("Gain up to a D12."))
-        assertTrue(content.contains("Gain up to a D8."))
-        assertTrue(content.contains("Use it now."))
+        assertTrue(content.contains("Gain up to a D10."))
+        assertTrue(content.contains("Place in Discard."))
     }
 }
