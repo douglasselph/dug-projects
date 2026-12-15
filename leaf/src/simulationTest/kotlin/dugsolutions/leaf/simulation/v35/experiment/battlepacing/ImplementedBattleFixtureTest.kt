@@ -23,9 +23,11 @@ class ImplementedBattleFixtureTest {
         assertEquals(9, plants.size)
         assertEquals(9, plants.map { it.type to it.cost }.toSet().size)
         assertEquals(
-            listOf("Flower_11_01", "Flower_14_01", "Flower_17_04"),
+            listOf("Flower_11_01", "Flower_14_01", "Flower_17_03"),
             plants.filter { it.name.startsWith("Flower_") }.map { it.name }
         )
+        assertEquals(9, assertNotNull(manager.getCard("Vine_09_03")).cost)
+        assertEquals(11, plants.single { it.name == "Vine_09_03" }.cost)
         plants.forEach { assertNotNull(manager.getCard(it.name)) }
     }
 }

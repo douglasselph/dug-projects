@@ -8,6 +8,11 @@ import dugsolutions.leaf.v35.tokens.Critter
 
 /** A free Plant-granted action consumes zero *paid slots*, not zero resources. */
 object BattleSupportActionCost {
+    const val PAID_PER_STRIKE = 2
+
+    fun affordable(player: Player, action: BattleSupportAction, slotsRemaining: Int): Boolean =
+        paidSlots(player, action) <= slotsRemaining
+
     fun paidSlots(player: Player, action: BattleSupportAction): Int =
         if (freeKind(action)?.let { player.freeBattleSupports.contains(it) } == true) 0 else 1
 

@@ -49,6 +49,8 @@ class PairedBattleOpeningReplayTest {
             for ((players, ordinal) in listOf(2 to 1, 3 to 2, 4 to 3)) {
                 val config = GameConfig(
                     selectedPlantCards = ImplementedBattleFixture.plants(koin.get<PlantCardManager>()),
+                    plantValues = ImplementedBattleFixture.plantValues,
+                    roundValues = ImplementedBattleFixture.roundValues,
                     playerDecisionFactories = List(players) { PlayerDecisionFactory.mechanicalControl() },
                     roundSetup = GameRoundSetup.standard(),
                     seed = 172901L + players,

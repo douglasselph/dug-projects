@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 
 class ThreeEngagementBattleTest {
     @Test
-    fun `paired real battle openings execute control and three engagements with shared legal deck`() {
+    fun `paired real battle openings execute control and three engagements with shared isolated deck`() {
         val app = koinApplication { modules(appModules) }
         try {
             val koin = app.koin
@@ -47,6 +47,8 @@ class ThreeEngagementBattleTest {
             for ((players, ordinal) in listOf(2 to 1, 3 to 2, 4 to 3)) {
                 val config = GameConfig(
                     selectedPlantCards = ImplementedBattleFixture.plants(koin.get<PlantCardManager>()),
+                    plantValues = ImplementedBattleFixture.plantValues,
+                    roundValues = ImplementedBattleFixture.roundValues,
                     playerDecisionFactories = List(players) { PlayerDecisionFactory.mechanicalControl() },
                     roundSetup = GameRoundSetup.standard(),
                     seed = 202610300L + players, strategySeed = 13103L,
@@ -96,7 +98,7 @@ class ThreeEngagementBattleTest {
     }
 
     @Test
-    fun `full Wisp deck allows Resolve during an Engagement without double resolution`() {
+    fun `held Wisp allows Resolve during an Engagement without double resolution`() {
         val app = koinApplication { modules(appModules) }
         try {
             val koin = app.koin
@@ -117,10 +119,16 @@ class ThreeEngagementBattleTest {
             val round = koin.get<BattleRound>()
             val pair = PairedBattleOpeningReplay(koin.get<GameFactory>(), koin.get<RoundCoordinator>(), round)
                 .create(GameConfig(
+                    selectedPlantCards = ImplementedBattleFixture.plants(koin.get<PlantCardManager>()),
+                    plantValues = ImplementedBattleFixture.plantValues,
+                    roundValues = ImplementedBattleFixture.roundValues,
                     playerDecisionFactories = List(2) { PlayerDecisionFactory.mechanicalControl() },
                     seed = 20261104L, strategySeed = 20261105L,
-                    roundSetup = GameRoundSetup.standard()
-                ))
+                    roundSetup = GameRoundSetup.Ordered(0, 1)
+                ),
+                    exactWispCards = emptyList(),
+                    exactRoundCards = listOf(requireNotNull(koin.get<RoundCardManager>().getCard("Battle_Surge_Bath")))
+                )
             val game = pair.candidateGame
             val battle = pair.candidateBattle
             val starter = EngagementOrderSelector.select(battle, game.players.map { it.id }, StrikeRow.TOP).starter
@@ -142,6 +150,9 @@ class ThreeEngagementBattleTest {
             }
             val result = ThreeEngagementBattle(round).execute(game, battle, policy)
             assertTrue(used, "Wisp's Resolve must be a legal Support in Three Engagements")
+            assertEquals(listOf(starter), result.engagements.first().opportunities.map { it.playerId })
+            assertEquals(1, result.engagements.first().actions.single().supportsUsedInThisTurn)
+            assertEquals(2, result.engagements[1].opportunities.size)
             assertEquals(3, result.engagements.size)
             assertEquals(3, StrikeRow.entries.count { battle.finishedStrike(it) != null })
             assertEquals(StrikeRow.entries.sumOf { battle.finishedStrike(it)!!.doom.count }, result.doomCount)
@@ -188,10 +199,16 @@ class ThreeEngagementBattleTest {
             val round = koin.get<BattleRound>()
             val pair = PairedBattleOpeningReplay(koin.get<GameFactory>(), koin.get<RoundCoordinator>(), round)
                 .create(GameConfig(
+                    selectedPlantCards = ImplementedBattleFixture.plants(koin.get<PlantCardManager>()),
+                    plantValues = ImplementedBattleFixture.plantValues,
+                    roundValues = ImplementedBattleFixture.roundValues,
                     playerDecisionFactories = List(2) { targetMiddleFactory },
                     seed = 20261106L, strategySeed = 20261107L,
-                    roundSetup = GameRoundSetup.standard()
-                ))
+                    roundSetup = GameRoundSetup.Ordered(0, 1)
+                ),
+                    exactWispCards = emptyList(),
+                    exactRoundCards = listOf(requireNotNull(koin.get<RoundCardManager>().getCard("Battle_Surge_Bath")))
+                )
             val game = pair.candidateGame
             val battle = pair.candidateBattle
             val starter = EngagementOrderSelector.select(battle, game.players.map { it.id }, StrikeRow.TOP).starter
@@ -257,12 +274,14 @@ class ThreeEngagementBattleTest {
             val pair = PairedBattleOpeningReplay(koin.get<GameFactory>(), koin.get<RoundCoordinator>(), round)
                 .create(GameConfig(
                     selectedPlantCards = ImplementedBattleFixture.plants(koin.get<PlantCardManager>()),
+                    plantValues = ImplementedBattleFixture.plantValues,
+                    roundValues = ImplementedBattleFixture.roundValues,
                     playerDecisionFactories = List(2) { chooseFutureRow },
                     seed = 20261108L, strategySeed = 20261109L,
-                    roundSetup = GameRoundSetup.standard()
+                    roundSetup = GameRoundSetup.Ordered(0, 1)
                 ),
-                    exactWispCards = ImplementedBattleFixture.wisps(koin.get<WispCardManager>()),
-                    exactRoundCards = ImplementedBattleFixture.rounds(koin.get<RoundCardManager>())
+                    exactWispCards = emptyList(),
+                    exactRoundCards = listOf(requireNotNull(koin.get<RoundCardManager>().getCard("Battle_Surge_Bath")))
                 )
             val game = pair.candidateGame
             val battle = pair.candidateBattle
@@ -270,7 +289,7 @@ class ThreeEngagementBattleTest {
             val resolve = koin.get<WispCardManager>().getAllCards().cards.single {
                 it.effect == GameEffect.RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW
             }
-            assertTrue(resolve.quantity >= 2, "Official v38 deck must supply two copies")
+            assertTrue(resolve.count >= 2, "Official v39 deck must supply two copies")
             repeat(2) { battle.player(starter).wisps.add(resolve) }
             var played = 0
             val policy = EngagementPolicy { decision ->
@@ -326,12 +345,14 @@ class ThreeEngagementBattleTest {
             val pair = PairedBattleOpeningReplay(koin.get<GameFactory>(), koin.get<RoundCoordinator>(), round)
                 .create(GameConfig(
                     selectedPlantCards = ImplementedBattleFixture.plants(koin.get<PlantCardManager>()),
+                    plantValues = ImplementedBattleFixture.plantValues,
+                    roundValues = ImplementedBattleFixture.roundValues,
                     playerDecisionFactories = List(2) { PlayerDecisionFactory.mechanicalControl() },
                     seed = 20261110L, strategySeed = 20261111L,
-                    roundSetup = GameRoundSetup.standard()
+                    roundSetup = GameRoundSetup.Ordered(0, 1)
                 ),
-                    exactWispCards = ImplementedBattleFixture.wisps(koin.get<WispCardManager>()),
-                    exactRoundCards = ImplementedBattleFixture.rounds(koin.get<RoundCardManager>())
+                    exactWispCards = emptyList(),
+                    exactRoundCards = listOf(requireNotNull(koin.get<RoundCardManager>().getCard("Battle_Surge_Bath")))
                 )
             val game = pair.candidateGame
             val battle = pair.candidateBattle
@@ -401,12 +422,14 @@ class ThreeEngagementBattleTest {
             val pair = PairedBattleOpeningReplay(koin.get<GameFactory>(), koin.get<RoundCoordinator>(), round)
                 .create(GameConfig(
                     selectedPlantCards = ImplementedBattleFixture.plants(koin.get<PlantCardManager>()),
+                    plantValues = ImplementedBattleFixture.plantValues,
+                    roundValues = ImplementedBattleFixture.roundValues,
                     playerDecisionFactories = List(2) { PlayerDecisionFactory.mechanicalControl() },
                     seed = 20261112L, strategySeed = 20261113L,
-                    roundSetup = GameRoundSetup.standard()
+                    roundSetup = GameRoundSetup.Ordered(0, 1)
                 ),
-                    exactWispCards = ImplementedBattleFixture.wisps(koin.get<WispCardManager>()),
-                    exactRoundCards = ImplementedBattleFixture.rounds(koin.get<RoundCardManager>())
+                    exactWispCards = emptyList(),
+                    exactRoundCards = listOf(requireNotNull(koin.get<RoundCardManager>().getCard("Battle_Surge_Bath")))
                 )
             val game = pair.candidateGame
             val battle = pair.candidateBattle
@@ -470,12 +493,14 @@ class ThreeEngagementBattleTest {
             val pair = PairedBattleOpeningReplay(koin.get<GameFactory>(), koin.get<RoundCoordinator>(), round)
                 .create(GameConfig(
                     selectedPlantCards = ImplementedBattleFixture.plants(koin.get<PlantCardManager>()),
+                    plantValues = ImplementedBattleFixture.plantValues,
+                    roundValues = ImplementedBattleFixture.roundValues,
                     playerDecisionFactories = List(2) { PlayerDecisionFactory.mechanicalControl() },
                     seed = 20261114L, strategySeed = 20261115L,
-                    roundSetup = GameRoundSetup.standard()
+                    roundSetup = GameRoundSetup.Ordered(0, 1)
                 ),
-                    exactWispCards = ImplementedBattleFixture.wisps(koin.get<WispCardManager>()),
-                    exactRoundCards = ImplementedBattleFixture.rounds(koin.get<RoundCardManager>())
+                    exactWispCards = emptyList(),
+                    exactRoundCards = listOf(requireNotNull(koin.get<RoundCardManager>().getCard("Battle_Surge_Bath")))
                 )
             val battle = pair.candidateBattle
             val game = pair.candidateGame

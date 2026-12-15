@@ -21,7 +21,9 @@ import dugsolutions.leaf.v35.round.domain.RoundCard
 import dugsolutions.leaf.v35.player.FreeBattleSupport
 import dugsolutions.leaf.v35.tokens.Critter
 
-/** Explicit experimental policy interface; canonical Human/Battle policies are NOT silently reused. */
+private const val NORMAL_MAINS_PER_BATTLE = 2
+
+/** Pass ends this player's opportunity only. Sunlight is always a Support choice. */
 sealed interface EngagementChoice {
     data class Main(val action: BattleMainAction) : EngagementChoice
     data class Support(val action: BattleSupportAction) : EngagementChoice
@@ -36,8 +38,10 @@ data class EngagementDecision(
     val legalMains: List<BattleMainAction>,
     val legalSupports: List<BattleSupportAction>,
     val context: DecisionContext,
-    val supportSlotsRemaining: Int = 2,
-    val freeSupportsAvailable: List<BattleSupportAction> = emptyList()
+    val supportSlotsRemaining: Int = BattleSupportActionCost.PAID_PER_STRIKE,
+    val freeSupportsAvailable: List<BattleSupportAction> = emptyList(),
+    /** Separate from the Battle-wide balance and from whether any Main has a legal target. */
+    val normalMainUsedThisStrike: Boolean = false
 )
 
 fun interface EngagementPolicy {
@@ -147,7 +151,7 @@ data class ThreeEngagementBattleResult(
 )
 
 /**
- * Adopted v38 Three Engagements. Used by the main game engine and research A/B replays.
+ * Three Engagements, v39-01 pp. 14–16. Used by the main game engine and research A/B replays.
  * The existing BattleRound remains the selectable legacy whole-Battle implementation.
  *
  * All chosen actions run through the canonical legal generator and executors;
@@ -167,8 +171,6 @@ class ThreeEngagementBattle(
         val card = game.config.roundValues.cardFor(rawCard)
         require(game.players.map { it.id }.toSet() == battle.playerIdsInBattleOrder.toSet())
         battle.activateThreeEngagements()
-        // Full v38 Wisp deck is legal. Historical A/B runners can still opt into
-        // BattlePacingWispDeck.withoutResolve() for their old controlled cohort.
 
         val actions = battleRound.researchActionCoordinator(game, battle)
         val normalUsed = game.players.associate { it.id to 0 }.toMutableMap()
@@ -246,13 +248,15 @@ class ThreeEngagementBattle(
                 var freeSupportsThisTurn = 0
                 var actionCount = 0
                 while (!battle.grid.isRowClosed(row)) {
-                    val remaining = 2 - normalUsed.getValue(id)
+                    val remaining = NORMAL_MAINS_PER_BATTLE - normalUsed.getValue(id)
                     val mains = if (remaining > 0 && !normalThisTurn) {
                         actions.researchLegalMains(game, player, card, battle)
                     } else emptyList()
+                    // Generate funded Mains independently, even if the normal allowance is exhausted.
+                    val slotsRemaining = BattleSupportActionCost.PAID_PER_STRIKE - supportsThisTurn
                     val allLegalSupports = actions.researchLegalSupports(game, player, card, battle)
                     val supports = allLegalSupports.filter { support ->
-                        supportsThisTurn < 2 || BattleSupportActionCost.paidSlots(player, support) == 0
+                        BattleSupportActionCost.affordable(player, support, slotsRemaining)
                     }
                     val freeSupports = supports.filter { BattleSupportActionCost.paidSlots(player, it) == 0 }
                     if (actionCount == 0) { initialMains = mains.size; initialSupports = supports.size }
@@ -266,8 +270,9 @@ class ThreeEngagementBattle(
                     val next = policy.choose(
                         EngagementDecision(row, id, actionCount, remaining, mains, supports,
                             battleRound.researchDecisionContext(game, player, battle),
-                            supportSlotsRemaining = 2 - supportsThisTurn,
-                            freeSupportsAvailable = freeSupports)
+                            supportSlotsRemaining = slotsRemaining,
+                            freeSupportsAvailable = freeSupports,
+                            normalMainUsedThisStrike = normalThisTurn)
                     )
                     when (next) {
                         EngagementChoice.Pass -> {
@@ -291,7 +296,7 @@ class ThreeEngagementBattle(
                         is EngagementChoice.Support -> {
                             require(next.action in supports) { "Illegal or extra Support in $row: $next" }
                             val cost = BattleSupportActionCost.paidSlots(player, next.action)
-                            require(supportsThisTurn + cost <= 2) {
+                            require(cost <= slotsRemaining) {
                                 "Engagement exceeded two paid Support slots"
                             }
                             // A free action must consume a real physical resource/ready state.
@@ -315,7 +320,7 @@ class ThreeEngagementBattle(
                                     "Free Battle Support did not consume a real resource: $next"
                                 }
                                 freeSupportsThisTurn++
-                            } else supportsThisTurn++
+                            } else supportsThisTurn += cost
                         }
                     }
                     verifyFinished()
@@ -327,10 +332,10 @@ class ThreeEngagementBattle(
                         beforeChronicleSequence = stepBeforeSequence, afterChronicleSequence = chronicleSequence()
                     )
                     actionCount++
-                    records += EngagementActionRecord(row, id, next, 2 - normalUsed.getValue(id),
+                    records += EngagementActionRecord(row, id, next, NORMAL_MAINS_PER_BATTLE - normalUsed.getValue(id),
                         supportsThisTurn, freeSupportsThisTurn)
                     trace += "ENGAGEMENT_ACTION,row=$row,player=${id.value},choice=$next,normalUsed=${normalUsed.getValue(id)},paidSupportsThisRow=$supportsThisTurn,freeSupportsThisRow=$freeSupportsThisTurn"
-                    check(supportsThisTurn <= 2) { "Engagement exceeded two paid Supports" }
+                    check(supportsThisTurn <= BattleSupportActionCost.PAID_PER_STRIKE) { "Engagement exceeded two paid Supports" }
                 }
                 if (policy is EngagementMainPlanSource) {
                     val plan = policy.mainPlan(id, row)

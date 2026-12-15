@@ -37,19 +37,22 @@ class EngagementSupportContinuation(
         require(supportSlotsRemaining in 0..2) { "Invalid Engagement Support budget: $supportSlotsRemaining" }
         val availableFree = freeSupports.filter { it in legalSupports }
         if (legalSupports.isEmpty()) return emptyList()
-        if (supportSlotsRemaining == 0) return availableFree
+        // A free action still consumes a resource. Apply the same tactical gate
+        // even when only free actions remain.
+        val affordable = if (supportSlotsRemaining == 0) availableFree else legalSupports
+        if (affordable.isEmpty()) return emptyList()
 
         val choices = normalMainsOffered.map { BattleTurnAction.FinalMain(it) } +
-            legalSupports.map { BattleTurnAction.Support(it) }
+            affordable.map { BattleTurnAction.Support(it) }
         val assessment = orchestrator(context, roundCard, choices)
-        if (!assessment.continuation.shouldContinue) return availableFree
+        if (!assessment.continuation.shouldContinue) return emptyList()
         val individual = if (assessment.continuation.individuallyWorthwhileSupportExists) {
             // Do not lose a genuinely worthwhile single action when evaluating
             // a *different* cumulative path under the Engagement cap.
             assessment.worthwhileSupports
         } else emptyList()
         if (!assessment.continuation.hasMeaningfulCumulativePath) {
-            return (individual + availableFree).distinct()
+            return individual.distinct()
         }
 
         // The production reachability estimate sees all physical Bees and
@@ -77,14 +80,14 @@ class EngagementSupportContinuation(
         }
         val includesBee = possible.any { it.first > 0 }
         val includesButterfly = possible.any { it.second > 0 }
-        val cumulative = legalSupports.filter { candidate ->
+        val cumulative = affordable.filter { candidate ->
             when (candidate) {
                 is BattleSupportAction.PlaceCritter -> includesBee && candidate.critter == Critter.BEE
                 is BattleSupportAction.Shared -> includesButterfly && candidate.action is SupportAction.UseButterfly
                 is BattleSupportAction.UseSunlight -> false
             }
         }
-        return (individual + cumulative + availableFree).distinct()
+        return (individual + cumulative).distinct()
     }
 
     /** Exhaustive two-slot budget; never expands branches with dice rolls or RNG. */

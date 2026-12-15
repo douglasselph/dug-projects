@@ -40,6 +40,23 @@ class EngagementOrderSelectorTest {
     }
 
     @Test
+    fun `ranked columns break a single die tie even against a larger square total`() {
+        val left = player(1, 9, 7, 1)
+        val right = player(2, 8, 7, 6)
+        val third = player(3, 6, 5, 4)
+        val seats = listOf(right, left, third)
+        val state = BattleState.create(seats, dugsolutions.leaf.v35.random.Randomizer.create(707L))
+        state.placeInitialHands()
+        assertEquals(listOf(left.id, right.id, third.id), state.playerIdsInBattleOrder)
+        val extra = FixedDie(20, 6)
+        right.dice.addToHand(extra)
+        state.grid.placeDie(right, StrikeRow.MIDDLE, extra)
+        val order = EngagementOrderSelector.select(state, seats.map { it.id }, StrikeRow.MIDDLE)
+        assertEquals(7, order.highestShowingByPlayer.getValue(right.id))
+        assertEquals(listOf(left.id, third.id, right.id), order.clockwiseActors)
+    }
+
+    @Test
     fun `tie uses leftmost grid column and ignores other dice`() {
         val a = player(1, 15, 8, 1)
         val b = player(2, 14, 8, 7)

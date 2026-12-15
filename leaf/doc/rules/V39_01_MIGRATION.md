@@ -1,7 +1,28 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**14 December 2026 · Task 06 · Strike scoring and finishing, Kotlin verification pending · full games blocked**
+**14 December 2026 · Task 07 · Engagement action accounting, Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+### Task 07 · Engagement action accounting
+
+Reviewed leaf(20261215-001730).tgz. This entry supersedes earlier Task 07 handoffs. **Next is Task 08, Growth Pops**, after local verification. No training, frozen weight, production card, or readiness changes.
+
+- **Pages 14–15.** BattleOrder compares descending hands, missing dice as zero, then uses the mechanical D20 stream for complete ties. BattleRound.executeRankAndPlace and BattleGrid preserve ranked columns and descending placement. EngagementOrderSelector recomputes the highest single die in each row and breaks ties to the left. ThreeEngagementBattle rotates physical seating from that player and keeps turn order fixed for the Strike. The optional research rotation stays separate. BattleOrderTest, BattleGridTest and EngagementOrderSelectorTest cover this, including a larger total losing the starter tie.
+- **Pages 10 and 15.** Two normal tokens per Battle, at most one each Strike. EngagementDecision exposes normalMainUsedThisStrike independently of the remaining balance. Passing ends just that turn. BattleSupportActionCost defines two paid slots per Strike. Legal Supports are regenerated after each action. Sunlight spends one paid slot and returns a token through BattleActionCoordinator, which revalidates its Main independently of normal tokens. Existing free Bee, Worm and Butterfly grants still consume actual resources. The normal Main and paid Support caps are checked before execution. Growth Pops and Swish remain Tasks 08 and 09.
+- **Policy.** HumanGuidedEngagementPolicy keeps First Main priority as a preference and revisits timing if a Wisp closes a future row. EngagementSupportContinuation now applies its tactical checks to free actions even at zero paid slots. A player may pass instead of automatically consuming a resource. No RNG was added. The revised policy may choose differently on identical seeds. Use the original revision for prior policy results.
+- **Pages 15–16 and 21.** Current and later open rows remain targetable. Last Word ends an active row immediately or preempts a future turn sequence. StrikeFinishCoordinator clears only that row. BattleCleanupCoordinator.executeFinalRefresh normalizes tokens, clears temporary Critter boosts and permissions and applies conditional Refresh after all rows. Normal token counters are local to one Battle. V39EngagementAccountingTest covers action order, carry, exhausted tokens, both excess-action rejections, later targeting, policy pass and replanning, and expiration. ThreeEngagementBattleTest checks early closure and free actions after both paid slots.
+- **Simulation tests only.** The isolated three-opening replay moves Saplink Trellis from cost 9 to 11 and substitutes the executable D12 gain for pending Swell on Battle_Swell_Bloom via per-game resolvers. This maintains three physical Battle cards while every official 11-cost Vine and four Battle pairs have pending effects. Single-Battle scenarios use Surge/Bath, an empty exact Wisp deck and explicitly held Wisps where required. These fixtures do not establish official game readiness.
+
+**Evidence.** Manifest matched byte for byte, Python suites passed 10 + 5 + 2, and Sunlight parity passed. A separate CSV check confirmed nine distinct effective Grove slots and ten physical Round entries within quantity. The Gradle wrapper attempted to fetch an uncached 8.13 distribution and failed with network unreachable before compilation. Kotlin results remain unverified. Commands run from leaf follow.
+
+```bash
+python3 bin/audit_authoritative_cards.py --out ../m7.json && cmp ../m7.json doc/rules/V39_01_CATALOG.json
+python3 -m unittest discover -s bin/tests -p 'test_authoritative_card_inventory.py'
+python3 -m unittest discover -s bin/tests -p 'test_current_card_research_readiness.py'
+python3 -m unittest discover -s bin/tests -p 'test_b08_sunlight_parity.py'
+python3 bin/check_sunlight_rule_parity.py
+bash gradlew --offline test --tests '*V39EngagementAccountingTest' --tests '*BattleOrderTest' --tests '*BattleGridTest' --tests '*BattleSupportActionCostTest' --tests '*BattleCleanupCoordinatorTest' --tests '*WispLastWordEffectTest' simulationTest --tests '*Engagement*Test' --tests '*ImplementedBattleFixtureTest' --tests '*PairedBattleOpeningReplayTest'
+```
 
 ### Task 06 · Local build follow-up, rerun pending
 

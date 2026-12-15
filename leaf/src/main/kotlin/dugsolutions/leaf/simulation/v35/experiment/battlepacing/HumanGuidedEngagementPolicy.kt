@@ -24,8 +24,7 @@ interface EngagementMainPlanSource {
 class HumanGuidedEngagementPolicy(private val game: Game) : EngagementPolicy, EngagementMainPlanSource {
     private val supportContinuation = EngagementSupportContinuation()
     private val mainTiming = EngagementMainTimingPlanner()
-    // The row decision is fixed for the actor's opportunity; recompute at the
-    // beginning of the next Engagement, never after each Support within a turn.
+    // Preserve timing across Supports unless a Wisp removes a planned opportunity.
     private val rowCommitments = mutableMapOf<Pair<PlayerId, StrikeRow>, EngagementMainTimingDecision>()
 
     override fun mainPlan(playerId: PlayerId, row: StrikeRow): EngagementMainTimingDecision? =
@@ -34,22 +33,19 @@ class HumanGuidedEngagementPolicy(private val game: Game) : EngagementPolicy, En
     override fun choose(request: EngagementDecision): EngagementChoice {
         val player = game.players.first { it.id == request.playerId }
         val card = game.config.roundValues.cardFor(requireNotNull(game.currentRound))
-        // Main timing is a separate Candidate B choice. The canonical Main
-        // selector still evaluates the full unresolved Battle grid; Main
-        // timing may defer a token so it can be used in a later Engagement.
-        // Compute once, *before* taking any action in this Engagement. Recompute
-        // from the new Battle context for the next row, after its predecessor
-        // has resolved and locked. No policy forecasting is allowed to roll RNG.
+        val key = request.playerId to request.row
+        val previous = rowCommitments[key]
         val plan = if (request.normalMainsRemaining > 0 && request.legalMains.isNotEmpty()) {
-            rowCommitments.getOrPut(request.playerId to request.row) {
+            val open = requireNotNull(request.context.battle).rows.filterNot { it.closed }.map { it.row }
+            if (previous == null || previous.openRows.any { it !in open }) {
                 mainTiming.plan(request.context, request.row, request.normalMainsRemaining, card, request.legalMains)
-            }
-        } else rowCommitments[request.playerId to request.row]
+                    .also { rowCommitments[key] = it }
+            } else previous
+        } else previous
         val offeredMains = if (plan?.spendNow == true) request.legalMains else emptyList()
 
-        // The first normal Main retains the v37 First Main chooser. Candidate B
-        // commits its *timing* once per Engagement; a normal Main does not end
-        // the remaining Support opportunity.
+        // First Main priority is a policy preference. The scheduler also permits
+        // Support before it and continues offering Support afterward.
         if (request.normalMainsRemaining == 2 && offeredMains.isNotEmpty()) {
             val choice = player.decisions.battle.chooseFirstMainAction(
                 ChooseBattleFirstMainActionRequest(card, offeredMains, request.context)
