@@ -167,7 +167,7 @@ class CultivationSupportSanityTest {
 
         cultivationHarness(
             randomizer = randomizer,
-            wispNames = listOf("Wisp_Award_VP"),
+            wispNames = listOf("Wisp_Award_VP", "Wisp_Gain_Green"),
             first = first,
             second = second
         ).use { harness ->
@@ -199,7 +199,7 @@ class CultivationSupportSanityTest {
 
         cultivationHarness(
             randomizer = randomizer,
-            wispNames = listOf("Wisp_Award_VP"),
+            wispNames = listOf("Wisp_Award_VP", "Wisp_Gain_Green"),
             first = first,
             second = second
         ).use { harness ->
@@ -227,7 +227,7 @@ class CultivationSupportSanityTest {
 
         // Pollinating Wisp is playable in Cultivation and has a deterministic
         // effect with no additional target-selection requirements. Wisp of Honor
-        // no longer awards VP; its current effect asks a player to Trash a Wisp.
+        // requires an opponent holding at least one Wisp.
         cultivationHarness(
             first = first,
             second = second,

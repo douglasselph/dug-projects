@@ -24,6 +24,8 @@ import dugsolutions.leaf.v35.player.decision.effect.ChooseOptionalEffectDieReque
 import dugsolutions.leaf.v35.player.decision.effect.ChooseOptionalEffectPlantRequest
 import dugsolutions.leaf.v35.player.decision.effect.ChoosePetalToDie4Request
 import dugsolutions.leaf.v35.player.decision.effect.ChooseWispsToKeepRequest
+import dugsolutions.leaf.v35.player.decision.effect.ChooseWispTransferRequest
+import dugsolutions.leaf.v35.player.decision.effect.EffectWispChoice
 import dugsolutions.leaf.v35.player.decision.effect.EffectBattleDieChoice
 import dugsolutions.leaf.v35.player.decision.effect.EffectBeeSourceChoice
 import dugsolutions.leaf.v35.player.decision.effect.EffectButterflyTargetChoice
@@ -67,6 +69,7 @@ class ScriptedEffectStrategy(
     private val opponentPlants = DecisionScript<ChooseEffectOpponentPlantWoundRequest, EffectOpponentPlantWoundChoice>("Opponent Plant wound choices")
     private val plantEffects = DecisionScript<ChooseEffectPlantRequest, EffectPlantChoice>("Plant-effect choices")
     private val edelweiss = DecisionScript<ChooseOEdelweissRequest, OEdelweissChoice>("O Edelweiss choices")
+    private val transfers = DecisionScript<ChooseWispTransferRequest, EffectWispChoice>("Private Wisp choices")
     private val wispKeeps = DecisionScript<ChooseWispsToKeepRequest, EffectWispsChoice>("Wisp keep choices")
     private val dieSizes = DecisionScript<ChooseEffectDieSizeRequest, DieSides>("Effect die-size choices")
     private val players = DecisionScript<ChooseEffectPlayerRequest, PlayerId>("Effect player choices")
@@ -88,6 +91,7 @@ class ScriptedEffectStrategy(
     fun thenOpponentPlantWound(selector: (ChooseEffectOpponentPlantWoundRequest) -> EffectOpponentPlantWoundChoice) = apply { opponentPlants.then(selector) }
     fun thenPlantEffect(selector: (ChooseEffectPlantRequest) -> EffectPlantChoice) = apply { plantEffects.then(selector) }
     fun thenOEdelweiss(selector: (ChooseOEdelweissRequest) -> OEdelweissChoice) = apply { edelweiss.then(selector) }
+    fun thenWispTransfer(selector: (ChooseWispTransferRequest) -> EffectWispChoice) = apply { transfers.then(selector) }
     fun thenWispsToKeep(selector: (ChooseWispsToKeepRequest) -> EffectWispsChoice) = apply { wispKeeps.then(selector) }
     fun thenDieSize(selector: (ChooseEffectDieSizeRequest) -> DieSides) = apply { dieSizes.then(selector) }
     fun thenPlayer(selector: (ChooseEffectPlayerRequest) -> PlayerId) = apply { players.then(selector) }
@@ -165,6 +169,9 @@ class ScriptedEffectStrategy(
     override fun chooseOEdelweiss(request: ChooseOEdelweissRequest): OEdelweissChoice =
         legal(edelweiss.nextOrElse(request, fallback::chooseOEdelweiss), request.legalChoices, "O Edelweiss")
 
+    override fun chooseWispTransfer(request: ChooseWispTransferRequest): EffectWispChoice =
+        transfers.nextOrElse(request, fallback::chooseWispTransfer).also { require(it in request.legalChoices) }
+
     override fun chooseWispsToKeep(request: ChooseWispsToKeepRequest): EffectWispsChoice {
         val chosen = wispKeeps.nextOrElse(request, fallback::chooseWispsToKeep)
         require(chosen.selected.all { it in request.legalChoices }) {
@@ -203,6 +210,7 @@ class ScriptedEffectStrategy(
         opponentPlants.assertExhausted()
         plantEffects.assertExhausted()
         edelweiss.assertExhausted()
+        transfers.assertExhausted()
         wispKeeps.assertExhausted()
         dieSizes.assertExhausted()
         players.assertExhausted()

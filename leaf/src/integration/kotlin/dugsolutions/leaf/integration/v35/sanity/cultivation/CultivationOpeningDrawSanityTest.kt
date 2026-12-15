@@ -21,7 +21,7 @@ class CultivationOpeningDrawSanityTest {
         val randomizer = ScriptedRandomizer().rolls(4, 1, 3, 2, 4, 2)
         cultivationHarness(
             randomizer = randomizer,
-            wispNames = listOf("Wisp_Award_VP", "Wisp_Award_VP2")
+            wispNames = listOf("Wisp_Award_VP", "Wisp_Award_VP2", "Wisp_Gain_Green")
         ).use { harness ->
             harness.revealNextRound()
 
@@ -40,7 +40,7 @@ class CultivationOpeningDrawSanityTest {
             assertEquals(0, snapshot.player(1).worms)
             assertEquals(listOf("Wisp_Award_VP", "Wisp_Award_VP2"), snapshot.player(2).wisps)
             assertEquals(8, snapshot.grove.bees)
-            assertEquals(0, snapshot.grove.wispCardsRemaining)
+            assertEquals(1, snapshot.grove.wispCardsRemaining)
 
             val entries = harness.chronicleEntries()
             val rolls = entries.filterIsInstance<GameEntry.DieRolled>()

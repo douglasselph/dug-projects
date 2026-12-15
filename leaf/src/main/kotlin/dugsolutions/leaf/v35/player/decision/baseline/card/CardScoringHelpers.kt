@@ -625,10 +625,16 @@ object CardScoringHelpers {
         base: Int
     ): PriorityScore {
         var score = playScore(context, CardPhase.from(context.phase), card.effect, card.name, base)
-        // These revised Wisps trash held cards; they no longer award immediate VP.
+        // Current transfers and historical trash effects have distinct ownership rules.
         // Evaluate target inventory and own losses instead of retaining their old
         // fixed +1 VP heuristic. This is a baseline heuristic, not balance evidence.
         when (card.effect) {
+            GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP,
+            GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR -> {
+                val eligible = context.opponents.count { it.wispCount > 0 }
+                val count = if (card.effect == GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP) minOf(1, eligible) else eligible
+                score = score.adjusted(count * 13, "Eligible opponent transfers based on public counts")
+            }
             GameEffect.CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE -> {
                 val opponentsWithWisps = context.opponents.count { it.wispCount > 0 }
                 score = score.adjusted(

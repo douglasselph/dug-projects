@@ -135,8 +135,8 @@ class RevisedWispTrashEffectTest {
         assertEquals(GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP, currentHonor.effect)
         assertEquals(GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR, currentPatient.effect)
         for (current in listOf(currentHonor, currentPatient)) {
-            assertTrue(current.effect in CardEffectReadiness.pending)
-            assertFalse(DefaultGameEffectExecutor().supports(current.effect))
+            assertFalse(current.effect in CardEffectReadiness.pending)
+            assertTrue(DefaultGameEffectExecutor().supports(current.effect))
         }
         assertEquals(GameEffect.CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE, honor.effect)
         assertEquals(GameEffect.EACH_PLAYER_WITH_WISPS_TRASH_ONE, patient.effect)

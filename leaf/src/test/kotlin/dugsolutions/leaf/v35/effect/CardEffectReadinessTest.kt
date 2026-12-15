@@ -2,10 +2,6 @@ package dugsolutions.leaf.v35.effect
 
 import dugsolutions.leaf.v35.common.CardDataFiles
 import dugsolutions.leaf.v35.game.GameEngineTestFixture
-import dugsolutions.leaf.v35.game.GameRunner
-import dugsolutions.leaf.v35.game.round.RoundCoordinator
-import dugsolutions.leaf.v35.game.round.RoundExecutor
-import dugsolutions.leaf.v35.game.GameStatus
 import dugsolutions.leaf.v35.round.RoundCardRegistry
 import dugsolutions.leaf.v35.round.RoundValueResolver
 import dugsolutions.leaf.v35.round.domain.RoundCard
@@ -18,24 +14,12 @@ import kotlin.test.assertTrue
 class CardEffectReadinessTest {
 
     @Test
-    fun officialDeckBlocksTransfersAndNonPhysicalEventBeforePlay() {
-        val game = GameEngineTestFixture.game(
-            cultivationRounds = 1,
-            battleRounds = 0,
-            populateWispDeck = true
-        )
-        assertTrue(game.grove.wispDeck.cards.cards.any { it.name == "Wisp_Award_VP" })
-        assertTrue(game.grove.wispDeck.cards.cards.any { it.name == "Wisp_Award_VP2" })
-        assertFalse(GameEffect.CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE in CardEffectReadiness.pending)
-        assertFalse(GameEffect.EACH_PLAYER_WITH_WISPS_TRASH_ONE in CardEffectReadiness.pending)
-        val error = assertFailsWith<IllegalStateException> {
-            val forbidden = RoundExecutor { _, _ -> error("Entered a round before readiness check") }
-            GameRunner(RoundCoordinator(forbidden, forbidden)).run(game)
-        }
-        for (id in listOf("Wisp_Award_VP:", "Wisp_Award_VP2:", "Wisp_Quake:")) {
-            assertTrue(error.message.orEmpty().contains(id))
-        }
-        assertEquals(GameStatus.READY, game.status)
+    fun officialWispDeckIsReadyWithoutDealingTheEvent() {
+        val game = GameEngineTestFixture.game(1, 0, populateWispDeck = true)
+        val cards = game.grove.wispDeck.cards.cards
+        assertEquals(32, cards.size)
+        assertTrue(cards.none { it.name == "Wisp_Quake" || it.effect in CardEffectReadiness.pending })
+        CardEffectReadiness.requireExecutableGame(game)
     }
 
     @Test
@@ -61,10 +45,8 @@ class CardEffectReadinessTest {
         val game = GameEngineTestFixture.game(1, 0, populateWispDeck = true)
         val deck = game.grove.wispDeck
         deck.setupExact(listOf(deck.cards.cards.first { it.name == "Wisp_Gain_Green" }))
-        val failure = assertFailsWith<IllegalStateException> {
-            CardEffectReadiness.requireExecutableGame(game)
-        }
-        assertTrue(failure.message.orEmpty().contains("Wisp_Quake"))
+        CardEffectReadiness.requireExecutableGame(game)
+        assertTrue(DefaultGameEffectExecutor().supports(GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE))
         assertEquals(1, deck.remaining)
     }
 
@@ -73,7 +55,7 @@ class CardEffectReadinessTest {
         val actor = EffectTestFixture.player(1)
         val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
         val executor = DefaultGameEffectExecutor()
-        assertEquals(24, CardEffectReadiness.pending.size)
+        assertEquals(21, CardEffectReadiness.pending.size)
         for (effect in CardEffectReadiness.pending) {
             val request = EffectTestFixture.request(game, actor, effect)
             assertFalse(executor.supports(effect))

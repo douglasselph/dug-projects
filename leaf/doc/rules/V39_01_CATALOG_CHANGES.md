@@ -4,7 +4,7 @@ The comparison starts from the November catalog in the December 14 source archiv
 
 ## Card identities
 
-Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show old → new scoring, independently of effect text. Cards with unchanged routes and scoring are included to distinguish formatting changes. All Round slots are routed as of Task 09. Pending Plant and Wisp effects remain blocked. Vine Yield awards 1 VP for at least one 1. Only a second 1 plus a grafted Flower earns the additional VP (maximum 2). All Wisp event routing is separate from printed quantity.
+Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show old → new scoring, independently of effect text. Cards with unchanged routes and scoring are included to distinguish formatting changes. All Round slots are routed as of Task 09. Task 10 routes the two transfers and the last-draw event. The 21 pending Plant effects remain blocked. Vine Yield awards 1 VP for at least one 1. Only a second 1 plus a grafted Flower earns the additional VP (maximum 2). All Wisp event routing is separate from printed quantity.
 
 | CSV ID | November → December title | Old GameEffect | Incoming GameEffect and status | VP |
 |---|---|---|---|---|
@@ -56,15 +56,15 @@ Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show 
 | `Resource_Sunlight_Water` | Sunlight + Water | GAIN_SUNLIGHT_TOKEN / GAIN_WATER_TOKEN | GAIN_SUNLIGHT_TOKEN (routed) / GAIN_WATER_TOKEN (routed) | — |
 | `Resource_Water_Compost` | Water + Compost | GAIN_WATER_TOKEN / UPGRADE_DIE_FROM_HAND | GAIN_WATER_TOKEN (routed) / UPGRADE_DIE_FROM_HAND (routed) | — |
 | `Resource_Water_Mulch` | Water + Mulch | GAIN_WATER_TOKEN / MULCH_DIE_FROM_HAND | GAIN_WATER_TOKEN (routed) / MULCH_DIE_FROM_HAND (routed) | — |
-| `Wisp_Award_VP` | Wisp of Honor | CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE | INSPECT_AND_STEAL_CHOSEN_WISP (pending) | 2 |
-| `Wisp_Award_VP2` | Berry Patient | EACH_PLAYER_WITH_WISPS_TRASH_ONE | RECEIVE_ONE_WISP_FROM_EACH_DONOR (pending) | 3 |
+| `Wisp_Award_VP` | Wisp of Honor | CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE | INSPECT_AND_STEAL_CHOSEN_WISP (routed) | 2 |
+| `Wisp_Award_VP2` | Berry Patient | EACH_PLAYER_WITH_WISPS_TRASH_ONE | RECEIVE_ONE_WISP_FROM_EACH_DONOR (routed) | 3 |
 | `Wisp_Gain_Critters` | Whispering Wings | GAIN_ANY_TWO_CRITTERS | GAIN_ANY_TWO_CRITTERS (routed) | 1 |
 | `Wisp_Gain_Green` | Pollinating Wisp | GAIN_OR_REFRESH_GREEN_BUTTERFLY | GAIN_OR_REFRESH_GREEN_BUTTERFLY (routed) | 1 |
 | `Wisp_Gain_Purple` | Pollinating Wisp | GAIN_OR_REFRESH_PURPLE_BUTTERFLY | GAIN_OR_REFRESH_PURPLE_BUTTERFLY (routed) | 1 |
 | `Wisp_Gain_Red` | Pollinating Wisp | GAIN_OR_REFRESH_RED_BUTTERFLY | GAIN_OR_REFRESH_RED_BUTTERFLY (routed) | 1 |
 | `Wisp_Gain_Yellow` | Pollinating Wisp | GAIN_OR_REFRESH_YELLOW_BUTTERFLY | GAIN_OR_REFRESH_YELLOW_BUTTERFLY (routed) | 1 |
 | `Wisp_Mulch_Die` | Pocketed Spark | GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD | GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD (routed) | 1 |
-| `Wisp_Quake` | Wispquake | REROLL_ALL_PLAYERS_DICE_KEEP_ONE_OWN | LAST_WISP_QUAKE_KEEP_TWO_OR_ONE (pending) | 0 |
+| `Wisp_Quake` | Wispquake | REROLL_ALL_PLAYERS_DICE_KEEP_ONE_OWN | LAST_WISP_QUAKE_KEEP_TWO_OR_ONE (routed) | 0 |
 | `Wisp_Swap_Die` | Pollen Theft | SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE | SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE (routed) | 1 |
 | `Wisp_Upgrade_Die` | Overgrowth | UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW | UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW (routed) | 1 |
 | `Wisps_Last_Word` | Wisp's Last Word | RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW | RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW (routed) | 1 |

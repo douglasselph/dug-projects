@@ -1,7 +1,25 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**15 December 2026 · Task 09 · Round cards, Kotlin verification pending · full games blocked**
+**15 December 2026 · Task 10 · Wisp transfers and Wispquake, Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+### Task 10 · Wisp transfers and Wispquake
+
+Applied to leaf(20261215-161245).tgz against v39-01 pp. 17 and 21. This handoff supersedes Task 09. After local Kotlin verification, **Task 11 covers the remaining Wisps and Butterflies**. No training, frozen weight changes or historical result changes. The 21 remaining readiness gates are all Plant effects.
+
+- Wisp_Award_VP and Wisp_Award_VP2 use WispTransferEffect. Build and Battle filter through canExecute and SupportActionExecutor removes the played copy after the effect. Honor requires a nonempty opponent. The actor sees public counts, chooses an opponent, then receives only that hand. Berry asks each other nonempty owner privately before moving any cards. The chronicle distinguishes steals from gifts. Old trash effects remain isolated under their historical identities.
+- Interpretation tested in V39WispTransferTest — Berry can be spent with no donors because everyone without Wisps gives nothing. There is no general hand cap. Two gifts received with five cards including Berry leave six. Invalid targets and gifts are rejected. Human baseline preferences use public counts and printed VP within private choices.
+- Wisp_Quake stays out of the 32 playable cards. WispDeck.completeGain dispatches the reference once after RollResolver or ResourceEffectHandler grants the final card. LastDrawWispquakeEffect validates each owner's keep set before rerolling eligible live Hand dice. Closed rows stay untouched. V39LastDrawWispquakeTest covers both phases, zero through two keeps for the drawer, zero or one for others, excess keeps, empty Hands, direct gains, immediate Critters, unavailable Wisps, no replay or refill, and Training. Ordinary opening and Butterfly fixtures leave a spare Wisp to isolate those tests.
+
+Verification on this archive
+
+- Wisp_Cards.csv matches Sources by SHA-256 (5860e1a491a38a3348ed3b4cfe049435c029ed83b466e130535d1bb47d0d25cf). `python3 bin/audit_authoritative_cards.py --out ../m10.json` and `cmp ../m10.json doc/rules/V39_01_CATALOG.json` passed.
+- `python3 -m unittest discover -s bin/tests -p "$test.py"` passed for test_authoritative_card_inventory (10), test_current_card_research_readiness (5) and test_b08_sunlight_parity (2). `python3 bin/check_sunlight_rule_parity.py` passed.
+- The following command stopped before compilation. The wrapper needed Gradle 8.13 and the distribution server was unreachable. No Kotlin pass is claimed.
+
+```bash
+bash gradlew --offline test --tests '*Wisp*' --tests '*CardEffectReadinessTest' --tests '*ExecutableGameFixtureTest' --tests '*RollResolverTest' integrationTest --tests '*OpeningDrawSanityTest' --tests '*CultivationSupportSanityTest' --tests '*CardEffectContractTest' compileSimulationKotlin
+```
 
 ### Task 09 · Fixture correction
 

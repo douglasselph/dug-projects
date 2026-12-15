@@ -39,7 +39,9 @@ class ExecutableGameFixtureTest {
         val physicalWisps = ExecutableGameFixture.wisps(wisps)
         assertTrue(physicalWisps.isNotEmpty())
         assertTrue(physicalWisps.none { it.effect in CardEffectReadiness.pending })
-        assertTrue(physicalWisps.none { it.name in setOf("Wisp_Award_VP", "Wisp_Award_VP2", "Wisp_Quake") })
+        assertTrue(physicalWisps.none { it.name == "Wisp_Quake" })
+        assertEquals(2, physicalWisps.count { it.name == "Wisp_Award_VP" })
+        assertEquals(1, physicalWisps.count { it.name == "Wisp_Award_VP2" })
         physicalWisps.groupingBy { it.name }.eachCount().forEach { (id, count) ->
             assertTrue(count <= requireNotNull(wisps.getCard(id)).count)
         }

@@ -27,6 +27,8 @@ import dugsolutions.leaf.v35.effect.special.ShiftHappensEffect
 import dugsolutions.leaf.v35.effect.special.VineAndAgainEffect
 import dugsolutions.leaf.v35.effect.special.VineAndDineEffect
 import dugsolutions.leaf.v35.effect.special.VineAndPunishmentResearchEffect
+import dugsolutions.leaf.v35.effect.special.WispTransferEffect
+import dugsolutions.leaf.v35.effect.special.LastDrawWispquakeEffect
 import dugsolutions.leaf.v35.effect.special.WispTrashEffect
 import dugsolutions.leaf.v35.effect.special.WispReckoningEffect
 import dugsolutions.leaf.v35.effect.special.WispLastWordEffect
@@ -67,6 +69,8 @@ class DefaultGameEffectExecutor(
         override fun execute(request: GameEffectRequest, executor: GameEffectExecutor) = Unit
     }
 ) : GameEffectExecutor {
+    private val transfers = WispTransferEffect()
+    private val lastDraw = LastDrawWispquakeEffect()
     private val battleModifiers = BattleRoundModifierHandler()
 
     override fun supports(effect: GameEffect): Boolean =
@@ -308,6 +312,11 @@ class DefaultGameEffectExecutor(
 
             GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW ->
                 overgrowthEffect
+
+            GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP,
+            GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR -> transfers
+
+            GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE -> lastDraw
 
             GameEffect.REROLL_ALL_PLAYERS_DICE_KEEP_ONE_OWN ->
                 wispquakeEffect

@@ -645,6 +645,13 @@ class HumanBaselineEffectStrategy(
             }
         }
 
+    override fun chooseWispTransfer(request: ChooseWispTransferRequest): EffectWispChoice {
+        val direction = if (request.effect == GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP) 1 else -1
+        return choose(request.context, request.legalChoices.map {
+            DecisionCandidate(it, PriorityScore(50 + direction * it.endGameVp))
+        })
+    }
+
     override fun chooseWispsToKeep(request: ChooseWispsToKeepRequest): EffectWispsChoice {
         if (request.context == DecisionContext.EMPTY) return delegate.chooseWispsToKeep(request)
         val candidates = LegalChoiceCombinations.exactly(request.legalChoices, request.keepLimit).map { wisps ->
@@ -754,6 +761,10 @@ class HumanBaselineEffectStrategy(
         context: DecisionContext,
         choice: EffectDiceChoice
     ): PriorityScore {
+        if (effect == GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE) {
+            val preserved = choice.selected.sumOf { it.value - DieValueHeuristics.expectedRoll(it.sides) }
+            return PriorityScore(50 + (preserved * 5).roundToInt())
+        }
         if (choice.selected.isEmpty()) return PriorityScore(50).adjusted(0, "Choose no dice")
 
         return when (effect) {

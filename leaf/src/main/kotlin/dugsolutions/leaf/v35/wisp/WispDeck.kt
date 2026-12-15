@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.wisp
 
+import dugsolutions.leaf.v35.effect.GameEffect
+import dugsolutions.leaf.v35.player.PlayerId
 import dugsolutions.leaf.v35.random.Randomizer
 import dugsolutions.leaf.v35.wisp.domain.WispCard
 import dugsolutions.leaf.v35.wisp.domain.WispCards
@@ -18,6 +20,8 @@ class WispDeck(
     val enabled: Boolean = true
 ) {
 
+    private var eventOwner: PlayerId? = null
+    private var finalDraw: WispCard? = null
     private var drawPile = WispCards(emptyList())
 
     val cards: WispCards
@@ -30,6 +34,8 @@ class WispDeck(
         get() = remaining == 0
 
     fun reset() {
+        finalDraw = null
+        eventOwner = null
         if (!enabled) {
             setupExact(exactResetCards.orEmpty())
             return
@@ -59,13 +65,39 @@ class WispDeck(
     fun setupExact(cards: List<WispCard>) {
         require(enabled || cards.isEmpty()) { "Training cannot include a Wisp deck" }
         validatePhysicalCopies(cards)
+        finalDraw = null
+        eventOwner = null
         drawPile = WispCards(cards.toList())
     }
 
     fun draw(): WispCard? {
         val card = drawPile.getOrNull(0) ?: return null
         drawPile = WispCards(drawPile.cards.drop(1))
+        if (isEmpty && enabled) finalDraw = card
         return card
+    }
+
+    /** Dispatch only after the gained card and its acquisition record are in place. */
+    internal fun completeGain(owner: PlayerId, card: WispCard, dispatch: (WispCard) -> Unit) {
+        if (card !== finalDraw) return
+        finalDraw = null
+        // Historical synthetic decks can lack the v39 event reference.
+        val event = wispCardManager.getCard("Wisp_Quake") ?: return
+        if (event.effect != GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE) return
+        eventOwner = owner
+        try {
+            dispatch(event)
+        } finally {
+            eventOwner = null
+        }
+    }
+
+    internal fun canResolveQuake(owner: PlayerId): Boolean =
+        enabled && isEmpty && eventOwner == owner
+
+    internal fun beginQuake(owner: PlayerId) {
+        check(canResolveQuake(owner)) { "Wispquake requires the last Wisp gain" }
+        eventOwner = null
     }
 
     private fun validatePhysicalCopies(cards: List<WispCard>) {

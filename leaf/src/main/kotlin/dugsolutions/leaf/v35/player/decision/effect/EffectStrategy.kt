@@ -487,12 +487,33 @@ data class EffectWispChoice(
     val index: Int,
     val name: String,
     val title: String,
-    val effect: GameEffect
+    val effect: GameEffect,
+    val endGameVp: Int = 0
 ) {
     init {
         require(index >= 0) {
             "Wisp choice index cannot be negative: $index"
         }
+    }
+}
+
+/** Only the inspecting actor or the giving donor receives this private list. */
+class ChooseWispTransferRequest(
+    val effect: GameEffect,
+    val donor: PlayerId,
+    val recipient: PlayerId,
+    legalChoices: List<EffectWispChoice>,
+    val context: DecisionContext
+) {
+    val legalChoices = legalChoices.toList()
+
+    init {
+        require(donor != recipient && this.legalChoices.isNotEmpty())
+        require(context.self.id == when (effect) {
+            GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP -> recipient
+            GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR -> donor
+            else -> error("Unexpected Wisp transfer: $effect")
+        })
     }
 }
 
@@ -671,6 +692,9 @@ interface EffectStrategy {
     fun chooseOEdelweiss(
         request: ChooseOEdelweissRequest
     ): OEdelweissChoice = request.legalChoices.first()
+
+    fun chooseWispTransfer(request: ChooseWispTransferRequest): EffectWispChoice =
+        request.legalChoices.first()
 
     /** Choose exactly which Wisps this player keeps after Wisp Reckoning. */
     fun chooseWispsToKeep(

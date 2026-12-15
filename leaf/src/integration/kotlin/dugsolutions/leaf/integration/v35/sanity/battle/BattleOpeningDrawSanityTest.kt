@@ -21,7 +21,7 @@ class BattleOpeningDrawSanityTest {
         val randomizer = ScriptedRandomizer().rolls(4, 1, 3, 2, 4, 2)
         battleHarness(
             randomizer = randomizer,
-            wispNames = listOf("Wisp_Award_VP", "Wisp_Award_VP2")
+            wispNames = listOf("Wisp_Award_VP", "Wisp_Award_VP2", "Wisp_Gain_Green")
         ).use { harness ->
             checkNotNull(harness.revealNextRound())
 

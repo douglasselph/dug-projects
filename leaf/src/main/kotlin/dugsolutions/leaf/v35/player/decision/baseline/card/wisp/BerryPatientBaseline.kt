@@ -5,7 +5,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.ConfiguredCardScorer
 
 object BerryPatientBaseline : ConfiguredCardScorer(
     cardNames = setOf("Wisp_Award_VP2"),
-    effect = GameEffect.EACH_PLAYER_WITH_WISPS_TRASH_ONE,
+    effect = GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR,
     cultivationPlayBase = 20,
     battlePlayBase = 20
 )

@@ -341,5 +341,11 @@ class RollResolver(
             )
         }
         chronicle.record(moment)
+        if (reward is RollRewardResult.WispGained) {
+            grove.wispDeck.completeGain(player.id, reward.card) { event ->
+                val handler = effectNotNull(immediateWispHandler) { "Last Wisp draw requires an event handler" }
+                handler(player, event)
+            }
+        }
     }
 }

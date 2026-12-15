@@ -1,5 +1,7 @@
 # Leaf & Let Die - Active Research and Engineering Tasks
 
+**December 15, 2026 | v39-01 Task 10** — [Wisp transfers and Wispquake](doc/rules/V39_01_MIGRATION.md) routed. The catalog matched and 17 Python tests passed. Gradle bootstrap blocked Kotlin verification. Verify locally before Task 11, remaining Wisps and Butterflies. All 21 pending Plant effects remain gated.
+
 **December 15, 2026 | v39-01 Task 09** — [Round cards](doc/rules/V39_01_MIGRATION.md) routed. The catalog and 17 Python checks passed. Verify Kotlin locally before Task 10, Wisp transfers and Wispquake. The remaining 24 effect gates still apply.
 
 **December 14, 2026 | v39-01 Task 08** — [Growth Pops](doc/rules/V39_01_MIGRATION.md) implemented for Full Build and Engage. Catalog matched and 17 Python checks passed. Gradle bootstrap blocked Kotlin verification. Verify locally before Task 09, Round cards. Existing readiness gates remain.

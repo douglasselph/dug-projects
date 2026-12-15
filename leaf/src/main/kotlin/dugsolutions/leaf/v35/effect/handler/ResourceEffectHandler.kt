@@ -407,6 +407,17 @@ class ResourceEffectHandler : EffectHandler {
             )
         } else {
             request.actor.wisps.add(card)
+            request.game.grove.wispDeck.completeGain(request.actor.id, card) { event ->
+                executor.execute(GameEffectRequest(
+                    game = request.game,
+                    actor = request.actor,
+                    effect = event.effect,
+                    source = GameEffectSource.Wisp(event),
+                    phase = request.phase,
+                    battleState = request.battleState,
+                    plantEffectPath = request.plantEffectPath
+                ))
+            }
         }
     }
 

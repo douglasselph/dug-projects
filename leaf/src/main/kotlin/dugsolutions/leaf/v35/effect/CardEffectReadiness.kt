@@ -32,9 +32,6 @@ object CardEffectReadiness {
         GameEffect.ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA,
         GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE,
         GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE,
-        GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP,
-        GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR,
-        GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE,
     )
 
     fun requireImplemented(effect: GameEffect) {
@@ -59,10 +56,6 @@ object CardEffectReadiness {
                         add("Plant ${card.name} seat $seat override: $effective")
                     }
                 }
-            }
-            // This event is absent from the physical deck but reachable on its last draw.
-            if (!game.grove.wispDeck.isEmpty && GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE in pending) {
-                add("Wisp_Quake: last-draw event LAST_WISP_QUAKE_KEEP_TWO_OR_ONE")
             }
             game.players.forEach { player ->
                 player.wisps.cards.cards.forEach { card ->

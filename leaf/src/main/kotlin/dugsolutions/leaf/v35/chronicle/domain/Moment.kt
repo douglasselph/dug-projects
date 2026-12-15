@@ -370,7 +370,7 @@ sealed interface Moment {
     data class GameCompleted(val roundsCompleted: Int) : Moment
 }
 
-enum class WispAcquisitionSourceKind { EFFECT_DRAW, STEAL }
+enum class WispAcquisitionSourceKind { EFFECT_DRAW, STEAL, GIFT }
 enum class SunlightTokenChange { GAINED, SPENT }
 
 enum class ChroniclePhase { CULTIVATION, BATTLE }
