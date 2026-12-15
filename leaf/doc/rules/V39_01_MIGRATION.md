@@ -1,7 +1,43 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**15 December 2026 · Task 10 · Wisp transfers and Wispquake, Kotlin verification pending · full games blocked**
+**15 December 2026 · Task 11 · Wisp and Butterfly audit, Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+### Task 11 · Wisp registry and Butterflies
+
+Source archive `leaf(20261215-174747).tgz`. This entry supersedes the Task 10 handoff. The original Task 01 ledger below remains historical. **Next after local verification is Task 12, Roots.** The 21 pending Plant effects remain blocked. No training, data, frozen weight or historical result changes.
+
+Pages 17 and 21 govern timing and card details. Pages 9 and 11 govern competing Build claims. Page 15 governs Battle Support. V39WispCatalogTest generates both phase scenarios for each of the 11 physical definitions from the actual registry. The two Battle-only entries reject Cultivation before disposal. The other 20 combinations execute through SupportActionExecutor. Each checks unplayed FinalScorer VP, successful play removes one copy, and Battle costs one paid Support. The test fails on an unrecognized definition. Wispquake has its own non-playable exhaustion scenario.
+
+| CSV name | Copies × VP | Current route and focused evidence |
+|---|---|---|
+| Wisp_Award_VP | 2 × 2 | WispTransferEffect. Actor inspects the chosen opponent and steals. V39WispTransferTest covers private hands. |
+| Wisp_Award_VP2 | 1 × 3 | WispTransferEffect. Other holders give a private choice. V39WispTransferTest covers empty donors and validation. |
+| Wisp_Gain_Critters | 3 × 1 | ResourceEffectHandler offers available Bees and Worms again after each pick. V39WispCatalogTest covers mixed, same, partial and empty supply. |
+| Wisp_Gain_Green | 4 × 1 | ResourceEffectHandler. Green acquisition, own refresh and transfer. |
+| Wisp_Gain_Purple | 2 × 1 | Same for Purple, using separate two-copy games for refresh and transfer. |
+| Wisp_Gain_Red | 4 × 1 | Same for Red. |
+| Wisp_Gain_Yellow | 3 × 1 | Same for Yellow. |
+| Wisp_Mulch_Die | 4 × 1 | ResourceEffectHandler. Pocketed Spark needs an empty token and a Discard die. Pending Mulch preserves its size. |
+| Wisp_Swap_Die | 3 × 1 | Battle only. CrossPlayerEffectHandler exchanges exact Hand and Grid dice across owners. CrossPlayerEffectHandlerTest covers mismatched sizes. No rolls or rewards. |
+| Wisp_Upgrade_Die | 4 × 1 | OvergrowthEffect and UpgradeResolver use the second stocked larger size, the first if alone, or no legal target if empty. Claim before replacing, preserve Battle square and roll now. OvergrowthEffectTest, BattleSpecialEffectEvaluatorsTest and CultivationRoundTest. |
+| Wisps_Last_Word | 2 × 1 | Battle only. WispLastWordEffect calls StrikeFinishCoordinator. V39EngagementAccountingTest checks the active turn stops, remaining actors skip and three rows settle once. ThreeEngagementBattleTest covers future rows and WispLastWordEffectTest covers Endure and cleanup. |
+| Wisp_Quake | 0 × 0 | One printed reference. LastDrawWispquakeEffect only after final acquisition. V39LastDrawWispquakeTest checks optional keeps, rewards, no refill and Training exclusion. |
+
+Butterflies enter face up from the Grove or previous owner. Creature Refresh readies them. SupportActionExecutorTest covers Cultivation. The new Battle cases check paid and free costs, original versus changed retained 1 and 2, same-face repeats, spent state and position. Training excludes both Wisps and Butterflies from choices and rejects injected plays. Direct Butterfly execution checks the row is open.
+
+Overgrowth and Pocketed Spark now join the existing simultaneous decision pass for direct stock claims. The simulator sets the committed Wisp aside to prevent reuse or theft until resolution. An objection defers competing claims to Buy order. A failed claim returns the unplayed copy and allows a legal replacement Support or decline, with no additional Main. This is a simulation interpretation of the replacement rule. The existing one-pass approximation remains. Sequential Critter choices draw from live stock and do not predict or reserve a second choice. Human willingness percentages remain unchanged, including the D12 default. The target preview and legality now recognize a lone larger size.
+
+Verification for this archive
+
+- `sha256sum data/Wisp_Cards.csv ../project_sources/*Wisp*` matched at `5860e1a491a38a3348ed3b4cfe049435c029ed83b466e130535d1bb47d0d25cf`. A separate CSV check found all 12 IDs represented, 32 playable copies and 36 total printed VP.
+- `python3 bin/audit_authoritative_cards.py --out ../m11.json` and `cmp ../m11.json doc/rules/V39_01_CATALOG.json` passed. `python3 bin/check_sunlight_rule_parity.py` passed.
+- `python3 -m unittest discover -s bin/tests -p "$test.py"` passed for test_authoritative_card_inventory (10), test_current_card_research_readiness (5), test_b08_sunlight_parity (2).
+- The following command exited 1 before compilation. The wrapper lacked Gradle 8.13 and the distribution network was unreachable. The Kotlin scenarios above are unverified.
+
+```bash
+bash gradlew --offline test --tests '*Wisp*' --tests '*Overgrowth*' --tests '*BattleSpecialEffectEvaluatorsTest' --tests '*SupportActionExecutorTest' --tests '*ResourceEffectHandlerSimpleEffectsTest' --tests '*CrossPlayerEffectHandlerTest' --tests '*V39EngagementAccountingTest' --tests '*CultivationRoundTest' integrationTest --tests '*CardEffectContractTest' --tests '*CultivationSupportSanityTest' simulationTest --tests '*ThreeEngagementBattleTest'
+```
 
 ### Task 10 · Wisp transfers and Wispquake
 

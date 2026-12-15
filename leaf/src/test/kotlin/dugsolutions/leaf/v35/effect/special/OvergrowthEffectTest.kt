@@ -51,7 +51,7 @@ class OvergrowthEffectTest {
     }
 
     @Test
-    fun requiresTwoAvailableLargerSizesInEitherPhase() {
+    fun oneAvailableSizeWorksInBothPhasesAndNoSizeIsIllegal() {
         val old = FixedEffectDie(4, 4)
         val actor = EffectTestFixture.player(1, hand = listOf(old))
         val other = EffectTestFixture.player(2)
@@ -67,22 +67,15 @@ class OvergrowthEffectTest {
             GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW
         )
 
-        assertFalse(effect.canExecute(request))
-
         val battleState = BattleState(listOf(actor, other))
-        battleState.grid.placeDie(
-            actor,
-            StrikeRow.TOP,
-            old
-        )
-        assertFalse(
-            effect.canExecute(
-                request.copy(
-                    phase = GameEffectPhase.BATTLE,
-                    battleState = battleState
-                )
-            )
-        )
+        battleState.grid.placeDie(actor, StrikeRow.TOP, old)
+        val battle = request.copy(phase = GameEffectPhase.BATTLE, battleState = battleState)
+        assertTrue(effect.canExecute(request))
+        assertTrue(effect.canExecute(battle))
+        empty(game, DieSides.D20)
+        assertFalse(effect.canExecute(request))
+        assertFalse(effect.canExecute(battle))
+        assertTrue(actor.dice.hand.single() === old)
     }
 
     @Test

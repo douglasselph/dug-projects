@@ -17,7 +17,7 @@ import dugsolutions.leaf.v35.error.stateCheck
 import dugsolutions.leaf.v35.game.operation.WoundResolver
 
 /**
- * Wisp's Last Word finishes one unresolved Strike immediately. In v38 this means
+ * Wisp's Last Word finishes one unresolved Strike immediately. In the current Battle this means
  * Resolve → Doom → row-only Cleanup (no early Refresh); the normal scheduler
  * skips that row later. The old whole-Battle ruleset retains its historical
  * resolve-and-clear behavior for explicit experimental replay.
@@ -53,7 +53,7 @@ class WispLastWordEffect : EffectHandler {
             legalChoices = openStrikeRows(request)
         )
 
-        // v38: the normal per-Strike finalizer owns Resolve, Doom, row cleanup,
+        // The normal per-Strike finalizer owns Resolve, Doom, row cleanup,
         // the frozen result, and duplicate-resolution protection. No Refresh yet.
         if (battleState.isThreeEngagements) {
             StrikeFinishCoordinator().finish(request.game, battleState, row) { player ->

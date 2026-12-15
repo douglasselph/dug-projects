@@ -53,7 +53,7 @@ import dugsolutions.leaf.v35.tokens.Critter
 internal class PendingBuild(
     val owner: PlayerId,
     val component: String,
-    val action: CultivationMainAction,
+    val action: CultivationMainAction?,
     val resolve: () -> Unit
 )
 
@@ -66,12 +66,14 @@ private class BuildSeat(val player: Player) {
 
 private class BuildIntent(
     val player: Player,
-    val choice: CultivationAction.Main,
+    val commitment: CultivationAction,
     val number: Int?,
     val request: GameEffectRequest?,
     val component: String?,
     val stock: () -> Int
 ) {
+    val choice = commitment as? CultivationAction.Main
+    val wisp = (commitment as? CultivationAction.Support)?.action as? SupportAction.PlayWisp
     var cancelled = false
     var pop: SupportAction.UseGrowthPop? = null
     var sunlightOrigin: Long? = null
@@ -309,7 +311,12 @@ class CultivationBuildCoordinator(
 
                     is CultivationAction.Support -> {
                         val pop = chosen.action as? SupportAction.UseGrowthPop
-                        if (pop != null) {
+                        val claim = (chosen.action as? SupportAction.PlayWisp)?.let { prepareWisp(game, player, it) }
+                        if (claim != null) {
+                            // A committed copy cannot be used again or given away while awaiting Buy.
+                            check(player.wisps.remove(requireNotNull(claim.wisp).card))
+                            intents += claim
+                        } else if (pop != null) {
                             val activation = CultivationAction.Main(CultivationMainAction.ActivatePlant(pop.card))
                             val intent = prepare(game, player, roundCard, activation, null)
                             player.growthPops.reserve(pop.milestone, pop.card.id)
@@ -678,6 +685,7 @@ class CultivationBuildCoordinator(
     ): List<SupportAction> =
         buildList {
             player.wisps.cards.cards
+                .filter { game.config.gameMode.wispsEnabled }
                 .filterNot { it.playImmediately || it.battleOnly }
                 .filter { card ->
                     effectExecutor.canExecute(
@@ -718,7 +726,7 @@ class CultivationBuildCoordinator(
             }
 
             player.butterflies.all
-                .filter { player.butterflies.isFaceUp(it) }
+                .filter { game.config.gameMode.butterfliesEnabled && player.butterflies.isFaceUp(it) }
                 .forEach { butterfly ->
                     handDice.forEach { die ->
                         add(
@@ -803,6 +811,56 @@ class CultivationBuildCoordinator(
         }
     }
 
+    private fun prepareWisp(game: Game, player: Player, play: SupportAction.PlayWisp): BuildIntent? {
+        val request = GameEffectRequest(game, player, play.card.effect, GameEffectSource.Wisp(play.card),
+            GameEffectPhase.CULTIVATION)
+        val claim = when (play.card.effect) {
+            GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW -> {
+                fun result(sides: Int) = UpgradeResolver.overgrowthSize(DieSides.from(sides)) {
+                    game.grove.graftBed.has(it)
+                }
+                val target = chooseRequiredHandDie(request, handChoices(player) { result(it.sides) != null })
+                val size = requireNotNull(result(target.sides))
+                BuildIntent(player, CultivationAction.Support(play), null, request.copy(buildTarget = target), size.name) {
+                    game.grove.graftBed.count(size)
+                }
+            }
+            GameEffect.GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD ->
+                BuildIntent(player, CultivationAction.Support(play), null, request, "Mulch") { game.grove.tokens.mulchCount }
+            else -> return null
+        }
+        return claim
+    }
+
+    private fun resolveWisp(game: Game, card: RoundCard, intent: BuildIntent, play: SupportAction.PlayWisp) {
+        val player = intent.player
+        player.wisps.add(play.card)
+        val request = requireNotNull(intent.request)
+        val target = request.buildTarget
+        val valid = target == null || (player.dice.hand.any { it === target } &&
+            UpgradeResolver.overgrowthSize(DieSides.from(target.sides)) {
+                game.grove.graftBed.has(it)
+            }?.name == intent.component)
+        if (valid && intent.stock() > 0 && effectExecutor.canExecute(request)) {
+            supportActionExecutor.executeCultivation(game, player, play, target)
+            return
+        }
+
+        // A missed Support claim never grants an extra Main. The unplayed copy stays in hand.
+        game.chronicle.record(Moment.Marker("Build unavailable: ${player.id.value} ${intent.component}"))
+        val options = supportActions(game, player).map { CultivationAction.Support(it) } + CultivationAction.Done
+        val context = DecisionContextFactory.create(game, player)
+        val reference = player.decisions.cultivation.chooseReplacement(
+            ChooseCultivationActionRequest(card, 0, options, context)
+        ) ?: return
+        decisionCheck(reference in options) { "Illegal replacement for contested Wisp" }
+        val replacement = applySupportAndMainPolicies(game, player, card, 0, options, context, reference)
+        decisionCheck(replacement in options) { "Illegal Support policy choice for contested Wisp" }
+        if (replacement is CultivationAction.Support) {
+            supportActionExecutor.executeCultivation(game, player, replacement.action)
+        }
+    }
+
     private fun resolvePass(game: Game, card: RoundCard, intents: List<BuildIntent>) {
         val contested = game.pendingBuild.mapTo(mutableSetOf()) { it.component }
         for ((key, group) in intents.groupBy { it.component }) {
@@ -811,8 +869,8 @@ class CultivationBuildCoordinator(
             if (group.size <= available) continue
             val objection = group.drop(available).any { intent ->
                 intent.player.decisions.cultivation.objectToShortage(BuildContest(
-                    key, available, group.size, intent.choice.action,
-                    DecisionContextFactory.create(game, intent.player)
+                    key, available, group.size, intent.choice?.action,
+                    DecisionContextFactory.create(game, intent.player), intent.wisp
                 ))
             }
             if (objection) contested += key
@@ -821,7 +879,7 @@ class CultivationBuildCoordinator(
             val key = intent.component
             if (key != null && key in contested) {
                 game.chronicle.record(Moment.Marker("Build contested: ${intent.player.id.value} $key"))
-                game.pendingBuild += PendingBuild(intent.player.id, key, intent.choice.action) {
+                game.pendingBuild += PendingBuild(intent.player.id, key, intent.choice?.action) {
                     resolveIntent(game, card, intent)
                 }
             } else resolveIntent(game, card, intent)
@@ -829,13 +887,15 @@ class CultivationBuildCoordinator(
     }
 
     private fun resolveIntent(game: Game, card: RoundCard, original: BuildIntent) {
+        original.wisp?.let { return resolveWisp(game, card, original, it) }
+        val choice = requireNotNull(original.choice)
         val player = original.player
         val target = original.request?.buildTarget
         val faceStillValid = original.request?.effect != GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW ||
             (original.targetFace == 3) == (target?.value == 3)
         val available = faceStillValid && (original.component == null || original.stock() > 0) &&
             (target == null || player.dice.hand.any { it === target }) &&
-            original.choice.action in mainActions(game, player, card)
+            choice.action in mainActions(game, player, card)
         val pop = original.pop
         if (!available && pop != null) {
             original.cancelled = true
@@ -844,7 +904,7 @@ class CultivationBuildCoordinator(
             return
         }
         val intent = if (available) original else {
-            val options = mainActions(game, player, card).filterNot { it == original.choice.action }
+            val options = mainActions(game, player, card).filterNot { it == choice.action }
                 .map { CultivationAction.Main(it) }
             game.chronicle.record(Moment.Marker("Build unavailable: ${player.id.value} ${original.component}"))
             if (options.isEmpty()) return
@@ -861,14 +921,15 @@ class CultivationBuildCoordinator(
             }
             prepare(game, player, card, replacement, original.number)
         }
-        val action = intent.choice.action
+        val selected = requireNotNull(intent.choice)
+        val action = selected.action
         fun perform() {
             val parent = if (pop != null) {
                 Moment.SupportAction(player.id, ChroniclePhase.CULTIVATION, SupportActionKind.GROWTH_POP)
             } else Moment.MainAction(
                 playerId = player.id, phase = ChroniclePhase.CULTIVATION,
                 action = mainActionKind(action), actionNumber = intent.number,
-                decisionProbabilityPercent = intent.choice.decisionProbabilityPercent
+                decisionProbabilityPercent = selected.decisionProbabilityPercent
             )
             game.chronicle.scoped(parent) {
                 val request = intent.request

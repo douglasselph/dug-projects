@@ -200,6 +200,51 @@ class CultivationRoundTest {
     }
 
     @Test
+    fun contestedOvergrowthWaitsUntilBuyAndReturnsTheUnavailableCopy() {
+        fun seat(id: Int, value: Int): Player {
+            val plan = object : CultivationStrategy {
+                override fun chooseAction(request: ChooseCultivationActionRequest): CultivationAction {
+                    val wisp = request.legalChoices.filterIsInstance<CultivationAction.Support>()
+                        .firstOrNull { it.action is SupportAction.PlayWisp }
+                    if (wisp != null) return wisp
+                    return if (request.mainActionsRemaining > 0) CultivationAction.Main(CultivationMainAction.Draw)
+                    else CultivationAction.Done
+                }
+                override fun chooseReplacement(request: ChooseCultivationActionRequest): CultivationAction {
+                    assertEquals(0, request.mainActionsRemaining)
+                    assertTrue(request.legalChoices.none { it is CultivationAction.Main })
+                    return CultivationAction.Done
+                }
+            }
+            return Player(PlayerId(id), DecisionDirector.mechanicalControl().copy(
+                cultivation = plan, buy = DoneBuyStrategy()
+            ), dice = PlayerDice(hand = listOf(die(12, value)), supply = listOf(die(4, 3), die(4, 4))))
+        }
+        val first = seat(1, 6)
+        val second = seat(2, 10)
+        val game = GameEngineTestFixture.game(players = listOf(first, second), populateWispDeck = true)
+        val deck = game.grove.wispDeck
+        val copies = deck.cards.cards.filter { it.name == "Wisp_Upgrade_Die" }
+        game.players.forEachIndexed { index, player -> player.wisps.add(copies[index]) }
+        deck.setupExact(emptyList())
+        val stock = game.grove.graftBed
+        while (stock.count(DieSides.D20) > 1) check(stock.take(DieSides.D20))
+        val round = CultivationRound(DefaultGameEffectExecutor())
+        val build = round.executeBuildActions(game, official("Resource_Compost_Mulch"))
+        assertEquals(4, build.actions.size)
+        assertEquals(2, build.supportActions.size)
+        assertEquals(2, game.pendingBuild.size)
+        assertEquals(1, stock.count(DieSides.D20))
+        assertEquals(listOf(second.id, first.id), round.executeBuy(game).order)
+        assertTrue(game.pendingBuild.isEmpty())
+        assertTrue(second.wisps.isEmpty)
+        assertTrue(second.dice.hand.any { it.sides == 20 })
+        assertEquals(copies.first(), first.wisps.single())
+        assertTrue(first.dice.hand.any { it.sides == 12 })
+        assertEquals(0, stock.count(DieSides.D20))
+    }
+
+    @Test
     fun lastD6IsClaimedOnceAndLoserDrawsWithoutReorderingBuy() {
         for (challenge in listOf(false, true)) {
             val plans = listOf(ClaimThenDraw(challenge), ClaimThenDraw(challenge))

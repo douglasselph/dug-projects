@@ -19,7 +19,7 @@ import dugsolutions.leaf.v35.game.operation.UpgradeResolver
 import dugsolutions.leaf.v35.random.die.DieSides
 
 /**
- * Overgrowth: Upgrade +2 currently available larger steps, skipping missing
+ * Overgrowth: Upgrade up to two currently available larger steps, skipping missing
  * sizes, then use the gained die immediately.
  *
  * In Battle, replacing a Grid die preserves its exact Strike Square. In
@@ -47,13 +47,9 @@ class OvergrowthEffect(
         val die = chooseRequiredHandDie(request, legalChoices)
         val from = DieSides.from(die.sides)
         val to = effectNotNull(
-            upgradeResolver.availableStep(
-                game = request.game,
-                sides = from,
-                step = 2
-            )
+            UpgradeResolver.overgrowthSize(from) { request.game.grove.graftBed.has(it) }
         ) {
-            "Validated Overgrowth target lost its second available step: $from"
+            "Validated Overgrowth target lost all available steps: $from"
         }
 
         val battleState =
@@ -121,7 +117,7 @@ class OvergrowthEffect(
                     upgradeResolver.canUpgradeAvailableSteps(
                         game = request.game,
                         die = die,
-                        steps = 2
+                        steps = 1
                     )
                 }
 
@@ -135,7 +131,7 @@ class OvergrowthEffect(
                     upgradeResolver.canUpgradeAvailableSteps(
                         game = request.game,
                         die = die,
-                        steps = 2
+                        steps = 1
                     )
                 }
         }

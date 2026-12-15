@@ -4,6 +4,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.common.DieValueHeuristics
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import dugsolutions.leaf.v35.player.decision.effect.EffectDieChoice
+import dugsolutions.leaf.v35.game.operation.UpgradeResolver
 import dugsolutions.leaf.v35.random.die.DieSides
 
 /** Lexicographic B13 facts for one legal Overgrowth target. */
@@ -14,7 +15,7 @@ data class BattleTwoStepUpgradeEvaluation(
 )
 
 /**
- * Overgrowth target policy: maximize the legal resulting die size after two
+ * Overgrowth target policy: maximize the legal resulting die size after up to two
  * currently available larger steps. Only equivalent resulting sizes are broken
  * by expected current-Battle value. No roll is performed or pre-resolved here.
  */
@@ -57,19 +58,6 @@ class BattleTwoStepUpgradeEvaluator(
         choice: EffectDieChoice
     ): DieSides? {
         val from = DieSides.from(choice.sides)
-        val larger = LADDER.dropWhile { it != from }.drop(1)
-        val available = larger.filter { (context.grove.graftBed[it] ?: 0) > 0 }
-        return available.getOrNull(1)
-    }
-
-    private companion object {
-        val LADDER = listOf(
-            DieSides.D4,
-            DieSides.D6,
-            DieSides.D8,
-            DieSides.D10,
-            DieSides.D12,
-            DieSides.D20
-        )
+        return UpgradeResolver.overgrowthSize(from) { (context.grove.graftBed[it] ?: 0) > 0 }
     }
 }

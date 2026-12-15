@@ -1,5 +1,7 @@
 # Leaf & Let Die - Active Research and Engineering Tasks
 
+**December 15, 2026 | v39-01 Task 11** — [Wisp and Butterfly audit](doc/rules/V39_01_MIGRATION.md). Added executable cases for every physical definition and a separate deck event. Fixed Overgrowth's one-step fallback and direct Build claims. Kotlin verification awaits Gradle 8.13. After verification, Task 12 covers Roots. The 21 Plant gates remain.
+
 **December 15, 2026 | v39-01 Task 10** — [Wisp transfers and Wispquake](doc/rules/V39_01_MIGRATION.md) routed. The catalog matched and 17 Python tests passed. Gradle bootstrap blocked Kotlin verification. Verify locally before Task 11, remaining Wisps and Butterflies. All 21 pending Plant effects remain gated.
 
 **December 15, 2026 | v39-01 Task 09** — [Round cards](doc/rules/V39_01_MIGRATION.md) routed. The catalog and 17 Python checks passed. Verify Kotlin locally before Task 10, Wisp transfers and Wispquake. The remaining 24 effect gates still apply.

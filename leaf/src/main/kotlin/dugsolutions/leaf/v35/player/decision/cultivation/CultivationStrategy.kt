@@ -83,8 +83,9 @@ data class BuildContest(
     val component: String,
     val available: Int,
     val contenders: Int,
-    val action: CultivationMainAction,
-    val context: DecisionContext
+    val action: CultivationMainAction?,
+    val context: DecisionContext,
+    val wisp: SupportAction.PlayWisp? = null
 )
 
 interface CultivationStrategy {

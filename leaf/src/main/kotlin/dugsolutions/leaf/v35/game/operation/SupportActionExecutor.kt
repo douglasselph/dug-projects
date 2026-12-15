@@ -41,7 +41,8 @@ class SupportActionExecutor(
     fun executeCultivation(
         game: Game,
         player: Player,
-        action: SupportAction
+        action: SupportAction,
+        buildTarget: Die? = null
     ) {
         game.chronicle.scoped(supportMoment(player, action, GameEffectPhase.CULTIVATION)) {
             when (action) {
@@ -51,7 +52,8 @@ class SupportActionExecutor(
                     player = player,
                     action = action,
                     phase = GameEffectPhase.CULTIVATION,
-                    battleState = null
+                    battleState = null,
+                    buildTarget = buildTarget
                 )
 
             is SupportAction.UseWaterReroll ->
@@ -113,8 +115,9 @@ class SupportActionExecutor(
 
                 is SupportAction.UseButterfly -> {
                     val die = resolveHandDie(player, action.die)
+                    val location = battleState.grid.locationOf(die)
                     decisionCheck(
-                        battleState.grid.locationOf(die)?.playerId == player.id,
+                        location != null && location.playerId == player.id && !battleState.grid.isRowClosed(location.row),
                         context = "SupportActionExecutor"
                     ) {
                         "Battle Butterfly target is not currently on player ${player.id.value}'s Grid: ${action.die}"
@@ -130,8 +133,10 @@ class SupportActionExecutor(
         player: Player,
         action: SupportAction.PlayWisp,
         phase: GameEffectPhase,
-        battleState: BattleState?
+        battleState: BattleState?,
+        buildTarget: Die? = null
     ) {
+        decisionCheck(game.config.gameMode.wispsEnabled) { "Training excludes Wisps" }
         val card = player.wisps.cards.cards.firstOrNull { it == action.card }
         decisionCheck(card != null) {
             "Wisp is not in player hand: ${action.card.name}"
@@ -151,7 +156,8 @@ class SupportActionExecutor(
             effect = card.effect,
             source = GameEffectSource.Wisp(card),
             phase = phase,
-            battleState = battleState
+            battleState = battleState,
+            buildTarget = buildTarget
         )
         effectCheck(effectExecutor.canExecute(request)) {
             "Wisp effect is not executable during $phase: ${card.name}"
@@ -334,6 +340,7 @@ class SupportActionExecutor(
         battleState: BattleState?,
         action: SupportAction.UseButterfly
     ) {
+        decisionCheck(game.config.gameMode.butterfliesEnabled) { "Training excludes Butterflies" }
         decisionCheck(action.butterfly in player.butterflies.all) {
             "Butterfly is not owned by player: ${action.butterfly}"
         }

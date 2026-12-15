@@ -815,6 +815,7 @@ class BattleActionCoordinator(
     ): List<BattleSupportAction> =
         buildList {
             player.wisps.cards.cards
+                .filter { game.config.gameMode.wispsEnabled }
                 .filterNot { it.playImmediately }
                 .filter { card ->
                     effectExecutor.canExecute(
@@ -878,7 +879,7 @@ class BattleActionCoordinator(
             }
 
             player.butterflies.all
-                .filter { player.butterflies.isFaceUp(it) }
+                .filter { game.config.gameMode.butterfliesEnabled && player.butterflies.isFaceUp(it) }
                 .forEach { butterfly ->
                     handDice.forEach { die ->
                         add(

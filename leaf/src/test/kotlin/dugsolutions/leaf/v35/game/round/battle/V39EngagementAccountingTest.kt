@@ -61,6 +61,38 @@ class V39EngagementAccountingTest {
     }
 
     @Test
+    fun lastWordStopsCurrentTurnAndSkipsRemainingActorsWithoutDoubleSettlement() {
+        val catalog = dugsolutions.leaf.v35.wisp.WispCardRegistry(dugsolutions.leaf.v35.effect.GameEffectConverter())
+        val files = dugsolutions.leaf.v35.common.CardDataFiles
+        catalog.loadFromCsv(files.dataPath(files.WISP_LIST))
+        val word = requireNotNull(catalog.getCard("Wisps_Last_Word"))
+        // Both physical copies are held. Whichever Gnome starts must be the only actor on TOP.
+        game.players.forEach { it.wisps.add(word) }
+        val visits = mutableListOf<StrikeRow>()
+        val result = ThreeEngagementBattle(round).execute(game, state, EngagementPolicy { turn ->
+            assertFalse(state.grid.isRowClosed(turn.row))
+            visits += turn.row
+            if (turn.row == StrikeRow.TOP) {
+                val play = turn.legalSupports.filterIsInstance<BattleSupportAction.Shared>()
+                    .single { it.action is SupportAction.PlayWisp }
+                EngagementChoice.Support(play)
+            } else EngagementChoice.Pass
+        })
+        val top = result.engagements.first()
+        assertEquals(1, visits.count { it == StrikeRow.TOP })
+        assertEquals(1, top.opportunities.size)
+        assertEquals(1, top.actions.single().supportsUsedInThisTurn)
+        assertEquals(2, top.actions.single().normalMainsRemainingAfter)
+        assertEquals(1, game.players.sumOf { it.wisps.size })
+        assertEquals(StrikeRow.entries.toList(), game.chronicle.entries.filterIsInstance<GameEntry.StrikeResolved>().map { it.row })
+        assertEquals(3, game.chronicle.entries.filterIsInstance<GameEntry.Doom>().size)
+        for (row in StrikeRow.entries) {
+            assertTrue(state.grid.isRowClosed(row))
+            assertEquals(2, requireNotNull(state.finishedStrike(row)).doom.count)
+        }
+    }
+
+    @Test
     fun growthPopsCostTwoPaidSupportsAndOnlyReturnAfterFinalStrike() {
         val root = game.config.selectedPlantCards.first().copy(effect = GameEffect.GAIN_ONE_VP)
         val creature = actor.creature

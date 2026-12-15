@@ -26,6 +26,14 @@ data class UpgradeResolution(
  */
 class UpgradeResolver {
 
+    companion object {
+        /** v39 Overgrowth counts stocked sizes, stopping early if only one remains. */
+        fun overgrowthSize(from: DieSides, stocked: (DieSides) -> Boolean): DieSides? =
+            ladder.asSequence().filter { it.value > from.value && stocked(it) }.take(2).lastOrNull()
+
+        private val ladder = DieSides.entries.sortedBy { it.value }
+    }
+
     private enum class Destination {
         HAND,
         DISCARD
@@ -42,14 +50,6 @@ class UpgradeResolver {
         }
 
     fun largerSizes(sides: DieSides): List<DieSides> {
-        val ladder = listOf(
-            DieSides.D4,
-            DieSides.D6,
-            DieSides.D8,
-            DieSides.D10,
-            DieSides.D12,
-            DieSides.D20
-        )
         val index = ladder.indexOf(sides)
         return if (index < 0 || index == ladder.lastIndex) {
             emptyList()

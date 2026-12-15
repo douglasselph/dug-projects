@@ -159,6 +159,16 @@ class BattleSpecialEffectEvaluatorsTest {
     @Nested
     inner class `Overgrowth` {
         @Test
+        fun `one stocked size is a legal preview and an empty bed has no result`() {
+            val rows = listOf(row(StrikeRow.TOP, player(p1, 4, die(0, 12, 4)), player(p2, 5)))
+            val choice = EffectDieChoice(0, 12, 4)
+            val evaluator = BattleTwoStepUpgradeEvaluator()
+            val stocked = context(rows, graftBed = mapOf(DieSides.D20 to 1))
+            assertEquals(DieSides.D20, evaluator(stocked, choice)?.resultingSides)
+            assertEquals(null, evaluator(context(rows), choice))
+        }
+
+        @Test
         fun `larger legal resulting die size wins before Battle value`() {
             val context = context(
                 rows = listOf(

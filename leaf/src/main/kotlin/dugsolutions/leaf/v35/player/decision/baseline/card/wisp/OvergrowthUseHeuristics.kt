@@ -1,6 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.baseline.card.wisp
 
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
+import dugsolutions.leaf.v35.game.operation.UpgradeResolver
 import dugsolutions.leaf.v35.random.die.DieSides
 import dugsolutions.leaf.v35.round.domain.RoundCardType
 
@@ -12,8 +13,8 @@ import dugsolutions.leaf.v35.round.domain.RoundCardType
 object OvergrowthUseHeuristics {
 
     /**
-     * Starting size of the legal target that reaches the largest available
-     * two-step result. Ties prefer the larger starting die, matching the human
+     * Starting size of the legal target that reaches the largest
+     * available result. Ties prefer the larger starting die, matching the human
      * intent to save Overgrowth for the strongest persistent upgrade.
      */
     fun preferredTargetSides(context: DecisionContext): Int? {
@@ -33,7 +34,7 @@ object OvergrowthUseHeuristics {
         return candidateSides
             .distinct()
             .mapNotNull { sides ->
-                secondAvailableLargerSide(context, sides)?.let { result ->
+                overgrowthResult(context, sides)?.let { result ->
                     TargetResult(startingSides = sides, resultingSides = result)
                 }
             }
@@ -44,18 +45,12 @@ object OvergrowthUseHeuristics {
             ?.startingSides
     }
 
-    private fun secondAvailableLargerSide(
+    private fun overgrowthResult(
         context: DecisionContext,
         startingSides: Int
     ): Int? {
         val from = DieSides.entries.firstOrNull { it.value == startingSides } ?: return null
-        return DieSides.entries
-            .asSequence()
-            .filter { it.value > from.value }
-            .filter { (context.grove.graftBed[it] ?: 0) > 0 }
-            .map { it.value }
-            .drop(1)
-            .firstOrNull()
+        return UpgradeResolver.overgrowthSize(from) { (context.grove.graftBed[it] ?: 0) > 0 }?.value
     }
 
     private data class TargetResult(
