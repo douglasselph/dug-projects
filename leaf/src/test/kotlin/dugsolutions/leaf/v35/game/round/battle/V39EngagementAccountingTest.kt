@@ -37,12 +37,20 @@ class V39EngagementAccountingTest {
         executableRoundCardsOnly = true
     )
     private val state = BattleState(listOf(actor, other))
-    // Both executable Battle pairs have Surge in the first slot.
+    // Pin the source independently of the shuffled deck.
     private val main = BattleMainAction.RoundEffect1
     private val sunlight = BattleSupportAction.UseSunlight(main)
 
-    init {
+    private fun reveal(id: String) {
+        val registry = dugsolutions.leaf.v35.round.RoundCardRegistry(dugsolutions.leaf.v35.effect.GameEffectConverter())
+        val files = dugsolutions.leaf.v35.common.CardDataFiles
+        registry.loadFromCsv(files.dataPath(files.ROUND_CARD_LIST))
+        game.roundDeck.setupExact(listOf(requireNotNull(registry.getCard(id))))
         requireNotNull(game.roundDeck.next())
+    }
+
+    init {
+        reveal("Battle_Surge_Bath")
         for (player in game.players) repeat(3) {
             player.dice.addToHand(object : Die(6) {
                 init { adjustTo(3) }
@@ -172,6 +180,41 @@ class V39EngagementAccountingTest {
         })
         assertTrue(result.engagements.first().opportunities.all { it.endedByPass })
         assertEquals(listOf(1, 0), result.engagements.flatMap { it.actions }.map { it.normalMainsRemainingAfter })
+    }
+
+    @Test
+    fun swishAfterTwoPaidSupportsReopensOnlyOwnersBudgetUntilBattleEnds() {
+        reveal("Battle_Barkskin_Swish")
+        actor.critters.set(Critter.BEE, 4)
+        val bee = BattleSupportAction.PlaceCritter(Critter.BEE, StrikeRow.TOP)
+        val result = ThreeEngagementBattle(round).execute(game, state, EngagementPolicy { turn ->
+            if (turn.playerId != actor.id) {
+                assertEquals(2, turn.supportSlotsRemaining)
+                return@EngagementPolicy EngagementChoice.Pass
+            }
+            if (turn.row != StrikeRow.TOP) {
+                assertTrue(turn.supportSlotsRemaining > 2)
+                assertFalse(BattleMainAction.RoundEffect2 in turn.legalMains)
+                return@EngagementPolicy EngagementChoice.Pass
+            }
+            when (turn.actionsAlreadyTaken) {
+                0, 1 -> EngagementChoice.Support(bee)
+                2 -> {
+                    assertEquals(0, turn.supportSlotsRemaining)
+                    assertFalse(bee in turn.legalSupports)
+                    EngagementChoice.Main(BattleMainAction.RoundEffect2)
+                }
+                3 -> {
+                    assertTrue(bee in turn.legalSupports)
+                    assertFalse(bee in turn.freeSupportsAvailable)
+                    EngagementChoice.Support(bee)
+                }
+                else -> EngagementChoice.Pass
+            }
+        })
+        assertEquals(3, result.engagements.first().actions.last().supportsUsedInThisTurn)
+        assertFalse(actor.battleModifiers.swish)
+        assertEquals(0, BattleSupportActionCost.remaining(actor, 2))
     }
 
     @Test

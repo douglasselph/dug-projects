@@ -25,7 +25,7 @@ object BattleMainFeatureExtractor {
                     own.total == oppMax -> tied++
                     else -> losing++
                 }
-                if (oppMax - own.total >= 5) woundExposed++
+                if (oppMax - own.total >= b.woundMargin) woundExposed++
                 openCapacity += (3 - own.dice.size).coerceAtLeast(0)
             }
             val battlesRemaining = c.progress.battleRoundsRemaining ?: 0

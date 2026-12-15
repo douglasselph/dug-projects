@@ -55,7 +55,10 @@ class DoomResolver(
         val lowest = placements.minOfOrNull { it.die.value }
             ?: return DoomResult(emptyList())
         return battleState.grid.withResolvedRowRemoval(row) {
-            trashPlacements(game, battleState, placements.filter { it.die.value == lowest })
+            // Select the global minimum before sparing protected owners. Never retarget.
+            trashPlacements(game, battleState, placements.filter {
+                it.die.value == lowest && !battleState.player(it.playerId).battleModifiers.endure
+            })
         }
     }
 

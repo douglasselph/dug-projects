@@ -51,7 +51,7 @@ class CardEffectReadinessTest {
             assertTrue(GameEffectDecisionRequirements.forEffect(effect) != null)
         }
         assertFalse(executor.supports(retiredSunlightEffect))
-        assertFalse(executor.supports(GameEffect.BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS))
+        assertTrue(executor.supports(GameEffect.BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS))
         val game = GameEngineTestFixture.game(cultivationRounds = 1, battleRounds = 0)
         CardEffectReadiness.requireExecutableGame(game)
     }
@@ -73,7 +73,7 @@ class CardEffectReadinessTest {
         val actor = EffectTestFixture.player(1)
         val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
         val executor = DefaultGameEffectExecutor()
-        assertEquals(29, CardEffectReadiness.pending.size)
+        assertEquals(24, CardEffectReadiness.pending.size)
         for (effect in CardEffectReadiness.pending) {
             val request = EffectTestFixture.request(game, actor, effect)
             assertFalse(executor.supports(effect))
@@ -89,7 +89,7 @@ class CardEffectReadinessTest {
     fun pendingSourceCannotMasqueradeAsAnImplementedRequest() {
         val actor = EffectTestFixture.player(1)
         val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
-        val card = EffectTestFixture.roundCard(GameEffect.IGNORE_SUPPORT_LIMIT_THIS_ROUND)
+        val card = EffectTestFixture.roundCard(GameEffect.DOUBLE_DIE_DRAW_IF_MAX)
         val request = EffectTestFixture.request(
             game, actor, GameEffect.GAIN_ONE_VP,
             GameEffectSource.Round(card, RoundEffectSlot.FIRST)

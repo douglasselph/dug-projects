@@ -44,7 +44,8 @@ object StrikeContributionAnalyzer {
         rowSnapshot: BattleGridRowSnapshot,
         winnerIds: List<PlayerId>,
         woundedPlayerIds: List<PlayerId>,
-        vpPerWinner: Int
+        vpPerWinner: Int,
+        woundMargin: (PlayerId) -> Int = { WOUND_MARGIN }
     ): StrikeContributionLedger {
         val active = rowSnapshot.squares.filterNot { it.withdrawn }
         val originalTotals = active.associate { it.playerId to it.total }
@@ -57,6 +58,7 @@ object StrikeContributionAnalyzer {
                     playerId = square.playerId,
                     source = StrikeContributionSource.Die(index, die.sides.value, die.assetId),
                     magnitude = die.value,
+                    woundMargin = woundMargin,
                     originalTotals = originalTotals,
                     originalWinners = originalWinners,
                     originalWounded = originalWounded,
@@ -68,6 +70,7 @@ object StrikeContributionAnalyzer {
                     playerId = square.playerId,
                     source = StrikeContributionSource.Critter(index, critter.critter.name),
                     magnitude = critter.value,
+                    woundMargin = woundMargin,
                     originalTotals = originalTotals,
                     originalWinners = originalWinners,
                     originalWounded = originalWounded,
@@ -90,6 +93,7 @@ object StrikeContributionAnalyzer {
         playerId: PlayerId,
         source: StrikeContributionSource,
         magnitude: Int,
+        woundMargin: (PlayerId) -> Int,
         originalTotals: Map<PlayerId, Int>,
         originalWinners: Set<PlayerId>,
         originalWounded: Set<PlayerId>,
@@ -98,7 +102,7 @@ object StrikeContributionAnalyzer {
         val without = originalTotals.toMutableMap().also {
             it[playerId] = requireNotNull(it[playerId]) - magnitude
         }
-        val counterfactual = outcome(without)
+        val counterfactual = outcome(without, woundMargin)
         return StrikeContribution(
             playerId = playerId,
             source = source,
@@ -116,13 +120,13 @@ object StrikeContributionAnalyzer {
         val wounded: Set<PlayerId>
     )
 
-    private fun outcome(totals: Map<PlayerId, Int>): Outcome {
+    private fun outcome(totals: Map<PlayerId, Int>, woundMargin: (PlayerId) -> Int): Outcome {
         val high = totals.values.maxOrNull() ?: return Outcome(emptySet(), emptySet())
         val highPlayers = totals.filterValues { it == high }.keys
         val winners = if (totals.size > 1 && highPlayers.size == totals.size) emptySet() else highPlayers
         if (winners.isEmpty()) return Outcome(emptySet(), emptySet())
         val wounded = totals.filter { (playerId, total) ->
-            playerId !in winners && high - total >= WOUND_MARGIN
+            playerId !in winners && high - total >= woundMargin(playerId)
         }.keys
         return Outcome(winners, wounded)
     }

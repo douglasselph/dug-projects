@@ -117,7 +117,7 @@ class BattleRootWellTargetAnalyzer(
             !currentlyWinning &&
                 !everyoneTied &&
                 high != null &&
-                high - ownAfter >= WOUND_MARGIN - EPSILON
+                high - ownAfter >= context.self.board.woundMargin - EPSILON
         val securedForNow =
             currentlyWinning &&
                 (liveThreatTotal == null ||
@@ -138,7 +138,6 @@ class BattleRootWellTargetAnalyzer(
     }
 
     private companion object {
-        const val WOUND_MARGIN = 5.0
         const val EPSILON = 1e-9
     }
 }

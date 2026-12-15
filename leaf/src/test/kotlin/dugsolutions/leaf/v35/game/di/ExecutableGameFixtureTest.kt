@@ -24,10 +24,6 @@ class ExecutableGameFixtureTest {
         val wisps = WispCardRegistry(GameEffectConverter()).apply {
             loadFromCsv(CardDataFiles.dataPath(CardDataFiles.WISP_LIST))
         }
-        val rounds = RoundCardRegistry(GameEffectConverter()).apply {
-            loadFromCsv(CardDataFiles.dataPath(CardDataFiles.ROUND_CARD_LIST))
-        }
-
         // All cost-11 Vines chain into a Ready Root. A nine-stack fixture
         // cannot be assembled honestly until at least one chain is implemented.
         val tier = plants.getAllCards().filter { it.type.name == "VINE" && it.cost == 11 }
@@ -47,21 +43,27 @@ class ExecutableGameFixtureTest {
         physicalWisps.groupingBy { it.name }.eachCount().forEach { (id, count) ->
             assertTrue(count <= requireNotNull(wisps.getCard(id)).count)
         }
+    }
 
+    @Test
+    fun executableRoundsRespectScheduleAndPhysicalInventory() {
+        val rounds = RoundCardRegistry(GameEffectConverter()).apply {
+            loadFromCsv(CardDataFiles.dataPath(CardDataFiles.ROUND_CARD_LIST))
+        }
+        for (setup in listOf(GameRoundSetup.standard(), GameRoundSetup.Ordered(2, 2), GameRoundSetup.Ordered(12, 6))) {
+            val physicalRounds = ExecutableGameFixture.rounds(rounds, setup)
+            assertEquals(setup.roundTypes, physicalRounds.map { it.type })
+            assertEquals(setup.battleRounds, physicalRounds.count { it.type == RoundCardType.BATTLE })
+            assertTrue(physicalRounds.none {
+                it.firstEffect.effect in CardEffectReadiness.pending ||
+                    it.secondEffect.effect in CardEffectReadiness.pending
+            })
+            physicalRounds.groupingBy { it.name }.eachCount().forEach { (id, count) ->
+                assertTrue(count <= requireNotNull(rounds.getCard(id)).quantity)
+            }
+        }
         kotlin.test.assertFailsWith<IllegalStateException> {
-            ExecutableGameFixture.rounds(rounds, GameRoundSetup.standard())
+            ExecutableGameFixture.rounds(rounds, GameRoundSetup.Ordered(2, 7))
         }
-        val setup = GameRoundSetup.Ordered(2, 2)
-        val physicalRounds = ExecutableGameFixture.rounds(rounds, setup)
-        assertEquals(setup.roundTypes, physicalRounds.map { it.type })
-        assertEquals(4, physicalRounds.size)
-        assertTrue(physicalRounds.none {
-            it.firstEffect.effect in CardEffectReadiness.pending ||
-                it.secondEffect.effect in CardEffectReadiness.pending
-        })
-        physicalRounds.groupingBy { it.name }.eachCount().forEach { (id, count) ->
-            assertTrue(count <= requireNotNull(rounds.getCard(id)).quantity)
-        }
-        assertEquals(2, physicalRounds.count { it.type == RoundCardType.BATTLE })
     }
 }

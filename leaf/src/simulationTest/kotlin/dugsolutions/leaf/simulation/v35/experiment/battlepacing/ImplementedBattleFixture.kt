@@ -2,7 +2,6 @@ package dugsolutions.leaf.simulation.v35.experiment.battlepacing
 
 import dugsolutions.leaf.v35.effect.CardEffectReadiness
 import dugsolutions.leaf.v35.effect.GameEffect
-import dugsolutions.leaf.v35.effect.RoundEffectSlot
 import dugsolutions.leaf.v35.plant.PlantValueResolver
 import dugsolutions.leaf.v35.round.RoundValueResolver
 import dugsolutions.leaf.v35.game.GameRoundSetup
@@ -15,9 +14,8 @@ import dugsolutions.leaf.v35.wisp.WispCardManager
 import dugsolutions.leaf.v35.wisp.domain.WispCard
 
 /**
- * Isolated scheduler inputs only. No official cost-11 Vine and only two Battle
- * pairs are executable at this migration stage. Preserve the physical IDs and
- * quantities for three-opening replay using explicit per-game test overrides.
+ * Isolated scheduler inputs. The temporary Vine cost change remains test-only.
+ * All Round effects now use the official catalog for three-opening replay.
  */
 internal object ImplementedBattleFixture {
     val plantValues = object : PlantValueResolver {
@@ -25,12 +23,7 @@ internal object ImplementedBattleFixture {
         override fun isAvailable(card: PlantCard) = true
     }
 
-    val roundValues = object : RoundValueResolver {
-        override fun effectFor(card: RoundCard, slot: RoundEffectSlot): GameEffect =
-            if (card.name == "Battle_Swell_Bloom" && slot == RoundEffectSlot.FIRST) {
-                GameEffect.GAIN_UP_TO_D12_TO_DISCARD
-            } else RoundValueResolver.CANONICAL.effectFor(card, slot)
-    }
+    val roundValues = RoundValueResolver.CANONICAL
 
     fun plants(manager: PlantCardManager): List<PlantCard> = listOf(
         // PlantCardManager.getCard() uses normalized catalog IDs, not display titles.

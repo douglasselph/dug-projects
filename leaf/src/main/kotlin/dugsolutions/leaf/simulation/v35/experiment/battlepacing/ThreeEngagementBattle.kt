@@ -253,7 +253,7 @@ class ThreeEngagementBattle(
                         actions.researchLegalMains(game, player, card, battle)
                     } else emptyList()
                     // Generate funded Mains independently, even if the normal allowance is exhausted.
-                    val slotsRemaining = BattleSupportActionCost.PAID_PER_STRIKE - supportsThisTurn
+                    val slotsRemaining = BattleSupportActionCost.remaining(player, supportsThisTurn)
                     val allLegalSupports = actions.researchLegalSupports(game, player, card, battle)
                     val supports = allLegalSupports.filter { support ->
                         BattleSupportActionCost.affordable(player, support, slotsRemaining)
@@ -335,7 +335,7 @@ class ThreeEngagementBattle(
                     records += EngagementActionRecord(row, id, next, NORMAL_MAINS_PER_BATTLE - normalUsed.getValue(id),
                         supportsThisTurn, freeSupportsThisTurn)
                     trace += "ENGAGEMENT_ACTION,row=$row,player=${id.value},choice=$next,normalUsed=${normalUsed.getValue(id)},paidSupportsThisRow=$supportsThisTurn,freeSupportsThisRow=$freeSupportsThisTurn"
-                    check(supportsThisTurn <= BattleSupportActionCost.PAID_PER_STRIKE) { "Engagement exceeded two paid Supports" }
+                    check(player.battleModifiers.swish || supportsThisTurn <= BattleSupportActionCost.PAID_PER_STRIKE) { "Engagement exceeded two paid Supports" }
                 }
                 if (policy is EngagementMainPlanSource) {
                     val plan = policy.mainPlan(id, row)

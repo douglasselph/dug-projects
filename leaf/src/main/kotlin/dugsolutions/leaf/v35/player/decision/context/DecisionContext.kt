@@ -169,7 +169,10 @@ data class PlayerBoardView(
     val creature: List<CreatureCardView>,
     val pendingWater: Int = 0,
     val earnedGrowthPops: List<Int> = emptyList(),
-    val availableGrowthPops: List<Int> = emptyList()
+    val availableGrowthPops: List<Int> = emptyList(),
+    val woundMargin: Int = 5,
+    val unlimitedBattleSupports: Boolean = false,
+    val protectedFromDoom: Boolean = false
 ) {
     val spendableWater: Int get() = water - pendingWater
 
@@ -270,7 +273,8 @@ data class BattlePlayerRowView(
     val dieTotal: Int,
     val critterTotal: Int,
     val total: Int,
-    val withdrawn: Boolean
+    val withdrawn: Boolean,
+    val woundMargin: Int = 5
 )
 
 data class BattleRowView(

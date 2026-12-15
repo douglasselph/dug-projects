@@ -18,7 +18,7 @@ object BattleSupportFeatureExtractor {
             rows.filter { !it.first.closed && !it.second.withdrawn }.forEach { (row, own) ->
                 val oppMax = row.players.filter { it.playerId != ownId && !it.withdrawn }.maxOfOrNull { it.total } ?: 0
                 when { own.total > oppMax -> winning++; own.total == oppMax -> tied++; else -> losing++ }
-                if (oppMax - own.total >= 5) woundExposed++
+                if (oppMax - own.total >= b.woundMargin) woundExposed++
             }
             val battlesRemaining = c.progress.battleRoundsRemaining ?: 0
             this[BattleSupportFeature.BIAS] = 1

@@ -129,12 +129,13 @@ class BattleSwingEvaluator(
             "Battle swing requires an available row before and after: ${before.row}"
         }
 
-        val positive = positiveTransition(before, after)
+        val threshold = context.benchmarkWoundMargin(before.row)
+        val positive = positiveTransition(before, after, threshold)
         if (positive != BattleTransition.NONE) {
             return scored(context, before, after, positive, direction = 1.0)
         }
 
-        val reversePositive = positiveTransition(after, before)
+        val reversePositive = positiveTransition(after, before, threshold)
         if (reversePositive != BattleTransition.NONE) {
             return scored(context, before, after, reversePositive, direction = -1.0)
         }
@@ -195,7 +196,8 @@ class BattleSwingEvaluator(
     /** Returns only the strongest positive transition created by before -> after. */
     private fun positiveTransition(
         before: BattleSwingState,
-        after: BattleSwingState
+        after: BattleSwingState,
+        woundMargin: Double
     ): BattleTransition = when {
         !before.currentlyWinning && after.currentlyWinning ->
             BattleTransition.WIN_FLIPPED
@@ -211,8 +213,8 @@ class BattleSwingEvaluator(
 
         before.currentlyWinning &&
             after.currentlyWinning &&
-            before.scoreMargin.isBelow(WOUND_MARGIN) &&
-            after.scoreMargin.isAtLeast(WOUND_MARGIN) ->
+            before.scoreMargin.isBelow(woundMargin) &&
+            after.scoreMargin.isAtLeast(woundMargin) ->
             BattleTransition.WOUND_CREATED
 
         !before.securedForNow && after.securedForNow ->
@@ -246,7 +248,14 @@ class BattleSwingEvaluator(
 
     private companion object {
         /** Actual game-rule Wound margin. */
-        const val WOUND_MARGIN: Double = 5.0
         const val EPSILON: Double = 1e-9
     }
+}
+
+/** Compare the lead against the highest active opponents, including ties with different protection. */
+internal fun DecisionContext.benchmarkWoundMargin(row: StrikeRow): Double {
+    val opponents = battle?.rows?.firstOrNull { it.row == row }?.players
+        ?.filterNot { it.withdrawn || it.playerId == self.id }.orEmpty()
+    val high = opponents.maxOfOrNull { it.total } ?: return 5.0
+    return opponents.filter { it.total == high }.minOf { it.woundMargin }.toDouble()
 }

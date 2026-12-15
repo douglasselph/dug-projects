@@ -10,7 +10,6 @@ import dugsolutions.leaf.v35.game.Game
  * This is an implementation checklist, not a game rule or card-data override.
  */
 object CardEffectReadiness {
-    // Recognition alone does not enable execution. Barkskin still has a deferred handler.
     val pending: Set<GameEffect> = setOf(
         GameEffect.DOUBLE_DIE_DRAW_IF_MAX,
         GameEffect.DISTRIBUTE_FOUR_RAISES,
@@ -33,14 +32,9 @@ object CardEffectReadiness {
         GameEffect.ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA,
         GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE,
         GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE,
-        GameEffect.IGNORE_SUPPORT_LIMIT_THIS_ROUND,
-        GameEffect.UPGRADE_DISCARD_IN_PLACE,
-        GameEffect.GAIN_UP_TO_D10_TO_DISCARD,
-        GameEffect.SPARE_OWN_DOOMED_DICE,
         GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP,
         GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR,
         GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE,
-        GameEffect.BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS
     )
 
     fun requireImplemented(effect: GameEffect) {

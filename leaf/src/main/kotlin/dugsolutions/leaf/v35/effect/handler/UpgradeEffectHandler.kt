@@ -32,6 +32,9 @@ class UpgradeEffectHandler(
         request: GameEffectRequest
     ): Boolean =
         when (request.effect) {
+            GameEffect.UPGRADE_DISCARD_IN_PLACE ->
+                request.phase == GameEffectPhase.BATTLE && bubbleChoices(request).isNotEmpty()
+
             // Compost may Trash its chosen die if its next normal size is
             // unavailable (including D20, which has no larger size).
             GameEffect.UPGRADE_DIE_FROM_HAND ->
@@ -56,6 +59,11 @@ class UpgradeEffectHandler(
         }
 
         when (request.effect) {
+            GameEffect.UPGRADE_DISCARD_IN_PLACE -> {
+                val die = chooseRequiredDiscardDie(request, bubbleChoices(request))
+                upgradeResolver.upgradeInDiscard(request.game, request.actor, die)
+            }
+
             GameEffect.UPGRADE_DIE_FROM_HAND -> {
                 // The player chooses from *all* Hand dice: an available next
                 // size upgrades as before, or an unavailable one may be Trashed
@@ -173,6 +181,9 @@ class UpgradeEffectHandler(
      * follows one. If the final size is unavailable the source is illegal.
      * These are the UPGRADE-1/2 provisional interpretations in the register.
      */
+    private fun bubbleChoices(request: GameEffectRequest) =
+        discardChoices(request.actor) { upgradeResolver.canUpgradeNormalStep(request.game, it) }
+
     private fun conditionalAwakeningChoices(
         request: GameEffectRequest
     ): List<EffectDieChoice> {

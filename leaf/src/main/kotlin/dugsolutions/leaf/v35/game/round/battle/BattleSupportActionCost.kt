@@ -10,8 +10,14 @@ import dugsolutions.leaf.v35.tokens.Critter
 object BattleSupportActionCost {
     const val PAID_PER_STRIKE = 2
 
+    const val UNLIMITED = Int.MAX_VALUE
+
+    /** Swish removes the limit without converting paid actions to free grants. */
+    fun remaining(player: Player, spent: Int): Int =
+        if (player.battleModifiers.swish) UNLIMITED else (PAID_PER_STRIKE - spent).coerceAtLeast(0)
+
     fun affordable(player: Player, action: BattleSupportAction, slotsRemaining: Int): Boolean =
-        paidSlots(player, action) <= slotsRemaining
+        player.battleModifiers.swish || paidSlots(player, action) <= slotsRemaining
 
     fun paidSlots(player: Player, action: BattleSupportAction): Int =
         if (freeKind(action)?.let { player.freeBattleSupports.contains(it) } == true) 0 else 1

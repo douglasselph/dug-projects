@@ -7,7 +7,7 @@ import kotlin.math.roundToInt
 
 /**
  * C04: contextual, observable Round-effect outcomes. Most resource effects
- * (Discard dice and Wisps) have no immediate Strike consequence. Swell is an
+ * (Discard dice and Wisps) have no immediate Strike consequence. The historical D8 route is an
  * exception: its new immediate-use die is scored with the Strike projector.
  * A zero available gain must never receive the former high fixed score.
  * These values are not represented as BattleConsequenceValue or Strike VP.
@@ -35,6 +35,23 @@ object BattleRoundEffectPriority {
         GameEffect.GAIN_D12_TO_DISCARD -> futureDie(context, 12)
         GameEffect.GAIN_D10_TO_DISCARD -> futureDie(context, 10)
         GameEffect.GAIN_ANY_DIE_TO_DISCARD -> futureDie(context, 20)
+        GameEffect.GAIN_UP_TO_D10_TO_DISCARD -> boundedDiscardDie(context, 10)
+        GameEffect.UPGRADE_DISCARD_IN_PLACE -> {
+            val ladder = dugsolutions.leaf.v35.game.operation.UpgradeResolver()
+            val delta = context.self.board.discard.maxOfOrNull { die ->
+                val next = ladder.nextNormalStep(dugsolutions.leaf.v35.random.die.DieSides.from(die.sides))
+                if (next == null || (context.grove.graftBed[next] ?: 0) == 0) 0
+                else BattleResourceUtility.futureDiscardDie(context, next.value) -
+                    BattleResourceUtility.futureDiscardDie(context, die.sides)
+            } ?: 0
+            PriorityScore(ORIGIN).adjusted(delta, "Bubble changes a future Discard draw")
+        }
+        GameEffect.BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,
+        GameEffect.SPARE_OWN_DOOMED_DICE,
+        GameEffect.IGNORE_SUPPORT_LIMIT_THIS_ROUND ->
+            PriorityScore(ORIGIN).adjusted(0, "Round modifier without immediate Attack or VP")
+        GameEffect.GAIN_WATER_TOKEN, GameEffect.GAIN_SUNLIGHT_TOKEN ->
+            PriorityScore(ORIGIN).adjusted(0, "Resource gain without immediate Attack or VP")
         GameEffect.GAIN_UP_TO_D12_TO_DISCARD -> boundedDiscardDie(context, 12)
         GameEffect.GAIN_UP_TO_D8_AND_USE_NOW -> boundedDieUsedNow(context, 8)
         GameEffect.GAIN_ONE_VP -> PriorityScore(ORIGIN).adjusted(
@@ -59,7 +76,7 @@ object BattleRoundEffectPriority {
             .keys.maxByOrNull { it.value }
             ?: return PriorityScore(0).adjusted(0, "No available Graft Bed die up to D$maxSides")
         val expected = (best.value + 1) / 2.0
-        // Unlike a gained Discard die, Swell contributes to the current Strike.
+        // Unlike a gained Discard die, the historical D8 contributes to the current Strike.
         // The same tactical projector used for a normal Battle Draw accounts for
         // the Strike outcome, including VP, only once.
         val projection = BattleConsequenceEvaluator()

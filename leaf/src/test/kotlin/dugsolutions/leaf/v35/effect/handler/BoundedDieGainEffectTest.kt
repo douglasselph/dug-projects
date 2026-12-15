@@ -149,8 +149,28 @@ class BoundedDieGainEffectTest {
         for (id in listOf("Battle_Swell_Bloom", "Battle_Swell_Endure")) {
             val effect = requireNotNull(rounds.getCard(id)).firstEffect.effect
             assertEquals(GameEffect.GAIN_UP_TO_D10_TO_DISCARD, effect)
-            assertTrue(effect in CardEffectReadiness.pending)
-            assertFalse(executor.supports(effect))
+            assertFalse(effect in CardEffectReadiness.pending)
+            assertTrue(executor.supports(effect))
+        }
+    }
+
+    @Test
+    fun bothPrintedCeilingsIncludeTheMaximumAndNeverRollOrSkipUpward() {
+        for ((id, maximum) in listOf("Battle_Surge_Sunsoak" to DieSides.D12, "Battle_Swell_Endure" to DieSides.D10)) {
+            val strategy = CapturingSizeChoice()
+            val actor = EffectTestFixture.player(1, effectStrategy = strategy)
+            val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
+            val gain = request(game, actor, id)
+            executor.execute(gain)
+            assertEquals(maximum, strategy.seen.last())
+            assertEquals(maximum.value, actor.dice.discard.single().sides)
+            assertTrue(actor.dice.hand.isEmpty())
+            assertTrue(game.chronicle.entries.none { it is GameEntry.DieRolled || it is GameEntry.RollReward })
+            for (size in DieSides.entries.filter { it.value <= maximum.value }) {
+                while (game.grove.graftBed.take(size)) Unit
+            }
+            assertTrue(game.grove.graftBed.has(DieSides.D20))
+            assertFalse(executor.canExecute(gain))
         }
     }
 

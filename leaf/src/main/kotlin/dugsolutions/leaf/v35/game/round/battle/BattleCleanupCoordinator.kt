@@ -114,6 +114,7 @@ class BattleCleanupCoordinator(
                 player.growthPops.resetRound()
                 player.critterValues.clearRound()
                 player.freeBattleSupports.clearBattle()
+                player.battleModifiers.clearBattle()
             }
 
             BattlePlayerCleanupResult(
@@ -203,6 +204,7 @@ class BattleCleanupCoordinator(
                 player.growthPops.resetRound()
                 player.critterValues.clearRound()
                 player.freeBattleSupports.clearBattle()
+                player.battleModifiers.clearBattle()
             }
             BattlePlayerCleanupResult(player.id, 0, 0, refreshed)
         })

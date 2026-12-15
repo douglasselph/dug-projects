@@ -60,10 +60,6 @@ data class BattleStrikeResolutionResult(
 class StrikeResolver(
     private val woundResolver: WoundResolver
 ) {
-    companion object {
-        private const val WOUND_MARGIN = 5
-    }
-
     /** Resolve every currently open Strike Row from TOP to BOTTOM. */
     fun resolveAll(
         game: Game,
@@ -141,13 +137,14 @@ class StrikeResolver(
                 val winningTotal = winners.first().total
                 totals.filter { total ->
                     total.playerId !in winners.map { it.playerId } &&
-                        winningTotal - total.total >= WOUND_MARGIN
+                        winningTotal - total.total >= battleState.player(total.playerId).battleModifiers.woundMargin
                 }
             }
         val vpPerWinner = winners.firstOrNull()?.let { StrikeScoring.award(it.total.toDouble()) } ?: 0
         val winnerIds = winners.map { it.playerId }
         val woundedIds = woundCandidates.map { it.playerId }
         val contributionLedger = StrikeContributionAnalyzer.analyze(
+            woundMargin = { battleState.player(it).battleModifiers.woundMargin },
             rowSnapshot = rowSnapshot,
             winnerIds = winnerIds,
             woundedPlayerIds = woundedIds,

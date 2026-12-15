@@ -116,7 +116,7 @@ class UpgradeResolver {
         val to = stateNotNull(nextNormalStep(from)) {
             "D20 cannot be upgraded by a normal one-step Upgrade"
         }
-        return upgradeFromHand(
+        return replaceDie(
             game = game,
             player = player,
             die = die,
@@ -135,7 +135,7 @@ class UpgradeResolver {
         die: Die,
         to: DieSides
     ): UpgradeResolution =
-        upgradeFromHand(
+        replaceDie(
             game = game,
             player = player,
             die = die,
@@ -143,16 +143,23 @@ class UpgradeResolver {
             destination = Destination.HAND
         )
 
-    private fun upgradeFromHand(
+    fun upgradeInDiscard(game: Game, player: Player, die: Die): UpgradeResolution {
+        val to = stateNotNull(nextNormalStep(DieSides.from(die.sides))) { "No next die size" }
+        return replaceDie(game, player, die, to, Destination.DISCARD, fromDiscard = true)
+    }
+
+    private fun replaceDie(
         game: Game,
         player: Player,
         die: Die,
         to: DieSides,
-        destination: Destination
+        destination: Destination,
+        fromDiscard: Boolean = false
     ): UpgradeResolution {
-        val current = player.dice.hand.firstOrNull { it === die }
+        val source = if (fromDiscard) player.dice.discard else player.dice.hand
+        val current = source.firstOrNull { it === die }
         stateCheck(current != null) {
-            "Upgrade die is not in player Hand: $die"
+            "Upgrade die is not in the selected zone: $die"
         }
 
         val from = DieSides.from(current.sides)
@@ -168,8 +175,9 @@ class UpgradeResolver {
         stateCheck(game.grove.graftBed.take(to)) {
             "Validated Upgrade die became unavailable in Graft Bed: $to"
         }
-        stateCheck(player.dice.removeExactFromHand(current) != null) {
-            "Validated Upgrade die could not be removed from Hand: $current"
+        val removed = if (fromDiscard) player.dice.removeFromDiscard(current) else player.dice.removeExactFromHand(current)
+        stateCheck(removed != null) {
+            "Validated Upgrade die could not be removed: $current"
         }
 
         if (from == DieSides.D4) {

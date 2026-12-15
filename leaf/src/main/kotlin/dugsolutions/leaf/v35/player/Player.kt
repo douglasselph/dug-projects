@@ -29,6 +29,7 @@ class Player(
     val butterflies: Butterflies = Butterflies(),
     val wisps: WispHand = WispHand()
 ) {
+    val battleModifiers = BattleRoundModifiers()
     val growthPops = GrowthPops()
     val freeBattleSupports: BattleFreeSupportState = BattleFreeSupportState()
 

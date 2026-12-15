@@ -4,7 +4,7 @@ The comparison starts from the November catalog in the December 14 source archiv
 
 ## Card identities
 
-Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show old → new scoring, independently of effect text. Cards with unchanged routes and scoring are included to distinguish formatting changes. Swish and the other pending effects cannot execute. Vine Yield awards 1 VP for at least one 1. Only a second 1 plus a grafted Flower earns the additional VP (maximum 2). All Wisp event routing is separate from printed quantity.
+Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show old → new scoring, independently of effect text. Cards with unchanged routes and scoring are included to distinguish formatting changes. All Round slots are routed as of Task 09. Pending Plant and Wisp effects remain blocked. Vine Yield awards 1 VP for at least one 1. Only a second 1 plus a grafted Flower earns the additional VP (maximum 2). All Wisp event routing is separate from printed quantity.
 
 | CSV ID | November → December title | Old GameEffect | Incoming GameEffect and status | VP |
 |---|---|---|---|---|
@@ -44,12 +44,12 @@ Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show 
 | `zFlower_17_02` | Forget-Me-Not | USE_DIE_FROM_DISCARD_NOW | USE_DISCARD_NOW_ACTIVATE_VINE (pending) | 1 → 2 |
 | `zFlower_17_03` | O Edelweiss | PLAY_OR_FLIP_ANOTHER_CARD_TWICE | PLAY_OR_FLIP_ANOTHER_CARD_TWICE (routed) | 1 → 2 |
 | `zFlower_17_04` | Queen’s Blossom → Queen's Blossom | DRAW_TWO_DICE | DRAW_THEN_DRAW_OR_ACTIVATE_VINE (pending) | 1 → 2 |
-| `Battle_Barkskin_Swish` | Barkskin + Swish | new pair | BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS (pending) / IGNORE_SUPPORT_LIMIT_THIS_ROUND (pending) | — |
-| `Battle_Bubble_Burrow` | Bubble + Burrow | new pair | UPGRADE_DISCARD_IN_PLACE (pending) / GAIN_TWO_WORMS (routed) | — |
+| `Battle_Barkskin_Swish` | Barkskin + Swish | new pair | BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS (routed) / IGNORE_SUPPORT_LIMIT_THIS_ROUND (routed) | — |
+| `Battle_Bubble_Burrow` | Bubble + Burrow | new pair | UPGRADE_DISCARD_IN_PLACE (routed) / GAIN_TWO_WORMS (routed) | — |
 | `Battle_Surge_Bath` | Surge + Bath | new pair | GAIN_UP_TO_D12_TO_DISCARD (routed) / GAIN_WATER_TOKEN (routed) | — |
 | `Battle_Surge_Sunsoak` | Surge + Sunsoak | new pair | GAIN_UP_TO_D12_TO_DISCARD (routed) / GAIN_SUNLIGHT_TOKEN (routed) | — |
-| `Battle_Swell_Bloom` | Swell + Bloom | new pair | GAIN_UP_TO_D10_TO_DISCARD (pending) / GAIN_ONE_VP (routed) | — |
-| `Battle_Swell_Endure` | Swell + Endure | new pair | GAIN_UP_TO_D10_TO_DISCARD (pending) / SPARE_OWN_DOOMED_DICE (pending) | — |
+| `Battle_Swell_Bloom` | Swell + Bloom | new pair | GAIN_UP_TO_D10_TO_DISCARD (routed) / GAIN_ONE_VP (routed) | — |
+| `Battle_Swell_Endure` | Swell + Endure | new pair | GAIN_UP_TO_D10_TO_DISCARD (routed) / SPARE_OWN_DOOMED_DICE (routed) | — |
 | `Resource_Compost_Mulch` | Compost + Mulch | UPGRADE_DIE_FROM_HAND / MULCH_DIE_FROM_HAND | UPGRADE_DIE_FROM_HAND (routed) / MULCH_DIE_FROM_HAND (routed) | — |
 | `Resource_Sunlight_Compost` | Sunlight + Compost | GAIN_SUNLIGHT_TOKEN / UPGRADE_DIE_FROM_HAND | GAIN_SUNLIGHT_TOKEN (routed) / UPGRADE_DIE_FROM_HAND (routed) | — |
 | `Resource_Sunlight_Mulch` | Sunlight + Mulch | GAIN_SUNLIGHT_TOKEN / MULCH_DIE_FROM_HAND | GAIN_SUNLIGHT_TOKEN (routed) / MULCH_DIE_FROM_HAND (routed) | — |

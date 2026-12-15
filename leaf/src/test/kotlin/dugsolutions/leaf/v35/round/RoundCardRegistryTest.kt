@@ -30,6 +30,28 @@ class RoundCardRegistryTest {
     }
 
     @Test
+    fun currentCatalogContainsOnlyApprovedPairsAndAllSlotsAreExecutableRoutes() {
+        registry.loadFromCsv(CardDataFiles.dataPath(CardDataFiles.ROUND_CARD_LIST))
+        val battle = setOf("Barkskin_Swish", "Bubble_Burrow", "Surge_Bath", "Surge_Sunsoak",
+            "Swell_Bloom", "Swell_Endure")
+        val cultivation = setOf("Compost_Mulch", "Sunlight_Compost", "Sunlight_Mulch",
+            "Sunlight_Water", "Water_Compost", "Water_Mulch")
+        val expected = battle.map { "Battle_$it" } + cultivation.map { "Resource_$it" }
+        assertEquals(expected.toSet(), registry.getAllCards().map { it.name }.toSet())
+        val executor = dugsolutions.leaf.v35.effect.DefaultGameEffectExecutor()
+        for (id in expected) {
+            val card = assertNotNull(registry.getCard(id))
+            val slots = listOf(card.firstEffect, card.secondEffect)
+            assertEquals(id.split('_').drop(1), slots.map { it.title })
+            assertEquals(if (id.startsWith("Battle_")) 1 else 2, card.quantity)
+            for (slot in slots) {
+                kotlin.test.assertTrue(executor.supports(slot.effect), "$id ${slot.title}")
+                assertNotNull(dugsolutions.leaf.v35.effect.GameEffectDecisionRequirements.forEffect(slot.effect))
+            }
+        }
+    }
+
+    @Test
     fun loadFromCsv_parsesBothEffectsAndPresentationFields() {
         // Act
         registry.loadFromCsv(CardDataFiles.dataPath(CardDataFiles.ROUND_CARD_LIST))

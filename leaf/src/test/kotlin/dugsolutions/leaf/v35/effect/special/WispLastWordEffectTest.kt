@@ -121,6 +121,40 @@ class WispLastWordEffectTest {
     }
 
     @Test
+    fun endureSparesAllOwnedMinimaDuringEarlyFinishWithoutReplacingThem() {
+        for (opposingValue in listOf(2, 4)) {
+            val first = FixedEffectDie(6, 2)
+            val second = FixedEffectDie(8, 2)
+            val opposing = FixedEffectDie(8, opposingValue)
+            val actor = EffectTestFixture.player(1, listOf(first, second), ChooseMiddleStrategy())
+            val other = EffectTestFixture.player(2, listOf(opposing))
+            val game = EffectTestFixture.game(actor, other)
+            val state = BattleState(game.players)
+            state.activateThreeEngagements()
+            for (die in actor.dice.hand) state.grid.placeDie(actor, StrikeRow.MIDDLE, die)
+            state.grid.placeDie(other, StrikeRow.MIDDLE, opposing)
+            val endure = EffectTestFixture.request(game, actor, GameEffect.SPARE_OWN_DOOMED_DICE)
+                .copy(phase = GameEffectPhase.BATTLE, battleState = state)
+            dugsolutions.leaf.v35.effect.DefaultGameEffectExecutor().execute(endure)
+            WispLastWordEffect().execute(request(game, actor, state), GameEffectExecutor { })
+            val finished = requireNotNull(state.finishedStrike(StrikeRow.MIDDLE))
+            assertEquals(if (opposingValue == 2) listOf(other.id) else emptyList(),
+                finished.doom.dice.map { it.playerId })
+            assertEquals(2, actor.dice.discard.size)
+            assertEquals(opposingValue == 4, other.dice.discard.any { it === opposing })
+            assertTrue(actor.battleModifiers.endure)
+            assertFalse(other.battleModifiers.endure)
+            for (row in listOf(StrikeRow.TOP, StrikeRow.BOTTOM)) {
+                StrikeFinishCoordinator().finish(game, state, row) { DecisionContext.EMPTY }
+            }
+            dugsolutions.leaf.v35.game.round.battle.BattleCleanupCoordinator(
+                dugsolutions.leaf.v35.game.operation.RefreshResolver(game.chronicle)
+            ).executeFinalRefresh(game, state)
+            assertFalse(actor.battleModifiers.endure)
+        }
+    }
+
+    @Test
     fun v38ResolveFinishesFutureStrikeWithDoomAndRowCleanupButNoRefresh() {
         val actorTop = FixedEffectDie(12, 9)
         val actorMiddle = FixedEffectDie(8, 6)

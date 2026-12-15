@@ -298,6 +298,35 @@ class StrikeResolverTest {
         assertTrue(doom.sequence < events.filterIsInstance<GameEntry.Cleanup>().first().sequence)
     }
 
+    @Test
+    fun barkskinOnlyProtectsTheOwnerAtNineAndExpiresOnCleanup() {
+        for (margin in listOf(9, 10)) {
+            val leader = player(1, die(20, margin + 2))
+            val owner = player(2, die(6, 2))
+            val other = player(3, die(6, 2))
+            val game = GameEngineTestFixture.game(players = listOf(leader, owner, other))
+            val state = placedTop(leader, owner, other)
+            val effect = dugsolutions.leaf.v35.effect.GameEffect.BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS
+            val request = dugsolutions.leaf.v35.effect.EffectTestFixture.request(game, owner, effect)
+                .copy(phase = dugsolutions.leaf.v35.effect.GameEffectPhase.BATTLE, battleState = state)
+            val executor = dugsolutions.leaf.v35.effect.DefaultGameEffectExecutor()
+            executor.execute(request)
+            assertFalse(executor.canExecute(request))
+            val view = dugsolutions.leaf.v35.player.decision.context.DecisionContextFactory.create(game, owner, state)
+            val preview = dugsolutions.leaf.v35.player.decision.baseline.battle.BattleRowAssessor()
+            assertEquals(margin == 10, preview(view, StrikeRow.TOP).woundRisk)
+            val strike = resolver(game).resolveRow(game, state, StrikeRow.TOP)
+            assertEquals(margin == 10, owner.id in strike.woundedPlayerIds)
+            assertTrue(other.id in strike.woundedPlayerIds)
+            assertEquals(10, owner.battleModifiers.woundMargin)
+            assertEquals(5, other.battleModifiers.woundMargin)
+            dugsolutions.leaf.v35.game.round.battle.BattleCleanupCoordinator(
+                dugsolutions.leaf.v35.game.operation.RefreshResolver(game.chronicle)
+            ).execute(game, state)
+            assertEquals(5, owner.battleModifiers.woundMargin)
+        }
+    }
+
     private fun resolver(game: dugsolutions.leaf.v35.game.Game) =
         StrikeResolver(
             WoundResolver(

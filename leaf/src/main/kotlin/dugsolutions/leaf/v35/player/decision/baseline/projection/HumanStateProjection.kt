@@ -169,7 +169,7 @@ class HumanProjectionEvaluator(
             row = strike.row,
             available = strike.available,
             currentlyWinning = winning,
-            woundRisk = !winning && high - strike.ownTotal >= 5.0 - EPSILON,
+            woundRisk = !winning && high - strike.ownTotal >= context.self.board.woundMargin - EPSILON,
             securedForNow = winning && (live == null || requireNotNull(liveMargin) >= policy.battleSecuredLead(context)),
             scoreMargin = margin,
             liveThreatMargin = liveMargin

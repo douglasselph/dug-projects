@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.battlepacing
 
+import dugsolutions.leaf.v35.game.round.battle.BattleSupportActionCost
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleSupportCapacity
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleSupportCapacityAssessor
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleSupportReachability
@@ -34,7 +35,7 @@ class EngagementSupportContinuation(
         supportSlotsRemaining: Int,
         freeSupports: List<BattleSupportAction> = emptyList()
     ): List<BattleSupportAction> {
-        require(supportSlotsRemaining in 0..2) { "Invalid Engagement Support budget: $supportSlotsRemaining" }
+        require(supportSlotsRemaining in 0..2 || supportSlotsRemaining == BattleSupportActionCost.UNLIMITED) { "Invalid Engagement Support budget: $supportSlotsRemaining" }
         val availableFree = freeSupports.filter { it in legalSupports }
         if (legalSupports.isEmpty()) return emptyList()
         // A free action still consumes a resource. Apply the same tactical gate
@@ -99,14 +100,14 @@ class EngagementSupportContinuation(
         freeButterflies: Int = 0,
         meaningful: (bees: Int, butterflies: Int) -> Boolean
     ): List<Pair<Int, Int>> {
-        require(slots in 0..2 && availableBees >= 0 && availableButterflies >= 0)
+        require((slots in 0..2 || slots == BattleSupportActionCost.UNLIMITED) && availableBees >= 0 && availableButterflies >= 0)
         require(freeBees in 0..availableBees && freeButterflies in 0..availableButterflies)
         // Each *physical* move costs either zero or one paid slot. The free
         // counts cannot exceed the actual legal resources supplied above.
         // Do not count a single Butterfly multiple times merely because it has
         // several legal reroll targets.
-        return (0..minOf(availableBees, slots + freeBees)).flatMap { bee ->
-            (0..minOf(availableButterflies, slots + freeButterflies)).mapNotNull { butterfly ->
+        return (0..(minOf(availableBees - freeBees, slots) + freeBees)).flatMap { bee ->
+            (0..(minOf(availableButterflies - freeButterflies, slots) + freeButterflies)).mapNotNull { butterfly ->
                 val paid = (bee - freeBees).coerceAtLeast(0) +
                     (butterfly - freeButterflies).coerceAtLeast(0)
                 if (bee + butterfly > 0 && paid <= slots && meaningful(bee, butterfly)) {

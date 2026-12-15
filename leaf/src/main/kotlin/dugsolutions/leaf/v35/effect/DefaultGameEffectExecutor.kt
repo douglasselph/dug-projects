@@ -10,6 +10,7 @@ import dugsolutions.leaf.v35.chronicle.domain.Moment
 import dugsolutions.leaf.v35.effect.handler.BoundedDieGainEffectHandler
 import dugsolutions.leaf.v35.effect.handler.CrossPlayerEffectHandler
 import dugsolutions.leaf.v35.effect.handler.DieValueEffectHandler
+import dugsolutions.leaf.v35.effect.handler.BattleRoundModifierHandler
 import dugsolutions.leaf.v35.effect.handler.DeferredRoundEffectHandler
 import dugsolutions.leaf.v35.effect.handler.DrawEffectHandler
 import dugsolutions.leaf.v35.effect.handler.EffectHandler
@@ -66,6 +67,7 @@ class DefaultGameEffectExecutor(
         override fun execute(request: GameEffectRequest, executor: GameEffectExecutor) = Unit
     }
 ) : GameEffectExecutor {
+    private val battleModifiers = BattleRoundModifierHandler()
 
     override fun supports(effect: GameEffect): Boolean =
         effect !in CardEffectReadiness.pending && handlerFor(effect) != null
@@ -236,6 +238,7 @@ class DefaultGameEffectExecutor(
             GameEffect.MULCH_DIE_FROM_HAND ->
                 resourceEffects
 
+            GameEffect.GAIN_UP_TO_D10_TO_DISCARD,
             GameEffect.GAIN_UP_TO_D12_TO_DISCARD,
             GameEffect.GAIN_UP_TO_D8_AND_USE_NOW ->
                 boundedDieGainEffects
@@ -247,6 +250,7 @@ class DefaultGameEffectExecutor(
             GameEffect.UPGRADE_DIE_AND_USE_NOW,
             GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW,
             GameEffect.UPGRADE_DIE_AND_USE_NOW_NO_REWARDS,
+            GameEffect.UPGRADE_DISCARD_IN_PLACE,
             GameEffect.UPGRADE_DIE_FROM_HAND ->
                 upgradeEffects
 
@@ -311,6 +315,9 @@ class DefaultGameEffectExecutor(
             GameEffect.RESEARCH_NO_EFFECT -> researchNoEffect
 
             GameEffect.BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,
+            GameEffect.IGNORE_SUPPORT_LIMIT_THIS_ROUND,
+            GameEffect.SPARE_OWN_DOOMED_DICE -> battleModifiers
+
             GameEffect.GAIN_ANY_ROOT_OR_VINE ->
                 deferredRoundEffects
 

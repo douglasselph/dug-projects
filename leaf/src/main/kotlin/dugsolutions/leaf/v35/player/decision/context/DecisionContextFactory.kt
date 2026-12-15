@@ -132,6 +132,9 @@ internal object DecisionContextFactory {
             pendingWater = player.tokens.pendingWaterCount,
             earnedGrowthPops = player.growthPops.earned,
             availableGrowthPops = player.growthPops.available,
+            woundMargin = player.battleModifiers.woundMargin,
+            unlimitedBattleSupports = player.battleModifiers.swish,
+            protectedFromDoom = player.battleModifiers.endure,
             sunlight = player.tokens.sunlightCount,
             mulch = player.tokens.mulchTokens.mapIndexed { index, token ->
                 MulchView(index, token.sides, pending = false)
@@ -225,6 +228,7 @@ internal object DecisionContextFactory {
                             dieTotal = dieTotal,
                             critterTotal = critterTotal,
                             total = dieTotal + critterTotal,
+                            woundMargin = player.battleModifiers.woundMargin,
                             withdrawn = state.grid.isPlayerWithdrawn(player.id, row)
                         )
                     }

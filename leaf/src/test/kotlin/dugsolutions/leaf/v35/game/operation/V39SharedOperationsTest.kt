@@ -65,6 +65,70 @@ class V39SharedOperationsTest {
     }
 
     @Test
+    fun bubbleOnlyReplacesEligibleDiscardDieAndNoOtherZoneChanges() = with(Table()) {
+        val bubble = request("Battle_Bubble_Burrow", RoundEffectSlot.FIRST, BattleState(game.players))
+        val held = Fixed(4)
+        dice.addToHand(held)
+        dice.addToDiscard(Fixed(20))
+        assertFalse(effects.canExecute(bubble))
+        val missing = Fixed(6)
+        dice.addToDiscard(missing)
+        while (grove.graftBed.take(DieSides.D8)) Unit
+        assertFalse(effects.canExecute(bubble))
+        dice.addToDiscard(Fixed(4))
+        val fours = grove.graftBed.count(DieSides.D4)
+        val sixes = grove.graftBed.count(DieSides.D6)
+        assertTrue(effects.canExecute(bubble))
+        effects.execute(bubble)
+        assertTrue(dice.hand.single() === held)
+        assertTrue(dice.discard.any { it === missing })
+        assertEquals(listOf(6, 6, 20), dice.discard.map { it.sides }.sorted())
+        assertEquals(fours + 1, grove.graftBed.count(DieSides.D4))
+        assertEquals(sixes - 1, grove.graftBed.count(DieSides.D6))
+        assertFalse(effects.canExecute(bubble))
+        assertNoRoll()
+    }
+
+    @Test
+    fun secondSlotsGrantOnlyTheirPrintedResourcesAndRespectShortages() = with(Table()) {
+        val state = BattleState(game.players)
+        fun second(id: String) = request(id, RoundEffectSlot.SECOND, state)
+        val burrow = second("Battle_Bubble_Burrow")
+        effects.execute(burrow)
+        assertEquals(2, actor.critters.count(Critter.WORM))
+        while (grove.critters.count(Critter.WORM) > 1) grove.critters.remove(Critter.WORM)
+        effects.execute(burrow)
+        assertEquals(3, actor.critters.count(Critter.WORM))
+        assertFalse(effects.canExecute(burrow))
+        effects.execute(second("Battle_Surge_Bath"))
+        assertEquals(1, tokens.pendingWaterCount)
+        effects.execute(second("Battle_Surge_Sunsoak"))
+        assertEquals(1, tokens.sunlightCount)
+        assertTrue(SunlightTokenResolver.spend(game, actor))
+        effects.execute(second("Battle_Swell_Bloom"))
+        assertEquals(1, actor.vp)
+        assertEquals(0, game.players.last().vp)
+        assertNoRoll()
+    }
+
+    @Test
+    fun bothCompostWordingsAndEitherSlotUpgradeFromHandToDiscard() {
+        for ((id, slot) in listOf(
+            "Resource_Compost_Mulch" to RoundEffectSlot.FIRST,
+            "Resource_Sunlight_Compost" to RoundEffectSlot.SECOND,
+            "Resource_Water_Compost" to RoundEffectSlot.SECOND
+        )) with(Table()) {
+            val compost = request(id, slot)
+            assertEquals(GameEffect.UPGRADE_DIE_FROM_HAND, compost.effect)
+            dice.addToHand(Fixed(6))
+            effects.execute(compost)
+            assertTrue(dice.hand.isEmpty())
+            assertEquals(8, dice.discard.single().sides)
+            assertNoRoll()
+        }
+    }
+
+    @Test
     fun oldWaterPaysOnceAndNewWaterMaturesAtCleanup() = with(Table()) {
         val water = request("Resource_Sunlight_Water", RoundEffectSlot.SECOND)
         effects.execute(water)

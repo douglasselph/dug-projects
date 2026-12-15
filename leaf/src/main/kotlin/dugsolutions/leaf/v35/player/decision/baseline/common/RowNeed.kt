@@ -113,9 +113,9 @@ object RowNeedHeuristics {
         val everyoneTied = participating.size > 1 && highPlayers.size == participating.size
         val currentlyWinning = !everyoneTied && highPlayers.any { it.playerId == actorId }
 
-        val woundRisk = !currentlyWinning && high - ownTotal >= WOUND_MARGIN
+        val woundRisk = !currentlyWinning && high - ownTotal >= own.woundMargin
         val pointsToAvoidWound = if (woundRisk) {
-            max(0, (high - (WOUND_MARGIN - 1)) - ownTotal)
+            max(0, (high - (own.woundMargin - 1)) - ownTotal)
         } else {
             0
         }

@@ -1,7 +1,31 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**14 December 2026 · Task 08 · Growth Pops, Kotlin verification pending · full games blocked**
+**15 December 2026 · Task 09 · Round cards, Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+### Task 09 · Fixture correction
+
+The local build reported 1 failure in 1,927 tests. ExecutableGameFixtureTest still expected the standard schedule to exceed the executable Battle inventory. All six Battle pairs now route. Separate Round tests cover standard, ordered 2/2 and full 12/6 schedules and reject a seventh Battle card. Plant and Wisp checks remain intact. CSV totals verified independently. The focused rerun with `bash gradlew --offline test --tests '*ExecutableGameFixtureTest'` was blocked before compilation by the uncached Gradle 8.13 download. Verify locally before Task 10.
+
+### Task 09 · Round cards
+
+Applied to leaf(20261215-003709).tgz. This entry supersedes earlier handoffs. **Next is Task 10, Wisp transfers and Wispquake**, after Kotlin verification. No training, weight changes, card edits or historical result changes. The 24 remaining Plant and Wisp effects stay gated.
+
+- Pages 10 and 13. The registry already selects the six current Battle pairs once each and all six Cultivation pairs twice each. Retired pairs remain outside official selection. Historical D8 use-now remains separately routed. Removed the scheduler test fixture's temporary D12 override for Swell. RoundCardRegistryTest and CardEffectContractTest check both slots and complete membership. V39SharedOperationsTest covers the three Compost occurrences with both punctuation variants, from Hand to Discard.
+- Pages 13 and 15–16. Battle_Barkskin_Swish uses owner-only BattleRoundModifiers. StrikeResolver, contribution analysis and decision views use the protected margin of 10. Swish lifts the limit immediately, even after two paid actions. Additional actions still consume resources and count as paid unless independently free. Decision previews use the visible leading opponent group for margin estimates. These are policy estimates. Actual resolution checks each participant independently.
+- Battle_Bubble_Burrow uses only Discard sources with an available normal next size, leaving the replacement in Discard. Assumed the optional Trash fallback is specific to Compost. Burrow grants up to two available Worms. Battle_Surge_Bath and Battle_Surge_Sunsoak gain up to D12, with pending Water or immediately spendable Sunlight in slot two. Battle_Swell_Bloom and Battle_Swell_Endure gain up to D10, with one VP or owner-only Doom protection in slot two. Neither bounded gain rolls.
+- DoomResolver selects the global row minimum before excluding protected owners. Spared dice reach normal cleanup, including Wisp’s Last Word. Whole-Battle historical Doom remains separate. Modifiers expire at Battle cleanup, never row cleanup. Active modifiers cannot be selected again to waste a Main. No new valuation weights were introduced.
+- Added focused coverage for margins 9/10, exhaustion then Swish, partial stock, Discard-only upgrades, resource transfers, maximum sizes, tied minima, no replacement, early finishing and expiration.
+
+Verification on the updated tree
+
+- SHA-256 of both Round exports matched 551f6fd6a0f721bc43dcb9ae4af07a681e757a450a68fb91735cc9a13147e4e2. Static comparison against the integration contract checked all IDs, titles, quantities, dispatcher references and readiness exclusions. This did not execute Kotlin.
+- `python3 bin/audit_authoritative_cards.py --out ../m9.json` and `cmp ../m9.json doc/rules/V39_01_CATALOG.json` matched. `python3 bin/check_sunlight_rule_parity.py` passed. `python3 -m unittest discover -s bin/tests -p "<suite>.py"` passed for test_authoritative_card_inventory (10), test_current_card_research_readiness (5) and test_b08_sunlight_parity (2).
+- The command below stopped before compilation. Gradle 8.13 was uncached and the wrapper download failed with Network is unreachable. Omit --offline on a connected machine if needed.
+
+```bash
+bash gradlew --offline test --tests '*RoundCardRegistryTest' --tests '*RoundDeckTest' --tests '*V39SharedOperationsTest' --tests '*BoundedDieGainEffectTest' --tests '*V39EngagementAccountingTest' --tests '*StrikeResolverTest' --tests '*WispLastWordEffectTest' --tests '*CardEffectReadinessTest' --tests '*DefaultGameEffectExecutorRoutingTest' --tests '*UpgradeResolverTest' --tests '*BattleRowAssessorTest' --tests '*BoundedRoundEffectPriorityTest' integrationTest --tests '*CardEffectContractTest' simulationTest --tests '*ThreeEngagementBattleTest' --tests '*PairedBattleOpeningReplayTest'
+```
 
 ### Task 08 · Growth Pops
 

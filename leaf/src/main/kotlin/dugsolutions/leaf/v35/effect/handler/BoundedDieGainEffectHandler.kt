@@ -17,7 +17,7 @@ import dugsolutions.leaf.v35.random.die.DieSides
 
 /**
  * NC-21/22: choose an actually available Graft Bed die at or below a printed
- * maximum. Surge puts it into Discard; Swell rolls it into the Battle Hand and
+ * maximum. Surge and Swell go to Discard. The historical D8 route rolls and
  * requires a legal open Strike Square. No fallback to an unavailable fixed die.
  */
 class BoundedDieGainEffectHandler(
@@ -49,7 +49,7 @@ class BoundedDieGainEffectHandler(
             "Selected Graft Bed die disappeared before gain: $chosen"
         }
         val die = request.game.dieFactory(chosen)
-        if (request.effect == GameEffect.GAIN_UP_TO_D12_TO_DISCARD) {
+        if (request.effect != GameEffect.GAIN_UP_TO_D8_AND_USE_NOW) {
             request.actor.dice.addToDiscard(die)
         } else {
             request.actor.dice.addToHand(die)
@@ -104,6 +104,7 @@ class BoundedDieGainEffectHandler(
 
     private fun legalDieSizes(request: GameEffectRequest): List<DieSides> {
         val maximum = when (request.effect) {
+            GameEffect.GAIN_UP_TO_D10_TO_DISCARD -> DieSides.D10.value
             GameEffect.GAIN_UP_TO_D12_TO_DISCARD -> DieSides.D12.value
             GameEffect.GAIN_UP_TO_D8_AND_USE_NOW -> DieSides.D8.value
             else -> return emptyList()

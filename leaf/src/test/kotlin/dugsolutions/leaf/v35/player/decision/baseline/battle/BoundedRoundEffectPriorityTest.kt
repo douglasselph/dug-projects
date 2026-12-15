@@ -33,7 +33,23 @@ class BoundedRoundEffectPriorityTest {
     }
 
     @Test
-    fun swellScoresImmediateBattleOpportunityButNoValueWhenRowsAreLocked() {
+    fun currentSwellScoresOnlyFutureDiscardValueAtMostD10() {
+        val actor = EffectTestFixture.player(1)
+        val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
+        val observed = DecisionContextFactory.create(game, actor, phaseOverride = RoundCardType.BATTLE)
+        val context = observed.copy(
+            progress = observed.progress.copy(battleRoundsRemaining = 2),
+            grove = observed.grove.copy(graftBed = mapOf(DieSides.D10 to 1, DieSides.D12 to 1))
+        )
+        val effect = GameEffect.GAIN_UP_TO_D10_TO_DISCARD
+        assertEquals(BattleResourceUtility.ORIGIN + BattleResourceUtility.futureDiscardDie(context, 10),
+            BattleRoundEffectPriority.score(context, effect).total)
+        val empty = context.copy(grove = context.grove.copy(graftBed = mapOf(DieSides.D12 to 1)))
+        assertEquals(0, BattleRoundEffectPriority.score(empty, effect).total)
+    }
+
+    @Test
+    fun legacySwellScoresImmediateBattleOpportunityButNoValueWhenRowsAreLocked() {
         val actor = EffectTestFixture.player(1)
         val other = EffectTestFixture.player(2)
         val game = EffectTestFixture.game(actor, other)

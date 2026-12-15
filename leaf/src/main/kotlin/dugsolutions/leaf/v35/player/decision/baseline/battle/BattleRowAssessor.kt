@@ -107,7 +107,7 @@ class BattleRowAssessor(
         val woundRisk =
             !currentlyWinning &&
                 winningTotal != null &&
-                winningTotal - ownTotal >= WOUND_MARGIN
+                winningTotal - ownTotal >= context.self.board.woundMargin
 
         val securedForNow =
             currentlyWinning &&
@@ -169,9 +169,4 @@ class BattleRowAssessor(
             securedForNow = false,
             potentiallyHopeless = false
         )
-
-    private companion object {
-        /** Game-rule Wound margin, mirrored here until Battle rules expose it publicly. */
-        const val WOUND_MARGIN = 5
-    }
 }

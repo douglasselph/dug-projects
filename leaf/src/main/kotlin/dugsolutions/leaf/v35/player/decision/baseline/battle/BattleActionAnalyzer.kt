@@ -151,11 +151,13 @@ class BattleActionAnalyzer(
             mode = candidate.mode,
             swing = swing,
             vpImpact = vpImpact(candidate.rowChanges),
-            improvementStepCount = candidate.rowChanges.sumOf(::positiveImprovementSteps)
+            improvementStepCount = candidate.rowChanges.sumOf { change ->
+                positiveImprovementSteps(change, context.benchmarkWoundMargin(change.before.row))
+            }
         )
     }
 
-    private fun positiveImprovementSteps(change: BattleActionRowChange): Int {
+    private fun positiveImprovementSteps(change: BattleActionRowChange, woundMargin: Double): Int {
         val before = change.before
         val after = change.after
         var steps = 0
@@ -174,8 +176,8 @@ class BattleActionAnalyzer(
         if (
             before.currentlyWinning &&
             after.currentlyWinning &&
-            before.scoreMargin.isBelow(WOUND_MARGIN) &&
-            after.scoreMargin.isAtLeast(WOUND_MARGIN)
+            before.scoreMargin.isBelow(woundMargin) &&
+            after.scoreMargin.isAtLeast(woundMargin)
         ) {
             steps++
         }
@@ -191,7 +193,6 @@ class BattleActionAnalyzer(
     private fun Double?.isAtLeast(value: Double): Boolean = this != null && this >= value - EPSILON
 
     private companion object {
-        const val WOUND_MARGIN = 5.0
         const val EPSILON = 1e-9
     }
 }
