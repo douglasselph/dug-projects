@@ -73,8 +73,8 @@ def official_run_signature(plan):
         'effect_variant': flags['--effect-variant'],
         'battle_structure': flags['--battle-structure'],
     })
-    current_ruleset = {key: value for key, value in plan['ruleset_provenance'].items()
-                       if key != 'git'}
+    # Exactly what R3A stores: the reproducible ruleset, without machine-local fields.
+    current_ruleset = r3a.ruleset_provenance.reproducible(plan['ruleset_provenance'])
     return {
         'schema': 'r3a-plant-screen-v1',
         'ruleset_provenance': current_ruleset,
@@ -143,8 +143,7 @@ def frozen_command(plan, original, targeted, unrestricted, output, fingerprint,
     # R3A accepts research effect enum through the generic effect:NAME selector.
     # The default is the historical suppressed pairing. Explicit alternatives
     # allow independent *frozen* seat-isolated sensitivity controls.
-    allowed = {'RESEARCH_NO_EFFECT', 'RESEARCH_RAISE_DIE_PLUS_20', 'RESEARCH_GAIN_TWENTY_VP'}
-    if effect_variant not in allowed:
+    if effect_variant not in CONTROLS:
         raise ValueError(f'unsupported frozen effect variant: {effect_variant}')
     cmd = [x if not x.startswith('--effect-variant=') else f'--effect-variant=effect:{effect_variant}' for x in cmd]
     cmd.append('--effect-audience=targeted')
@@ -156,26 +155,55 @@ def evidence_rows(path):
         return list(csv.DictReader(f, delimiter='\t'))
 
 
-def check_isolation(base, changed):
+# Research controls a frozen held-out pairing can apply to the target seat (R-05).
+# Columns are the per-seat totals R3A writes; each row's constraint and the
+# aggregate signal define what "detected" means for that control.
+OUTPUTS = ('immediate_vp', 'die_raise_pips', 'drawn_dice', 'drawn_pips')
+CONTROLS = {
+    'RESEARCH_NO_EFFECT': {'zero': OUTPUTS, 'signal': None},
+    'RESEARCH_GAIN_TWENTY_VP': {'zero': ('die_raise_pips', 'drawn_dice', 'drawn_pips'), 'signal': 'immediate_vp',
+                                'per_resolution': ('immediate_vp', 20, 20)},
+    'RESEARCH_RAISE_DIE_PLUS_20': {'zero': ('immediate_vp', 'drawn_dice', 'drawn_pips'), 'signal': 'die_raise_pips'},
+    'RESEARCH_DRAW_FOUR_DICE': {'zero': ('immediate_vp', 'die_raise_pips'), 'signal': 'drawn_dice',
+                                'per_resolution': ('drawn_dice', 0, 4)},
+}
+
+
+def check_isolation(base, changed, control='RESEARCH_NO_EFFECT'):
+    """Untreated games must be identical; the treated seat must show exactly the control's output."""
+    if control not in CONTROLS:
+        raise ValueError(f'unsupported control: {control}')
+    expect = CONTROLS[control]
     key=lambda r:(r['matchup'],r['sample'],r['role'],r['seat'])
     a={key(x):x for x in base}; b={key(x):x for x in changed}
     if len(a)!=len(base) or len(b)!=len(changed) or a.keys()!=b.keys():
         raise ValueError('paired rows or pairing keys do not align')
-    control=[k for k in a if k[0]=='unrestricted_vs_baseline']
-    if not control or any(a[k]!=b[k] for k in control):
+    untreated=[k for k in a if k[0]=='unrestricted_vs_baseline']
+    if not untreated or any(a[k]!=b[k] for k in untreated):
         raise ValueError('untreated control differs: effect leakage or RNG non-isolation')
     affected=[r for r in changed if r['matchup'].startswith('targeted_vs_') and r['role']=='targeted']
     if not affected:
         raise ValueError('no targeted experimental observations')
     for row in affected:
-        if any(float(row[f'output_{k}']) != 0 for k in ('immediate_vp','die_raise_pips','drawn_dice','drawn_pips')):
-            raise ValueError('suppressed target generated mechanical effect output')
+        if any(float(row[f'output_{k}']) != 0 for k in expect['zero']):
+            raise ValueError(f'{control} target generated mechanical effect output outside the control')
+        if 'per_resolution' in expect:
+            column, low, high = expect['per_resolution']
+            n = float(row.get('output_resolutions', 0))
+            if not low * n <= float(row[f'output_{column}']) <= high * n:
+                raise ValueError(f'{control} output {column} is not {low}..{high} per resolution')
+    if expect['signal'] and sum(float(r[f'output_{expect["signal"]}']) for r in affected) <= 0:
+        raise ValueError(f'Investigate: {control} was not detected (no {expect["signal"]} on the treated seat)')
     changes={}
     for metric in ('win_share','final_vp','strike_vp','plant_vp'):
         values=[float(b[k][metric])-float(a[k][metric]) for k in a if k[0]=='targeted_vs_unrestricted' and k[2]=='targeted']
         changes[metric]={'n':len(values),'paired_mean_delta':sum(values)/len(values)}
-    return {'untreated_control':'PASS', 'suppressed_output':'PASS', 'matched_targeted_vs_unrestricted':changes,
-            'status':'EXPLORATORY_ONLY_NO_BALANCE_VERDICT'}
+    result = {'control': control, 'untreated_control': 'PASS', 'control_output': 'PASS',
+              'treated_resolutions': sum(float(r.get('output_resolutions', 0)) for r in affected),
+              'matched_targeted_vs_unrestricted': changes, 'status': 'EXPLORATORY_ONLY_NO_BALANCE_VERDICT'}
+    if control == 'RESEARCH_NO_EFFECT':
+        result['suppressed_output'] = 'PASS'
+    return result
 
 
 def main():
@@ -184,6 +212,8 @@ def main():
     p.add_argument('--plan',action='store_true')
     p.add_argument('--run',action='store_true')
     p.add_argument('--no-build',action='store_true')
+    p.add_argument('--control',default='RESEARCH_NO_EFFECT',choices=sorted(CONTROLS),
+                   help='research effect for the frozen target-seat pairing (default: suppressed)')
     o=p.parse_args()
     try:
         plan=launcher.make_plan(o.question_file)
@@ -207,24 +237,29 @@ def main():
     t=cohort/'targeted'/'champion.weights'; u=cohort/'unrestricted'/'champion.weights'
     if not all(x.is_file() for x in (official,t,u)):
         raise RuntimeError('missing official evidence or frozen policy weights')
-    variant=result/'paired-suppressed'; variant.mkdir(exist_ok=True)
-    fp=r3a.hashed({'schema':'plant-question-paired-v1','plan':plan['fingerprint'],
+    suppressed=o.control=='RESEARCH_NO_EFFECT'
+    variant=result/('paired-suppressed' if suppressed else 'paired-'+o.control.removeprefix('RESEARCH_').lower())
+    variant.mkdir(exist_ok=True)
+    inputs={'schema':'plant-question-paired-v1','plan':plan['fingerprint'],
        'ruleset':plan['ruleset_provenance']['fingerprint'],
        'weights':{str(x):r3a.audit.sha256(x) for x in (t,u)},
-       'evaluator':r3a.audit.sha256(ROOT/'src/simulation/kotlin/dugsolutions/leaf/simulation/v35/experiment/card/R3APlantScreenMain.kt')})
-    frozen=frozen_command(plan,plan,t,u,variant,fp)
+       'evaluator':r3a.audit.sha256(ROOT/'src/simulation/kotlin/dugsolutions/leaf/simulation/v35/experiment/card/R3APlantScreenMain.kt')}
+    if not suppressed:inputs['control']=o.control  # suppressed keeps its historical fingerprint
+    fp=r3a.hashed(inputs)
+    frozen=frozen_command(plan,plan,t,u,variant,fp,o.control)
     if not r3a.holdout_valid(variant,fp,t,u,plan['units'][0]['budget']['holdout_games']):
         with (variant/'evaluate.log').open('a') as log:
             proc=subprocess.run(frozen,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
-        if proc.returncode:raise RuntimeError('suppressed evaluation failed; see '+str(variant/'evaluate.log'))
+        if proc.returncode:raise RuntimeError(f'{o.control} evaluation failed; see '+str(variant/'evaluate.log'))
     if not r3a.holdout_valid(variant,fp,t,u,plan['units'][0]['budget']['holdout_games']):
-        raise RuntimeError('invalid suppressed evaluation checkpoint')
-    findings=check_isolation(evidence_rows(official),evidence_rows(variant/'holdout.tsv'))
-    (result/'paired-findings.json').write_text(json.dumps(findings,indent=2)+'\n')
+        raise RuntimeError(f'invalid {o.control} evaluation checkpoint')
+    findings=check_isolation(evidence_rows(official),evidence_rows(variant/'holdout.tsv'),o.control)
+    findings_file=result/('paired-findings.json' if suppressed else f'{variant.name}-findings.json')
+    findings_file.write_text(json.dumps(findings,indent=2)+'\n')
     (result/'question-plan.json').write_text(json.dumps(plan,sort_keys=True,indent=2)+'\n')
-    archive=output/f'{plan["question_id"]}-paired-frozen.tgz'
+    archive=output/(f'{plan["question_id"]}-paired-frozen.tgz' if suppressed else f'{plan["question_id"]}-{variant.name}.tgz')
     with tarfile.open(archive,'w:gz') as tar:
-        for file in (official,variant/'holdout.tsv',result/'paired-findings.json',
+        for file in (official,variant/'holdout.tsv',findings_file,
                      t,u,result/'manifest.json',result/'question-plan.json',variant/'evaluate.log'):
             tar.add(file,arcname=str(file.relative_to(result)))
     with tarfile.open(archive,'r:gz') as tar:

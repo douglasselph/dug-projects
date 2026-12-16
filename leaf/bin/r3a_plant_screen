@@ -391,7 +391,11 @@ def main(argv=None):
         tar.add(run_dir,arcname=run_dir.name,filter=lambda m: None if Path(m.name).name=='.lock' else m)
     with tarfile.open(tmp,'r:gz') as tar:
         if not tar.getmembers():fail('empty results archive')
-        if len([x for x in tar.getmembers() if x.name.endswith('holdout.tsv')])!=len(cohorts):
+        # Each cohort's own held-out file must be present. Paired follow-up folders that
+        # plant_question_pair writes inside this run may add more, which is allowed.
+        names={x.name for x in tar.getmembers()}
+        expected={f'{run_dir.name}/{c["target"]}/context-{c["context"]:02d}/holdout/holdout.tsv' for c in cohorts}
+        if not expected<=names:
             fail('results archive missing held-out cohorts')
     tmp.replace(archive)
     print(f'\nR3A COMPLETE; {len(cohorts)} cohorts; {len({x["target"] for x in cohorts})} official Plants; '

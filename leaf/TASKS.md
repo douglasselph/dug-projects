@@ -42,7 +42,7 @@ That is goal A (and B, D) in [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`
   - **Dice count:** add a dice-conservation check to `V39AcceptanceGameReplayTest`. No die may be created or lost across Supply, Hand, Discard, Mulch, Strike squares and the Graft Bed. Critters, tokens, Plants and Wisps are already checked.
   - **Packaged gate:** run `bin/verify_current_card_mechanics` once (ask first; it is long).
   - **Decision for the designer:** the `bin/a03_verify_boundaries.py` guard fails against its pre-v39 protected baseline. Either rebaseline it after review, or retire it.
-- [ ] **R-05 · Prove the tests can catch a broken card (controls).**
+- [x] **R-05 · Prove the tests can catch a broken card (controls).** ✅ 16 Dec 2026. All four controls detected on Root Four More, Vine Yield and Sapping Snapdragon in full games and through the pair tool; two pair-tool bugs fixed.
   - **Controls:** under v39 Full rules, confirm that each research control routes, executes and is detected:
     - `RESEARCH_NO_EFFECT` (negative control);
     - `RESEARCH_GAIN_TWENTY_VP` (obvious positive control);
@@ -78,6 +78,7 @@ The simulated players must use each card the way a sensible human would, or the 
 - [ ] **R-09 · Roots B:** Root Double Down, Root Four More, Root Well, Root Kindred.
 - [ ] **R-10 · Roots C:** Root on a Roll, Root Awakening, Root Appreciation, Root Cause.
 - [ ] **R-11 · Vines A:** Shift Happens, Vine and Again, Vine and Punishment, Vine Yield.
+  - **From R-05:** Human Baseline never bought Vine Yield at official strength (0 of 6 games, offered every time). `V39ResearchControlTest.KNOWN_UNBOUGHT` pins this and fails once it is bought; then remove the entry.
 - [ ] **R-12 · Vines B:** Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine.
 - [ ] **R-13 · Vines C:** Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit.
 - [ ] **R-14 · Flowers A:** Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower.
@@ -97,6 +98,7 @@ The simulated players must use each card the way a sensible human would, or the 
   - **Confirm:** the loaders accept the new weights and reject the old ones. Fix any v39 gaps the run exposes. Ask before any long run.
 - [ ] **R-19 · First card-question pilot.**
   - **Run:** the generalized question path on two or three representative cards, with the R-05 controls, to produce full per-card reports (research document §4).
+  - **From R-05:** at the 8-game smoke budget only the +20 VP control moved win share; the +20 raise (640 pips) and draw-four (199 dice) controls were measured but showed no outcome change. Size the pilot so the non-VP controls show an outcome difference, or report that they don't.
   - **Then:** review the results with the designer and plan the all-card study and the feature (R-06) studies. **Real research starts here.**
 
 ---

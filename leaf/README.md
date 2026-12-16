@@ -401,7 +401,7 @@ python3 -m unittest discover -s bin/tests -p 'test_b08_sunlight_parity.py'
 python3 bin/audit_v39_research.py
 ```
 
-Full `bin/tests` discovery passes with no failures (65 tests as of R-04, 16 Dec 2026). Keep it that way: a failing research-tool test is an open defect, not background noise.
+Full `bin/tests` discovery passes with no failures (69 tests as of R-05, 16 Dec 2026). Keep it that way: a failing research-tool test is an open defect, not background noise.
 
 `bash bin/verify_current_card_mechanics` packages the catalog audit and the three Gradle suites into an upload-ready `.tgz`. It is catalog-agnostic, despite its historical "NC-25/26" labels. The `bin/verify_v38_*` gates and `doc/SIMULATION_OPERATIONAL_READINESS.sh` predate v39. Do not treat their output as v39 evidence without review. None of these proves balance, statistical power, policy optimality or human pacing.
 

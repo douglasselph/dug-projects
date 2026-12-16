@@ -24,6 +24,48 @@ These are approved rules interpretations, not experimental variants. They supers
 | Any Ready Plant | **Answered after acceptance.** A Ready Plant may be activated when no part of its effect can be performed, simply to spend it. | **Implemented.** Build and Battle accept the activation, spend the Plant and log a `No-effect activation` marker without an `EffectResolved`. Legal-choice generation offers it only to directors that set `DecisionDirector.considersNoEffectActivations`. All current policies leave it `false`, so their choice sets and traces are unchanged. Letting Human Baseline consider it is later policy work. | `V39FlowersTest.noEffectActivationSpendsTheReadyPlantInBuildAndBattle` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-05 · Research controls detected on a Root, a Vine and a Flower
+
+16 Dec 2026. Representative cards: Root Four More (`Root_05_02`), Vine Yield (`Vine_07_04`) and Sapping Snapdragon (`Flower_11_03`). Controls: `RESEARCH_NO_EFFECT`, `RESEARCH_GAIN_TWENTY_VP`, `RESEARCH_RAISE_DIE_PLUS_20`, `RESEARCH_DRAW_FOUR_DICE`. No engine code changed.
+
+**Full games (`V39ResearchControlTest`, new; v39-02 Full, Three Engagements, two Human Baseline players).** Each card × control plays 3 games with the control on one seat, alternating the seat.
+- **Detected.**
+  - Every treated-seat resolution carries the control effect and is measured.
+  - Every untreated-seat resolution carries the official effect.
+  - Positive controls must produce their output: exactly 20 VP each, a die raise with nothing else, or 1–4 dice drawn with nothing else. The no-effect control produces nothing.
+  - The VP control's 20 per resolution also appears in final VP.
+  - A positive control that never resolves, or resolves with no output, fails as `Investigate`.
+- **Results (summed over the three games).**
+  - Root: VP 23 resolutions / 460 VP; raise 17 / 68 pips; draw 14 / 40 dice.
+  - Vine: VP 5 / 100; raise 1 / 5; draw 8 / 29.
+  - Flower: VP 7 / 140; raise 4 / 26; draw 5 / 13.
+  - No-effect: Root 1 resolution, nothing produced; Vine and Flower 0. The player sees a no-effect Plant and rarely activates it.
+- **Untreated matched games stay identical.** For each card, these variants produce the same events and VP as the plain game: output recording switched off; the official effect set as a seat-0 override; a control on a Plant outside the Grove.
+- **Official side.** In 6 untreated games, Root Four More resolved 54 times and Sapping Snapdragon 3 times, both official. **Finding:** Human Baseline never bought Vine Yield at official strength (0 of 6 games, offered every time), so its official side is empty in full games. Its official effect stays covered by forced-state `V39VinesTest`. `KNOWN_UNBOUGHT` pins this for R-11 and fails once it is bought.
+- **Leak check.** I made `Game.effectFor` apply any seat's control to every seat, ran the test, then restored the file; `git diff` was clean afterwards. All 4 Root cases failed with "control leaked to the untreated seat". The Vine and Flower cases cannot see a leak, because the untreated seat never used those cards. The per-seat lookup is one function shared by all cards, so the Root cases cover it.
+
+**Study tools (`bin/plant_question_pair.py`).**
+- **New `--control`.** Accepts all four controls; the draw-four control was not accepted before. `check_isolation(base, changed, control)` applies each control's expected output, as above. Positive controls write `paired-<control>/` with their own fingerprint. The suppressed default keeps its historical folder, files and fingerprint.
+- **Bug fixed (introduced in R-02).** The pair tool's expected manifest still kept `rulebook_check`, which the launcher no longer writes, so every real `--run` failed with "expected one current manifest-matched R3A run". It now uses `ruleset_provenance.reproducible`. A regression test compares it with what the launcher writes; that test fails on the committed version.
+- **Bug fixed (pre-existing).** `bin/r3a_plant_screen` packaging required exactly one `holdout.tsv` per cohort. The pair tool's own `paired-*` folders inside the run broke every later run, including running the suppressed default twice. Packaging now requires each cohort's own file.
+- **End-to-end run.** `python3 bin/plant_question_pair.py doc/research/experiments/card-balance/questions/root-four-more-v39.json --run [--no-build] --control <each>` (1 generation, 3 candidates, 4 training games, 8 held-out games per matchup): all four exit 0, untreated control PASS, control output PASS. Archives were copied to `~/Downloads/root-four-more-v39-mechanics-smoke-paired-*.tgz`.
+
+  | Control | Treated resolutions | Output | Paired win-share Δ (n=8) |
+  |---|---|---|---|
+  | No effect | 0 | none | +0.12 |
+  | +20 VP | 237 | 4,740 VP | +0.50 |
+  | Raise +20 | 205 | 640 pips | 0.00 |
+  | Draw four | 117 | 199 dice | +0.12 |
+
+  Only the VP control moves the outcome at this budget. That matters for sizing R-19; it is not a balance result.
+- `PLANT_QUESTION_LAUNCHER.md` documents `--control`.
+
+**Verification.**
+- `./gradlew simulationTest --tests '*V39ResearchControlTest'`: 18 passed.
+- `./gradlew simulationTest`: 318 passed, 1 opt-in skip.
+- `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK, including 4 new pair-tool tests.
+- Main code is unchanged, so the R-04 `test` and `integrationTest` results stand.
+
 ## R-04 · Acceptance gaps closed; A03 guard retired
 
 16 Dec 2026.

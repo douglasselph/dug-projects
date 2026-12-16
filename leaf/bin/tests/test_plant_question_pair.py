@@ -40,6 +40,58 @@ class PairTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'mechanical'):
             mod.check_isolation(base,changed)
 
+    def rows(self, resolutions='2', **outputs):
+        """One untreated control row and one treated-seat row with the given per-seat output totals."""
+        common={'matchup':'unrestricted_vs_baseline','sample':'0','seat':'0','role':'baseline',
+                'win_share':'0','final_vp':'1','strike_vp':'0','plant_vp':'0'}
+        treated=dict(common,matchup='targeted_vs_unrestricted',role='targeted',output_resolutions=resolutions,
+                     **{f'output_{k}':str(outputs.get(k,0)) for k in mod.OUTPUTS})
+        return [dict(common),dict(treated,output_immediate_vp='0',output_die_raise_pips='0',
+                                  output_drawn_dice='0',output_drawn_pips='0')],[dict(common),treated]
+
+    def test_each_control_is_detected_by_its_own_output(self):
+        cases={'RESEARCH_NO_EFFECT':{},
+               'RESEARCH_GAIN_TWENTY_VP':{'immediate_vp':40},
+               'RESEARCH_RAISE_DIE_PLUS_20':{'die_raise_pips':13},
+               'RESEARCH_DRAW_FOUR_DICE':{'drawn_dice':7,'drawn_pips':30}}
+        self.assertEqual(set(cases),set(mod.CONTROLS))
+        for control,outputs in cases.items():
+            with self.subTest(control=control):
+                base,changed=self.rows(**outputs)
+                found=mod.check_isolation(base,changed,control)
+                self.assertEqual(('PASS','PASS',control),(found['untreated_control'],found['control_output'],found['control']))
+                self.assertEqual(2,found['treated_resolutions'])
+
+    def test_undetected_or_misattributed_control_is_investigate_never_pass(self):
+        for control in ('RESEARCH_GAIN_TWENTY_VP','RESEARCH_RAISE_DIE_PLUS_20','RESEARCH_DRAW_FOUR_DICE'):
+            with self.subTest(control=control):
+                with self.assertRaisesRegex(ValueError,'Investigate'):
+                    mod.check_isolation(*self.rows(resolutions='0'),control)
+        with self.assertRaisesRegex(ValueError,'outside the control'):
+            mod.check_isolation(*self.rows(immediate_vp=40,drawn_dice=1),'RESEARCH_GAIN_TWENTY_VP')
+        with self.assertRaisesRegex(ValueError,'per resolution'):
+            mod.check_isolation(*self.rows(immediate_vp=30),'RESEARCH_GAIN_TWENTY_VP')
+        with self.assertRaisesRegex(ValueError,'per resolution'):
+            mod.check_isolation(*self.rows(drawn_dice=9),'RESEARCH_DRAW_FOUR_DICE')
+        base,changed=self.rows(immediate_vp=40)
+        changed[0]['final_vp']='5'
+        with self.assertRaisesRegex(ValueError,'untreated control'):
+            mod.check_isolation(base,changed,'RESEARCH_GAIN_TWENTY_VP')
+        with self.assertRaisesRegex(ValueError,'unsupported control'):
+            mod.check_isolation(*self.rows(),'GAIN_ONE_VP')
+
+    def test_frozen_command_routes_every_control_for_root_vine_and_flower(self):
+        plan=mod.launcher.make_plan(ROOT/'doc/research/experiments/card-balance/questions/root-four-more-v39.json')
+        for target in ('Root_05_02','Vine_07_04','Flower_11_03'):
+            for control in mod.CONTROLS:
+                with self.subTest(target=target,control=control):
+                    p=dict(plan,target=dict(plan['target'],id=target))
+                    cmd=mod.frozen_command(p,p,Path('t.weights'),Path('u.weights'),Path('out'),'f'*64,control)
+                    self.assertIn(f'--effect-variant=effect:{control}',cmd)
+                    self.assertIn('--effect-audience=targeted',cmd)
+        with self.assertRaisesRegex(ValueError,'unsupported'):
+            mod.frozen_command(plan,plan,Path('t'),Path('u'),Path('o'),'f'*64,'GAIN_ONE_VP')
+
     def test_current_manifest_selected_among_historical_run_directories(self):
         plan=mod.launcher.make_plan(ROOT/'doc/research/experiments/card-balance/questions/root-four-more-v39.json')
         expected=mod.official_run_signature(plan)
@@ -58,6 +110,15 @@ class PairTests(unittest.TestCase):
             self.assertEqual(current,mod.discover_result_dir(out,plan))
             # A second invocation must resolve the exact same resumable run.
             self.assertEqual(current,mod.discover_result_dir(out,plan))
+
+    def test_signature_ruleset_is_what_r3a_writes(self):
+        # R-05 regression: the launcher stores the reproducible ruleset (no git, no local rulebook
+        # check); expecting a field it never writes made every real --run fail to find its result.
+        plan=mod.launcher.make_plan(ROOT/'doc/research/experiments/card-balance/questions/root-four-more-v39.json')
+        written=mod.r3a.ruleset_provenance.reproducible(
+            mod.r3a.ruleset_provenance.collect(plan['rules']['battle_structure']))
+        self.assertEqual(written,mod.official_run_signature(plan)['ruleset_provenance'])
+        self.assertFalse(set(mod.r3a.ruleset_provenance.LOCAL_FIELDS)&set(written))
 
     def test_current_manifest_absent_fails_instead_of_reusing_stale(self):
         plan=mod.launcher.make_plan(ROOT/'doc/research/experiments/card-balance/questions/root-four-more-v39.json')

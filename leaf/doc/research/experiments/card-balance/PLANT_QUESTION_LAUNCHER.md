@@ -50,6 +50,11 @@ python3 bin/plant_question doc/research/experiments/card-balance/questions/root-
 python3 bin/plant_question doc/research/experiments/card-balance/questions/sapping-snapdragon.json --run-paired-frozen
 ```
 
+**Research controls (R-05, 16 Dec 2026).** Run `bin/plant_question_pair.py QUESTION.json --run --control <EFFECT>` to evaluate the frozen champions with a positive control on the targeted seat instead of suppression. The controls are `RESEARCH_GAIN_TWENTY_VP`, `RESEARCH_RAISE_DIE_PLUS_20` and `RESEARCH_DRAW_FOUR_DICE`; `RESEARCH_NO_EFFECT` is the default.
+- A positive control writes to `paired-<control>/` and `paired-<control>-findings.json`. Its fingerprint includes the control. The suppressed default keeps `paired-suppressed/`, `paired-findings.json` and its historical fingerprint.
+- `check_isolation` requires the untreated matchup to be identical in every case. The treated seat must show only that control's output: exactly 20 VP per resolution, die raises only, or at most 4 dice drawn per resolution.
+- A positive control that never produces its output fails as `Investigate`, never as a pass.
+
 The generic `effect:RESEARCH_*` executable selection in R3A is deliberately
 restricted to research-only enum names. The historical `--effect-variant`
 aliases remain unchanged; canonical card data is not modified. **Execution

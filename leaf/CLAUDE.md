@@ -31,7 +31,7 @@ Inspect the current source before claiming a mechanic or effect is implemented. 
 - v39 acceptance replay: `./gradlew simulationTest --tests '*V39AcceptanceGameReplayTest'`.
 - Focused tests: `./gradlew test --tests '*V39RootsTest'`. Each migration entry lists the exact focused command for its task.
 - Catalog audit: `python3 bin/audit_authoritative_cards.py --out <file>`. Compare the output with `doc/rules/V39_01_CATALOG.json`.
-- Python: `python3 -m unittest discover -s bin/tests -p 'test_*.py'` must pass with no failures (65 tests as of R-04). Run one suite with `-p '<name>.py'`. Research inventory: `python3 bin/audit_v39_research.py`.
+- Python: `python3 -m unittest discover -s bin/tests -p 'test_*.py'` must pass with no failures (69 tests as of R-05). Run one suite with `-p '<name>.py'`. Research inventory: `python3 bin/audit_v39_research.py`.
 - Training and multi-game experiments are long; ask before launching them. `bin/verify_current_card_mechanics` (catalog audit plus all three Gradle suites, archive to `~/Downloads`) takes a few minutes.
 
 ## Working rules
