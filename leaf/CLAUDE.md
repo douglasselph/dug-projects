@@ -31,7 +31,7 @@ Inspect the current source before claiming a mechanic or effect is implemented. 
 - v39 acceptance replay: `./gradlew simulationTest --tests '*V39AcceptanceGameReplayTest'`.
 - Focused tests: `./gradlew test --tests '*V39RootsTest'`. Each migration entry lists the exact focused command for its task.
 - Catalog audit: `python3 bin/audit_authoritative_cards.py --out <file>`. Compare the output with `doc/rules/V39_01_CATALOG.json`.
-- Python: the v39-relevant suites are `test_authoritative_card_inventory` and `test_b08_sunlight_parity` (`python3 -m unittest discover -s bin/tests -p '<name>.py'`). Full discovery has 35 known v38-era research-tool failures, listed in the migration record. Research inventory: `python3 bin/audit_v39_research.py`.
+- Python: `python3 -m unittest discover -s bin/tests -p 'test_*.py'` must pass with no failures (81 tests as of R-02). Run one suite with `-p '<name>.py'`. Research inventory: `python3 bin/audit_v39_research.py`.
 - `bin/verify_*` gates, training and multi-game experiments are long. Ask before launching them.
 
 ## Working rules

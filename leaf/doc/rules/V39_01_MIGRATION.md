@@ -24,6 +24,27 @@ These are approved rules interpretations, not experimental variants. They supers
 | Any Ready Plant | **Answered after acceptance.** A Ready Plant may be activated when no part of its effect can be performed, simply to spend it. | **Implemented.** Build and Battle accept the activation, spend the Plant and log a `No-effect activation` marker without an `EffectResolved`. Legal-choice generation offers it only to directors that set `DecisionDirector.considersNoEffectActivations`. All current policies leave it `false`, so their choice sets and traces are unchanged. Letting Human Baseline consider it is later policy work. | `V39FlowersTest.noEffectActivationSpendsTheReadyPlantInBuildAndBattle` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-02 · Python research tools on v39-02
+
+16 Dec 2026. Clears the last 5 Python errors. All 5 came from the plant-question provenance, which still labelled current-rules runs `game_revision v38-01` with the archived v38 rulebook.
+
+**Provenance (`bin/lib/research_ruleset_provenance.py`).**
+- The edition and approved catalog digest are now read from `ResearchIdentity.kt`, so Python and Kotlin cannot disagree. Current-rules runs record `game_revision v39-02`; old-structure runs record `pre-v38-Battle-on-v39-02-data`. The identity also records `catalog_digest`.
+- The rulebook is identified by its recorded SHA-256 (`61b6b882…8e25`), because rulebook PDFs are gitignored. A local copy must match, or the tool stops. A missing copy is reported as `rulebook_check: absent-locally`.
+- `rulebook_check` and `git` are machine-local facts. They stay outside the fingerprint, and the new `reproducible()` helper strips both before `bin/plant_question` hashes a plan and before `bin/r3a_plant_screen` writes a run manifest. Previously only `git` was stripped. Without this, the same question would hash differently on machines with and without the PDF.
+- v38 cohorts recorded `v38-01`, so they can never match a current fingerprint.
+
+**Questions.** Added `root-four-more-v39.json` and `sapping-snapdragon-v39.json`: copies of the `-v38` smoke questions (Three Engagements, small budgets) with v39 card fingerprints, new IDs and a v39-02 label. The `-v38` files are kept unchanged as history. TASKS said to use official data instead of the empty resync CSVs; that was inaccurate. The schema-v1 validator requires `data/research/resync/resync-current.csv`, and that file is empty, so the question already runs on official cards with no overrides.
+
+**Tests.** `test_v38_research_provenance.py` was renamed (with `git mv`) to `test_research_provenance.py`. It now checks the v39-02 edition, rulebook path and hash, and catalog digest. Two new cases check that a missing local rulebook is allowed and a wrong one is rejected, and that neither the provenance fingerprint nor the plan fingerprint depends on the local copy; the test patches the same module object `plant_question` uses. Three `test_plant_question_pair` cases now use `root-four-more-v39.json`.
+
+**Verification.**
+- `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 81 tests, OK (previously 79 with 5 errors).
+- `python3 bin/plant_question --plan doc/research/experiments/card-balance/questions/root-four-more-v39.json` exits 0. The plan records `v39-02`, `THREE_ENGAGEMENTS`, the rulebook hash, digest `298089…`, and `rulebook_check: verified`. Plan only: no games ran.
+- No Kotlin changed. No Kotlin test runs these tools (searched `src/` and `build.gradle.kts`), so the R-01 Gradle results stand.
+
+**Still v38-era, and handled by R-03.** `bin/r3a_plant_screen` and `R3APlantScreenMain` still default to `LEGACY_WHOLE_BATTLE`. The two non-versioned example questions still select it deliberately, as their tests expect.
+
 ## R-01 · Adopt the v39-02 rulebook
 
 16 Dec 2026. First task of *Road to research* in [TASKS](../../TASKS.md).

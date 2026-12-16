@@ -281,7 +281,7 @@ def main(argv=None):
         'holdout_games','sigma','mutations','target_boost','target_min_purchase_rate','target_purchase_bonus','flower_enabler_boost',
         'evolution_seed','seed','strategy_seed','effect_variant','battle_structure')}
     ruleset = ruleset_provenance.collect(a.battle_structure)
-    reproducible_ruleset = {k:v for k,v in ruleset.items() if k != 'git'}
+    reproducible_ruleset = ruleset_provenance.reproducible(ruleset)
     common={'schema':'r3a-plant-screen-v1','ruleset_provenance':reproducible_ruleset,
             'source_sha256':audit.source_digest(),
             'launcher_sha256':audit.sha256(Path(__file__)),

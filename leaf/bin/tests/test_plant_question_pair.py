@@ -41,7 +41,7 @@ class PairTests(unittest.TestCase):
             mod.check_isolation(base,changed)
 
     def test_current_manifest_selected_among_historical_run_directories(self):
-        plan=mod.launcher.make_plan(ROOT/'doc/research/experiments/card-balance/questions/root-four-more-v38.json')
+        plan=mod.launcher.make_plan(ROOT/'doc/research/experiments/card-balance/questions/root-four-more-v39.json')
         expected=mod.official_run_signature(plan)
         with tempfile.TemporaryDirectory() as tmp:
             out=Path(tmp)
@@ -60,7 +60,7 @@ class PairTests(unittest.TestCase):
             self.assertEqual(current,mod.discover_result_dir(out,plan))
 
     def test_current_manifest_absent_fails_instead_of_reusing_stale(self):
-        plan=mod.launcher.make_plan(ROOT/'doc/research/experiments/card-balance/questions/root-four-more-v38.json')
+        plan=mod.launcher.make_plan(ROOT/'doc/research/experiments/card-balance/questions/root-four-more-v39.json')
         stale=mod.official_run_signature(plan)
         stale['inputs_sha256']={**stale['inputs_sha256'],'data/Wisp_Cards.csv':'older-catalog'}
         with tempfile.TemporaryDirectory() as tmp:
@@ -71,7 +71,7 @@ class PairTests(unittest.TestCase):
                 mod.discover_result_dir(Path(tmp),plan)
 
     def test_modified_manifest_directory_is_not_trusted(self):
-        plan=mod.launcher.make_plan(ROOT/'doc/research/experiments/card-balance/questions/root-four-more-v38.json')
+        plan=mod.launcher.make_plan(ROOT/'doc/research/experiments/card-balance/questions/root-four-more-v39.json')
         expected=mod.official_run_signature(plan)
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp)/'unrelated-history'

@@ -64,7 +64,7 @@ def make_plan(question_file):
         'conditions': resolved['conditions'], 'units': units,
         'status': 'PLAN_ONLY_NO_EVIDENCE',
     }
-    plan['fingerprint'] = digest({**plan, 'ruleset_provenance': {k:v for k,v in plan['ruleset_provenance'].items() if k != 'git'}})
+    plan['fingerprint'] = digest({**plan, 'ruleset_provenance': ruleset_provenance.reproducible(plan['ruleset_provenance'])})
     return plan
 
 

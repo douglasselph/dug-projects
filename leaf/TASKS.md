@@ -27,7 +27,7 @@ That is goal A (and B, D) in [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`
   - **Cleanup:**
     - Commit the trailing-newline fix to the two example question specs.
     - Several November Human Baseline items below say "awaiting Ubuntu tests". Mark them passed where their tests are in the green local suite.
-- [ ] **R-02 · Clear the Python failures.**
+- [x] **R-02 · Clear the Python failures.** ✅ 16 Dec 2026. 81 Python tests pass. Note: the empty resync layer *is* official data; see the [record](doc/rules/V39_01_MIGRATION.md).
   - **Problem:** the plant-question tools still identify current-rules runs as `game_revision v38-01` with the archived v38 rulebook.
   - **Provenance:** move `bin/lib/research_ruleset_provenance.py` to v39-02 identity: edition, rulebook hash and catalog digest from `bin/audit_v39_research.py`.
   - **Questions:**
