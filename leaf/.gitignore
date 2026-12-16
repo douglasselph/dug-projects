@@ -9,3 +9,4 @@ out/
 *.iml
 *.gz
 .venv/
+/doc/rules/Leaf_and_Let_Die*.pdf
