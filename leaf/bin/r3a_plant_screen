@@ -1,0 +1,387 @@
+#!/usr/bin/env python3
+"""R3A official-Plant screening foundation: targeted/unrestricted Buy discovery.
+
+Compile once, then one persistent JVM per independent training or held-out
+condition. Checkpoints and provenance are strict. This is EXPLORATORY screening,
+NOT proof of causal effect value, counterplay resistance, or 36-card balance.
+"""
+import argparse
+import csv
+import fcntl
+import hashlib
+import json
+import math
+import os
+import subprocess
+import sys
+import tarfile
+import time
+from collections import Counter
+from datetime import datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'bin'))
+import r0_audit_inputs as audit
+from lib import research_ruleset_provenance as ruleset_provenance
+
+MAIN = 'dugsolutions.leaf.simulation.v35.experiment.card.R3APlantScreenMainKt'
+DEFAULT_IDS = ('Root_05_02','Root_07_04','Root_09_03','Vine_07_01','Vine_09_01',
+               'Vine_11_04','Flower_11_03','Flower_14_02','Flower_17_04')
+EXPECTED_HEADER = ('matchup\tsample\trole\tseat\twin_share\tfinal_vp\tstrike_vp\tplant_vp\t'
+                   'target_purchases\ttarget_cultivation_resolutions\ttarget_battle_resolutions\t'
+                   'target_other_resolutions\ttarget_grafted\tnamed_plant_purchases\t'
+                   'final_named_plants\tfinal_dice\tstored_mulch_dice\t'
+                   'output_immediate_vp\toutput_die_raise_pips\toutput_drawn_dice\t'
+                   'output_drawn_pips\toutput_resolutions')
+PAIRINGS = ('targeted_vs_unrestricted','targeted_vs_baseline','unrestricted_vs_baseline')
+ALL_UNITS_PER_COHORT = None  # configured by arguments
+
+
+def fail(msg):
+    raise SystemExit(f'R3A: {msg}')
+
+
+def hashed(obj):
+    return hashlib.sha256(json.dumps(obj,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+
+
+def read_catalog():
+    cards = {}
+    slots = {}
+    for path in audit.DATA_FILES[:2]:
+        for row in audit.rows(ROOT/path):
+            card_id = row['name'].removeprefix('z')
+            key = (row['type'], int(row['cost']))
+            if card_id in cards: fail(f'duplicate card ID: {card_id}')
+            cards[card_id] = { 'id':card_id, 'name':row['title'], 'type':key[0],
+                               'cost':key[1], 'effect_text':row['effect'], 'vp_icon':row.get('vp_icon','') }
+            slots.setdefault(key,[]).append(card_id)
+    if len(cards) != 36 or set(slots) != set(audit.SLOTS) or any(len(v)!=4 for v in slots.values()):
+        fail('expected exactly 36 official cards in nine four-card slots')
+    for slot,default in zip(audit.SLOTS,DEFAULT_IDS):
+        if default not in slots[slot]: fail(f'outdated default slot {slot}: {default}')
+    return cards,slots
+
+
+def choose_grove(target,context,slots,market_seed):
+    target_slot = next(k for k,v in slots.items() if target in v)
+    result=[]
+    for slot,default in zip(audit.SLOTS,DEFAULT_IDS):
+        if slot==target_slot: result.append(target)
+        elif context==0: result.append(default)
+        else:
+            choices=sorted(slots[slot]); base=choices.index(default)
+            h=int(hashlib.sha256(f'{market_seed}:{target}:{slot}:{context}'.encode()).hexdigest()[:8],16)
+            result.append(choices[(base + 1 + h%3)%4])
+    assert target in result and len(result)==9 and len(set(result))==9
+    return result
+
+
+def generation_digest(folder, fingerprint, population):
+    files=[folder/'scores.tsv']+[folder/f'candidate-{i:03d}.weights' for i in range(population)]
+    if any(not p.is_file() for p in files): return None
+    raw=':'.join([fingerprint]+[audit.sha256(p) for p in files])
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def validate_generations(folder,fingerprint,generations,population):
+    done=0
+    for gen in range(1,generations+1):
+        d=folder/f'generation-{gen:03d}'
+        m=d/'generation.complete'
+        if not m.is_file() or m.read_text().strip()!=generation_digest(d,fingerprint,population): break
+        scores=d/'scores.tsv'
+        try:
+            with scores.open(newline='',encoding='utf-8') as f: rows=list(csv.DictReader(f,delimiter='\t'))
+            if len(rows)!=population or {int(r['candidate']) for r in rows}!=set(range(population)):
+                break
+            if not all(math.isfinite(float(r['training_fitness'])) for r in rows): break
+        except (ValueError,KeyError): break
+        done+=1
+    return done
+
+
+def holdout_valid(folder,fingerprint,targeted,unrestricted,games):
+    p=folder/'holdout.tsv'; m=folder/'holdout.tsv.complete'
+    if not p.is_file() or not m.is_file(): return False
+    expected=f'{fingerprint}:{audit.sha256(targeted)}:{audit.sha256(unrestricted)}:{audit.sha256(p)}'
+    if m.read_text().strip()!=expected: return False
+    with p.open(newline='',encoding='utf8') as f:
+        if f.readline().rstrip('\r\n')!=EXPECTED_HEADER: return False
+        rows=list(csv.DictReader(f,fieldnames=EXPECTED_HEADER.split('\t'),delimiter='\t'))
+    if len(rows)!=games*3*2: return False
+    identities={(r['matchup'],int(r['sample']),int(r['seat'])) for r in rows}
+    if len(identities)!=len(rows): return False
+    for matchup in PAIRINGS:
+        for sample in range(games):
+            for seat in (0,1):
+                if (matchup,sample,seat) not in identities: return False
+    return True
+
+
+def args_for_stage(args, card, grove, cohort, objective, fp, phase='train',targeted=None,unrestricted=None):
+    # Candidate/opponent random streams remain identical across peers within a cohort;
+    # distinct cohorts have derived seeds to prevent accidental train/holdout reuse.
+    cohort_int=int(hashlib.sha256(f'{card}:{",".join(grove)}'.encode()).hexdigest()[:9],16)
+    stage_seed=args.evolution_seed + (cohort_int%50000000)*10 + (1000000000 if objective=='targeted' else 0)
+    cmd=['bin/lib/run_simulation_java',MAIN,
+         f'--phase={phase}', f'--objective={objective}',f'--target-id={card}',
+         f'--generations={args.generations}',f'--population={args.population}',f'--elites={args.elites}',
+         f'--games={args.games}',f'--sigma={args.sigma}',f'--mutations={args.mutations}',
+         f'--evolution-seed={stage_seed}',f'--seed={args.seed+cohort_int}',
+         f'--strategy-seed={args.strategy_seed+cohort_int}',f'--holdout-games={args.holdout_games}',
+         f'--target-boost={args.target_boost}',f'--target-min-purchase-rate={args.target_min_purchase_rate}',
+         f'--target-purchase-bonus={args.target_purchase_bonus}',f'--flower-enabler-boost={args.flower_enabler_boost}',f'--effect-variant={args.effect_variant}',f'--battle-structure={args.battle_structure}',f'--grove={",".join(grove)}',
+         f'--output-dir={cohort}',f'--fingerprint={fp}']
+    if targeted: cmd.append(f'--targeted={targeted}')
+    if unrestricted: cmd.append(f'--unrestricted={unrestricted}')
+    return cmd
+
+
+def report(results_dir,cards,cohorts,args):
+    individual=[]
+    for spec in cohorts:
+        target=spec['target']; context=spec['context']; folder=results_dir/target/f'context-{context:02d}'
+        try:
+            with (folder/'holdout'/'holdout.tsv').open(newline='',encoding='utf8') as f:
+                rows=list(csv.DictReader(f,delimiter='\t'))
+        except OSError: fail(f'missing heldout for {target} context {context}')
+        for matchup in PAIRINGS:
+            for role in matchup.split('_vs_'):
+                subset=[r for r in rows if r['matchup']==matchup and r['role']==role]
+                if len(subset)!=args.holdout_games: fail(f'incomplete {target}/{context}/{matchup}/{role}')
+                mean=lambda key: sum(float(x[key]) for x in subset)/len(subset)
+                # A 95% empirical-normal conservative screen band, clustering at game level;
+                # each role has only one observation per game. Not multiplicity-corrected.
+                wins=[float(x['win_share']) for x in subset]; m=sum(wins)/len(wins)
+                var=sum((x-m)**2 for x in wins)/max(1,len(wins)-1)
+                half=1.96*math.sqrt(var/len(wins))
+                result={
+                    'card_id':target,'card':cards[target]['name'],'context':context,
+                    'matchup':matchup,'role':role,'games':len(subset),
+                    'win_share':m,'win_share_95_approx':[max(0,m-half),min(1,m+half)],
+                    'vp_per_game':mean('final_vp'),'strike_vp_per_game':mean('strike_vp'),
+                    'plant_vp_per_game':mean('plant_vp'),
+                    'purchase_game_rate':sum(int(x['target_purchases'])>0 for x in subset)/len(subset),
+                    'purchases_per_game':mean('target_purchases'),
+                    'cultivation_resolutions_per_game':mean('target_cultivation_resolutions'),
+                    'battle_resolutions_per_game':mean('target_battle_resolutions'),
+                    'other_resolutions_per_game':mean('target_other_resolutions'),
+                    'grafted_per_game':mean('target_grafted'),
+                    'common_plant_creatures':Counter(x['final_named_plants'] for x in subset).most_common(3),
+                    'common_dice_shapes':Counter(x['final_dice'] for x in subset).most_common(3)
+                }
+                individual.append(result)
+    (results_dir/'matchup-summary.json').write_text(json.dumps(individual,indent=2,ensure_ascii=False)+'\n')
+    overview=[]
+    lines=['# R3A — Official Plant effect screening', '',
+           f'**Research status: exploratory, not a balance certification.** Effect mode: {args.effect_variant} (research-only, canonical source unchanged).',
+           f'Cards screened: {len({x["target"] for x in cohorts})} of 36; contexts per card: {args.contexts}.',
+           '', '## Evidence table', '',
+           '| Card | Contexts | Specialist bought card (vs unrestricted) | Specialist effect resolutions/game | Specialist win share (vs unrestricted) | Assessment |',
+           '|---|---:|---:|---:|---:|---|']
+    for card_id in sorted(cards):
+        tests=[v for v in individual if v['card_id']==card_id and v['matchup']=='targeted_vs_unrestricted' and v['role']=='targeted']
+        if not tests:
+            overview.append({'card_id':card_id,'name':cards[card_id]['name'],'status':'Not run', 'evidence_sufficient':False})
+            continue
+        n=sum(v['games'] for v in tests)
+        weighted=lambda key:sum(v[key]*v['games'] for v in tests)/n
+        purchases=weighted('purchase_game_rate')
+        res=weighted('cultivation_resolutions_per_game')+weighted('battle_resolutions_per_game')+weighted('other_resolutions_per_game')
+        win=weighted('win_share')
+        # Activation nonzero is not a universal requirement: passive/end-game scoring
+        # cannot be certified by EffectResolved chronicle rows. Flag as unmeasured.
+        status='Investigate'
+        tested_purchase=purchases >= args.target_min_purchase_rate
+        notes=[]
+        if not tested_purchase:notes.append('failed target purchase exploration')
+        if res==0:notes.append('no target EffectResolved events observed; passive scoring may apply')
+        notes.append('no causal attribution or countersearch')
+        overview.append({'card_id':card_id,'name':cards[card_id]['name'],'status':status,
+                         'evidence_sufficient':False,'contexts':len(tests),'games_per_context':args.holdout_games,
+                         'specialist_purchase_rate':purchases,'specialist_resolutions_per_game':res,
+                         'specialist_win_share_vs_unrestricted':win,'limitations':notes})
+        lines.append(f'| {cards[card_id]["name"]} | {len(tests)} | {purchases:.1%} | {res:.2f} | {win:.1%} | **{status}** |')
+    lines.extend(['', '## What this screen cannot tell us', '',
+                  '- It does **not** causally measure VP earned *because of* a card effect. Total and Strike VP are outcome associations; no counterfactual effect suppression was performed.',
+                  '- It does **not** validate exploits or counterplay. `targeted_vs_unrestricted` is a competition, not an adversarial best-response search.',
+                  '- It does **not** learn Plant-activation or Battle tactical policy; all non-Buy play uses Human Baseline.',
+                  '- The train-time card preference/usage constraint does not apply to held-out evaluation. A specialist with few purchases means exploration did not transfer.',
+                  '- Independent Groves differ in other available cards; changes across contexts are not one-variable causal comparisons.',
+                  '- An effect with no `EffectResolved` records could be passive, end-game, or simply unused. This report does not classify such effects as weak.',
+                  '- The approximate intervals describe game sampling under a **fixed trained policy** and are not corrected for evaluating 36 cards or learner-selection uncertainty.',
+                  '', 'The full per-cohort records and final named Plant Creature/dice signatures are retained in the archive.',
+                  '', '## Next', '',
+                  'Add generic effect-specific consequence tracking, controlled effect interventions or matched decision continuations, and adversarial countersearch **before** assigning No concern demonstrated or Strong balance concern.', ''])
+    (results_dir/'ASSESSMENT.md').write_text('\n'.join(lines),encoding='utf8')
+    with (results_dir/'all-plant-screen.csv').open('w',newline='',encoding='utf8') as f:
+        writer=csv.DictWriter(f,fieldnames=['card_id','name','status','evidence_sufficient','contexts','games_per_context',
+                                          'specialist_purchase_rate','specialist_resolutions_per_game',
+                                          'specialist_win_share_vs_unrestricted','limitations'])
+        writer.writeheader(); writer.writerows(overview)
+    return overview
+
+
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--cards',default='pilot',help='pilot, all, or comma-separated IDs (Root_05_02 etc)')
+    p.add_argument('--contexts',type=int,default=1,help='1-3 Groves per card; 0=default+target, others varied')
+    p.add_argument('--market-seed',type=int,default=990012)
+    p.add_argument('--generations',type=int,default=4)
+    p.add_argument('--population',type=int,default=6)
+    p.add_argument('--elites',type=int,default=2)
+    p.add_argument('--games',type=int,default=18,help='training games per candidate per generation')
+    p.add_argument('--holdout-games',type=int,default=100,help='games per matchup')
+    p.add_argument('--sigma',type=float,default=0.6)
+    p.add_argument('--mutations',type=int,default=12)
+    p.add_argument('--target-boost',type=float,default=15.0)
+    p.add_argument('--target-min-purchase-rate',type=float,default=0.15)
+    p.add_argument('--target-purchase-bonus',type=float,default=0.2)
+    p.add_argument('--flower-enabler-boost',type=float,default=8.0,help='targeted Flower search only: encourage early Vines needed for legal Flower grafts')
+    p.add_argument('--evolution-seed',type=int,default=1110000)
+    p.add_argument('--seed',type=int,default=2110000)
+    p.add_argument('--strategy-seed',type=int,default=3110000)
+    p.add_argument('--output-root',default='output/experiments/r3a-plant-screen')
+    p.add_argument('--effect-variant',choices=('official','disabled','root-raise20','queen-draw4'),default='official')
+    p.add_argument('--battle-structure',choices=ruleset_provenance.RULES,default='LEGACY_WHOLE_BATTLE',
+                   help='explicit Battle ruleset; defaults to historical legacy for backwards compatibility')
+    p.add_argument('--no-build',action='store_true',help='explicitly assert compiled sources are fresh')
+    p.add_argument('--plan',action='store_true',help='show all Grove selections and game budget without compiling or running')
+    a=p.parse_args(argv)
+    if not (1<=a.contexts<=3 and a.generations>0 and a.population>=3 and 1<=a.elites<a.population and
+            a.games>0 and a.holdout_games>0 and a.sigma>0 and math.isfinite(a.sigma) and a.mutations>0 and
+            a.target_boost>=0 and math.isfinite(a.target_boost) and a.flower_enabler_boost>=0 and math.isfinite(a.flower_enabler_boost) and a.target_purchase_bonus>=0 and
+            math.isfinite(a.target_purchase_bonus) and 0<=a.target_min_purchase_rate<=1 and
+            min(a.seed,a.strategy_seed,a.evolution_seed,a.market_seed)>=0):
+        fail('invalid search or budget options')
+    if a.effect_variant == 'root-raise20' and a.cards != 'Root_05_02':
+        fail('root-raise20 requires --cards Root_05_02')
+    if a.effect_variant == 'queen-draw4' and a.cards != 'Flower_17_04':
+        fail('queen-draw4 requires --cards Flower_17_04')
+    os.chdir(ROOT)
+    cards,slots=read_catalog()
+    if a.cards=='pilot': selected=['Root_05_02','Flower_14_01','Flower_11_03']
+    elif a.cards=='all': selected=sorted(cards)
+    else: selected=list(dict.fromkeys(x.strip() for x in a.cards.split(',') if x.strip()))
+    if not selected or any(c not in cards for c in selected):
+        fail(f'unknown Plant ID(s): {[c for c in selected if c not in cards]}')
+    cohorts=[{'target':target,'context':ctx,'grove':choose_grove(target,ctx,slots,a.market_seed)}
+             for target in selected for ctx in range(a.contexts)]
+    games_per_cohort=2*a.generations*a.population*a.games+3*a.holdout_games
+    print(f'R3A plan: {len(selected)}/36 Plants, {a.contexts} Grove context(s) each, {len(cohorts)} cohorts',flush=True)
+    print(f'R3A planned games: {len(cohorts)*games_per_cohort} ({games_per_cohort} per cohort)',flush=True)
+    for spec in cohorts:
+        print(f'  {cards[spec["target"]]["name"]} [{spec["target"]}] Grove #{spec["context"]}: '+
+              ', '.join(cards[c]['name'] for c in spec['grove']),flush=True)
+    print(f'R3A Battle structure: {a.battle_structure}',flush=True)
+    if a.plan:return
+    config={k:getattr(a,k) for k in ('cards','contexts','market_seed','generations','population','elites','games',
+        'holdout_games','sigma','mutations','target_boost','target_min_purchase_rate','target_purchase_bonus','flower_enabler_boost',
+        'evolution_seed','seed','strategy_seed','effect_variant','battle_structure')}
+    ruleset = ruleset_provenance.collect(a.battle_structure)
+    reproducible_ruleset = {k:v for k,v in ruleset.items() if k != 'git'}
+    common={'schema':'r3a-plant-screen-v1','ruleset_provenance':reproducible_ruleset,
+            'source_sha256':audit.source_digest(),
+            'launcher_sha256':audit.sha256(Path(__file__)),
+            'inputs_sha256':{x:audit.sha256(ROOT/x) for x in audit.DATA_FILES+audit.RESEARCH_FILES},
+            'selection':cohorts,'selected_cards':{x:cards[x] for x in selected},'settings':config,
+            'study':('research calibration '+a.effect_variant+'; Buy-only population; not proof of causal contribution or countersearch')}
+    run_id=hashed(common)[:20]
+    run_dir=(ROOT/a.output_root).resolve()/run_id
+    run_dir.mkdir(parents=True,exist_ok=True)
+    lock=(run_dir/'.lock').open('a+')
+    try: fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError: fail(f'another process is running {run_dir}')
+    manifest=run_dir/'manifest.json'
+    if manifest.exists() and json.loads(manifest.read_text())!=common:
+        fail(f'manifest mismatch, refusing mixed experiments: {manifest}')
+    manifest.write_text(json.dumps(common,indent=2,ensure_ascii=False)+'\n')
+    (run_dir/'git-context.json').write_text(json.dumps(ruleset['git'], indent=2)+'\n')
+    if not a.no_build:
+        print('Compiling once; direct Java used for every subsequent phase...',flush=True)
+        with (run_dir/'build.log').open('w') as out:
+            rc=subprocess.call(['./gradlew','--no-daemon','writeSimulationRuntimeClasspath'],cwd=ROOT,stdout=out,stderr=subprocess.STDOUT)
+        if rc:fail(f'build failed: {run_dir/"build.log"}')
+    elif not (ROOT/'build/simulation-runtime-classpath.txt').is_file():
+        fail('--no-build specified without a runtime classpath manifest')
+    total=len(cohorts)*(2*a.generations+3)
+    completed=0;start=time.monotonic(); timings=[]
+    def overall(label, skipped=False):
+        nonlocal completed
+        completed+=1
+        elapsed=time.monotonic()-start
+        # elapsed of actual work per newly completed unit, not pretend skipped phases took equal time
+        future=total-completed
+        unit_time=(sum(timings)/len(timings)) if timings else None
+        remain=future*unit_time if unit_time is not None else None
+        eta=(datetime.now()+timedelta(seconds=remain)).strftime('%Y-%m-%d %I:%M:%S %p') if remain is not None else 'calculating'
+        print(f'OVERALL_PROGRESS {completed}/{total} units; {label}; skipped={int(skipped)}; '
+              f'elapsed={timedelta(seconds=round(elapsed))}; remaining~={timedelta(seconds=round(remain)) if remain is not None else "unknown"}; total ETA={eta}',flush=True)
+    for i,spec in enumerate(cohorts,1):
+        card=spec['target'];ctx=spec['context'];grove=spec['grove']
+        folder=run_dir/card/f'context-{ctx:02d}';folder.mkdir(parents=True,exist_ok=True)
+        print(f'\nCOHORT {i}/{len(cohorts)}: {cards[card]["name"]}, context {ctx}; total units {completed}/{total}',flush=True)
+        for objective in ('unrestricted','targeted'):
+            train_dir=folder/objective;train_dir.mkdir(exist_ok=True)
+            fp=hashed({'inputs':common,'card':card,'context':ctx,'objective':objective,'phase':'train'})
+            validated=validate_generations(train_dir,fp,a.generations,a.population)
+            print(f'R3A TRAIN {card}/{ctx}/{objective}, validated {validated}/{a.generations}',flush=True)
+            cmd=args_for_stage(a,card,grove,train_dir,objective,fp)
+            with (folder/f'train-{objective}.log').open('a',encoding='utf8') as log:
+                proc=subprocess.Popen(cmd,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
+                tic=time.monotonic()
+                for line in proc.stdout:
+                    print(line,end='',flush=True);log.write(line);log.flush()
+                    if line.startswith('R3A_PROGRESS '):
+                        was_skipped='skipped=1' in line
+                        if not was_skipped: timings.append(max(0.001,time.monotonic()-tic))
+                        overall(f'{card}/{ctx}/{objective}',was_skipped)
+                        tic=time.monotonic()
+                rc=proc.wait()
+                if rc:fail(f'JVM exit {rc}; see {folder/f"train-{objective}.log"}')
+            if validate_generations(train_dir,fp,a.generations,a.population)!=a.generations or not (train_dir/'champion.weights').is_file():
+                fail(f'incomplete training checkpoint {train_dir}')
+        targeted=folder/'targeted'/'champion.weights'; unrestricted=folder/'unrestricted'/'champion.weights'
+        evaluation=folder/'holdout';evaluation.mkdir(exist_ok=True)
+        fp=hashed({'inputs':common,'card':card,'context':ctx,'phase':'evaluate',
+                   'targeted':audit.sha256(targeted),'unrestricted':audit.sha256(unrestricted)})
+        already=holdout_valid(evaluation,fp,targeted,unrestricted,a.holdout_games)
+        cmd=args_for_stage(a,card,grove,evaluation,'targeted',fp,'evaluate',targeted,unrestricted)
+        with (folder/'evaluate.log').open('a',encoding='utf8') as log:
+            proc=subprocess.Popen(cmd,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
+            tic=time.monotonic();n=0
+            for line in proc.stdout:
+                print(line,end='',flush=True);log.write(line);log.flush()
+                if line.startswith('R3A_EVAL_PROGRESS '):
+                    n+=1
+                    timings.append(max(0.001,time.monotonic()-tic))
+                    overall(f'{card}/{ctx}/heldout',False)
+                    tic=time.monotonic()
+            rc=proc.wait()
+            if rc:fail(f'JVM exit {rc}; see {folder/"evaluate.log"}')
+        if not holdout_valid(evaluation,fp,targeted,unrestricted,a.holdout_games):
+            fail(f'bad heldout checkpoint {evaluation}')
+        if already and n==0:
+            for _ in range(3):overall(f'{card}/{ctx}/heldout',True)
+        elif n!=3:fail(f'heldout progress count {n} (expected 3) at {folder}')
+    results=report(run_dir,cards,cohorts,a)
+    archive=run_dir.with_suffix('.tgz')
+    tmp=Path(str(archive)+'.tmp')
+    print('Packaging and verifying single upload-ready archive...',flush=True)
+    with tarfile.open(tmp,'w:gz') as tar:
+        tar.add(run_dir,arcname=run_dir.name,filter=lambda m: None if Path(m.name).name=='.lock' else m)
+    with tarfile.open(tmp,'r:gz') as tar:
+        if not tar.getmembers():fail('empty results archive')
+        if len([x for x in tar.getmembers() if x.name.endswith('holdout.tsv')])!=len(cohorts):
+            fail('results archive missing held-out cohorts')
+    tmp.replace(archive)
+    print(f'\nR3A COMPLETE; {len(cohorts)} cohorts; {len({x["target"] for x in cohorts})} official Plants; '
+          f'{timedelta(seconds=round(time.monotonic()-start))} elapsed',flush=True)
+    print('ASSESSMENT: Investigate — exploratory screen only; effect attribution and countersearch still outstanding.',flush=True)
+    print(f'REPORT: {run_dir/"ASSESSMENT.md"}',flush=True)
+    print(f'UPLOAD THIS FILE: {archive}',flush=True)
+
+
+if __name__=='__main__':main()

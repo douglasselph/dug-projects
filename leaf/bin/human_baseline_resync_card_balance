@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Baseline-only current-resync market: separate from any expert process.
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+PLANT=data/research/resync/resync-current.csv
+ROUND=data/research/resync/round-resync-current.csv
+PLAYERS="${PLAYERS:-4}"; GAMES="${GAMES:-2400}"; CHUNK="${CHUNK:-100}"
+SEED="${SEED:-120000}"; STRATEGY_SEED="${STRATEGY_SEED:-220000}"; GROVE_SEED="${GROVE_SEED:-320000}"
+[[ "$PLAYERS" =~ ^[234]$ && "$GAMES" =~ ^[0-9]+$ && "$CHUNK" =~ ^[0-9]+$ ]] || { echo 'Invalid players/games/chunk' >&2; exit 2; }
+((GAMES > 0 && CHUNK > 0)) || exit 2
+[[ -s "$PLANT" && -s "$ROUND" ]] || { echo 'Missing resync market inputs' >&2; exit 2; }
+MODE="${GAME_MODE:-FULL}"
+[[ "$MODE" == FULL || "$MODE" == TRAINING ]] || { echo 'GAME_MODE must be FULL or TRAINING' >&2; exit 2; }
+catalog="$(python3 bin/audit_v39_research.py --digest)"
+rev="$(git rev-parse HEAD)"
+p_sha="$(sha256sum "$PLANT" | cut -d' ' -f1)"
+r_sha="$(sha256sum "$ROUND" | cut -d' ' -f1)"
+# Isolate by exact invocation, policy source fingerprint, and research inputs.
+source_sha="$(find src/main src/simulation -type f -name '*.kt' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+run_id="v39-01-$MODE-${catalog:0:12}-${rev:0:12}-${source_sha:0:10}-p${PLAYERS}-g${GAMES}-c${CHUNK}-s${SEED}-${STRATEGY_SEED}-${GROVE_SEED}-${p_sha:0:8}-${r_sha:0:8}"
+OUT="${OUTPUT_ROOT:-output/experiments/human-resync-card-balance}/$run_id"
+mkdir -p "$OUT/chunks"
+OUT="$(cd "$OUT" && pwd)"
+exec 9>"$OUT/.lock"
+flock -n 9 || { echo "Another run holds $OUT" >&2; exit 3; }
+cat > "$OUT/manifest.txt" <<MANIFEST
+rules_edition=v39-01
+game_mode=$MODE
+catalog_sha256=$catalog
+revision=$rev
+source_sha256=$source_sha
+plant_market=$PLANT
+plant_market_sha256=$p_sha
+round_market=$ROUND
+round_market_sha256=$r_sha
+players=$PLAYERS
+games=$GAMES
+chunk=$CHUNK
+seed=$SEED
+strategy_seed=$STRATEGY_SEED
+grove_seed=$GROVE_SEED
+report_type=Human Baseline only; randomized resync market; no learned weights
+MANIFEST
+bin/validate_plant_slot_market "$PLANT" > "$OUT/market-preflight.txt"
+# One Gradle compilation/classpath export per invocation, never per chunk.
+# The Kotlin orchestrator now owns chunk planning, progress, ETAs and atomic checkpoints.
+echo "Compiling simulation and exporting runtime classpath..."
+./gradlew --no-daemon writeSimulationRuntimeClasspath > "$OUT/build.log" 2>&1 || {
+  echo "Simulation build failed; see $OUT/build.log" >&2
+  exit 1
+}
+TOTAL_RUNS=$(((GAMES + CHUNK - 1) / CHUNK))
+echo "Baseline resync: $GAMES games, $PLAYERS players, $TOTAL_RUNS chunks ($CHUNK games/chunk)"
+echo "Chunk logs and reports: $OUT"
+echo "Starting one persistent JVM for the entire experiment"
+# Kotlin checkpoint files live in OUT/chunks; the outer .lock is held by Bash
+# across preparation, simulation, aggregation, and archive publication.
+# tee retains an overall console log without buffering the experiment's games.
+JAVA_ARGS=(
+  "--game-mode=$MODE" "--start=0" "--games=$GAMES" "--chunk=$CHUNK" "--players=$PLAYERS"
+  "--seed=$SEED" "--strategy-seed=$STRATEGY_SEED" "--grove-seed=$GROVE_SEED"
+  "--plant-overrides=$PLANT" "--round-overrides=$ROUND"
+  "--output-dir=$OUT/chunks" "--source-identity=${rev}-${source_sha}"
+)
+if [[ -n "${MEMORY_SAMPLE_EVERY:-}" ]]; then
+  [[ "$MEMORY_SAMPLE_EVERY" =~ ^[0-9]+$ ]] || { echo 'Invalid MEMORY_SAMPLE_EVERY' >&2; exit 2; }
+  JAVA_ARGS+=("--memory-sample-every=$MEMORY_SAMPLE_EVERY")
+fi
+if [[ -n "${MEMORY_RETAINED_EVERY:-}" ]]; then
+  [[ "$MEMORY_RETAINED_EVERY" =~ ^[0-9]+$ ]] || { echo 'Invalid MEMORY_RETAINED_EVERY' >&2; exit 2; }
+  JAVA_ARGS+=("--memory-retained-every=$MEMORY_RETAINED_EVERY")
+fi
+bin/lib/run_simulation_java \
+  dugsolutions.leaf.simulation.v35.experiment.baseline.BaselineResyncCardBalanceChunkedMainKt \
+  "${JAVA_ARGS[@]}" 2>&1 | tee "$OUT/experiment.log"
+# Fail closed if any output is incomplete. The Kotlin runner handles skip and
+# checkpoint validation; Bash additionally requires the exact chunk count.
+actual_completed="$(find "$OUT/chunks" -maxdepth 1 -type f -name 'sample-*.complete' | wc -l)"
+[[ "$actual_completed" -eq "$TOTAL_RUNS" ]] || {
+  echo "Expected $TOTAL_RUNS completion markers; found $actual_completed" >&2
+  exit 3
+}
+python3 bin/aggregate_human_resync_cards.py "$OUT"
+
+# Publish a single upload-ready archive only after all chunks and aggregation
+# succeed. Keep it beside the results directory so it is never archived into
+# itself. Write atomically to avoid mistaking a partial archive for completion.
+ARCHIVE="${OUT}.tgz"
+TEMP_ARCHIVE="${ARCHIVE}.tmp.$$"
+trap 'rm -f -- "${TEMP_ARCHIVE:-}"' EXIT
+printf 'Packaging results: %s\n' "$ARCHIVE"
+tar -czf "$TEMP_ARCHIVE" \
+  --exclude='*/.lock' \
+  -C "$(dirname "$OUT")" "$(basename "$OUT")"
+tar -tzf "$TEMP_ARCHIVE" >/dev/null
+mv -f -- "$TEMP_ARCHIVE" "$ARCHIVE"
+trap - EXIT
+printf 'Finished. Reports: %s\n' "$OUT"
+printf 'UPLOAD THIS FILE: %s\n' "$ARCHIVE"

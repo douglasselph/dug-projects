@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+GAMES=1000
+BASE_SEED=31000
+STRATEGY_SEED=41000
+PLAYERS=4
+POSITIONAL_GAMES_SEEN=0
+
+usage() {
+  cat <<'USAGE'
+Usage: bin/focused_plant_shape [games] [--players 2|3|4] [--seed N] [--strategy-seed N]
+
+Runs matched Human Baseline control vs focused Lean Creature games using
+FirstGameDefault and the standard 3/2/2 round structure.
+
+Examples:
+  bin/focused_plant_shape 20
+  bin/focused_plant_shape 1000
+  bin/focused_plant_shape 1000 --seed 31000 --strategy-seed 41000
+USAGE
+}
+
+while (($#)); do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    --seed|--strategy-seed|--players)
+      [[ $# -ge 2 ]] || { echo "Missing value for $1" >&2; exit 2; }
+      key="$1"; val="$2"; shift 2
+      case "$key" in
+        --seed) BASE_SEED="$val" ;;
+        --strategy-seed) STRATEGY_SEED="$val" ;;
+        --players) PLAYERS="$val" ;;
+      esac ;;
+    --seed=*) BASE_SEED="${1#*=}"; shift ;;
+    --strategy-seed=*) STRATEGY_SEED="${1#*=}"; shift ;;
+    --players=*) PLAYERS="${1#*=}"; shift ;;
+    *)
+      if [[ $POSITIONAL_GAMES_SEEN -eq 0 && "$1" =~ ^[1-9][0-9]*$ ]]; then
+        GAMES="$1"; POSITIONAL_GAMES_SEEN=1; shift
+      else
+        echo "Unknown argument: $1" >&2; usage >&2; exit 2
+      fi ;;
+  esac
+done
+
+[[ "$PLAYERS" =~ ^[234]$ ]] || { echo "--players must be 2, 3, or 4" >&2; exit 2; }
+[[ "$GAMES" =~ ^[1-9][0-9]*$ ]] || { echo "games must be a positive integer" >&2; exit 2; }
+[[ "$BASE_SEED" =~ ^-?[0-9]+$ ]] || { echo "--seed must be an integer" >&2; exit 2; }
+[[ "$STRATEGY_SEED" =~ ^-?[0-9]+$ ]] || { echo "--strategy-seed must be an integer" >&2; exit 2; }
+
+exec ./gradlew runFocusedPlantShapeExperiment \
+  -Pgames="$GAMES" \
+  -PbaseSeed="$BASE_SEED" \
+  -PstrategySeed="$STRATEGY_SEED" \
+  -Pplayers="$PLAYERS" \
+  --quiet

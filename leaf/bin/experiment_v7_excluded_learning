@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+#
+# Train five independent learned Buy policies with the two known V7 outliers
+# excluded from random Grove selection.
+#
+# Run from anywhere inside/outside the repo:
+#   bin/experiment_v7_excluded_learning
+#
+# Optional environment overrides:
+#   GENERATIONS=20 POPULATION=16 GAMES=100 ./bin/experiment_v7_excluded_learning
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+OVERRIDES="${OVERRIDES:-data/research/plant-overrides/v7-known-outliers-excluded.csv}"
+
+GENERATIONS="${GENERATIONS:-20}"
+POPULATION="${POPULATION:-16}"
+GAMES="${GAMES:-100}"
+ELITES="${ELITES:-2}"
+SIGMA="${SIGMA:-0.25}"
+MUTATIONS="${MUTATIONS:-6}"
+
+# Hold the Grove schedule constant across all five learners so differences
+# between runs come from independent training/evolution rather than a different
+# sequence of Groves.
+GROVE_SEED="${GROVE_SEED:-81000}"
+
+OUTPUT_DIR="${OUTPUT_DIR:-output/ai/v7-excluded}"
+LOG_DIR="${LOG_DIR:-output/experiments/v7-excluded-learning}"
+
+mkdir -p "$OUTPUT_DIR" "$LOG_DIR"
+
+if [[ ! -f "$OVERRIDES" ]]; then
+  echo "ERROR: Plant override file not found:"
+  echo "  $OVERRIDES"
+  exit 1
+fi
+
+echo "Plant override file: $OVERRIDES"
+echo "Random Grove seed:   $GROVE_SEED"
+echo "Training settings:   generations=$GENERATIONS population=$POPULATION games/policy=$GAMES"
+echo
+echo "Five independent learners will use the same Grove schedule but"
+echo "different evolution, mechanical, and strategy seed cohorts."
+echo
+
+# Each row is:
+#   run  evolution-seed  mechanical-seed  strategy-seed
+#
+# Mechanical/strategy cohorts are deliberately non-overlapping for the default
+# GAMES=100. If you increase GAMES above 100, adjust the spacing accordingly.
+RUNS=(
+  "1 51001 61000 71000"
+  "2 51002 61100 71100"
+  "3 51003 61200 71200"
+  "4 51004 61300 71300"
+  "5 51005 61400 71400"
+)
+
+for spec in "${RUNS[@]}"; do
+  read -r run evolution_seed mechanical_seed strategy_seed <<< "$spec"
+
+  weights="$OUTPUT_DIR/no-v7-seed-${run}.weights"
+  log="$LOG_DIR/train-${run}.log"
+
+  echo "================================================================"
+  echo "TRAINING RUN $run / 5"
+  echo "  evolution seed: $evolution_seed"
+  echo "  mechanical:     $mechanical_seed..$((mechanical_seed + GAMES - 1))"
+  echo "  strategy:       $strategy_seed..$((strategy_seed + GAMES - 1))"
+  echo "  output:         $weights"
+  echo "  log:            $log"
+  echo "================================================================"
+
+  bin/train_buy_policy \
+    --random-grove \
+    --grove-seed "$GROVE_SEED" \
+    --plant-overrides "$OVERRIDES" \
+    --generations "$GENERATIONS" \
+    --population "$POPULATION" \
+    --games "$GAMES" \
+    --elites "$ELITES" \
+    --sigma "$SIGMA" \
+    --mutations "$MUTATIONS" \
+    --evolution-seed "$evolution_seed" \
+    --seed "$mechanical_seed" \
+    --strategy-seed "$strategy_seed" \
+    --output "$weights" \
+    |& tee "$log"
+
+  echo
+done
+
+echo "================================================================"
+echo "ALL FIVE TRAINING RUNS COMPLETE"
+echo
+echo "Weights:"
+for i in 1 2 3 4 5; do
+  echo "  $OUTPUT_DIR/no-v7-seed-${i}.weights"
+done
+echo
+echo "Logs:"
+for i in 1 2 3 4 5; do
+  echo "  $LOG_DIR/train-${i}.log"
+done
+echo
+echo "Next step: held-out evaluation of all five policies against the same"
+echo "evaluation seed and Grove schedules."
+echo "================================================================"

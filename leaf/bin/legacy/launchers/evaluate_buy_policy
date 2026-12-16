@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+#
+#  held-out evaluation for a trained learned Buy policy.
+# Runs matched CONTROL (Human Baseline) and LEARNED games on seed cohorts that
+# were not used for training, rotating the affected role through physical seats.
+# Default: 1000 matched samples (2000 complete games), FirstGameDefault, 3/2/2.
+# Optional --grove CODE resolves zero slots to a NEW concrete Grove for each
+# matched sample; CONTROL and LEARNED share that sample's Grove. Grove RNG is
+# separate from game mechanical/strategy RNG and defaults to --grove-seed 181000.
+#
+#   bin/evaluate_buy_policy
+#   bin/evaluate_buy_policy 1000 --weights data/ai/4p/frozen-buy-first-game-default-v1.weights
+#   bin/evaluate_buy_policy --games 2000 --seed 261000 --strategy-seed 271000
+#   bin/evaluate_buy_policy --grove 000100000
+#   bin/evaluate_buy_policy --random-grove --grove-seed 281000
+#   bin/evaluate_buy_policy --random-grove --exclude-card Vine_07_04
+#   bin/evaluate_buy_policy --rounds 95
+#   bin/evaluate_buy_policy --plant-overrides /path/to/plant-overrides.csv
+#   bin/evaluate_buy_policy --round-overrides /path/to/round-overrides.csv
+#
+# The evaluator refuses seed ranges that overlap the training ranges recorded in
+# policy provenance. It also validates the trained Plant-card manifest against
+# current CardDataFiles before running. See doc/LEARNED_BUY_POLICY.md.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+exec ./gradlew -q runEvaluateBuyPolicy -Pargs="$*"

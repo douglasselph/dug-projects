@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Execute from repository root after extracting the changes-only ZIP.
+# Source relocation cannot be represented by unzip alone; remove only the
+# precisely verified old copies to avoid duplicate Kotlin declarations.
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo"
+old_dir=src/simulation/kotlin/dugsolutions/leaf/simulation/v35/experiment/battlepacing
+new_dir=src/main/kotlin/dugsolutions/leaf/simulation/v35/experiment/battlepacing
+
+files=(
+  'ThreeEngagementBattle.kt'
+  'EngagementOrderSelector.kt'
+  'HumanGuidedEngagementPolicy.kt'
+  'EngagementSupportContinuation.kt'
+  'EngagementMainTimingPlanner.kt'
+  'BaselineMainActionForecast.kt'
+)
+hashes=(
+  '7f6d37897913a5ee7c3ef3d11ee535efd92476546b8a0362c11344792bbd4c14'
+  '9cccacf218637ebf7ceac31d03b517f16914328dc3a0f65ecad76cfbb785c077'
+  'e888660a7066bb319b1c58ec313e9107eabf4273a819114ab0b208ce07894ecd'
+  '96debef335ebf455089c86c953fa86fadc1e28eebed9edce1d648bde5664cabd'
+  '8464f9683df7e31043ca20624f70150444049516a651b24b8ea6c9efb22d2664'
+  'f932fd1bab6e161d116d6d46c49797e40b2662479452d256667499810d3c6a38'
+)
+service=src/simulation/resources/META-INF/services/dugsolutions.leaf.v35.game.round.BattleStructureProvider
+service_hash='42be8e65e397abe63fa4df1812de5ba30e9f7b6d6d165353125f7fd8fa5169e6'
+
+# Validate ALL files before making ANY deletions, including relocated targets.
+for idx in "${!files[@]}"; do
+  new="$new_dir/${files[$idx]}"
+  old="$old_dir/${files[$idx]}"
+  [[ -s "$new" ]] || { echo "Missing relocated main source: $new" >&2; exit 1; }
+  if [[ -e "$old" ]]; then
+    actual="$(sha256sum -- "$old" | awk '{print $1}')"
+    [[ "$actual" == "${hashes[$idx]}" ]] || {
+      echo "Locally changed old source; refusing deletion: $old" >&2
+      exit 1
+    }
+  fi
+done
+[[ -s src/main/kotlin/dugsolutions/leaf/v35/game/round/battle/ThreeEngagementRoundExecutor.kt ]] || {
+  echo 'Missing main ThreeEngagementRoundExecutor.kt' >&2; exit 1;
+}
+if [[ -e "$service" ]]; then
+  actual="$(sha256sum -- "$service" | awk '{print $1}')"
+  [[ "$actual" == "$service_hash" ]] || {
+    echo "Locally changed ServiceLoader registration; refusing deletion: $service" >&2
+    exit 1
+  }
+fi
+
+for name in "${files[@]}"; do
+  if [[ -e "$old_dir/$name" ]]; then
+    rm -- "$old_dir/$name"
+    printf 'Relocated: %s\n' "$name"
+  fi
+done
+if [[ -e "$service" ]]; then
+  rm -- "$service"
+  echo 'Removed obsolete simulation ServiceLoader registration.'
+fi
+printf 'v38 main-runtime relocation complete. Now run bin/verify_v38_main_runtime.\n'

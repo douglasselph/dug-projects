@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# Train a different expert for every fixed Compost bonus, then evaluate against the zero-bonus control.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+ROOT="${OUTPUT_ROOT:-output/experiments/compost-adaptive}"
+BONUSES="${BONUSES:-0,0.01,0.03,0.05,0.10}"
+REPLICATES="${REPLICATES:-3}"
+GENERATIONS="${GENERATIONS:-12}"
+POPULATION="${POPULATION:-12}"
+ELITES="${ELITES:-2}"
+TRAIN_GAMES="${TRAIN_GAMES:-60}"
+EVAL_GAMES="${EVAL_GAMES:-1000}"
+CHRONICLES="${CHRONICLES:-8}"
+SEED="${SEED:-1110000}"
+EVAL_SEED="${EVAL_SEED:-1510000}"
+INPUT="${INPUT:-data/ai/2p/cultivation-main-original-compost.weights}"
+BUY="${BUY:-data/ai/2p/buy-original-compost.weights}"
+ROUND_BASE="${ROUND_BASE:-data/research/resync/round-resync-current.csv}"
+mkdir -p "$ROOT/config" "$ROOT/trained" "$ROOT/evaluation"
+[[ -f "$INPUT" && -f "$BUY" && -f "$ROUND_BASE" ]] || { echo 'Missing INPUT, BUY, or ROUND_BASE file' >&2; exit 2; }
+python3 - "$ROUND_BASE" "$ROOT/config/original.csv" <<'PYGEN'
+import csv,sys
+source,target=sys.argv[1:]
+slots={('Resource_Compost_Mulch','1'),('Resource_Sunlight_Compost','2'),('Resource_Water_Compost','2')}
+with open(source,newline='') as f:
+    reader=csv.DictReader(f);fields=reader.fieldnames;rows=list(reader)
+assert fields and {'round_card','effect_slot','effect'}<=set(fields)
+rows=[r for r in rows if (r['round_card'],r['effect_slot']) not in slots]
+for card,slot in sorted(slots):
+    row={key:'' for key in fields};row.update(round_card=card,effect_slot=slot,effect='UPGRADE_DIE_FROM_HAND');rows.append(row)
+with open(target,'w',newline='') as f:
+    w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
+PYGEN
+# Save reproducible execution settings.
+cat > "$ROOT/config/settings.txt" <<EOF
+bonuses=$BONUSES
+replicates=$REPLICATES
+generations=$GENERATIONS
+population=$POPULATION
+elites=$ELITES
+train_games=$TRAIN_GAMES
+eval_games=$EVAL_GAMES
+input=$INPUT
+buy=$BUY
+round_base=$ROUND_BASE
+seed=$SEED
+eval_seed=$EVAL_SEED
+EOF
+IFS=',' read -ra BONUS_ARRAY <<< "$BONUSES"
+# Train zero-control with the same budget, and use it as paired evaluation opponent.
+if [[ " ${BONUS_ARRAY[*]} " != *" 0 "* && " ${BONUS_ARRAY[*]} " != *" 0.0 "* ]]; then
+    echo 'BONUSES must include zero for an independently trained reference expert' >&2; exit 2
+fi
+zero_tag=''
+for bonus in "${BONUS_ARRAY[@]}"; do
+    if [[ "$bonus" == '0' || "$bonus" == '0.0' || "$bonus" == '0.00' ]]; then zero_tag="$(python3 -c 'print("b%+.3f" % 0.0)' | tr '+' 'p' | tr '-' 'm')"; fi
+done
+for ((rep=1;rep<=REPLICATES;rep++)); do
+  for bonus in "${BONUS_ARRAY[@]}"; do
+    tag=$(python3 - "$bonus" <<'PYTAG'
+import sys
+print(('b%+.3f'%float(sys.argv[1])).replace('+','p').replace('-','m'))
+PYTAG
+)
+    file="$ROOT/trained/rep${rep}-${tag}.weights"
+    if [[ ! -s "$file" || "${FORCE_TRAIN:-0}" == 1 ]]; then
+      echo "================================================================"
+      echo "Training replicate $rep/$REPLICATES, bonus $bonus (absolute learned score)"
+      echo "================================================================"
+      bin/train_cultivation_main_policy \
+          --players 2 --rounds 3/2/2 --buy-policy learned --buy-weights "$BUY" \
+          --round-overrides "$ROOT/config/original.csv" \
+          --input "$INPUT" --opponent-main-weights "$INPUT" --output "$file" \
+          --event-matched-dice --compost-bonus "$bonus" --generations "$GENERATIONS" \
+          --population "$POPULATION" --elites "$ELITES" --games "$TRAIN_GAMES" \
+          --evolution-seed "$((SEED + rep*100000))" \
+          --seed "$((SEED + rep*100000 + 20000))" \
+          --strategy-seed "$((SEED + rep*100000 + 40000))"
+    else
+      echo "Reusing trained weights: $file"
+    fi
+  done
+  reference="$ROOT/trained/rep${rep}-${zero_tag}.weights"
+  [[ -s "$reference" ]] || { echo "Missing zero-bonus reference: $reference" >&2; exit 3; }
+  for bonus in "${BONUS_ARRAY[@]}"; do
+    tag=$(python3 - "$bonus" <<'PYTAG'
+import sys
+print(('b%+.3f'%float(sys.argv[1])).replace('+','p').replace('-','m'))
+PYTAG
+)
+    train="$ROOT/trained/rep${rep}-${tag}.weights"
+    eval_out="$ROOT/evaluation/rep${rep}-${tag}"
+    echo "================================================================"
+    echo "Evaluating replicate $rep/$REPLICATES, bonus $bonus, games $EVAL_GAMES"
+    echo "================================================================"
+    ./gradlew -q runCompostAdaptiveEvaluation -PadaptiveArgs="--games=$EVAL_GAMES --variant=original --bonus=$bonus --main-weights=$train --reference-weights=$reference --buy-weights=$BUY --round-overrides=$ROOT/config/original.csv --output=$eval_out --seed=$((EVAL_SEED + rep*100000)) --chronicles=$CHRONICLES --progress-every=${PROGRESS_EVERY:-25}"
+  done
+done
+python3 - "$ROOT" <<'PYREPORT'
+import csv,sys,pathlib,statistics,math
+root=pathlib.Path(sys.argv[1]); lines=['COMPOST-ADAPTIVE EXPERT TRAINING','Paired evaluation against separately trained zero-bonus policy within each replicate.']
+for path in sorted((root/'evaluation').glob('*/pairs.tsv')):
+    rows=list(csv.DictReader(path.open(),delimiter='\t'))
+    if not rows:continue
+    delta=[float(r['delta_vp']) for r in rows]
+    uses=sum(int(r['hybrid_compost_uses']) for r in rows)
+    opportunities=sum(int(r['hybrid_compost_opportunities']) for r in rows)
+    control_uses=sum(int(r['control_compost_uses']) for r in rows)
+    control_opps=sum(int(r['control_compost_opportunities']) for r in rows)
+    margin=statistics.mean(float(r['delta_margin']) for r in rows)
+    sem=statistics.stdev(delta)/math.sqrt(len(delta)) if len(delta)>1 else 0
+    lines.append(f'{path.parent.name}: n={len(rows)} VP delta={statistics.mean(delta):+.3f} ± {1.96*sem:.3f} (approx CI); margin={margin:+.3f}; compost={uses}/{opportunities}; reference={control_uses}/{control_opps}')
+    trained=root/'trained'/(path.parent.name+'.weights')
+    coeffs={}
+    if trained.exists():
+        for line in trained.read_text().splitlines():
+            if '=' in line:
+                key,value=line.split('=',1)
+                if key in ('EFFECT_UPGRADE_DIE_FROM_HAND','ACTION_DRAW','ACTION_ROUND_EFFECT_1','ACTION_ROUND_EFFECT_2'):
+                    coeffs[key]=value
+        lines.append('    learned_coefficients='+', '.join(f'{k}={v}' for k,v in sorted(coeffs.items())))
+(root/'summary.txt').write_text('\n'.join(lines)+'\n');print('\n'.join(lines))
+PYREPORT
+tar -czf "$ROOT/compost-adaptive-results.tar.gz" -C "$ROOT" config trained evaluation summary.txt
+echo "UPLOAD: $ROOT/compost-adaptive-results.tar.gz"

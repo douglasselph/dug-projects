@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+GAMES="${GAMES:-500}"
+WEIGHTS="${WEIGHTS:--20,0,10,20,40,60}"
+CHRONICLES="${CHRONICLES:-24}"
+SEED="${SEED:-950000}"
+OUTPUT_ROOT="${OUTPUT_ROOT:-output/experiments/compost-only-preference}"
+ROUND_BASE="${ROUND_BASE:-data/research/resync/round-resync-current.csv}"
+ORIGINAL_MAIN="${ORIGINAL_MAIN:-data/ai/2p/cultivation-main-original-compost.weights}"
+ORIGINAL_BUY="${ORIGINAL_BUY:-data/ai/2p/buy-original-compost.weights}"
+KEEP_MAIN="${KEEP_MAIN:-}"
+KEEP_BUY="${KEEP_BUY:-}"
+mkdir -p "$OUTPUT_ROOT/config"
+python3 - "$ROUND_BASE" "$OUTPUT_ROOT/config" <<'PY'
+import csv,sys,pathlib
+source,destination=sys.argv[1:]; destination=pathlib.Path(destination)
+slots={('Resource_Compost_Mulch','1'),('Resource_Sunlight_Compost','2'),('Resource_Water_Compost','2')}
+with open(source,newline='') as f:
+    reader=csv.DictReader(f); columns=reader.fieldnames; rows=list(reader)
+assert columns and {'round_card','effect_slot','effect'}<=set(columns)
+assert slots
+for name,effect in [('original','UPGRADE_DIE_FROM_HAND'),('keep-no-rewards','UPGRADE_DIE_AND_USE_NOW_NO_REWARDS')]:
+    saved=[row for row in rows if (row['round_card'],row['effect_slot']) not in slots]
+    for card,slot in sorted(slots):
+        entry={column:'' for column in columns}
+        entry.update(round_card=card,effect_slot=slot,effect=effect)
+        saved.append(entry)
+    with (destination/(name+'.csv')).open('w',newline='') as f:
+        writer=csv.DictWriter(f,fieldnames=columns);writer.writeheader();writer.writerows(saved)
+print('Generated original and Keep-No-Rewards Round-card overrides')
+PY
+if [[ "${PREFLIGHT_ONLY:-0}" == 1 ]]; then exit 0; fi
+for ARM in original keep-no-rewards; do
+    if [[ "$ARM" == original ]]; then MAIN="$ORIGINAL_MAIN"; BUY="$ORIGINAL_BUY"; else MAIN="$KEEP_MAIN"; BUY="$KEEP_BUY"; fi
+    if [[ -z "$MAIN" || -z "$BUY" ]]; then
+        echo "Skipping $ARM: provide trained ${ARM} Main and Buy weights" >&2
+        continue
+    fi
+    [[ -f "$MAIN" && -f "$BUY" ]] || { echo "Missing weights for $ARM: $MAIN $BUY" >&2; exit 2; }
+    ./gradlew --no-daemon -q runCompostOnlyPreference -PsweepArgs="--variant=$ARM --games=$GAMES --weights=$WEIGHTS --chronicles=$CHRONICLES --seed=$SEED --main-weights=$MAIN --buy-weights=$BUY --round-base=$ROUND_BASE --round-overrides=$OUTPUT_ROOT/config/$ARM.csv --output=$OUTPUT_ROOT/$ARM --progress-every=${PROGRESS_EVERY:-25}"
+done
+python3 - "$OUTPUT_ROOT" <<'PY'
+import csv,sys,pathlib,statistics,math
+root=pathlib.Path(sys.argv[1]); output=['COMPOST-ONLY PREFERENCE SWEEP — paired expert versus expert','Deltas are Compost-bonus expert minus unchanged expert in the affected seat; negative means hybrid fares worse.']
+for arm in ('original','keep-no-rewards'):
+    p=root/arm/'pairs.tsv'
+    if not p.exists(): continue
+    rows=list(csv.DictReader(p.open(),delimiter='\t'))
+    output.append('\n'+arm)
+    for w in sorted({int(r['weight']) for r in rows}):
+        group=[r for r in rows if int(r['weight'])==w]
+        value=[float(r['delta_vp']) for r in group]
+        margin=[float(r['delta_margin']) for r in group]
+        uses=sum(int(r['hybrid_compost_uses']) for r in group)
+        available=sum(int(r['hybrid_compost_opportunities']) for r in group)
+        changed=sum(bool(r['first_policy_difference']) for r in group)
+        mean=statistics.mean(value)
+        sem=statistics.stdev(value)/math.sqrt(len(value)) if len(value)>1 else 0.0
+        output.append(f'weight={w:+d} n={len(group)} VP delta={mean:+.3f} ±{1.96*sem:.3f} (approx 95% CI); margin delta={statistics.mean(margin):+.3f}; Compost use/opportunity={uses}/{available} ({uses/available:.1%} if available); changed-game-rate={changed/len(group):.1%}')
+(root/'summary.txt').write_text('\n'.join(output)+'\n')
+print('\n'.join(output))
+PY
+tar -czf "$OUTPUT_ROOT/compost-only-preference-results.tar.gz" -C "$OUTPUT_ROOT" summary.txt config $(for arm in original keep-no-rewards; do [[ -d "$OUTPUT_ROOT/$arm" ]] && echo "$arm"; done)
+echo "UPLOAD: $OUTPUT_ROOT/compost-only-preference-results.tar.gz"

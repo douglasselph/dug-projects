@@ -1,0 +1,270 @@
+#!/usr/bin/env bash
+#
+# Deep whole-market sweep of slot-balanced Plant configurations.
+#
+# Every tested market is preflighted to contain EXACTLY four available cards
+# in each of the nine legal Grove slots. No training starts unless all selected
+# configurations satisfy that invariant.
+#
+# Defaults deliberately use confirmation-scale cohorts because the purpose of
+# this run is to compare plausible COMPLETE markets, not merely cheap isolated
+# card screens:
+#   5 fresh Buy learners / market
+#   8 generations, population 10, 50 games/policy
+#   1000 held-out matched samples / learner
+#   current simulator default round structure (3/2/2)
+#   current Plant resync + current Round resync
+#
+# Resume is safe: completed train/eval stages are skipped. The final archive is
+# created only after all selected markets complete successfully.
+#
+# Optional:
+#   CONFIGS="m01-... m05-..."  Run only named configurations
+#   LEARNERS=3 EVAL_GAMES=300   Make a cheaper screening pass
+#   RESUME=1                    Default; resume completed work
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+source bin/lib/experiment_run_timing.sh
+
+PLAYERS="${PLAYERS:-4}"
+LEARNERS="${LEARNERS:-5}"
+GENERATIONS="${GENERATIONS:-8}"
+POPULATION="${POPULATION:-10}"
+TRAIN_GAMES="${TRAIN_GAMES:-50}"
+EVAL_GAMES="${EVAL_GAMES:-1000}"
+ELITES="${ELITES:-2}"
+SIGMA="${SIGMA:-0.25}"
+MUTATIONS="${MUTATIONS:-6}"
+RESUME="${RESUME:-1}"
+PREFLIGHT_ONLY="${PREFLIGHT_ONLY:-0}"
+
+RESYNC_BASELINE="${RESYNC_BASELINE:-data/research/resync/resync-current.csv}"
+ROUND_OVERRIDES="${ROUND_OVERRIDES:-data/research/resync/round-resync-current.csv}"
+CONFIG_DIR="${CONFIG_DIR:-data/research/market-configurations}"
+OUTPUT_ROOT="${OUTPUT_ROOT:-output/experiments/balanced-market-sweep}"
+
+TRAIN_GROVE_SEED="${TRAIN_GROVE_SEED:-1411000}"
+EVOLUTION_BASE="${EVOLUTION_BASE:-1421000}"
+MECHANICAL_BASE="${MECHANICAL_BASE:-1431000}"
+STRATEGY_BASE="${STRATEGY_BASE:-1441000}"
+TRAIN_SEED_SPACING="${TRAIN_SEED_SPACING:-100}"
+EVAL_MECHANICAL_SEED="${EVAL_MECHANICAL_SEED:-1451000}"
+EVAL_STRATEGY_SEED="${EVAL_STRATEGY_SEED:-1461000}"
+EVAL_GROVE_SEED="${EVAL_GROVE_SEED:-1471000}"
+
+DEFAULT_CONFIGS=(
+  m01-berry7-down-simple7-bee14
+  m02-berry7-down-original7-bee14
+  m03-berry7-down-simple9-bee14
+  m04-berry7-down-original9-bee14
+  m05-berry9-down-simple7-bee14
+  m06-berry11-punish7-cult-down-simple7-bee14
+  m07-berry11-punish7-both-down-simple7-bee14
+  m08-berry11-punish9-cult-down-simple7-bee14
+  m09-berry11-punish9-both-down-simple7-bee14
+  m10-berry7-bee11-sapping14-current-down-simple7
+  m11-berry7-bee11-sapping14-enhanced-down-simple7
+  m12-combined-punish7-cult-sapping14-current
+  m13-combined-punish7-both-sapping14-current
+  m14-combined-punish7-cult-sapping14-enhanced
+  m15-gone-with-the-vine7-berry14-comparator
+)
+if [[ -n "${CONFIGS:-}" ]]; then
+  read -r -a SELECTED_CONFIGS <<< "$CONFIGS"
+else
+  SELECTED_CONFIGS=("${DEFAULT_CONFIGS[@]}")
+fi
+
+description_for() {
+  case "$1" in
+    m01-berry7-down-simple7-bee14) echo "Berry V7; simplified Down Payment R7; stacking Bee-loved F14; redesigned Petal F14" ;;
+    m02-berry7-down-original7-bee14) echo "Berry V7; ORIGINAL Down Payment R7 comparator; stacking Bee-loved F14; redesigned Petal F14" ;;
+    m03-berry7-down-simple9-bee14) echo "Berry V7; simplified Down Payment R9; Root Cause R7 counter-move" ;;
+    m04-berry7-down-original9-bee14) echo "Berry V7; ORIGINAL Down Payment R9 comparator; Root Cause R7 counter-move" ;;
+    m05-berry9-down-simple7-bee14) echo "Berry V9; Parting Thorn V7 counter-move; simplified Down Payment R7" ;;
+    m06-berry11-punish7-cult-down-simple7-bee14) echo "Berry V11; Vine and Punishment V7 with Cultivation-only reroll/on-3 Draw" ;;
+    m07-berry11-punish7-both-down-simple7-bee14) echo "Berry V11; Vine and Punishment V7 with reroll/on-3 Draw in both phases" ;;
+    m08-berry11-punish9-cult-down-simple7-bee14) echo "Berry V11; Punishment V9 Cultivation-only; Parting Thorn V7 counter-move" ;;
+    m09-berry11-punish9-both-down-simple7-bee14) echo "Berry V11; Punishment V9 both phases; Parting Thorn V7 counter-move" ;;
+    m10-berry7-bee11-sapping14-current-down-simple7) echo "Bee-loved F11 stacking +2; Sapping Snapdragon F14 unchanged; Berry V7" ;;
+    m11-berry7-bee11-sapping14-enhanced-down-simple7) echo "Bee-loved F11 stacking +2; ENHANCED Sapping Snapdragon F14; Berry V7" ;;
+    m12-combined-punish7-cult-sapping14-current) echo "Combined candidate: Berry V11/Punishment V7 Cult-only + Bee F11/Sapping F14 unchanged" ;;
+    m13-combined-punish7-both-sapping14-current) echo "Combined candidate: Berry V11/Punishment V7 both phases + Bee F11/Sapping F14 unchanged" ;;
+    m14-combined-punish7-cult-sapping14-enhanced) echo "Combined candidate: Berry V11/Punishment V7 Cult-only + Bee F11/ENHANCED Sapping F14" ;;
+    m15-gone-with-the-vine7-berry14-comparator) echo "Gone with the Vine working-name branch: Gust F14->V7 while Berry remains F14 comparator" ;;
+    *) echo "Unknown market configuration" ;;
+  esac
+}
+
+FOCUS_RE='Root_07_01|Root_07_03|Root_09_01|Root_09_02|Vine_07_01|Vine_09_02|Vine_11_03|Flower_11_03|Flower_14_01|Flower_14_03|Flower_14_04'
+
+[[ "$PLAYERS" =~ ^[234]$ ]] || { echo "ERROR: PLAYERS must be 2, 3, or 4" >&2; exit 2; }
+(( TRAIN_GAMES <= TRAIN_SEED_SPACING )) || { echo "ERROR: TRAIN_GAMES exceeds TRAIN_SEED_SPACING" >&2; exit 2; }
+for needed in bin/train_buy_policy bin/evaluate_buy_policy bin/merge_plant_overrides bin/validate_plant_slot_market; do
+  [[ -x "$needed" ]] || { echo "ERROR: missing executable $needed" >&2; exit 1; }
+done
+[[ -f "$RESYNC_BASELINE" ]] || { echo "ERROR: missing $RESYNC_BASELINE" >&2; exit 1; }
+
+ROUND_ARGS=(); ROUND_SHA256=""
+if [[ -n "$ROUND_OVERRIDES" ]]; then
+  [[ -f "$ROUND_OVERRIDES" ]] || { echo "ERROR: missing $ROUND_OVERRIDES" >&2; exit 1; }
+  ROUND_SHA256="$(sha256sum "$ROUND_OVERRIDES" | awk '{print $1}')"
+  ROUND_ARGS=(--round-overrides "$ROUND_OVERRIDES")
+fi
+BASELINE_SHA256="$(sha256sum "$RESYNC_BASELINE" | awk '{print $1}')"
+BASE="$OUTPUT_ROOT/resync-${BASELINE_SHA256:0:12}"
+[[ "$PLAYERS" == 4 ]] || BASE="$BASE/${PLAYERS}-player"
+if [[ -n "$ROUND_SHA256" ]]; then BASE="$BASE/round-${ROUND_SHA256:0:12}"; else BASE="$BASE/round-canonical"; fi
+mkdir -p "$BASE"
+cp "$RESYNC_BASELINE" "$BASE/plant-resync-baseline.csv"
+[[ -z "$ROUND_OVERRIDES" ]] || cp "$ROUND_OVERRIDES" "$BASE/round-resync-baseline.csv"
+
+# Preflight every selected market before spending CPU on any learner.
+MANIFEST="$BASE/market-manifest.tsv"
+printf 'market\toverride_layer\tdescription\n' > "$MANIFEST"
+for market in "${SELECTED_CONFIGS[@]}"; do
+  layer="$CONFIG_DIR/$market.csv"
+  [[ -f "$layer" ]] || { echo "ERROR: missing market layer $layer" >&2; exit 1; }
+  dir="$BASE/$market"; mkdir -p "$dir/overrides"
+  effective="$dir/overrides/effective-plant-overrides.csv"
+  bin/merge_plant_overrides "$effective" "$RESYNC_BASELINE" "$layer"
+  bin/validate_plant_slot_market "$effective" --show-cards > "$dir/slot-map.txt"
+  cp "$layer" "$dir/overrides/market-layer.csv"
+  printf '%s\t%s\t%s\n' "$market" "$layer" "$(description_for "$market")" >> "$MANIFEST"
+done
+
+cat > "$BASE/experiment-config.txt" <<EOF
+experiment=Deep exact-4x9 whole-market configuration sweep
+roundStructure=simulator default 3/2/2
+players=$PLAYERS
+plantBaseline=$RESYNC_BASELINE
+plantBaselineSha256=$BASELINE_SHA256
+roundOverrides=${ROUND_OVERRIDES:-<none>}
+roundOverridesSha256=${ROUND_SHA256:-<none>}
+markets=${SELECTED_CONFIGS[*]}
+learnersPerMarket=$LEARNERS
+generations=$GENERATIONS
+population=$POPULATION
+trainingGamesPerPolicy=$TRAIN_GAMES
+evaluationMatchedSamples=$EVAL_GAMES
+trainingGroveSeed=$TRAIN_GROVE_SEED
+evaluationGroveSeed=$EVAL_GROVE_SEED
+evaluationMechanicalSeed=$EVAL_MECHANICAL_SEED
+evaluationStrategySeed=$EVAL_STRATEGY_SEED
+slotInvariant=EXACTLY 4 cards in each of ROOT5 ROOT7 ROOT9 VINE7 VINE9 VINE11 FLOWER11 FLOWER14 FLOWER17
+petalD4StealRule=opponent HAND only
+EOF
+
+echo "================================================================"
+echo "DEEP SLOT-BALANCED MARKET SWEEP"
+echo "================================================================"
+echo "Markets:              ${#SELECTED_CONFIGS[@]}"
+echo "Learners/market:      $LEARNERS"
+echo "Training:             generations=$GENERATIONS population=$POPULATION games/policy=$TRAIN_GAMES"
+echo "Held-out samples:     $EVAL_GAMES per learner"
+echo "Round structure:      3/2/2"
+echo "Invariant:            exactly four candidates in all nine Grove slots"
+echo "All selected markets passed preflight."
+echo "================================================================"
+
+if [[ "$PREFLIGHT_ONLY" == 1 ]]; then
+  echo "PREFLIGHT_ONLY=1; no training or evaluation runs started."
+  exit 0
+fi
+
+TOTAL_RUNS=$(( ${#SELECTED_CONFIGS[@]} * LEARNERS * 2 ))
+RUN=0
+experiment_timing_init
+start_run() { experiment_timing_start "$*"; }
+
+for market in "${SELECTED_CONFIGS[@]}"; do
+  dir="$BASE/$market"
+  effective="$dir/overrides/effective-plant-overrides.csv"
+  mkdir -p "$dir/weights" "$dir/train" "$dir/eval"
+  cat > "$dir/market.txt" <<EOF
+market=$market
+description=$(description_for "$market")
+plantOverrides=$effective
+slotValidation=PASS exact 4x9
+EOF
+  runs="$dir/run-manifest.tsv"
+  printf 'learner\tevolution_seed\tmechanical_seed\tstrategy_seed\tweights\ttrain_log\teval_log\n' > "$runs"
+
+  echo
+  echo "################################################################"
+  echo "MARKET: $market"
+  echo "$(description_for "$market")"
+  echo "################################################################"
+
+  for learner in $(seq 1 "$LEARNERS"); do
+    evolution_seed=$((EVOLUTION_BASE + learner))
+    offset=$(((learner - 1) * TRAIN_SEED_SPACING))
+    mechanical_seed=$((MECHANICAL_BASE + offset))
+    strategy_seed=$((STRATEGY_BASE + offset))
+    weights="$dir/weights/learner-${learner}.weights"
+    train_log="$dir/train/learner-${learner}.log"
+    eval_log="$dir/eval/learner-${learner}.log"
+    train_done="$train_log.complete"; eval_done="$eval_log.complete"
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$learner" "$evolution_seed" "$mechanical_seed" "$strategy_seed" "$weights" "$train_log" "$eval_log" >> "$runs"
+
+    if [[ "$RESUME" == 1 && -f "$train_done" && -f "$weights" ]]; then
+      start_run "SKIP train $market learner=$learner/$LEARNERS"
+      echo "  already complete"
+    else
+      start_run "Train $market learner=$learner/$LEARNERS"
+      rm -f "$train_done"
+      bin/train_buy_policy \
+        --players "$PLAYERS" \
+        --random-grove --grove-seed "$TRAIN_GROVE_SEED" \
+        --plant-overrides "$effective" "${ROUND_ARGS[@]}" \
+        --generations "$GENERATIONS" --population "$POPULATION" --games "$TRAIN_GAMES" \
+        --elites "$ELITES" --sigma "$SIGMA" --mutations "$MUTATIONS" \
+        --evolution-seed "$evolution_seed" --seed "$mechanical_seed" --strategy-seed "$strategy_seed" \
+        --output "$weights" |& tee "$train_log"
+      touch "$train_done"
+    fi
+
+    if [[ "$RESUME" == 1 && -f "$eval_done" && -f "$eval_log" ]]; then
+      start_run "SKIP eval $market learner=$learner/$LEARNERS"
+      echo "  already complete"
+    else
+      start_run "Evaluate $market learner=$learner/$LEARNERS"
+      rm -f "$eval_done"
+      bin/evaluate_buy_policy \
+        --players "$PLAYERS" --weights "$weights" --games "$EVAL_GAMES" \
+        --seed "$EVAL_MECHANICAL_SEED" --strategy-seed "$EVAL_STRATEGY_SEED" \
+        --random-grove --grove-seed "$EVAL_GROVE_SEED" \
+        --plant-overrides "$effective" "${ROUND_ARGS[@]}" |& tee "$eval_log"
+      touch "$eval_done"
+    fi
+  done
+
+  {
+    echo "Focus-card lines extracted from held-out evaluation logs."
+    echo "Use full logs for interpretation; this file is only an index."
+    echo
+    grep -H -E "$FOCUS_RE" "$dir"/eval/*.log || true
+  } > "$dir/focus-card-lines.txt"
+done
+
+ARCHIVE="$BASE/balanced-market-sweep-results.tar.gz"
+parent="$(dirname "$BASE")"
+tmp="$(mktemp "$parent/.balanced-market-sweep-results.XXXXXX.tar.gz")"
+if tar -czf "$tmp" --exclude='./balanced-market-sweep-results.tar.gz' -C "$BASE" .; then
+  mv -f "$tmp" "$ARCHIVE"
+else
+  rm -f "$tmp"
+  exit 1
+fi
+
+echo
+echo "================================================================"
+echo "BALANCED MARKET SWEEP COMPLETE"
+echo "================================================================"
+echo "Archive to send back to ChatGPT:"
+echo "  $ARCHIVE"
+echo "Every market was validated at exactly four cards per Grove slot."
+echo "================================================================"

@@ -1,0 +1,17 @@
+allprojects {
+    afterEvaluate { p ->
+        if (p == rootProject && p.tasks.findByName("runEvaluateCultivationMainCrossplay") == null) {
+            p.tasks.register("runEvaluateCultivationMainCrossplay", JavaExec) {
+                group = "research"
+                description = "Runs Cultivation Main expert-vs-expert crossplay."
+                dependsOn p.tasks.named("simulationClasses")
+                classpath = p.sourceSets.getByName("simulation").runtimeClasspath
+                mainClass.set("dugsolutions.leaf.simulation.v35.learning.interaction.EvaluateCultivationMainCrossplayMainKt")
+                def raw = p.findProperty("args")?.toString() ?: ""
+                if (!raw.trim().isEmpty()) {
+                    args raw.trim().split(/\s+/) as List
+                }
+            }
+        }
+    }
+}

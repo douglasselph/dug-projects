@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+#
+# Run the Human Baseline early-purchase variety diagnostic and print its report.
+#
+# Usage:
+#   bin/variety-report
+#   bin/variety-report 5000
+#   bin/variety-report --detail
+#   bin/variety-report --detail 5000
+#
+# --detail adds one reproducible mechanical/strategy seed example (plus round,
+# player, and resource shape) for every reported purchase outcome.  Those seeds
+# can then be inspected with:
+#   bin/baseline-game --detail <mechanical-seed> <strategy-seed>
+
+set -euo pipefail
+
+usage() {
+    cat <<EOF2
+Usage: $0 [--detail] [--players 2|3|4] [number-of-games]
+
+Options:
+  --detail     Show one reproducible seed example for every purchase outcome.
+  -h, --help   Show this help message.
+
+Defaults:
+  number-of-games = 1000
+
+Examples:
+  $0
+  $0 5000
+  $0 --detail
+  $0 --detail 5000
+
+Detailed examples can be reproduced with:
+  bin/baseline-game --detail <mechanical-seed> <strategy-seed>
+EOF2
+}
+
+DETAIL=false
+GAMES="1000"
+PLAYERS=4
+POSITIONAL=()
+while (($#)); do
+    arg="$1"
+    case "$arg" in
+        --detail) DETAIL=true; shift ;;
+        --players) [[ $# -ge 2 ]] || { echo "Missing value for --players" >&2; exit 2; }; PLAYERS="$2"; shift 2 ;;
+        --players=*) PLAYERS="${arg#*=}"; shift ;;
+        -h|--help) usage; exit 0 ;;
+        --*) echo "Unknown option: $arg" >&2; usage >&2; exit 2 ;;
+        *) POSITIONAL+=("$arg"); shift ;;
+    esac
+done
+
+if [[ ${#POSITIONAL[@]} -gt 1 ]]; then
+    usage >&2
+    exit 2
+fi
+if [[ ${#POSITIONAL[@]} -eq 1 ]]; then
+    GAMES="${POSITIONAL[0]}"
+fi
+[[ "$PLAYERS" =~ ^[234]$ ]] || { echo "--players must be 2, 3, or 4" >&2; exit 2; }
+if ! [[ "$GAMES" =~ ^[1-9][0-9]*$ ]]; then
+    echo "number-of-games must be a positive integer" >&2
+    usage >&2
+    exit 2
+fi
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+REPORT="$PROJECT_ROOT/build/reports/human-baseline-early-purchase-variety.txt"
+
+GRADLE_ARGS=(
+    integrationTest
+    --tests '*HumanBaselineEarlyPurchaseVarietyIntegrationTest'
+    "-Dleaf.purchaseVariety.games=$GAMES"
+    "-Dleaf.purchaseVariety.players=$PLAYERS"
+)
+if [[ "$DETAIL" == true ]]; then
+    GRADLE_ARGS+=("-Dleaf.purchaseVariety.detail=true")
+fi
+
+cd "$PROJECT_ROOT"
+./gradlew "${GRADLE_ARGS[@]}"
+
+echo
+cat "$REPORT"

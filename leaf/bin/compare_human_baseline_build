@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Capture current behavior, then compare to the immutable 2026-11-16 legacy snapshot.
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+BASELINE="${1:-$HOME/Downloads/leaf-human-baseline-build-20261116-214822.tgz}"
+if [[ ! -f "$BASELINE" ]]; then
+  printf 'MISSING SAVED BASELINE: %s\nProvide its path as the first argument. No new capture was launched.\n' "$BASELINE" >&2
+  exit 2
+fi
+mkdir -p "$HOME/Downloads"
+STAMP="$(date -u +%Y%m%d-%H%M%S)"
+LOG="$HOME/Downloads/leaf-compost-build-compare-$STAMP.log"
+# The existing launcher runs the focused test, builds the classpath once,
+# then captures the current policy in one direct Java JVM.
+bin/capture_human_baseline_build --games=4 --players=2 --base-seed=163000 --strategy-seed=263000 |& tee "$LOG"
+AFTER="$(sed -n 's/^UPLOAD THIS FILE: //p' "$LOG" | tail -n 1)"
+if [[ -z "$AFTER" || ! -f "$AFTER" ]]; then
+  printf 'Capture finished without a verified output archive. Log: %s\n' "$LOG" >&2
+  exit 2
+fi
+OUT="$HOME/Downloads/leaf-compost-build-comparison-$STAMP"
+python3 bin/compare_human_baseline_build.py --before "$BASELINE" --after "$AFTER" --output-dir "$OUT"
+printf 'RESULT DIRECTORY: %s\n' "$OUT"
+# One immutable upload-ready archive carries evidence plus both source captures.
+cp -- "$BASELINE" "$OUT/pre-change-snapshot.tgz"
+cp -- "$AFTER" "$OUT/post-change-snapshot.tgz"
+(
+  cd "$OUT"
+  sha256sum pre-change-snapshot.tgz post-change-snapshot.tgz > input-sha256.txt
+)
+ARCHIVE="$HOME/Downloads/leaf-compost-build-comparison-$STAMP.tgz"
+tar -czf "$ARCHIVE" -C "$OUT" .
+tar -tzf "$ARCHIVE" >/dev/null
+printf 'UPLOAD THIS FILE: %s\n' "$ARCHIVE"

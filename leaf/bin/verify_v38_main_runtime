@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -u -o pipefail
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo" || exit 1
+mkdir -p "$HOME/Downloads"
+work="$(mktemp -d "${TMPDIR:-/tmp}/leaf-v38-main-runtime.XXXXXXXX")" || exit 1
+stamp="$(date +%Y%m%d-%H%M%S)"
+archive="$HOME/Downloads/leaf-v38-main-runtime-$stamp-$$.tgz"
+mkdir -p "$work/junit/test" "$work/junit/simulationTest"
+printf 'date=%s\n' "$(date -Is)" > "$work/provenance.txt"
+printf 'git_HEAD=%s\n' "$(git rev-parse HEAD 2>/dev/null || echo unavailable)" >> "$work/provenance.txt"
+git status --short >> "$work/provenance.txt" 2>/dev/null || true
+for path in TASKS.md data/Cultivation_Cards\ -\ Root.csv data/Cultivation_Cards\ -\ VF.csv \
+  data/Round_Cards.csv data/Wisp_Cards.csv \
+  src/main/kotlin/dugsolutions/leaf/v35/game/round/RoundCoordinator.kt \
+  src/main/kotlin/dugsolutions/leaf/v35/game/round/battle/ThreeEngagementRoundExecutor.kt \
+  src/main/kotlin/dugsolutions/leaf/simulation/v35/experiment/battlepacing/ThreeEngagementBattle.kt; do
+  [[ -f "$path" ]] && sha256sum -- "$path" >> "$work/source-sha256.txt"
+done
+if [[ -e src/simulation/kotlin/dugsolutions/leaf/simulation/v35/experiment/battlepacing/ThreeEngagementBattle.kt ]]; then
+  echo 'ERROR: Run bin/install_v38_main_runtime first to remove the obsolete duplicate Kotlin sources.' | tee "$work/install-error.txt"
+  test_exit=99
+  sim_exit=99
+else
+  set +e
+  ./gradlew test --tests '*V38MainOnlyRuntimeTest' --rerun-tasks > "$work/main-only.log" 2>&1
+  test_exit=$?
+  ./gradlew simulationTest \
+    --tests '*BattleStructureRoutingTest' \
+    --tests '*V38DefaultFullGameRoutingTest' \
+    --tests '*V38BattleStructureFullGameRegressionTest' \
+    --tests '*ThreeEngagementBattleTest' \
+    --rerun-tasks > "$work/simulation.log" 2>&1
+  sim_exit=$?
+fi
+printf 'test_exit=%s\nsimulationTest_exit=%s\n' "$test_exit" "$sim_exit" >> "$work/provenance.txt"
+for task in test simulationTest; do
+  if [[ -d "build/test-results/$task" ]]; then
+    find "build/test-results/$task" -maxdepth 1 -name 'TEST-*.xml' -type f -exec cp {} "$work/junit/$task/" \;
+  fi
+done
+python3 bin/lib/v38_main_runtime_assess.py "$work/junit" --test-exit "$test_exit" \
+  --simulation-exit "$sim_exit" > "$work/assessment.txt" 2>&1
+assessment_exit=$?
+cat "$work/assessment.txt"
+# Keep both successful and failed evidence, without assuming local cache execution.
+tar -czf "$archive" -C "$work" .
+echo "UPLOAD THIS FILE: $archive"
+echo 'Relevant Gradle output:'
+for log in main-only.log simulation.log; do
+  if [[ -f "$work/$log" ]]; then
+    grep -E '(BUILD SUCCESSFUL|BUILD FAILED|> Task :|FAILED|PASSED)' "$work/$log" | tail -12 || true
+  fi
+done
+if [[ "$assessment_exit" -ne 0 ]]; then exit 1; fi

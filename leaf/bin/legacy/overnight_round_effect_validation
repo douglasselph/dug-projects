@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+OUT="output/round-effect-overnight"
+mkdir -p "$OUT"
+
+BUY_WEIGHTS="data/ai/4p/buy-policy-v1.weights"
+
+CULT_DIR="output/experiments/joint-buy-round-learning/resync-43f2044b325a/round-canonical/weights/cultivation-main"
+
+PLANT_RESYNC="data/research/resync/resync-current.csv"
+ROUND_RESYNC="data/research/resync/round-resync-current.csv"
+
+GAMES=10000
+PLAYERS=4
+ROUNDS="3/2/2"
+
+# Same held-out schedules for every learner.
+MECHANICAL_SEED=5411000
+STRATEGY_SEED=5421000
+GROVE_SEED=5431000
+
+for i in 1 2 3 4 5; do
+    WEIGHTS="$CULT_DIR/learner-${i}.weights"
+    LOG="$OUT/learner-${i}.log"
+    DONE="$OUT/learner-${i}.complete"
+
+    if [[ -f "$DONE" ]]; then
+        echo "Learner $i already complete; skipping."
+        continue
+    fi
+
+    echo
+    echo "============================================================"
+    echo "Evaluating Cultivation Main learner $i"
+    echo "Games: $GAMES"
+    echo "Weights: $WEIGHTS"
+    echo "Log: $LOG"
+    echo "============================================================"
+
+    bin/evaluate_cultivation_main_policy \
+        --games "$GAMES" \
+        --players "$PLAYERS" \
+        --rounds "$ROUNDS" \
+        --random-grove \
+        --grove-seed "$GROVE_SEED" \
+        --seed "$MECHANICAL_SEED" \
+        --strategy-seed "$STRATEGY_SEED" \
+        --plant-overrides "$PLANT_RESYNC" \
+        --round-overrides "$ROUND_RESYNC" \
+        --buy-policy learned \
+        --buy-weights "$BUY_WEIGHTS" \
+        --weights "$WEIGHTS" \
+        2>&1 | tee "$LOG"
+
+    touch "$DONE"
+done
+
+echo
+echo "============================================================"
+echo "Overnight Round-effect validation complete."
+echo "Results: $OUT"
+echo "============================================================"

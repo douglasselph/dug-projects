@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Optional fixed-seed current-policy evidence capture. Never tunes Human Baseline.
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+STAMP="$(date -u +%Y%m%d-%H%M%S)"
+OUT="$ROOT/output/experiments/human-baseline-build/$STAMP"
+mkdir -p "$OUT/report"
+LOG="$OUT/run.log"
+STATUS=FAIL_INCOMPLETE
+trap 'printf "status=%s\n" "$STATUS" > "$OUT/status.txt"; mkdir -p "$HOME/Downloads"; ARCHIVE="$HOME/Downloads/leaf-human-baseline-build-$STAMP.tgz"; tar -czf "$ARCHIVE" -C "$OUT" .; printf "UPLOAD THIS FILE: %s\n" "$ARCHIVE"' EXIT
+printf 'Capturing current Human Baseline Build decisions (Three Engagements).\n' | tee "$LOG"
+# Preserve code-state provenance even when a Gradle/test failure occurs.
+(git rev-parse HEAD || printf 'unknown\n') > "$OUT/git-head.txt" 2>/dev/null
+(git status --porcelain=v1 || true) > "$OUT/git-working-tree.txt" 2>/dev/null
+./gradlew --no-daemon simulationTest --tests '*BuildBehaviorSnapshotTest' writeSimulationRuntimeClasspath >>"$LOG" 2>&1
+bin/lib/run_simulation_java \
+  dugsolutions.leaf.simulation.v35.experiment.baseline.BuildBehaviorSnapshotMainKt \
+  --output="$OUT/report" "$@" >>"$LOG" 2>&1
+STATUS=PASS_OBSERVATION_ONLY
+printf 'Captured current behavior. No decision-policy or rules changes.\n' | tee -a "$LOG"

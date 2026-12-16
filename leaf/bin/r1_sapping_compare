@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""R1 first question: paired whole-game Sapping effect comparison (baseline policy, no retraining).
+
+Each condition runs in a distinct persistent JVM, with native chunk checkpoints,
+a common seed schedule, an exact nine-card Grove and an upload-ready archive.
+"""
+import argparse
+import csv
+import fcntl
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+from datetime import datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bin"))
+import r0_audit_inputs as audit
+
+GROVE = ("Root_05_02", "Root_07_04", "Root_09_03", "Vine_07_01",
+         "Vine_09_01", "Vine_11_04", "Flower_11_03", "Flower_14_02", "Flower_17_04")
+CONDITIONS = ("original", "different-die")
+MAIN = "dugsolutions.leaf.simulation.v35.experiment.card.R1SappingComparisonMainKt"
+INPUTS = audit.DATA_FILES + audit.RESEARCH_FILES
+
+
+def fail(msg):
+    raise SystemExit(f"R1 input error: {msg}")
+
+
+def digest(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def summarize_time(seconds):
+    return str(timedelta(seconds=round(seconds)))
+
+
+def preflight(grove):
+    inventory = {}
+    cards = {}
+    for f in audit.DATA_FILES[:2]:
+        for card in audit.rows(ROOT / f):
+            cards[card["name"].removeprefix("z")] = card
+    for card_id, (kind, cost) in zip(grove, audit.SLOTS):
+        card = cards.get(card_id)
+        if not card or card["type"] != kind or int(card["cost"]) != cost:
+            fail(f"grove slot {kind} {cost} must contain an official matching Plant; got {card_id}")
+        inventory[card_id] = {"title": card["title"], "type": kind, "cost": cost,
+                              "quantity": card.get("quantity", "")}
+    card = cards["Flower_11_03"]
+    if grove[6] != "Flower_11_03" or card["title"] != "Sapping Snapdragon" or int(card["cost"]) != 11:
+        fail("R1 requires canonical cost-11 Sapping Snapdragon in Flower 11 slot")
+    if "Raise any die +2" not in card["effect"] or "In its Strike Row" not in card["effect"]:
+        fail("canonical Sapping wording changed; inspect variant implementation")
+    return inventory, card["effect"]
+
+
+def count_complete(folder, fingerprint, n, chunk, players):
+    count = 0
+    for start in range(0, n, chunk):
+        end = min(n, start + chunk)
+        name = f"sample-{start:06d}-{end-1:06d}.tsv"
+        path = folder / name
+        mark = folder / (name + ".complete")
+        if not path.is_file() or not mark.is_file():
+            continue
+        try:
+            expected = f"{fingerprint}:{audit.sha256(path)}:{(end-start)*players}"
+            if mark.read_text().strip() != expected:
+                continue
+            with path.open(encoding="utf-8") as handle:
+                lines = handle.readlines()
+            if len(lines) != (end-start)*players + 1 or not lines[0].startswith("sample\tcondition\tseat\t"):
+                continue
+            count += 1
+        except OSError:
+            pass
+    return count
+
+
+def aggregate(run_dir, players, games, chunk, fingerprints):
+    rows = {}
+    sample_rows = {}
+    for condition in CONDITIONS:
+        folder = run_dir / condition
+        if count_complete(folder, fingerprints[condition], games, chunk, players) != math.ceil(games/chunk):
+            fail(f"incomplete or corrupt {condition} results; resume instead of aggregating")
+        cohort = []
+        for path in sorted(folder.glob("sample-*.tsv")):
+            with path.open(newline="", encoding="utf-8") as f:
+                cohort.extend(csv.DictReader(f, delimiter="\t"))
+        if len(cohort) != games*players:
+            fail(f"wrong row count for {condition}")
+        identity = [(int(r["sample"]), int(r["seat"])) for r in cohort]
+        if len(set(identity)) != len(identity) or set(identity) != {(s, p) for s in range(games) for p in range(players)}:
+            fail(f"missing/duplicated sample/seat rows in {condition}")
+        rows[condition] = cohort
+        sample_rows[condition] = {i: r for i,r in zip(identity,cohort)}
+
+    def metrics(row):
+        return {k: float(row[k]) for k in (
+            "win_share", "final_vp", "sapping_purchased", "sapping_final_grafted",
+            "sapping_cultivation_activations", "sapping_battle_activations", "strike_vp", "owned_dice", "owned_d20")}
+
+    observations = {}
+    for condition, cohort in rows.items():
+        data = [metrics(r) for r in cohort]
+        owners = [r for r in data if r["sapping_purchased"] > 0]
+        battle = [r for r in data if r["sapping_battle_activations"] > 0]
+        def average(items, field):
+            return sum(x[field] for x in items)/len(items) if items else None
+        observations[condition] = {
+            "games": games,
+            "player_records": len(data),
+            "sapping_owner_records": len(owners),
+            "sapping_battle_user_records": len(battle),
+            "owner_record_rate": len(owners)/len(data),
+            "purchased_copies_total": int(sum(r["sapping_purchased"] for r in data)),
+            "battle_activations_total": int(sum(r["sapping_battle_activations"] for r in data)),
+            "cultivation_activations_total": int(sum(r["sapping_cultivation_activations"] for r in data)),
+            "owners_mean_win_share": average(owners,"win_share"),
+            "owners_mean_vp": average(owners,"final_vp"),
+            "owners_mean_strike_vp": average(owners,"strike_vp"),
+            "battle_users_mean_win_share": average(battle,"win_share"),
+            "all_players_mean_vp": average(data,"final_vp"),
+            "all_players_mean_strike_vp": average(data,"strike_vp"),
+            "all_players_mean_dice": average(data,"owned_dice"),
+            "all_players_mean_d20": average(data,"owned_d20"),
+        }
+    changes = []
+    paired_file = run_dir / "paired-seat-outcomes.tsv"
+    fields = ("sample", "seat", "original_win_share", "different_win_share", "original_vp", "different_vp",
+              "original_battle_activations", "different_battle_activations", "original_sapping_purchases", "different_sapping_purchases")
+    with paired_file.open("w",newline="",encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t")
+        writer.writeheader()
+        for s in range(games):
+            per_game = []
+            for seat in range(players):
+                a = metrics(sample_rows["original"][(s,seat)])
+                b = metrics(sample_rows["different-die"][(s,seat)])
+                writer.writerow(dict(zip(fields,(s,seat,a["win_share"],b["win_share"],a["final_vp"],b["final_vp"],
+                    a["sapping_battle_activations"],b["sapping_battle_activations"],a["sapping_purchased"],b["sapping_purchased"]))))
+                per_game.append((a,b))
+            changes.append({
+                "vp_delta_total": sum(b["final_vp"]-a["final_vp"] for a,b in per_game),
+                "strike_vp_delta_total": sum(b["strike_vp"]-a["strike_vp"] for a,b in per_game),
+                "sapping_battle_activations_delta_total": sum(b["sapping_battle_activations"]-a["sapping_battle_activations"] for a,b in per_game),
+                "winner_seat_set_changed": int(any(a["win_share"] != b["win_share"] for a,b in per_game)),
+                "sapping_purchase_delta_total": sum(b["sapping_purchased"]-a["sapping_purchased"] for a,b in per_game),
+            })
+    import random
+    rng = random.Random(11032026)
+    diffs = {}
+    for key in changes[0]:
+        vals = [g[key] for g in changes]
+        estimates = []
+        # Seed-group resampling: seats in the same game are not independent.
+        if games > 1:
+            for _ in range(1500):
+                estimates.append(sum(vals[rng.randrange(games)] for i in range(games))/games)
+            estimates.sort()
+        diffs[key] = {"mean_per_game": sum(vals)/games,
+                      "bootstrap_95_interval": [estimates[int(.025*(len(estimates)-1))], estimates[int(.975*(len(estimates)-1))]] if estimates else None}
+    count_activation = sum(observations[c]["battle_activations_total"] for c in CONDITIONS)
+    note = ("This is a baseline-policy, whole-Grove A/B feasibility comparison. All seats use the same "
+            "effect within each condition. Winner shares averaged over all players are necessarily "
+            "1 / player count, not a causal card-strength measure. Conditional owner outcomes are "
+            "selection-confounded; paired seeds are NOT identical game trajectories after a decision diverges. "
+            "No targeted optimization or adversarial countersearch yet; a balance verdict is not justified.")
+    assessment = "Investigate"
+    reason = ("No Sapping Battle effect activations observed; current policies provide no evidence about the change."
+              if count_activation == 0 else
+              "Variant executed in baseline games, but targeted strategy discovery and counterplay are required before declaring the card weak, balanced, or too strong.")
+    report = {"study": "R1 Sapping question-runner MVP", "assessment": assessment,
+              "assessment_reason": reason, "design_question": "Does choosing a different Battle die make Sapping Snapdragon too powerful?",
+              "scope": note, "conditions": observations, "paired_games": {"count":games,"effects":diffs},
+              "validity": {"variant_exercised": observations["different-die"]["battle_activations_total"] > 0,
+                           "both_versions_exercised": all(observations[c]["battle_activations_total"] > 0 for c in CONDITIONS),
+                           "learned_experts": False,"strategy_discovery": False,"direct_card_causal_win_effect": False,
+                           "competitive_countersearch": False}}
+    (run_dir / "assessment.json").write_text(json.dumps(report, indent=2, ensure_ascii=False)+"\n")
+    markdown = ["# R1 — Sapping Snapdragon: first question-driven experiment", "",
+        "**Assessment: Investigate** — this R1 baseline comparison cannot certify balance.", "",
+        "**Question:** Does the *different-die* Battle variant make Sapping Snapdragon too powerful?", "",
+        "| Measure | Original | Different-die |", "|---|---:|---:|"]
+    entries = [("Player appearances owning Sapping", "sapping_owner_records"),
+               ("Total Sapping purchases", "purchased_copies_total"),
+               ("Cultivation effect activations", "cultivation_activations_total"),
+               ("Battle effect activations", "battle_activations_total"),
+               ("Winning share of purchasing players (observational)", "owners_mean_win_share"),
+               ("Final VP of purchasing players (observational)", "owners_mean_vp"),
+               ("Strike VP of purchasing players (observational)", "owners_mean_strike_vp"),
+               ("All-player final VP", "all_players_mean_vp")]
+    for title,key in entries:
+        def fmt(c):
+            val = observations[c][key]
+            return "N/A" if val is None else f"{val:.3f}" if isinstance(val,float) else str(val)
+        markdown.append(f"| {title} | {fmt('original')} | {fmt('different-die')} |")
+    markdown.extend(["", f"**Variant exercised:** {report['validity']['variant_exercised']}; **both versions exercised:** {report['validity']['both_versions_exercised']}","",
+                     "## Matched-seed game-level changes (Different-die minus Original)","",
+                     "These measure changed game outcomes under two symmetric Grove rules, **not the causal win effect of one player's purchase**.",""])
+    for key,val in diffs.items():
+        lohi = val["bootstrap_95_interval"]
+        markdown.append(f"- {key}: {val['mean_per_game']:.3f} per game" + (f" (bootstrap 95% interval {lohi[0]:.3f} to {lohi[1]:.3f})" if lohi else ""))
+    markdown += ["", "## Interpretation and next experiment", "", reason, "", note,
+                 "", "Review `paired-seat-outcomes.tsv` and each condition's chunk TSVs for named Plant purchases, final grafted copies and exact final dice profiles.",
+                 "The next milestone R2 must deliberately discover policies that use Sapping and evaluate them without a purchase bonus; R3 tests alternatives and counter-strategies.",""]
+    (run_dir / "ASSESSMENT.md").write_text("\n".join(markdown),encoding="utf-8")
+    return report
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--games", type=int, default=100)
+    ap.add_argument("--chunk", type=int, default=25)
+    ap.add_argument("--players", type=int, choices=[2,3,4], default=2)
+    ap.add_argument("--seed", type=int, default=410000)
+    ap.add_argument("--strategy-seed", type=int, default=510000)
+    ap.add_argument("--grove", default=",".join(GROVE), help="Nine comma-separated official card IDs in slot order")
+    ap.add_argument("--output-root", default="output/experiments/r1-sapping-effect-comparison")
+    ap.add_argument("--no-build", action="store_true", help="Use already compiled fresh simulation classes; user guarantees freshness")
+    args = ap.parse_args()
+    if args.games <= 0 or args.chunk <= 0:
+        fail("games and chunk must be positive")
+    if args.seed < 0 or args.strategy_seed < 0:
+        fail("seeds must be non-negative")
+    grove = args.grove.split(",")
+    if len(grove) != 9 or len(set(grove)) != 9:
+        fail("exactly nine unique comma-delimited card IDs required")
+    os.chdir(ROOT)
+    inventory, sapping_text = preflight(grove)
+    sources = audit.source_digest()
+    hashes = {rel: audit.sha256(ROOT / rel) for rel in INPUTS}
+    common = {"experiment": "R1-sapping-first-question-v1", "source_sha256": sources,
+              "launcher_sha256": audit.sha256(Path(__file__)),
+              "catalog_sha256": hashes, "players": args.players, "games": args.games, "chunk": args.chunk,
+              "seed": args.seed, "strategy_seed": args.strategy_seed, "grove_ids": grove,
+              "sapping_id": "Flower_11_03", "canonical_text": sapping_text,
+              "policy": "Human Baseline for all seats; weights not trained", "round_setup":"GameRoundSetup.standard()",
+              "versions": {"original": "RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW",
+                           "different-die": "RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_AROUND_ANOTHER_DIE_IN_STRIKE_ROW"}}
+    run_id = digest(common)[:20]
+    root = (ROOT / args.output_root).resolve()
+    root.mkdir(parents=True,exist_ok=True)
+    run_dir = root / run_id
+    run_dir.mkdir(exist_ok=True)
+    # Exclude concurrent writers to the same resumed run. The kernel releases
+    # this lock when the wrapper exits, even after a crash or interruption.
+    lock_handle = (run_dir / ".lock").open("a+")
+    try:
+        fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        fail(f"another R1 invocation is already using {run_dir}")
+    manifest = run_dir / "manifest.json"
+    if manifest.exists() and json.loads(manifest.read_text()) != common:
+        fail(f"manifest mismatch; refuse to reuse {run_dir}")
+    manifest.write_text(json.dumps(common,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    (run_dir / "grove-cards.json").write_text(json.dumps(inventory,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    print(f"R1 exact Grove: {', '.join(card['title'] for card in inventory.values())}",flush=True)
+    print(f"R1 output: {run_dir}",flush=True)
+    if not args.no_build:
+        print("Compiling once, then two isolated persistent JVMs (one per effect condition)...",flush=True)
+        with (run_dir / "build.log").open("w") as log:
+            code = subprocess.call(["./gradlew", "--no-daemon", "writeSimulationRuntimeClasspath"],stdout=log,stderr=subprocess.STDOUT)
+        if code != 0:
+            fail(f"compile failed; see {run_dir/'build.log'}")
+    elif not (ROOT / "build/simulation-runtime-classpath.txt").is_file():
+        fail("--no-build specified but runtime classpath missing")
+    start_time = time.monotonic()
+    target_chunks = math.ceil(args.games/args.chunk)
+    fingerprints = {c:digest({**common,"condition":c}) for c in CONDITIONS}
+    initial_completed = sum(count_complete(run_dir/c, fingerprints[c], args.games, args.chunk, args.players) for c in CONDITIONS)
+    for ci,condition in enumerate(CONDITIONS):
+        folder = run_dir / condition
+        folder.mkdir(exist_ok=True)
+        done = count_complete(folder,fingerprints[condition],args.games,args.chunk,args.players)
+        print(f"\nCONDITION {ci+1}/2: {condition}; already complete {done}/{target_chunks} chunks",flush=True)
+        command = ["bin/lib/run_simulation_java", MAIN,
+                   f"--condition={condition}",f"--games={args.games}", f"--chunk={args.chunk}",
+                   f"--players={args.players}", f"--seed={args.seed}", f"--strategy-seed={args.strategy_seed}",
+                   f"--grove={','.join(grove)}", f"--output-dir={folder}",
+                   f"--fingerprint={fingerprints[condition]}"]
+        with (run_dir / f"{condition}.log").open("a",encoding="utf-8") as log:
+            proc = subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
+            for line in proc.stdout:
+                print(line,end="",flush=True)
+                log.write(line)
+                log.flush()
+                if line.startswith("Run ") and " starting:" in line:
+                    all_completed = sum(count_complete(run_dir/c,fingerprints[c],args.games,args.chunk,args.players) for c in CONDITIONS)
+                    elapsed = time.monotonic()-start_time
+                    newly_completed = max(0, all_completed-initial_completed)
+                    avg = elapsed/newly_completed if newly_completed else None
+                    total = target_chunks*2
+                    # ETA excludes compile time; estimates available after first newly-completed chunk.
+                    eta = (datetime.now()+timedelta(seconds=(total-all_completed)*avg)).strftime("%Y-%m-%d %I:%M:%S %p") if avg else "calculating"
+                    print(f"OVERALL_PROGRESS {all_completed}/{total} chunks; condition {ci+1}/2; elapsed={summarize_time(elapsed)}; total ETA={eta}",flush=True)
+            result = proc.wait()
+        if result:
+            fail(f"{condition} JVM failed ({result}); inspect {run_dir/f'{condition}.log'}")
+        if count_complete(folder,fingerprints[condition],args.games,args.chunk,args.players) != target_chunks:
+            fail(f"{condition} completed without all validated checkpoints")
+    report = aggregate(run_dir,args.players,args.games,args.chunk,fingerprints)
+    zip_path = run_dir.with_suffix(".tgz")
+    temp = zip_path.with_name(zip_path.name+".tmp")
+    with tarfile.open(temp,"w:gz") as tar:
+        tar.add(run_dir,arcname=run_dir.name,filter=lambda info: None if Path(info.name).name == ".lock" else info)
+    with tarfile.open(temp,"r:gz") as tar:
+        tar.getmembers()
+    temp.replace(zip_path)
+    print(f"\nR1 COMPLETED; total wall time={summarize_time(time.monotonic()-start_time)}",flush=True)
+    print(f"ASSESSMENT: {report['assessment']} — {report['assessment_reason']}",flush=True)
+    print(f"Read: {run_dir/'ASSESSMENT.md'}",flush=True)
+    print(f"UPLOAD THIS FILE: {zip_path}",flush=True)
+
+
+if __name__ == "__main__":
+    main()

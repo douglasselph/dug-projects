@@ -1,0 +1,427 @@
+#!/usr/bin/env bash
+#
+# Overnight balance sweep after the first whole-market resync validation.
+#
+# This is a SCREENING run, not confirmation.  It deliberately tests several
+# isolated interventions on top of the same current resync so tomorrow's
+# design decision can be based on fresh learners rather than raw purchase
+# counts alone.
+#
+# Variant order is intentional: the most useful / most likely changes run
+# first so a partially completed overnight still returns useful evidence.
+#
+#  1. Berry Tasty: Flower 14, Fixed 3 VP, Raise ALL D8s +1
+#  2. Gust of Petals: move unchanged package from Flower 14 to Vine 7
+#  3. Root Down Payment: move to Vine 9
+#  4. Vine and Punishment: cost 9 (down from 11)
+#  5. Root Down Payment: move to Flower 11
+#  6. Vine and Punishment: cost 7 (down from 11)
+#  7. Bee-loved Bloom: move unchanged package from Flower 14 to Vine 7
+#  8. Petal To Die 4: move unchanged package from Flower 14 to Vine 7
+#
+# The three Flower->Vine tests are "reverse-tier" screens.  Berry Tasty moved
+# from Vine 7 to Flower 14, leaving 3 Vine-7 candidates and 5 Flower-14
+# candidates.  Moving ONE existing Flower-14 package to Vine 7 would restore
+# four candidates in both setup pools.  These are tested independently.
+#
+# Defaults:
+#   3 fresh Buy learners / variant
+#   8 generations, population 10, 50 games/policy
+#   300 held-out matched samples / learner
+#   current simulator default rounds (3/2/2)
+#   current Plant resync + current Round resync
+#
+# Resume:
+#   completed train/eval stages are skipped. Results are written directly to
+#   OUTPUT_ROOT as each stage completes, so an interrupted run can simply be
+#   rerun with RESUME=1. The convenience archive is created only after the
+#   entire sweep completes successfully.
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+source bin/lib/experiment_run_timing.sh
+
+PLAYERS="${PLAYERS:-4}"
+LEARNERS="${LEARNERS:-3}"
+GENERATIONS="${GENERATIONS:-8}"
+POPULATION="${POPULATION:-10}"
+TRAIN_GAMES="${TRAIN_GAMES:-50}"
+EVAL_GAMES="${EVAL_GAMES:-300}"
+ELITES="${ELITES:-2}"
+SIGMA="${SIGMA:-0.25}"
+MUTATIONS="${MUTATIONS:-6}"
+RESUME="${RESUME:-1}"
+
+RESYNC_BASELINE="${RESYNC_BASELINE:-data/research/resync/resync-current.csv}"
+ROUND_OVERRIDES="${ROUND_OVERRIDES:-data/research/resync/round-resync-current.csv}"
+MERGE_OVERRIDES="bin/merge_plant_overrides"
+
+TRAIN_GROVE_SEED="${TRAIN_GROVE_SEED:-1311000}"
+EVOLUTION_BASE="${EVOLUTION_BASE:-1321000}"
+MECHANICAL_BASE="${MECHANICAL_BASE:-1331000}"
+STRATEGY_BASE="${STRATEGY_BASE:-1341000}"
+TRAIN_SEED_SPACING="${TRAIN_SEED_SPACING:-100}"
+
+EVAL_MECHANICAL_SEED="${EVAL_MECHANICAL_SEED:-1351000}"
+EVAL_STRATEGY_SEED="${EVAL_STRATEGY_SEED:-1361000}"
+EVAL_GROVE_SEED="${EVAL_GROVE_SEED:-1371000}"
+
+OUTPUT_ROOT="${OUTPUT_ROOT:-output/experiments/overnight-balance-sweep}"
+
+VARIANTS=(
+  "berry-all-d8-plus1"
+  "gust-flower14-to-vine7"
+  "down-payment-cost9"
+  "vine-punishment-cost9"
+  "down-payment-cost11"
+  "vine-punishment-cost7"
+  "beeloved-flower14-to-vine7"
+  "petal-die4-flower14-to-vine7"
+)
+
+override_for() {
+  case "$1" in
+    berry-all-d8-plus1)
+      echo "data/research/plant-overrides/berry-tasty-flower14-all-d8-plus1.csv"
+      ;;
+    gust-flower14-to-vine7)
+      echo "data/research/plant-overrides/flower-14-03-gust-as-vine7.csv"
+      ;;
+    down-payment-cost9)
+      echo "data/research/plant-overrides/root-07-03-down-payment-cost-9-resync.csv"
+      ;;
+    down-payment-cost11)
+      echo "data/research/plant-overrides/root-07-03-down-payment-cost-11-resync.csv"
+      ;;
+    vine-punishment-cost9)
+      echo "data/research/plant-overrides/vine-11-03-punishment-cost-9-resync.csv"
+      ;;
+    vine-punishment-cost7)
+      echo "data/research/plant-overrides/vine-11-03-punishment-cost-7-resync.csv"
+      ;;
+    beeloved-flower14-to-vine7)
+      echo "data/research/plant-overrides/flower-14-01-beeloved-as-vine7.csv"
+      ;;
+    petal-die4-flower14-to-vine7)
+      echo "data/research/plant-overrides/flower-14-04-petal-as-vine7.csv"
+      ;;
+    *)
+      echo "ERROR: unknown variant $1" >&2
+      exit 2
+      ;;
+  esac
+}
+
+description_for() {
+  case "$1" in
+    berry-all-d8-plus1)
+      echo "Berry Tasty — FLOWER 14, Fixed 3 VP, Raise ALL D8s +1"
+      ;;
+    gust-flower14-to-vine7)
+      echo "Gust of Petals — unchanged effect/scoring, retyped VINE and moved 14 -> 7"
+      ;;
+    down-payment-cost9)
+      echo "Root Down Payment — unchanged package, retyped VINE and moved Root 7 -> Vine 9"
+      ;;
+    down-payment-cost11)
+      echo "Root Down Payment — unchanged package, retyped FLOWER and moved Root 7 -> Flower 11"
+      ;;
+    vine-punishment-cost9)
+      echo "Vine and Punishment — unchanged package, cost 11 -> 9"
+      ;;
+    vine-punishment-cost7)
+      echo "Vine and Punishment — unchanged package, cost 11 -> 7"
+      ;;
+    beeloved-flower14-to-vine7)
+      echo "Bee-loved Bloom — unchanged effect/scoring, retyped VINE and moved 14 -> 7"
+      ;;
+    petal-die4-flower14-to-vine7)
+      echo "Petal To Die 4 — unchanged effect/scoring, retyped VINE and moved 14 -> 7"
+      ;;
+  esac
+}
+
+focus_for() {
+  case "$1" in
+    berry-all-d8-plus1) echo "Vine_07_01" ;;
+    gust-flower14-to-vine7) echo "Flower_14_03" ;;
+    down-payment-cost9|down-payment-cost11) echo "Root_07_03" ;;
+    vine-punishment-cost9|vine-punishment-cost7) echo "Vine_11_03" ;;
+    beeloved-flower14-to-vine7) echo "Flower_14_01" ;;
+    petal-die4-flower14-to-vine7) echo "Flower_14_04" ;;
+  esac
+}
+
+[[ "$PLAYERS" =~ ^[234]$ ]] || {
+  echo "ERROR: PLAYERS must be 2, 3, or 4." >&2
+  exit 2
+}
+[[ -x "$MERGE_OVERRIDES" ]] || {
+  echo "ERROR: missing executable $MERGE_OVERRIDES" >&2
+  exit 1
+}
+[[ -f "$RESYNC_BASELINE" ]] || {
+  echo "ERROR: missing Plant resync baseline: $RESYNC_BASELINE" >&2
+  exit 1
+}
+[[ -x bin/train_buy_policy ]] || {
+  echo "ERROR: missing executable bin/train_buy_policy" >&2
+  exit 1
+}
+[[ -x bin/evaluate_buy_policy ]] || {
+  echo "ERROR: missing executable bin/evaluate_buy_policy" >&2
+  exit 1
+}
+if (( TRAIN_GAMES > TRAIN_SEED_SPACING )); then
+  echo "ERROR: TRAIN_GAMES=$TRAIN_GAMES exceeds TRAIN_SEED_SPACING=$TRAIN_SEED_SPACING." >&2
+  exit 2
+fi
+
+for variant in "${VARIANTS[@]}"; do
+  override="$(override_for "$variant")"
+  [[ -f "$override" ]] || {
+    echo "ERROR: missing intervention override: $override" >&2
+    exit 1
+  }
+done
+
+ROUND_ARGS=()
+ROUND_SHA256=""
+ROUND_LABEL="canonical Round effects"
+if [[ -n "$ROUND_OVERRIDES" ]]; then
+  [[ -f "$ROUND_OVERRIDES" ]] || {
+    echo "ERROR: missing Round override file: $ROUND_OVERRIDES" >&2
+    exit 1
+  }
+  ROUND_SHA256="$(sha256sum "$ROUND_OVERRIDES" | awk '{print $1}')"
+  ROUND_LABEL="$ROUND_OVERRIDES (sha256 ${ROUND_SHA256:0:12})"
+  ROUND_ARGS=(--round-overrides "$ROUND_OVERRIDES")
+fi
+
+BASELINE_SHA256="$(sha256sum "$RESYNC_BASELINE" | awk '{print $1}')"
+BASE="$OUTPUT_ROOT/resync-${BASELINE_SHA256:0:12}"
+[[ "$PLAYERS" == "4" ]] || BASE="$BASE/${PLAYERS}-player"
+if [[ -n "$ROUND_SHA256" ]]; then
+  BASE="$BASE/round-${ROUND_SHA256:0:12}"
+else
+  BASE="$BASE/round-canonical"
+fi
+mkdir -p "$BASE"
+
+cp "$RESYNC_BASELINE" "$BASE/plant-resync-baseline.csv"
+if [[ -n "$ROUND_OVERRIDES" ]]; then
+  cp "$ROUND_OVERRIDES" "$BASE/round-resync-baseline.csv"
+fi
+
+VARIANT_MANIFEST="$BASE/variants.tsv"
+{
+  printf 'variant\tfocus_card\toverride\tdescription\n'
+  for variant in "${VARIANTS[@]}"; do
+    printf '%s\t%s\t%s\t%s\n' \
+      "$variant" "$(focus_for "$variant")" "$(override_for "$variant")" "$(description_for "$variant")"
+  done
+} > "$VARIANT_MANIFEST"
+
+cat > "$BASE/experiment-config.txt" <<EOF
+experiment=Overnight balance sweep: explosive Berry, reverse-tier low performers, Root Down Payment
+roundStructure=simulator default 3/2/2
+players=$PLAYERS
+plantBaseline=$RESYNC_BASELINE
+plantBaselineSha256=$BASELINE_SHA256
+roundOverrides=${ROUND_OVERRIDES:-<none; canonical Round effects>}
+roundOverridesSha256=${ROUND_SHA256:-<none>}
+learnersPerVariant=$LEARNERS
+generations=$GENERATIONS
+population=$POPULATION
+trainingGamesPerPolicy=$TRAIN_GAMES
+evaluationMatchedSamples=$EVAL_GAMES
+trainingGroveSeed=$TRAIN_GROVE_SEED
+evaluationGroveSeed=$EVAL_GROVE_SEED
+evaluationMechanicalSeed=$EVAL_MECHANICAL_SEED
+evaluationStrategySeed=$EVAL_STRATEGY_SEED
+variants=${VARIANTS[*]}
+EOF
+
+ARCHIVE="$BASE/overnight-balance-sweep-results.tar.gz"
+refresh_archive() {
+  # Build the archive outside BASE. Creating the temporary tarball inside the
+  # directory being archived changes BASE while tar is reading it, which can
+  # make GNU tar exit non-zero with: ".: file changed as we read it".
+  local parent tmp
+  parent="$(dirname "$BASE")"
+  tmp="$(mktemp "$parent/.overnight-balance-sweep-results.XXXXXX.tar.gz")"
+
+  if tar -czf "$tmp" \
+      --exclude='./overnight-balance-sweep-results.tar.gz' \
+      -C "$BASE" .; then
+    mv -f "$tmp" "$ARCHIVE"
+  else
+    rm -f "$tmp"
+    return 1
+  fi
+}
+
+echo "================================================================"
+echo "OVERNIGHT BALANCE SWEEP"
+echo "================================================================"
+echo "Round structure:      simulator default 3/2/2"
+echo "Learners / variant:   $LEARNERS"
+echo "Training:             generations=$GENERATIONS population=$POPULATION games/policy=$TRAIN_GAMES"
+echo "Held-out samples:     $EVAL_GAMES / learner"
+echo "Plant resync:         $RESYNC_BASELINE"
+echo "Round environment:    $ROUND_LABEL"
+echo
+echo "Variant order:"
+n=0
+for variant in "${VARIANTS[@]}"; do
+  n=$((n + 1))
+  echo "  $n. $(description_for "$variant")"
+done
+echo
+echo "Reverse-tier interpretation:"
+echo "  The Flower-14 -> Vine-7 variants each move exactly ONE current"
+echo "  Flower-14 candidate into the Vine-7 pool.  With Berry already moved"
+echo "  the other direction, each such variant restores four candidates in"
+echo "  both pools for that experiment."
+echo
+echo "This is a screening sweep.  Do not promote a tier solely because one"
+echo "learner likes or ignores it; compare cross-learner demand, activations,"
+echo "repeat pressure, VP mix, dice development, and held-out win share."
+echo "================================================================"
+
+TOTAL_RUNS=$((${#VARIANTS[@]} * LEARNERS * 2))
+RUN=0
+experiment_timing_init
+start_run() { experiment_timing_start "$*"; }
+
+for variant in "${VARIANTS[@]}"; do
+  variant_dir="$BASE/$variant"
+  mkdir -p "$variant_dir/weights" "$variant_dir/train" "$variant_dir/eval" "$variant_dir/overrides"
+
+  intervention="$(override_for "$variant")"
+  effective="$variant_dir/overrides/effective-plant-overrides.csv"
+  "$MERGE_OVERRIDES" "$effective" "$RESYNC_BASELINE" "$intervention"
+  cp "$intervention" "$variant_dir/overrides/intervention.csv"
+
+  {
+    echo "variant=$variant"
+    echo "focusCard=$(focus_for "$variant")"
+    echo "description=$(description_for "$variant")"
+    echo "intervention=$intervention"
+    echo "baseline=$RESYNC_BASELINE"
+    echo "roundOverrides=${ROUND_OVERRIDES:-<none>}"
+  } > "$variant_dir/variant.txt"
+
+  echo
+  echo "----------------------------------------------------------------"
+  echo "VARIANT: $(description_for "$variant")"
+  echo "Focus card: $(focus_for "$variant")"
+  echo "Effective override: $effective"
+  echo "----------------------------------------------------------------"
+
+  for learner in $(seq 1 "$LEARNERS"); do
+    # Deliberately reuse the same learner seed families for every variant.
+    # The game differs, but stochastic cohorts are directly comparable.
+    evolution_seed=$((EVOLUTION_BASE + learner))
+    offset=$(((learner - 1) * TRAIN_SEED_SPACING))
+    mechanical_seed=$((MECHANICAL_BASE + offset))
+    strategy_seed=$((STRATEGY_BASE + offset))
+
+    weights="$variant_dir/weights/learner-${learner}.weights"
+    train_log="$variant_dir/train/learner-${learner}.log"
+    train_done="$train_log.complete"
+
+    if [[ "$RESUME" == "1" && -f "$train_done" && -f "$weights" ]]; then
+      start_run "SKIP completed training — $variant learner=$learner"
+      echo "  already complete"
+    else
+      start_run "Train $variant learner=$learner/$LEARNERS"
+      rm -f "$train_done"
+
+      bin/train_buy_policy \
+        --players "$PLAYERS" \
+        --random-grove \
+        --grove-seed "$TRAIN_GROVE_SEED" \
+        --plant-overrides "$effective" \
+        "${ROUND_ARGS[@]}" \
+        --generations "$GENERATIONS" \
+        --population "$POPULATION" \
+        --games "$TRAIN_GAMES" \
+        --elites "$ELITES" \
+        --sigma "$SIGMA" \
+        --mutations "$MUTATIONS" \
+        --evolution-seed "$evolution_seed" \
+        --seed "$mechanical_seed" \
+        --strategy-seed "$strategy_seed" \
+        --output "$weights" \
+        |& tee "$train_log"
+
+      touch "$train_done"
+    fi
+  done
+
+  for learner in $(seq 1 "$LEARNERS"); do
+    weights="$variant_dir/weights/learner-${learner}.weights"
+    eval_log="$variant_dir/eval/learner-${learner}.log"
+    eval_done="$eval_log.complete"
+
+    [[ -f "$weights" ]] || {
+      echo "ERROR: missing trained policy: $weights" >&2
+      exit 1
+    }
+
+    if [[ "$RESUME" == "1" && -f "$eval_done" && -f "$eval_log" ]]; then
+      start_run "SKIP completed evaluation — $variant learner=$learner"
+      echo "  already complete"
+    else
+      start_run "Evaluate $variant learner=$learner/$LEARNERS"
+      rm -f "$eval_done"
+
+      bin/evaluate_buy_policy \
+        --players "$PLAYERS" \
+        --weights "$weights" \
+        --games "$EVAL_GAMES" \
+        --seed "$EVAL_MECHANICAL_SEED" \
+        --strategy-seed "$EVAL_STRATEGY_SEED" \
+        --random-grove \
+        --grove-seed "$EVAL_GROVE_SEED" \
+        --plant-overrides "$effective" \
+        "${ROUND_ARGS[@]}" \
+        |& tee "$eval_log"
+
+      touch "$eval_done"
+    fi
+  done
+
+  focus="$(focus_for "$variant")"
+  {
+    echo "Focus-card lines for $variant ($focus)"
+    echo
+    grep -H -E "$focus|Held-out result|Control win share|Learned win share|Avg VP:|Avg Plant VP:|Avg Battle VP:|Avg Wounds:" \
+      "$variant_dir"/eval/*.log || true
+  } > "$variant_dir/focus-lines.txt"
+
+  echo
+  echo "Completed variant: $variant"
+  echo "  Results are already durable under: $variant_dir"
+done
+
+echo
+echo "================================================================"
+echo "OVERNIGHT BALANCE SWEEP COMPLETE"
+echo "================================================================"
+echo "Creating final results archive..."
+refresh_archive
+echo "Archive to send back to ChatGPT:"
+echo "  $ARCHIVE"
+echo
+echo "Questions for analysis:"
+echo "  * Does Berry's all-D8 +1 package become meaningfully activatable at 14?"
+echo "  * Which, if any, underused Flower-14 package becomes healthy at Vine 7?"
+echo "  * Does Root Down Payment become contextual at 9 or 11?"
+echo "  * Does Vine and Punishment wake up at 9 or 7 without becoming mandatory?"
+echo "  * Do any lower-tier candidates become mandatory/repeat-purchase problems?"
+echo "================================================================"

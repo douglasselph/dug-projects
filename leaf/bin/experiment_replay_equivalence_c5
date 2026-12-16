@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+./gradlew runReplayEquivalenceC5 -Pc5Args="games=${GAMES:-10} seed=${SEED:-930000} output=${OUTPUT_ROOT:-output/experiments/replay-equivalence-c5}"

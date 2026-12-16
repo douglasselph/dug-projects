@@ -1,0 +1,609 @@
+#!/usr/bin/env bash
+#
+# Leaf & Let Die — 2/3-player overnight validation suite
+#
+# Purpose:
+#   Stress-test whether strategic conclusions discovered primarily at 4 players
+#   survive at 2 and 3 players. The run deliberately separates:
+#
+#   1. CURRENT MARKET / BUY ECONOMY
+#      Fresh Buy learners at 2p, 3p, and 4p on the exact current 4x9 market.
+#
+#   2. 4P-FROZEN POLICY PORTABILITY
+#      Evaluate the accepted 4-player frozen policies at 2p/3p/4p, both
+#      isolated and as an A->G expert ladder. Battle Main is excluded here
+#      because it is still provisional.
+#
+#   3. PLAYER-COUNT-NATIVE LEARNER SCREEN
+#      Train fresh 2p and 3p candidates for the six trusted policy families:
+#        Buy, Cultivation Main, Cultivation Support, Wisp, Plant Effect,
+#        Battle Support.
+#      These are experiment-local candidates only; nothing is promoted to data/ai.
+#
+#   4. PLAYER-COUNT-NATIVE A->G LADDER
+#      Select the strongest held-out candidate from each local screen and run
+#      an independent interaction validation at that player count.
+#
+#   5. PROVISIONAL BATTLE MAIN / PLANT-ACTIVATION DIAGNOSTIC
+#      Re-test the current provisional Battle Main candidate at 2p/3p/4p with
+#      the best available companion policies. This is diagnostic only and does
+#      not promote Battle Main.
+#
+# The goal is NOT to demand identical behavior across player counts. It is to
+# identify dramatic reversals: dead/mandatory cards, policy families that stop
+# helping, Round effects whose use changes radically, Battle/Wisp shifts, etc.
+#
+# Default workload is intentionally overnight-sized. Useful overrides:
+#   MODE=screen                    cheaper end-to-end smoke/research pass
+#   RESUME=1                      default; safely skip completed stages
+#   RUN_NATIVE=0                  skip fresh 2p/3p learner training
+#   RUN_BATTLE_MAIN_DIAG=0        skip provisional Battle Main diagnostic
+#   MARKET_LEARNERS=3             reduce market learner count
+#   NATIVE_LEARNERS=2             reduce native family learner count
+#   TRANSFER_SAMPLES=750          change frozen-policy portability samples
+#   NATIVE_LADDER_SAMPLES=1000    change final native ladder samples
+#
+# Output:
+#   output/experiments/player-count-overnight/
+#     config/
+#     market/
+#     transfer/
+#     native/
+#     native-ladder/
+#     battle-main-diagnostic/
+#     reports/
+#     player-count-overnight-results.tar.gz
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+MODE="${MODE:-overnight}"
+case "$MODE" in
+  screen)
+    MARKET_LEARNERS="${MARKET_LEARNERS:-2}"
+    MARKET_GENERATIONS="${MARKET_GENERATIONS:-5}"
+    MARKET_POPULATION="${MARKET_POPULATION:-8}"
+    MARKET_TRAIN_GAMES="${MARKET_TRAIN_GAMES:-30}"
+    MARKET_EVAL_GAMES="${MARKET_EVAL_GAMES:-500}"
+    TRANSFER_SAMPLES="${TRANSFER_SAMPLES:-400}"
+    NATIVE_LEARNERS="${NATIVE_LEARNERS:-2}"
+    NATIVE_GENERATIONS="${NATIVE_GENERATIONS:-5}"
+    NATIVE_POPULATION="${NATIVE_POPULATION:-8}"
+    NATIVE_TRAIN_GAMES="${NATIVE_TRAIN_GAMES:-30}"
+    NATIVE_EVAL_GAMES="${NATIVE_EVAL_GAMES:-500}"
+    NATIVE_LADDER_SAMPLES="${NATIVE_LADDER_SAMPLES:-750}"
+    BATTLE_MAIN_SAMPLES="${BATTLE_MAIN_SAMPLES:-750}"
+    ;;
+  overnight)
+    MARKET_LEARNERS="${MARKET_LEARNERS:-5}"
+    MARKET_GENERATIONS="${MARKET_GENERATIONS:-8}"
+    MARKET_POPULATION="${MARKET_POPULATION:-10}"
+    MARKET_TRAIN_GAMES="${MARKET_TRAIN_GAMES:-50}"
+    MARKET_EVAL_GAMES="${MARKET_EVAL_GAMES:-1000}"
+    TRANSFER_SAMPLES="${TRANSFER_SAMPLES:-1000}"
+    NATIVE_LEARNERS="${NATIVE_LEARNERS:-3}"
+    NATIVE_GENERATIONS="${NATIVE_GENERATIONS:-7}"
+    NATIVE_POPULATION="${NATIVE_POPULATION:-10}"
+    NATIVE_TRAIN_GAMES="${NATIVE_TRAIN_GAMES:-50}"
+    NATIVE_EVAL_GAMES="${NATIVE_EVAL_GAMES:-1000}"
+    NATIVE_LADDER_SAMPLES="${NATIVE_LADDER_SAMPLES:-2000}"
+    BATTLE_MAIN_SAMPLES="${BATTLE_MAIN_SAMPLES:-2000}"
+    ;;
+  *) echo "ERROR: MODE must be screen or overnight" >&2; exit 2 ;;
+esac
+
+RESUME="${RESUME:-1}"
+RUN_NATIVE="${RUN_NATIVE:-1}"
+RUN_BATTLE_MAIN_DIAG="${RUN_BATTLE_MAIN_DIAG:-1}"
+ROUNDS="${ROUNDS:-3/2/2}"
+# The Buy trainer currently trains only canonical 3/2/2 and has no --rounds CLI option.
+# Fail clearly rather than silently training on one structure and evaluating another.
+if [[ "$ROUNDS" != "3/2/2" ]]; then
+  echo "ERROR: this runner currently requires ROUNDS=3/2/2 because train_buy_policy has 3/2/2 baked in." >&2
+  exit 2
+fi
+PLANT_OVERRIDES="${PLANT_OVERRIDES:-data/research/resync/resync-current.csv}"
+ROUND_OVERRIDES="${ROUND_OVERRIDES:-data/research/resync/round-resync-current.csv}"
+OUTPUT_ROOT="${OUTPUT_ROOT:-output/experiments/player-count-overnight}"
+
+# Fresh market comparison includes 4p so current 2p/3p results have an apples-to-apples reference.
+MARKET_PLAYER_COUNTS="${MARKET_PLAYER_COUNTS:-2 3 4}"
+# Existing frozen policy transfer also includes 4p reference.
+TRANSFER_PLAYER_COUNTS="${TRANSFER_PLAYER_COUNTS:-2 3 4}"
+# Fresh native policy cohorts are needed only for the new counts.
+NATIVE_PLAYER_COUNTS="${NATIVE_PLAYER_COUNTS:-2 3}"
+
+# Existing accepted/frozen 4p weights used in portability screens.
+BUY_4P="${BUY_4P:-data/ai/4p/buy-policy-v1.weights}"
+CULT_MAIN_4P="${CULT_MAIN_4P:-data/ai/4p/cultivation-main-policy-v1.weights}"
+CULT_SUPPORT_4P="${CULT_SUPPORT_4P:-data/ai/4p/cultivation-support-policy-v1.weights}"
+WISP_4P="${WISP_4P:-data/ai/4p/wisp-play-policy-v1.weights}"
+PLANT_EFFECT_4P="${PLANT_EFFECT_4P:-data/ai/4p/plant-effect-policy-v1.weights}"
+BATTLE_SUPPORT_4P="${BATTLE_SUPPORT_4P:-data/ai/4p/battle-support-policy-v1.weights}"
+BATTLE_MAIN_4P="${BATTLE_MAIN_4P:-data/ai/4p/battle-main-policy-v1.weights}"
+
+for f in "$PLANT_OVERRIDES" "$ROUND_OVERRIDES" \
+         "$BUY_4P" "$CULT_MAIN_4P" "$CULT_SUPPORT_4P" "$WISP_4P" \
+         "$PLANT_EFFECT_4P" "$BATTLE_SUPPORT_4P"; do
+  [[ -f "$f" ]] || { echo "ERROR: missing required file: $f" >&2; exit 1; }
+done
+if [[ "$RUN_BATTLE_MAIN_DIAG" == 1 ]]; then
+  [[ -f "$BATTLE_MAIN_4P" ]] || { echo "ERROR: missing provisional Battle Main weights: $BATTLE_MAIN_4P" >&2; exit 1; }
+fi
+
+for x in bin/train_buy_policy bin/evaluate_buy_policy bin/train_frozen_policy_group \
+         bin/experiment_policy_interactions bin/validate_plant_slot_market; do
+  [[ -x "$x" ]] || { echo "ERROR: missing executable $x" >&2; exit 1; }
+done
+if [[ "$RUN_BATTLE_MAIN_DIAG" == 1 ]]; then
+  [[ -x bin/experiment_battle_plant_activation_diagnostic ]] || {
+    echo "ERROR: missing bin/experiment_battle_plant_activation_diagnostic" >&2; exit 1;
+  }
+fi
+
+bin/validate_plant_slot_market "$PLANT_OVERRIDES" --show-cards > /tmp/player-count-current-market.txt
+plant_hash="$(sha256sum "$PLANT_OVERRIDES" | awk '{print $1}')"
+round_hash="$(sha256sum "$ROUND_OVERRIDES" | awk '{print $1}')"
+
+mkdir -p "$OUTPUT_ROOT"/{config,market,transfer,native,native-ladder,battle-main-diagnostic,reports}
+cp -f "$PLANT_OVERRIDES" "$OUTPUT_ROOT/config/plant-resync-current.csv"
+cp -f "$ROUND_OVERRIDES" "$OUTPUT_ROOT/config/round-resync-current.csv"
+cp -f /tmp/player-count-current-market.txt "$OUTPUT_ROOT/config/current-market-slot-map.txt"
+
+cat > "$OUTPUT_ROOT/config/experiment.txt" <<CFG
+experiment=Player-count overnight strategic validation
+mode=$MODE
+rounds=$ROUNDS
+plantOverrides=$PLANT_OVERRIDES
+plantSha256=$plant_hash
+roundOverrides=$ROUND_OVERRIDES
+roundSha256=$round_hash
+marketPlayerCounts=$MARKET_PLAYER_COUNTS
+transferPlayerCounts=$TRANSFER_PLAYER_COUNTS
+nativePlayerCounts=$NATIVE_PLAYER_COUNTS
+marketLearners=$MARKET_LEARNERS
+marketGenerations=$MARKET_GENERATIONS
+marketPopulation=$MARKET_POPULATION
+marketTrainingGamesPerPolicy=$MARKET_TRAIN_GAMES
+marketHeldOutGames=$MARKET_EVAL_GAMES
+transferSamples=$TRANSFER_SAMPLES
+nativeLearners=$NATIVE_LEARNERS
+nativeGenerations=$NATIVE_GENERATIONS
+nativePopulation=$NATIVE_POPULATION
+nativeTrainingGamesPerPolicy=$NATIVE_TRAIN_GAMES
+nativeHeldOutGames=$NATIVE_EVAL_GAMES
+nativeLadderSamples=$NATIVE_LADDER_SAMPLES
+battleMainDiagnosticSamples=$BATTLE_MAIN_SAMPLES
+runNative=$RUN_NATIVE
+runBattleMainDiagnostic=$RUN_BATTLE_MAIN_DIAG
+resume=$RESUME
+CFG
+
+# -----------------------------------------------------------------------------
+# Helpers
+# -----------------------------------------------------------------------------
+valid_players() {
+  for p in $1; do [[ "$p" =~ ^[234]$ ]] || { echo "ERROR: invalid player count '$p'" >&2; exit 2; }; done
+}
+valid_players "$MARKET_PLAYER_COUNTS"
+valid_players "$TRANSFER_PLAYER_COUNTS"
+valid_players "$NATIVE_PLAYER_COUNTS"
+
+timed_start() {
+  TIMED_LABEL="$*"
+  TIMED_START_EPOCH="$(date +%s)"
+  echo
+  echo "================================================================"
+  echo "Starting: $TIMED_LABEL"
+  echo "Clock:    $(date '+%a %b %d %I:%M:%S %p')"
+  echo "================================================================"
+}
+
+timed_finish() {
+  local now elapsed h m sec
+  now="$(date +%s)"
+  elapsed=$((now - TIMED_START_EPOCH))
+  h=$((elapsed/3600)); m=$(((elapsed%3600)/60)); sec=$((elapsed%60))
+  printf 'Finished: %s — elapsed ' "$TIMED_LABEL"
+  if (( h > 0 )); then printf '%dh %02dm %02ds' "$h" "$m" "$sec";
+  elif (( m > 0 )); then printf '%dm %02ds' "$m" "$sec";
+  else printf '%ds' "$sec"; fi
+  printf ' — clock %s\n' "$(date '+%a %b %d %I:%M:%S %p')"
+}
+
+# Return learned held-out win-share percentage as a bare number, e.g. 54.23.
+# All family evaluators put the learned report before DELTA; Buy uses a dedicated line.
+learned_win_pct() {
+  local family="$1" log="$2"
+  case "$family" in
+    buy)
+      sed -n 's/^  Learned win share: *\([-+0-9.]*\)%.*/\1/p' "$log" | tail -1
+      ;;
+    *)
+      awk '
+        /^LEARNED/ {inlearned=1; next}
+        inlearned && /^DELTA/ {exit}
+        inlearned && /win share/ {
+          line=$0
+          sub(/^.*win share[:=][[:space:]]*/, "", line)
+          sub(/%.*/, "", line)
+          gsub(/[[:space:]]/, "", line)
+          print line
+          exit
+        }
+      ' "$log"
+      ;;
+  esac
+}
+
+select_best_candidate() {
+  local family="$1" eval_dir="$2" weight_dir="$3"
+  local best_score="-999999" best_n="" log n score
+  for log in "$eval_dir"/learner-*.log; do
+    [[ -f "$log" ]] || continue
+    n="$(basename "$log" | sed -E 's/learner-([0-9]+)\.log/\1/')"
+    score="$(learned_win_pct "$family" "$log")"
+    [[ -n "$score" ]] || { echo "ERROR: could not parse learned win share from $log" >&2; exit 1; }
+    if awk -v a="$score" -v b="$best_score" 'BEGIN{exit !(a>b)}'; then
+      best_score="$score"; best_n="$n"
+    fi
+  done
+  [[ -n "$best_n" ]] || { echo "ERROR: no candidate logs under $eval_dir" >&2; exit 1; }
+  local w="$weight_dir/learner-${best_n}.weights"
+  [[ -f "$w" ]] || { echo "ERROR: selected weights missing: $w" >&2; exit 1; }
+  printf '%s\t%s\t%s\n' "$best_n" "$best_score" "$w"
+}
+
+# Locate train_frozen_policy_group's hash-qualified output directory.
+group_result_dir() {
+  local root="$1" group="$2"
+  local d
+  d="$(find "$root/$group" -mindepth 1 -maxdepth 1 -type d -name 'resync-*' | sort | tail -1 || true)"
+  [[ -n "$d" ]] || { echo "ERROR: could not locate result directory for $group under $root" >&2; exit 1; }
+  printf '%s\n' "$d"
+}
+
+# -----------------------------------------------------------------------------
+# PHASE 1 — Current-market Buy reconfirmation at 2p / 3p / 4p
+# -----------------------------------------------------------------------------
+printf '\n================================================================\n'
+printf 'PHASE 1 — CURRENT MARKET / FRESH BUY LEARNERS\n'
+printf '================================================================\n'
+printf 'Fresh Buy learners provide the cleanest player-count market comparison.\n'
+printf 'The same current 4x9 market and 3/2/2 structure are used throughout.\n\n'
+
+market_champions="$OUTPUT_ROOT/reports/market-champions.tsv"
+printf 'players\tlearner\theld_out_win_share_pct\tweights\n' > "$market_champions"
+
+for p in $MARKET_PLAYER_COUNTS; do
+  pdir="$OUTPUT_ROOT/market/${p}p"
+  mkdir -p "$pdir"/{weights,train,eval}
+  # Player-count-specific but deterministic seed families.
+  train_grove=$((5100000 + p*100000))
+  eval_grove=$((5110000 + p*100000))
+  eval_mech=$((5120000 + p*100000))
+  eval_strat=$((5130000 + p*100000))
+
+  for learner in $(seq 1 "$MARKET_LEARNERS"); do
+    weights="$pdir/weights/learner-${learner}.weights"
+    train_log="$pdir/train/learner-${learner}.log"
+    eval_log="$pdir/eval/learner-${learner}.log"
+    evolution=$((5140000 + p*100000 + learner))
+    mech=$((5150000 + p*100000 + learner*1000))
+    strat=$((5160000 + p*100000 + learner*1000))
+
+    if [[ "$RESUME" == 1 && -f "$train_log.complete" && -f "$weights" ]]; then
+      echo "SKIP market training ${p}p learner $learner"
+    else
+      timed_start "Market Buy ${p}p learner $learner/$MARKET_LEARNERS — train"
+      # train_buy_policy currently has canonical 3/2/2 baked into the trainer;
+      # unlike the held-out evaluator it does not accept --rounds.
+      bin/train_buy_policy \
+        --players "$p" \
+        --random-grove --grove-seed "$train_grove" \
+        --plant-overrides "$PLANT_OVERRIDES" --round-overrides "$ROUND_OVERRIDES" \
+        --generations "$MARKET_GENERATIONS" --population "$MARKET_POPULATION" --games "$MARKET_TRAIN_GAMES" \
+        --elites 2 --sigma 0.25 --mutations 8 \
+        --evolution-seed "$evolution" --seed "$mech" --strategy-seed "$strat" \
+        --output "$weights" |& tee "$train_log"
+      touch "$train_log.complete"
+      timed_finish
+    fi
+
+    if [[ "$RESUME" == 1 && -f "$eval_log.complete" ]]; then
+      echo "SKIP market evaluation ${p}p learner $learner"
+    else
+      timed_start "Market Buy ${p}p learner $learner/$MARKET_LEARNERS — held-out"
+      bin/evaluate_buy_policy \
+        --players "$p" --rounds "$ROUNDS" --weights "$weights" --games "$MARKET_EVAL_GAMES" \
+        --seed "$eval_mech" --strategy-seed "$eval_strat" \
+        --random-grove --grove-seed "$eval_grove" \
+        --plant-overrides "$PLANT_OVERRIDES" --round-overrides "$ROUND_OVERRIDES" |& tee "$eval_log"
+      touch "$eval_log.complete"
+      timed_finish
+    fi
+  done
+
+  IFS=$'\t' read -r best_n best_score best_weights <<< "$(select_best_candidate buy "$pdir/eval" "$pdir/weights")"
+  printf '%s\t%s\t%s\t%s\n' "$p" "$best_n" "$best_score" "$best_weights" >> "$market_champions"
+  printf 'Best exploratory market Buy candidate at %sp: learner %s, held-out win share %s%%\n' "$p" "$best_n" "$best_score"
+done
+
+# -----------------------------------------------------------------------------
+# PHASE 2 — Portability of the existing 4p-frozen policies
+# -----------------------------------------------------------------------------
+printf '\n================================================================\n'
+printf 'PHASE 2 — 4P-FROZEN POLICY PORTABILITY AT 2P / 3P / 4P\n'
+printf '================================================================\n'
+printf 'This asks whether strategic lessons learned at 4p still help at lower counts.\n'
+printf 'Battle Main is intentionally excluded from the trusted ladder here.\n\n'
+
+TRANSFER_CONDITIONS="HUMAN_ALL,ISOLATED_BUY,ISOLATED_CULTIVATION_MAIN,ISOLATED_CULTIVATION_SUPPORT,ISOLATED_WISP,ISOLATED_PLANT_EFFECT,ISOLATED_BATTLE_SUPPORT,LADDER_BUY,LADDER_CULTIVATION_MAIN,LADDER_CULTIVATION_SUPPORT,LADDER_WISP,LADDER_PLANT_EFFECT,LADDER_BATTLE_SUPPORT"
+for p in $TRANSFER_PLAYER_COUNTS; do
+  out="$OUTPUT_ROOT/transfer/${p}p"
+  if [[ "$RESUME" == 1 && -f "$out/.complete" ]]; then
+    echo "SKIP frozen-policy transfer ${p}p"
+    continue
+  fi
+  mkdir -p "$out"
+  timed_start "4p-frozen policy portability at ${p}p ($TRANSFER_SAMPLES samples/condition)"
+  bin/experiment_policy_interactions \
+    --conditions "$TRANSFER_CONDITIONS" --samples "$TRANSFER_SAMPLES" --players "$p" --rounds "$ROUNDS" \
+    --plant-overrides "$PLANT_OVERRIDES" --round-overrides "$ROUND_OVERRIDES" \
+    --buy-weights "$BUY_4P" --cultivation-main-weights "$CULT_MAIN_4P" \
+    --cultivation-support-weights "$CULT_SUPPORT_4P" --wisp-weights "$WISP_4P" \
+    --plant-effect-weights "$PLANT_EFFECT_4P" --battle-support-weights "$BATTLE_SUPPORT_4P" \
+    --seed $((5200000+p*100000)) --strategy-seed $((5210000+p*100000)) --grove-seed $((5220000+p*100000)) \
+    --output-dir "$out/run"
+  touch "$out/.complete"
+  timed_finish
+done
+
+# -----------------------------------------------------------------------------
+# PHASE 3 — Fresh player-count-native learner screens (2p and 3p)
+# -----------------------------------------------------------------------------
+native_champions="$OUTPUT_ROOT/reports/native-champions.tsv"
+printf 'players\tfamily\tlearner\theld_out_win_share_pct\tweights\n' > "$native_champions"
+
+if [[ "$RUN_NATIVE" == 1 ]]; then
+  printf '\n================================================================\n'
+  printf 'PHASE 3 — FRESH PLAYER-COUNT-NATIVE POLICY SCREENS\n'
+  printf '================================================================\n'
+  printf 'These candidates are experiment-local. They are NOT promoted into data/ai.\n\n'
+
+  for p in $NATIVE_PLAYER_COUNTS; do
+    # Buy candidate comes from Phase 1.
+    line="$(awk -F'\t' -v p="$p" 'NR>1 && $1==p {print; exit}' "$market_champions")"
+    [[ -n "$line" ]] || { echo "ERROR: no Phase-1 Buy champion for ${p}p" >&2; exit 1; }
+    buy_n="$(printf '%s\n' "$line" | cut -f2)"
+    buy_score="$(printf '%s\n' "$line" | cut -f3)"
+    buy_weights="$(printf '%s\n' "$line" | cut -f4)"
+    printf '%s\tbuy\t%s\t%s\t%s\n' "$p" "$buy_n" "$buy_score" "$buy_weights" >> "$native_champions"
+
+    native_root="$OUTPUT_ROOT/native/${p}p"
+    mkdir -p "$native_root"
+
+    for group in cultivation-main cultivation-support wisp plant-effect battle-support; do
+      echo
+      echo "---- Native ${p}p group: $group ----"
+      # Each group gets its own player-count-specific root, so train_frozen_policy_group's
+      # hash-qualified paths cannot collide with 4p or the other count.
+      OUTPUT_ROOT="$native_root" \
+      LEARNERS="$NATIVE_LEARNERS" GENERATIONS="$NATIVE_GENERATIONS" POPULATION="$NATIVE_POPULATION" \
+      TRAIN_GAMES="$NATIVE_TRAIN_GAMES" EVAL_GAMES="$NATIVE_EVAL_GAMES" \
+      PLAYERS="$p" ROUNDS="$ROUNDS" RESUME="$RESUME" \
+      PLANT_OVERRIDES="$PLANT_OVERRIDES" ROUND_OVERRIDES="$ROUND_OVERRIDES" \
+      BUY_WEIGHTS="$buy_weights" \
+      bin/train_frozen_policy_group "$group"
+
+      result_dir="$(group_result_dir "$native_root" "$group")"
+      IFS=$'\t' read -r best_n best_score best_weights <<< "$(select_best_candidate "$group" "$result_dir/eval" "$result_dir/weights")"
+      printf '%s\t%s\t%s\t%s\t%s\n' "$p" "$group" "$best_n" "$best_score" "$best_weights" >> "$native_champions"
+      printf 'Best exploratory native %s candidate at %sp: learner %s, held-out win share %s%%\n' "$group" "$p" "$best_n" "$best_score"
+    done
+  done
+else
+  echo "RUN_NATIVE=0: skipping fresh native learner screens."
+fi
+
+# Lookup selected local weight path; falls back to 4p frozen when native work was skipped.
+champion_weight() {
+  local p="$1" family="$2" fallback="$3"
+  local x
+  x="$(awk -F'\t' -v p="$p" -v f="$family" 'NR>1 && $1==p && $2==f {print $5; exit}' "$native_champions" 2>/dev/null || true)"
+  [[ -n "$x" ]] && printf '%s\n' "$x" || printf '%s\n' "$fallback"
+}
+
+# -----------------------------------------------------------------------------
+# PHASE 4 — Independent native A->G interaction ladder
+# -----------------------------------------------------------------------------
+if [[ "$RUN_NATIVE" == 1 ]]; then
+  printf '\n================================================================\n'
+  printf 'PHASE 4 — PLAYER-COUNT-NATIVE A->G INTERACTION LADDER\n'
+  printf '================================================================\n'
+  printf 'This uses the best held-out screen candidate per family, then evaluates\n'
+  printf 'them on a NEW independent interaction schedule. Battle Main remains Human.\n\n'
+
+  for p in $NATIVE_PLAYER_COUNTS; do
+    buy="$(champion_weight "$p" buy "$BUY_4P")"
+    cm="$(champion_weight "$p" cultivation-main "$CULT_MAIN_4P")"
+    cs="$(champion_weight "$p" cultivation-support "$CULT_SUPPORT_4P")"
+    w="$(champion_weight "$p" wisp "$WISP_4P")"
+    pe="$(champion_weight "$p" plant-effect "$PLANT_EFFECT_4P")"
+    bs="$(champion_weight "$p" battle-support "$BATTLE_SUPPORT_4P")"
+    out="$OUTPUT_ROOT/native-ladder/${p}p"
+    if [[ "$RESUME" == 1 && -f "$out/.complete" ]]; then
+      echo "SKIP native ladder ${p}p"
+      continue
+    fi
+    mkdir -p "$out"
+    timed_start "Native ${p}p A-G ladder ($NATIVE_LADDER_SAMPLES samples/condition)"
+    bin/experiment_policy_interactions \
+      --conditions "A,B,C,D,E,F,G" --samples "$NATIVE_LADDER_SAMPLES" --players "$p" --rounds "$ROUNDS" \
+      --plant-overrides "$PLANT_OVERRIDES" --round-overrides "$ROUND_OVERRIDES" \
+      --buy-weights "$buy" --cultivation-main-weights "$cm" --cultivation-support-weights "$cs" \
+      --wisp-weights "$w" --plant-effect-weights "$pe" --battle-support-weights "$bs" \
+      --seed $((5300000+p*100000)) --strategy-seed $((5310000+p*100000)) --grove-seed $((5320000+p*100000)) \
+      --output-dir "$out/run"
+    touch "$out/.complete"
+    timed_finish
+  done
+fi
+
+# -----------------------------------------------------------------------------
+# PHASE 5 — Provisional Battle Main / Plant-activation diagnostic
+# -----------------------------------------------------------------------------
+if [[ "$RUN_BATTLE_MAIN_DIAG" == 1 ]]; then
+  printf '\n================================================================\n'
+  printf 'PHASE 5 — PROVISIONAL BATTLE MAIN / PLANT-ACTIVATION DIAGNOSTIC\n'
+  printf '================================================================\n'
+  printf 'Battle Main is still unresolved. These runs are diagnostic only.\n\n'
+
+  for p in 2 3 4; do
+    if [[ "$p" == 4 || "$RUN_NATIVE" != 1 ]]; then
+      buy="$BUY_4P"; cm="$CULT_MAIN_4P"; cs="$CULT_SUPPORT_4P"; w="$WISP_4P"; pe="$PLANT_EFFECT_4P"; bs="$BATTLE_SUPPORT_4P"
+    else
+      buy="$(champion_weight "$p" buy "$BUY_4P")"
+      cm="$(champion_weight "$p" cultivation-main "$CULT_MAIN_4P")"
+      cs="$(champion_weight "$p" cultivation-support "$CULT_SUPPORT_4P")"
+      w="$(champion_weight "$p" wisp "$WISP_4P")"
+      pe="$(champion_weight "$p" plant-effect "$PLANT_EFFECT_4P")"
+      bs="$(champion_weight "$p" battle-support "$BATTLE_SUPPORT_4P")"
+    fi
+    out="$OUTPUT_ROOT/battle-main-diagnostic/${p}p"
+    if [[ "$RESUME" == 1 && -f "$out/.complete" ]]; then
+      echo "SKIP Battle Main diagnostic ${p}p"
+      continue
+    fi
+    mkdir -p "$out"
+    timed_start "Battle Main / Plant diagnostic ${p}p ($BATTLE_MAIN_SAMPLES samples)"
+    MODE=screen SAMPLES="$BATTLE_MAIN_SAMPLES" PLAYERS="$p" ROUNDS="$ROUNDS" \
+    OUTPUT_DIR="$out/run" PLANT_OVERRIDES="$PLANT_OVERRIDES" ROUND_OVERRIDES="$ROUND_OVERRIDES" \
+    BUY_WEIGHTS="$buy" CULT_MAIN_WEIGHTS="$cm" CULT_SUPPORT_WEIGHTS="$cs" WISP_WEIGHTS="$w" \
+    PLANT_EFFECT_WEIGHTS="$pe" BATTLE_SUPPORT_WEIGHTS="$bs" BATTLE_MAIN_WEIGHTS="$BATTLE_MAIN_4P" \
+    bin/experiment_battle_plant_activation_diagnostic
+    touch "$out/.complete"
+    timed_finish
+  done
+fi
+
+# -----------------------------------------------------------------------------
+# Cross-player machine-readable interaction indexes
+# -----------------------------------------------------------------------------
+outcomes_tsv="$OUTPUT_ROOT/reports/interaction-outcomes.tsv"
+round_tsv="$OUTPUT_ROOT/reports/interaction-round-effects.tsv"
+action_tsv="$OUTPUT_ROOT/reports/interaction-cultivation-action-mix.tsv"
+printf 'source\tplayers\tcondition\twin_share\ttotal_vp\tbattle_vp\twounds\n' > "$outcomes_tsv"
+printf 'source\tplayers\tcondition\teffect\topportunities\tuses\ttake_rate\n' > "$round_tsv"
+printf 'source\tplayers\tcondition\tdraw_rate\tplant_rate\tround_effect_rate\n' > "$action_tsv"
+
+collect_interaction_logs() {
+  local source="$1" players="$2" logdir="$3"
+  [[ -d "$logdir" ]] || return 0
+  local log condition line win total battle wounds effect opp uses rate draw plant round
+  for log in "$logdir"/*.log; do
+    [[ -f "$log" ]] || continue
+    condition="$(basename "$log" .log)"
+    line="$(grep -E '^  win share=' "$log" | tail -1 || true)"
+    if [[ -n "$line" ]]; then
+      win="$(printf '%s\n' "$line" | sed -n 's/.*win share=\([^ ;]*\).*/\1/p')"
+      total="$(printf '%s\n' "$line" | sed -n 's/.*total VP=\([^ ;]*\).*/\1/p')"
+      battle="$(printf '%s\n' "$line" | sed -n 's/.*Battle VP=\([^ ;]*\).*/\1/p')"
+      wounds="$(printf '%s\n' "$line" | sed -n 's/.*wounds=\([^ ;]*\).*/\1/p')"
+      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$source" "$players" "$condition" "$win" "$total" "$battle" "$wounds" >> "$outcomes_tsv"
+    fi
+    for effect in UPGRADE_DIE_FROM_HAND UPGRADE_DIE_AND_USE_NOW GAIN_WATER_TOKEN MULCH_DIE_FROM_HAND GAIN_SUNLIGHT_TOKEN; do
+      line="$(grep -E "^  ${effect}: opportunities=" "$log" | tail -1 || true)"
+      [[ -n "$line" ]] || continue
+      opp="$(printf '%s\n' "$line" | sed -n 's/.*opportunities=\([^ ;]*\).*/\1/p')"
+      uses="$(printf '%s\n' "$line" | sed -n 's/.*uses=\([^ ;]*\).*/\1/p')"
+      rate="$(printf '%s\n' "$line" | sed -n 's/.*take-rate=\([^ ;]*\).*/\1/p')"
+      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$source" "$players" "$condition" "$effect" "$opp" "$uses" "$rate" >> "$round_tsv"
+    done
+    line="$(grep -E '^  Cultivation action mix:' "$log" | tail -1 || true)"
+    if [[ -n "$line" ]]; then
+      draw="$(printf '%s\n' "$line" | sed -n 's/.*Draw=\([^ ;]*\).*/\1/p')"
+      plant="$(printf '%s\n' "$line" | sed -n 's/.*Plant=\([^ ;]*\).*/\1/p')"
+      round="$(printf '%s\n' "$line" | sed -n 's/.*RoundEffect=\([^ ;]*\).*/\1/p')"
+      printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$source" "$players" "$condition" "$draw" "$plant" "$round" >> "$action_tsv"
+    fi
+  done
+}
+
+for p in $TRANSFER_PLAYER_COUNTS; do
+  collect_interaction_logs "4p-frozen-transfer" "$p" "$OUTPUT_ROOT/transfer/${p}p/run/logs"
+done
+if [[ "$RUN_NATIVE" == 1 ]]; then
+  for p in $NATIVE_PLAYER_COUNTS; do
+    collect_interaction_logs "native-ladder" "$p" "$OUTPUT_ROOT/native-ladder/${p}p/run/logs"
+  done
+fi
+
+# -----------------------------------------------------------------------------
+# Cross-player indexes / compact summary
+# -----------------------------------------------------------------------------
+summary="$OUTPUT_ROOT/reports/README-FIRST.txt"
+{
+  echo "LEAF & LET DIE — PLAYER-COUNT OVERNIGHT VALIDATION"
+  echo ""
+  echo "Purpose: detect strategic conclusions that change dramatically at 2, 3, or 4 players."
+  echo "Plant baseline: $PLANT_OVERRIDES ($plant_hash)"
+  echo "Round baseline: $ROUND_OVERRIDES ($round_hash)"
+  echo "Rounds: $ROUNDS"
+  echo ""
+  echo "1) MARKET / FRESH BUY CANDIDATES"
+  cat "$market_champions"
+  echo ""
+  if [[ "$RUN_NATIVE" == 1 ]]; then
+    echo "2) FRESH PLAYER-COUNT-NATIVE SCREEN CHAMPIONS (EXPERIMENT-LOCAL; NOT PROMOTED)"
+    cat "$native_champions"
+    echo ""
+  fi
+  echo "3) 4P-FROZEN PORTABILITY REPORTS"
+  for p in $TRANSFER_PLAYER_COUNTS; do
+    echo "  ${p}p: $OUTPUT_ROOT/transfer/${p}p/run/reports/summary.txt"
+  done
+  echo ""
+  if [[ "$RUN_NATIVE" == 1 ]]; then
+    echo "4) PLAYER-COUNT-NATIVE A-G LADDERS"
+    for p in $NATIVE_PLAYER_COUNTS; do
+      echo "  ${p}p: $OUTPUT_ROOT/native-ladder/${p}p/run/reports/summary.txt"
+    done
+    echo ""
+  fi
+  if [[ "$RUN_BATTLE_MAIN_DIAG" == 1 ]]; then
+    echo "5) PROVISIONAL BATTLE MAIN / PLANT ACTIVATION"
+    for p in 2 3 4; do
+      echo "  ${p}p: $OUTPUT_ROOT/battle-main-diagnostic/${p}p/run/summary.txt"
+    done
+    echo ""
+  fi
+  echo "INTERPRETATION PRIORITIES"
+  echo "  - Market: purchase/exposure, repeat-copy pressure, card magnets/dead cards by player count."
+  echo "  - Frozen transfer: does a 4p-learned family still outperform Human at 2p/3p?"
+  echo "  - Native screens: do fresh 2p/3p learners discover qualitatively different policies?"
+  echo "  - A-G ladder: do policy interactions remain healthy with player-count-native candidates?"
+  echo "  - Round effects: compare actual Compost/Water/Mulch/Sunlight take rates across counts."
+  echo "  - Wisp: stealing/holding behavior is especially player-count-sensitive."
+  echo "  - Battle: compare Battle VP, wounds, Support use, Plant activation, and Round-effect substitution."
+  echo "  - Do NOT treat provisional Battle Main as promoted evidence."
+} > "$summary"
+
+archive="$OUTPUT_ROOT/player-count-overnight-results.tar.gz"
+parent="$(dirname "$OUTPUT_ROOT")"
+tmp="$(mktemp "$parent/.player-count-overnight.XXXXXX.tar.gz")"
+if tar -czf "$tmp" --exclude='./player-count-overnight-results.tar.gz' -C "$OUTPUT_ROOT" .; then
+  mv -f "$tmp" "$archive"
+else
+  rm -f "$tmp"
+  exit 1
+fi
+
+printf '\n================================================================\n'
+printf 'PLAYER-COUNT OVERNIGHT VALIDATION COMPLETE\n'
+printf '================================================================\n'
+printf 'Start with:\n  %s\n\n' "$summary"
+printf 'Archive to send back to ChatGPT:\n  %s\n' "$archive"
+printf '================================================================\n'

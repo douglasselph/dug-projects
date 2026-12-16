@@ -1,0 +1,253 @@
+#!/usr/bin/env bash
+#
+# Root_07_04 (Root Recall) initial diagnostic in the evolving resync market.
+#
+# Purpose:
+#   Diagnose WHY Root Recall is attractive before redesigning it.
+#   Keep the current card package intact at tier 7 and measure whether its
+#   Plant activations happen primarily in Cultivation or Battle.
+#
+# Current card under test:
+#   cost: 7
+#   Cultivation: discard any number of dice, then draw/roll the same number
+#   Battle: reroll one die
+#
+# This script does NOT yet test "discard up to N" variants. The first question
+# is whether the existing demand is actually driven by the Cultivation half.
+# If Cultivation dominates, the next experiment can compare caps such as 1/2/3.
+#
+# Usage:
+#   bin/experiment_root_07_04_diagnostic
+#
+# Optional environment overrides:
+#   LEARNERS=3
+#   GENERATIONS=8
+#   POPULATION=10
+#   TRAIN_GAMES=50
+#   EVAL_GAMES=300
+#   PLAYERS=4
+#   RESYNC_BASELINE=data/research/resync/resync-current.csv
+#   ROUND_OVERRIDES=data/research/resync/round-resync-current.csv
+#   RESUME=1
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+source bin/lib/experiment_run_timing.sh
+
+TARGET="Root_07_04"
+TARGET_TITLE="Root Recall"
+TARGET_COST=7
+RESYNC_BASELINE="${RESYNC_BASELINE:-data/research/resync/resync-current.csv}"
+ROUND_OVERRIDES="${ROUND_OVERRIDES:-data/research/resync/round-resync-current.csv}"
+MERGE_OVERRIDES="bin/merge_plant_overrides"
+PLAYERS="${PLAYERS:-4}"
+LEARNERS="${LEARNERS:-3}"
+GENERATIONS="${GENERATIONS:-8}"
+POPULATION="${POPULATION:-10}"
+TRAIN_GAMES="${TRAIN_GAMES:-50}"
+EVAL_GAMES="${EVAL_GAMES:-300}"
+ELITES="${ELITES:-2}"
+SIGMA="${SIGMA:-0.25}"
+MUTATIONS="${MUTATIONS:-6}"
+RESUME="${RESUME:-1}"
+
+TRAIN_GROVE_SEED="${TRAIN_GROVE_SEED:-612000}"
+EVOLUTION_BASE="${EVOLUTION_BASE:-621000}"
+MECHANICAL_BASE="${MECHANICAL_BASE:-631000}"
+STRATEGY_BASE="${STRATEGY_BASE:-641000}"
+TRAIN_SEED_SPACING="${TRAIN_SEED_SPACING:-100}"
+EVAL_MECHANICAL_SEED="${EVAL_MECHANICAL_SEED:-651000}"
+EVAL_STRATEGY_SEED="${EVAL_STRATEGY_SEED:-661000}"
+EVAL_GROVE_SEED="${EVAL_GROVE_SEED:-671000}"
+
+OUTPUT_ROOT="${OUTPUT_ROOT:-output/experiments/root-07-04-diagnostic}"
+
+[[ "$PLAYERS" =~ ^[234]$ ]] || { echo "ERROR: PLAYERS must be 2, 3, or 4." >&2; exit 2; }
+[[ -x "$MERGE_OVERRIDES" ]] || { echo "ERROR: missing $MERGE_OVERRIDES" >&2; exit 1; }
+[[ -f "$RESYNC_BASELINE" ]] || { echo "ERROR: missing Plant resync baseline: $RESYNC_BASELINE" >&2; exit 1; }
+if (( TRAIN_GAMES > TRAIN_SEED_SPACING )); then
+  echo "ERROR: TRAIN_GAMES=$TRAIN_GAMES exceeds TRAIN_SEED_SPACING=$TRAIN_SEED_SPACING." >&2
+  exit 2
+fi
+
+BASELINE_SHA256="$(sha256sum "$RESYNC_BASELINE" | awk '{print $1}')"
+BASELINE_LABEL="resync-${BASELINE_SHA256:0:12}"
+ROUND_ARGS=()
+ROUND_SHA256=""
+ROUND_LABEL="canonical Round effects"
+if [[ -n "$ROUND_OVERRIDES" ]]; then
+  [[ -f "$ROUND_OVERRIDES" ]] || { echo "ERROR: missing Round override file: $ROUND_OVERRIDES" >&2; exit 1; }
+  ROUND_SHA256="$(sha256sum "$ROUND_OVERRIDES" | awk '{print $1}')"
+  ROUND_LABEL="$ROUND_OVERRIDES (sha256 ${ROUND_SHA256:0:12})"
+  ROUND_ARGS=(--round-overrides "$ROUND_OVERRIDES")
+fi
+
+BASE="$OUTPUT_ROOT/$BASELINE_LABEL"
+[[ "$PLAYERS" == "4" ]] || BASE="$BASE/${PLAYERS}-player"
+if [[ -n "$ROUND_SHA256" ]]; then
+  BASE="$BASE/round-${ROUND_SHA256:0:12}"
+else
+  BASE="$BASE/round-canonical"
+fi
+
+OVERRIDE_DIR="$BASE/overrides"
+WEIGHT_DIR="$BASE/weights"
+TRAIN_LOG_DIR="$BASE/train"
+EVAL_LOG_DIR="$BASE/eval"
+mkdir -p "$OVERRIDE_DIR" "$WEIGHT_DIR" "$TRAIN_LOG_DIR" "$EVAL_LOG_DIR"
+
+LAYER="$OVERRIDE_DIR/root-07-04-current-effect-cost-7-layer.csv"
+EFFECTIVE="$OVERRIDE_DIR/root-07-04-current-effect-cost-7-effective.csv"
+{
+  echo "card_id,cost,available,scoring,effect"
+  # Cost and availability are explicit; scoring/effect remain canonical/current.
+  echo "$TARGET,$TARGET_COST,true,,"
+} > "$LAYER"
+"$MERGE_OVERRIDES" "$EFFECTIVE" "$RESYNC_BASELINE" "$LAYER"
+
+cp "$RESYNC_BASELINE" "$BASE/plant-resync-baseline.csv"
+if [[ -n "$ROUND_OVERRIDES" ]]; then cp "$ROUND_OVERRIDES" "$BASE/round-resync-baseline.csv"; fi
+
+cat > "$BASE/experiment-config.txt" <<EOF2
+experiment=Root_07_04 initial diagnostic
+card=$TARGET
+title=$TARGET_TITLE
+players=$PLAYERS
+cost=$TARGET_COST
+scoring=canonical/current
+effect=DISCARD_ANY_NUMBER_OF_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE
+plantBaseline=$RESYNC_BASELINE
+plantBaselineSha256=$BASELINE_SHA256
+roundOverrides=${ROUND_OVERRIDES:-<none; canonical Round effects>}
+roundOverridesSha256=${ROUND_SHA256:-<none>}
+learners=$LEARNERS
+generations=$GENERATIONS
+population=$POPULATION
+trainingGamesPerPolicy=$TRAIN_GAMES
+evaluationMatchedSamples=$EVAL_GAMES
+trainingGroveSeed=$TRAIN_GROVE_SEED
+evaluationGroveSeed=$EVAL_GROVE_SEED
+evaluationMechanicalSeed=$EVAL_MECHANICAL_SEED
+evaluationStrategySeed=$EVAL_STRATEGY_SEED
+EOF2
+
+echo "================================================================"
+echo "ROOT_07_04 — INITIAL DIAGNOSTIC"
+echo "================================================================"
+echo "Target:              $TARGET — $TARGET_TITLE"
+echo "Effect status:       PROVISIONAL"
+echo "Cost:                7"
+echo "Cultivation effect:  discard any number of dice; draw/roll same number"
+echo "Battle effect:       reroll one die"
+echo "Learners:            $LEARNERS"
+echo "Training:            generations=$GENERATIONS population=$POPULATION games/policy=$TRAIN_GAMES"
+echo "Held-out samples:    $EVAL_GAMES per learner"
+echo "Plant resync:        $RESYNC_BASELINE"
+echo "Round environment:   $ROUND_LABEL"
+echo
+echo "Primary diagnostic question:"
+echo "  Is Root Recall's demand driven mainly by Cultivation, as intended, or"
+echo "  is the Battle reroll carrying an unexpectedly large share of usage?"
+echo
+echo "The evaluator now reports Plant activations separately for Cultivation"
+echo "and Battle by card identity. Do not redesign the discard cap until this"
+echo "phase split is inspected."
+echo "================================================================"
+
+TOTAL_RUNS=$((LEARNERS * 2))
+RUN=0
+experiment_timing_init
+start_run() {
+  experiment_timing_start "$*"
+}
+
+MANIFEST="$BASE/run-manifest.tsv"
+printf 'learner\tevolution_seed\tmechanical_seed\tstrategy_seed\ttrain_grove_seed\teval_mechanical_seed\teval_strategy_seed\teval_grove_seed\tweights\ttrain_log\teval_log\n' > "$MANIFEST"
+
+for learner in $(seq 1 "$LEARNERS"); do
+  evolution_seed=$((EVOLUTION_BASE + learner))
+  offset=$(((learner - 1) * TRAIN_SEED_SPACING))
+  mechanical_seed=$((MECHANICAL_BASE + offset))
+  strategy_seed=$((STRATEGY_BASE + offset))
+
+  weights="$WEIGHT_DIR/learner-${learner}.weights"
+  train_log="$TRAIN_LOG_DIR/learner-${learner}.log"
+  eval_log="$EVAL_LOG_DIR/learner-${learner}.log"
+  train_done="$train_log.complete"
+  eval_done="$eval_log.complete"
+
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$learner" "$evolution_seed" "$mechanical_seed" "$strategy_seed" \
+    "$TRAIN_GROVE_SEED" "$EVAL_MECHANICAL_SEED" "$EVAL_STRATEGY_SEED" "$EVAL_GROVE_SEED" \
+    "$weights" "$train_log" "$eval_log" >> "$MANIFEST"
+
+  if [[ "$RESUME" == "1" && -f "$train_done" && -f "$weights" ]]; then
+    start_run "SKIP completed training — $TARGET learner=$learner"
+    echo "  already complete"
+  else
+    start_run "Train $TARGET current effect learner=$learner/$LEARNERS"
+    rm -f "$train_done"
+    bin/train_buy_policy \
+      --players "$PLAYERS" \
+      --random-grove \
+      --grove-seed "$TRAIN_GROVE_SEED" \
+      --plant-overrides "$EFFECTIVE" \
+      "${ROUND_ARGS[@]}" \
+      --generations "$GENERATIONS" \
+      --population "$POPULATION" \
+      --games "$TRAIN_GAMES" \
+      --elites "$ELITES" \
+      --sigma "$SIGMA" \
+      --mutations "$MUTATIONS" \
+      --evolution-seed "$evolution_seed" \
+      --seed "$mechanical_seed" \
+      --strategy-seed "$strategy_seed" \
+      --output "$weights" \
+      |& tee "$train_log"
+    touch "$train_done"
+  fi
+
+  if [[ "$RESUME" == "1" && -f "$eval_done" && -f "$eval_log" ]]; then
+    start_run "SKIP completed evaluation — $TARGET learner=$learner"
+    echo "  already complete"
+  else
+    start_run "Evaluate $TARGET current effect learner=$learner/$LEARNERS"
+    rm -f "$eval_done"
+    bin/evaluate_buy_policy \
+      --players "$PLAYERS" \
+      --weights "$weights" \
+      --games "$EVAL_GAMES" \
+      --seed "$EVAL_MECHANICAL_SEED" \
+      --strategy-seed "$EVAL_STRATEGY_SEED" \
+      --random-grove \
+      --grove-seed "$EVAL_GROVE_SEED" \
+      --plant-overrides "$EFFECTIVE" \
+      "${ROUND_ARGS[@]}" \
+      |& tee "$eval_log"
+    touch "$eval_done"
+  fi
+done
+
+ARCHIVE="$BASE/root-07-04-diagnostic-results.tar.gz"
+rm -f "$ARCHIVE"
+archive_items=("weights" "train" "eval" "overrides" "plant-resync-baseline.csv" "experiment-config.txt" "run-manifest.tsv")
+[[ -n "$ROUND_OVERRIDES" ]] && archive_items+=("round-resync-baseline.csv")
+tar -czf "$ARCHIVE" -C "$BASE" "${archive_items[@]}"
+
+echo
+echo "================================================================"
+echo "ROOT_07_04 INITIAL DIAGNOSTIC COMPLETE"
+echo "================================================================"
+echo "Archive to send back to ChatGPT:"
+echo "  $ARCHIVE"
+echo
+echo "In the evaluation logs, inspect:"
+echo "  Individual Plant acquisitions"
+echo "  Plant activations in Cultivation"
+echo "  Plant activations in Battle"
+echo
+echo "The next decision is whether to keep the current effect, change its tier,"
+echo "or test Cultivation caps such as 'discard up to 1/2/3 dice'."
+echo "================================================================"

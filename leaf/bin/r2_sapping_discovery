@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""R2 Sapping strategy discovery MVP: coevolving Buy populations in two effect conditions.
+
+Training searches: unrestricted and purchase-encouraged. Opponent mix includes
+Human Baseline, competing candidates, and previous-generation champions.
+Held-out results use no reward for buying Sapping, only winning. Only Buy
+behavior is learned; other game decisions retain the Human Baseline.
+"""
+import argparse
+import csv
+import fcntl
+import hashlib
+import json
+import os
+import random
+import re
+import subprocess
+import sys
+import tarfile
+import time
+from collections import Counter
+from datetime import datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bin"))
+import r0_audit_inputs as audit
+
+MAIN = "dugsolutions.leaf.simulation.v35.experiment.card.R2SappingDiscoveryMainKt"
+GROVE = ("Root_05_02", "Root_07_04", "Root_09_03", "Vine_07_01", "Vine_09_01",
+         "Vine_11_04", "Flower_11_03", "Flower_14_02", "Flower_17_04")
+CONDITIONS = ("original", "different-die")
+OBJECTIVES = ("unrestricted", "targeted")
+
+
+def stop(message):
+    raise SystemExit(f"R2: {message}")
+
+
+def sha(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def validate_grove(grove):
+    if len(grove) != 9 or len(set(grove)) != 9 or grove[6] != "Flower_11_03":
+        stop("R2 needs nine distinct Plant IDs with Sapping Snapdragon in the Flower 11 slot")
+    plants = {}
+    for path in audit.DATA_FILES[:2]:
+        plants.update({p["name"].removeprefix("z"): p for p in audit.rows(ROOT / path)})
+    selected = []
+    for card_id, (kind, cost) in zip(grove, audit.SLOTS):
+        p = plants.get(card_id)
+        if p is None or p["type"] != kind or int(p["cost"]) != cost:
+            stop(f"invalid Grove slot {kind} {cost}: {card_id}")
+        selected.append({"id": card_id, "title": p["title"], "type": kind, "cost": cost})
+    p = plants["Flower_11_03"]
+    if p["title"] != "Sapping Snapdragon" or int(p["cost"]) != 11 or "Raise any die +2" not in p["effect"] or "In its Strike Row" not in p["effect"]:
+        stop("canonical Sapping effect differs; review the R2 variant before proceeding")
+    return selected, p["effect"]
+
+
+def stage_command(args, condition, objective, output_dir, fingerprint, *, phase="train", targeted=None, unrestricted=None):
+    cmd = ["bin/lib/run_simulation_java", MAIN,
+           f"--phase={phase}", f"--condition={condition}", f"--objective={objective}",
+           f"--generations={args.generations}", f"--population={args.population}",
+           f"--elites={args.elites}", f"--games={args.games}", f"--sigma={args.sigma}",
+           f"--mutations={args.mutations}", f"--evolution-seed={args.evolution_seed + (100000 if condition == 'different-die' else 0) + (50000 if objective == 'targeted' else 0)}",
+           f"--seed={args.seed}", f"--strategy-seed={args.strategy_seed}",
+           f"--holdout-games={args.holdout_games}",
+           f"--target-boost={args.target_boost}",
+           f"--target-min-purchase-rate={args.target_min_purchase_rate}",
+           f"--target-purchase-bonus={args.target_purchase_bonus}",
+           f"--grove={','.join(args.grove)}",
+           f"--output-dir={output_dir}", f"--fingerprint={fingerprint}"]
+    if targeted is not None:
+        cmd.append(f"--targeted={targeted}")
+    if unrestricted is not None:
+        cmd.append(f"--unrestricted={unrestricted}")
+    return cmd
+
+
+def run_stage(command, logpath, on_progress):
+    with logpath.open("a", encoding="utf8") as log:
+        proc = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        for line in proc.stdout:
+            print(line, end="", flush=True)
+            log.write(line)
+            log.flush()
+            if line.startswith("R2_PROGRESS ") or line.startswith("R2_EVAL_PROGRESS "):
+                on_progress(line)
+        code = proc.wait()
+        if code != 0:
+            stop(f"simulation JVM failed with exit code {code}; see {logpath}")
+
+
+def digest_generation(folder, fingerprint, population):
+    scores = folder / "scores.tsv"
+    paths = [scores] + [folder / f"candidate-{i:03d}.weights" for i in range(population)]
+    if any(not p.is_file() for p in paths):
+        return None
+    value = ":".join([fingerprint] + [audit.sha256(p) for p in paths])
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def valid_generations(folder, fingerprint, generations, population):
+    done = 0
+    for gen in range(1, generations + 1):
+        sub = folder / f"generation-{gen:03d}"
+        marker = sub / "generation.complete"
+        if not marker.is_file() or marker.read_text().strip() != digest_generation(sub, fingerprint, population):
+            break
+        done += 1
+    return done
+
+
+def validate_holdout(folder, fingerprint, targeted, unrestricted, games):
+    tsv = folder / "holdout.tsv"
+    marker = folder / "holdout.tsv.complete"
+    if not tsv.is_file() or not marker.is_file():
+        return False
+    evidence = f"{fingerprint}:{audit.sha256(targeted)}:{audit.sha256(unrestricted)}:{audit.sha256(tsv)}"
+    if marker.read_text().strip() != evidence:
+        return False
+    with tsv.open(encoding="utf8") as f:
+        return sum(1 for _ in f) == 1 + games * 3 * 2
+
+
+def summarize(run_dir, games):
+    result = {"status": "Investigate", "scope": "R2 exploratory Buy-only coevolution; NOT final balance certification",
+              "conditions": {}}
+    lines = ["# R2 — Sapping Snapdragon: strategy discovery", "",
+             "**Assessment: Investigate.** These searches discover candidate Buy strategies, not a definitive balance verdict.", "",
+             "Both current and different-die effects are tested with a locked nine-card Grove. Each effect has independent",
+             "unrestricted and Sapping-encouraged evolutionary searches. Policies compete with Human Baseline, contemporary",
+             "peers, and previous-generation champions. No purchase reward is used during held-out evaluation.", "",
+             "**Critical limitations:** Only the Buy policy is learned; all other decisions are Human Baseline.",
+             "Search quality is budget-limited. Focused training has a configurable purchase-use requirement and",
+             "a starting Sapping preference; neither is a reward during held-out competition. These are different",
+             "trained policies under the two variants, not a causal same-policy comparison of effect strength.", "",
+             "## Held-out win-share and Sapping use", "",
+             "Percentages below are player win shares in two-player games (ties split). Each matchup changes seat each game.", ""]
+    lines.append("| Effect | Matchup | Role | Win share [95% bootstrap] | Sapping purchase rate | Battle activations / game | VP / game | Distinct final Plant signatures |")
+    lines.append("|---|---|---|---:|---:|---:|---:|---:|")
+    for condition in CONDITIONS:
+        filepath = run_dir / condition / "holdout" / "holdout.tsv"
+        with filepath.open(newline="", encoding="utf8") as file:
+            rows = list(csv.DictReader(file, delimiter="\t"))
+        expected = games * 3 * 2
+        if len(rows) != expected:
+            stop(f"incomplete heldout rows for {condition}: {len(rows)} != {expected}")
+        identities = [(r["matchup"], int(r["sample"]), int(r["seat"])) for r in rows]
+        if len(set(identities)) != expected:
+            stop(f"duplicate heldout game/seat records for {condition}")
+        per_condition = {}
+        for matchup in ("targeted_vs_unrestricted", "targeted_vs_baseline", "unrestricted_vs_baseline"):
+            collection = [r for r in rows if r["matchup"] == matchup]
+            if len(collection) != games * 2 or {int(r["sample"]) for r in collection} != set(range(games)):
+                stop(f"missing heldout samples in {condition}/{matchup}")
+            for role in sorted({r["role"] for r in collection}):
+                items = [r for r in collection if r["role"] == role]
+                if len(items) != games:
+                    stop(f"role duplication in {condition}/{matchup}/{role}")
+                def avg(field):
+                    return sum(float(r[field]) for r in items) / games
+                data = {"win_share": avg("win_share"),
+                        "sapping_purchase_rate": sum(int(r["sapping_purchases"]) > 0 for r in items) / games,
+                        "battle_activations_per_game": avg("sapping_battle_activations"),
+                        "vp_per_game": avg("final_vp"),
+                        "strike_vp_per_game": avg("strike_vp"),
+                        "final_grafted_sapping_per_game": avg("sapping_grafted"),
+                        "distinct_final_plant_signatures": len({r["final_named_plants"] for r in items}),
+                        "most_common_final_plant_signatures": Counter(r["final_named_plants"] for r in items).most_common(5)}
+                # Seed-level bootstrap: one role observation per game; no seat pseudo-replication.
+                rng = random.Random(int(hashlib.sha256(f"{condition}/{matchup}/{role}".encode()).hexdigest()[:12], 16))
+                wins = [float(r["win_share"]) for r in items]
+                draws = sorted(sum(wins[rng.randrange(games)] for _ in range(games)) / games for _ in range(2000))
+                data["win_share_bootstrap_95_interval"] = [draws[49], draws[1949]]
+                per_condition[f"{matchup}/{role}"] = data
+                lo, hi = data["win_share_bootstrap_95_interval"]
+                lines.append(f"| {condition} | {matchup.replace('_vs_', ' vs ')} | {role} | {100*data['win_share']:.1f}% [{100*lo:.1f}%, {100*hi:.1f}%] | {100*data['sapping_purchase_rate']:.1f}% | {data['battle_activations_per_game']:.2f} | {data['vp_per_game']:.2f} | {data['distinct_final_plant_signatures']} |")
+        result["conditions"][condition] = per_condition
+    lines += ["", "## Interpretation", "",
+              "- A targeted learner that actually purchases and activates Sapping **and** wins competitively demonstrates at least one candidate use; it does not prove the card is balanced.",
+              "- A targeted learner with zero/rare Sapping purchases is **failed exploration**, not proof that the card is weak.",
+              "- A targeted learner losing to the unrestricted learner could mean bad card value, poor training, or a restricted Buy model. It is not a causal attribution.",
+              "- Stronger specialized performance under the different-die version is a reason for R3 countersearch and controlled comparisons, not automatically an overpowered-card finding.",
+              "- Plant signatures count distinct outcomes, **not** distinct competitive strategies; R3 must test multiple candidates and counters.", "",
+              "## Next: R3", "",
+              "Preserve the best candidates, expand the population/seed searches if needed, and test deliberate counters and different market configurations. For causal effect strength, compare policies and purchase interventions under controlled starts, and measure the change in win probability.", ""]
+    (run_dir / "ASSESSMENT.md").write_text("\n".join(lines), encoding="utf8")
+    (run_dir / "summary.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    return result
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--generations", type=int, default=4)
+    ap.add_argument("--population", type=int, default=6)
+    ap.add_argument("--elites", type=int, default=2)
+    ap.add_argument("--games", type=int, default=18, help="training games PER candidate PER generation")
+    ap.add_argument("--holdout-games", type=int, default=100, help="games per head-to-head matchup per effect")
+    ap.add_argument("--sigma", type=float, default=0.6)
+    ap.add_argument("--mutations", type=int, default=12)
+    ap.add_argument("--target-boost", type=float, default=15.0, help="training-only initial named-card preference")
+    ap.add_argument("--target-min-purchase-rate", type=float, default=0.15, help="minimum fraction of training games buying Sapping for a feasible specialist")
+    ap.add_argument("--target-purchase-bonus", type=float, default=0.20, help="training-only purchase-game-rate shaping")
+    ap.add_argument("--evolution-seed", type=int, default=620000)
+    ap.add_argument("--seed", type=int, default=720000)
+    ap.add_argument("--strategy-seed", type=int, default=820000)
+    ap.add_argument("--grove", default=",".join(GROVE))
+    ap.add_argument("--output-root", default="output/experiments/r2-sapping-discovery")
+    ap.add_argument("--no-build", action="store_true", help="classes are already compiled and fresh; user guarantees freshness")
+    args = ap.parse_args()
+    args.grove = args.grove.split(",")
+    if args.generations < 1 or args.population < 3 or not 1 <= args.elites < args.population or args.games < 1 or args.holdout_games < 1 or args.sigma <= 0 or args.mutations < 1 or args.target_boost < 0 or not 0 <= args.target_min_purchase_rate <= 1 or args.target_purchase_bonus < 0:
+        stop("invalid positive generation/population/elite/game/mutation settings")
+    os.chdir(ROOT)
+    inventory, wording = validate_grove(args.grove)
+    common = {"experiment": "R2-strategy-discovery-v1", "source_sha256": audit.source_digest(),
+              "launcher_sha256": audit.sha256(Path(__file__)),
+              "inputs_sha256": {p: audit.sha256(ROOT / p) for p in audit.DATA_FILES + audit.RESEARCH_FILES},
+              "grove": inventory, "sapping_wording": wording, "round_setup": "standard 2/2/3",
+              "generations": args.generations, "population": args.population, "elites": args.elites,
+              "training_games_per_candidate": args.games, "heldout_games_per_matchup": args.holdout_games,
+              "sigma": args.sigma, "mutations": args.mutations, "evolution_seed": args.evolution_seed,
+              "target_boost": args.target_boost, "target_min_purchase_rate": args.target_min_purchase_rate,
+              "target_purchase_bonus": args.target_purchase_bonus,
+              "seed": args.seed, "strategy_seed": args.strategy_seed,
+              "study_type": "Buy-only population search with Human Baseline/peer/previous champion opponents",
+              "variants": {"original": "RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW",
+                           "different-die": "RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_AROUND_ANOTHER_DIE_IN_STRIKE_ROW"},
+              "targeted_training": "initial named-card preference and minimum acquisition constraint with shaping in TRAINING only; heldout exclusively records wins"}
+    run_id = sha(common)[:20]
+    out_root = (ROOT / args.output_root).resolve()
+    run_dir = out_root / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    lock = (run_dir / ".lock").open("a+")
+    try:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        stop(f"another R2 process has locked {run_dir}")
+    manifest = run_dir / "manifest.json"
+    if manifest.exists() and json.loads(manifest.read_text()) != common:
+        stop("R2 manifest mismatch — refusing to mix different experiment inputs")
+    manifest.write_text(json.dumps(common, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    print("R2 locked Grove: " + ", ".join(p["title"] for p in inventory), flush=True)
+    print(f"R2 output directory: {run_dir}", flush=True)
+    if not args.no_build:
+        print("Compiling once for six independent persistent JVM phases...", flush=True)
+        with (run_dir / "build.log").open("w") as log:
+            rc = subprocess.call(["./gradlew", "--no-daemon", "writeSimulationRuntimeClasspath"], stdout=log, stderr=subprocess.STDOUT)
+        if rc:
+            stop(f"build failed; inspect {run_dir / 'build.log'}")
+    elif not (ROOT / "build/simulation-runtime-classpath.txt").is_file():
+        stop("--no-build specified but missing runtime classpath")
+    start = time.monotonic()
+    done = 0
+    total_units = 4 * args.generations + 2 * 3
+    fingerprints = {}
+    for condition in CONDITIONS:
+        for objective in OBJECTIVES:
+            folder = run_dir / condition / objective
+            folder.mkdir(parents=True, exist_ok=True)
+            fingerprint = sha({"inputs": common, "condition": condition, "objective": objective, "mode": "train"})
+            fingerprints[(condition, objective)] = fingerprint
+            skipped_before = valid_generations(folder, fingerprint, args.generations, args.population)
+            print(f"\nR2 TRAIN {condition}/{objective}, completed checkpoints={skipped_before}/{args.generations}", flush=True)
+            def progress(line):
+                nonlocal done
+                done += 1
+                elapsed = time.monotonic() - start
+                remaining = (total_units - done) * elapsed / done if done else 0
+                eta = (datetime.now() + timedelta(seconds=remaining)).strftime("%Y-%m-%d %I:%M:%S %p")
+                print(f"OVERALL_PROGRESS {done}/{total_units} phases; elapsed={timedelta(seconds=round(elapsed))}; overall ETA={eta}", flush=True)
+            run_stage(stage_command(args, condition, objective, folder, fingerprint),
+                      run_dir / f"train-{condition}-{objective}.log", progress)
+            if valid_generations(folder, fingerprint, args.generations, args.population) != args.generations or not (folder / "champion.weights").is_file():
+                stop(f"training checkpoints missing in {folder}")
+    for condition in CONDITIONS:
+        folder = run_dir / condition / "holdout"
+        folder.mkdir(parents=True, exist_ok=True)
+        targeted = run_dir / condition / "targeted" / "champion.weights"
+        unrestricted = run_dir / condition / "unrestricted" / "champion.weights"
+        fingerprint = sha({"inputs": common, "condition": condition, "mode": "evaluate",
+                           "targeted_sha256": audit.sha256(targeted), "unrestricted_sha256": audit.sha256(unrestricted)})
+        print(f"\nR2 HELDOUT {condition}, validated existing={validate_holdout(folder, fingerprint, targeted, unrestricted, args.holdout_games)}", flush=True)
+        def progress(line):
+            nonlocal done
+            done += 1
+            elapsed = time.monotonic() - start
+            eta = (datetime.now() + timedelta(seconds=(total_units-done) * elapsed/done)).strftime("%Y-%m-%d %I:%M:%S %p")
+            print(f"OVERALL_PROGRESS {done}/{total_units} phases; elapsed={timedelta(seconds=round(elapsed))}; overall ETA={eta}", flush=True)
+        done_before = done
+        run_stage(stage_command(args, condition, "targeted", folder, fingerprint,
+                                phase="evaluate", targeted=targeted, unrestricted=unrestricted),
+                  run_dir / f"heldout-{condition}.log", progress)
+        if not validate_holdout(folder, fingerprint, targeted, unrestricted, args.holdout_games):
+            stop(f"heldout checkpoint invalid: {folder}")
+        if done == done_before:  # Already completed and skipped inside the JVM.
+            done += 3
+    result = summarize(run_dir, args.holdout_games)
+    archive = run_dir.with_suffix(".tgz")
+    temp = archive.with_suffix(".tgz.tmp")
+    with tarfile.open(temp, "w:gz") as tar:
+        tar.add(run_dir, arcname=run_dir.name, filter=lambda m: None if Path(m.name).name == ".lock" else m)
+    with tarfile.open(temp, "r:gz") as tar:
+        if not tar.getmembers():
+            stop("empty archive")
+    temp.replace(archive)
+    print(f"\nR2 COMPLETE in {timedelta(seconds=round(time.monotonic()-start))}", flush=True)
+    print(f"ASSESSMENT: {result['status']} — inspect heldout win shares and actual Sapping purchases; not a card-balance certification.", flush=True)
+    print(f"REPORT: {run_dir / 'ASSESSMENT.md'}", flush=True)
+    print(f"UPLOAD THIS FILE: {archive}", flush=True)
+
+if __name__ == "__main__":
+    main()

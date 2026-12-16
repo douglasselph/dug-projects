@@ -1,0 +1,214 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+STUDY_ROOT="${STUDY_ROOT:-output/experiments/cultivation-main-player-count-study}"
+OUT="${OUT:-output/experiments/cultivation-main-expert-crossplay}"
+ROUNDS="${ROUNDS:-3/2/2}"
+RESUME="${RESUME:-0}"
+
+# Deliberately long overnight defaults. Override individually if needed.
+SAMPLES_2P="${SAMPLES_2P:-4000}"
+SAMPLES_3P="${SAMPLES_3P:-2500}"
+SAMPLES_4P="${SAMPLES_4P:-1500}"
+
+PLANT_OVERRIDES="${PLANT_OVERRIDES:-$STUDY_ROOT/config/plant-overrides.csv}"
+ROUND_OVERRIDES="${ROUND_OVERRIDES:-$STUDY_ROOT/config/round-overrides.csv}"
+
+mkdir -p "$OUT"/{logs,config,reports}
+
+for f in "$PLANT_OVERRIDES" "$ROUND_OVERRIDES"; do
+  [[ -f "$f" ]] || { echo "Missing required study config: $f" >&2; exit 2; }
+done
+
+for p in 2 3 4; do
+  for l in 1 2 3 4 5; do
+    f="$STUDY_ROOT/${p}p/weights/learner-${l}.weights"
+    [[ -f "$f" ]] || { echo "Missing candidate weights: $f" >&2; exit 2; }
+  done
+done
+
+cp "$PLANT_OVERRIDES" "$OUT/config/plant-overrides.csv"
+cp "$ROUND_OVERRIDES" "$OUT/config/round-overrides.csv"
+
+cat > "$OUT/config/experiment.txt" <<EOF
+experiment=cultivation-main-expert-crossplay
+studyRoot=$STUDY_ROOT
+rounds=$ROUNDS
+samples2p=$SAMPLES_2P
+samples3p=$SAMPLES_3P
+samples4p=$SAMPLES_4P
+candidateLearners=1,2,3,4,5
+allNonCultivationMainPolicies=human
+seatAssignment=rotated-per-sample
+lineups=all-combinations-with-replacement
+purpose=Test whether successful Cultivation Main strategies retain advantage against other learned strategies rather than only Human Baseline.
+EOF
+
+SUMMARY="$OUT/reports/crossplay-results.tsv"
+printf "players\tlineup\tlabel\tappearances\twin_share_pct\ttotal_vp\tplant_vp\tbattle_vp\twisp_vp\twounds\tsunlight_gained\tsunlight_spent\tsunlight_extra_mains\tfinal_plant_count\tfinal_dice_power\n" > "$SUMMARY"
+
+ACTION_SUMMARY="$OUT/reports/crossplay-actions.tsv"
+printf "players\tlineup\tline\n" > "$ACTION_SUMMARY"
+
+total_conditions=120
+completed_conditions=0
+experiment_start=$(date +%s)
+
+format_secs() {
+  local s="$1"
+  printf "%02d:%02d:%02d" $((s/3600)) $(((s%3600)/60)) $((s%60))
+}
+
+overall_progress() {
+  local now elapsed avg remaining eta
+  now=$(date +%s)
+  elapsed=$((now - experiment_start))
+  if (( completed_conditions > 0 )); then
+    avg=$((elapsed / completed_conditions))
+    remaining=$((avg * (total_conditions - completed_conditions)))
+    eta=$((now + remaining))
+    echo "OVERALL_PROGRESS conditions=${completed_conditions}/${total_conditions} elapsed=$(format_secs "$elapsed") estRemaining=$(format_secs "$remaining") ETA=$(date -d "@$eta" '+%a %I:%M %p')"
+  else
+    echo "OVERALL_PROGRESS conditions=0/${total_conditions}"
+  fi
+}
+
+run_lineup() {
+  local players="$1"; shift
+  local samples="$1"; shift
+  local ids=("$@")
+  local lineup labels weights log done seed strategy_seed grove_seed
+
+  lineup=$(IFS=-; echo "${ids[*]}")
+  labels=$(printf "L%s," "${ids[@]}"); labels="${labels%,}"
+  weights=""
+  for id in "${ids[@]}"; do
+    weights+="$STUDY_ROOT/${players}p/weights/learner-${id}.weights,"
+  done
+  weights="${weights%,}"
+
+  log="$OUT/logs/${players}p-${lineup}.log"
+  done="$log.complete"
+
+  if [[ "$RESUME" == "1" && -f "$done" ]]; then
+    echo "Skipping complete: ${players}p ${lineup}"
+  else
+    seed=$((9100000 + players * 100000 + completed_conditions * 10000))
+    strategy_seed=$((9200000 + players * 100000 + completed_conditions * 10000))
+    grove_seed=$((9300000 + players * 100000 + completed_conditions * 10000))
+
+    echo
+    echo "================================================================"
+    echo "Starting crossplay: ${players}p lineup=${lineup}; samples=${samples}"
+    echo "Clock: $(date)"
+    echo "================================================================"
+
+    bin/evaluate_cultivation_main_crossplay \
+      --players="$players" \
+      --samples="$samples" \
+      --weights="$weights" \
+      --labels="$labels" \
+      --rounds="$ROUNDS" \
+      --plant-overrides="$PLANT_OVERRIDES" \
+      --round-overrides="$ROUND_OVERRIDES" \
+      --seed="$seed" \
+      --strategy-seed="$strategy_seed" \
+      --grove-seed="$grove_seed" \
+      2>&1 | tee "$log"
+
+    touch "$done"
+  fi
+
+  while IFS= read -r line; do
+    label=$(sed -n 's/.*label=\([^ ]*\).*/\1/p' <<<"$line")
+    appearances=$(sed -n 's/.*appearances=\([^ ]*\).*/\1/p' <<<"$line")
+    win=$(sed -n 's/.*win_share_pct=\([^ ]*\).*/\1/p' <<<"$line")
+    total=$(sed -n 's/.*total_vp=\([^ ]*\).*/\1/p' <<<"$line")
+    plant=$(sed -n 's/.*plant_vp=\([^ ]*\).*/\1/p' <<<"$line")
+    battle=$(sed -n 's/.*battle_vp=\([^ ]*\).*/\1/p' <<<"$line")
+    wisp=$(sed -n 's/.*wisp_vp=\([^ ]*\).*/\1/p' <<<"$line")
+    wounds=$(sed -n 's/.*wounds=\([^ ]*\).*/\1/p' <<<"$line")
+    sg=$(sed -n 's/.*sunlight_gained=\([^ ]*\).*/\1/p' <<<"$line")
+    ss=$(sed -n 's/.*sunlight_spent=\([^ ]*\).*/\1/p' <<<"$line")
+    sem=$(sed -n 's/.*sunlight_extra_mains=\([^ ]*\).*/\1/p' <<<"$line")
+    fpc=$(sed -n 's/.*final_plant_count=\([^ ]*\).*/\1/p' <<<"$line")
+    fdp=$(sed -n 's/.*final_dice_power=\([^ ]*\).*/\1/p' <<<"$line")
+    printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
+      "$players" "$lineup" "$label" "$appearances" "$win" "$total" "$plant" "$battle" "$wisp" "$wounds" "$sg" "$ss" "$sem" "$fpc" "$fdp" \
+      >> "$SUMMARY"
+  done < <(grep '^CROSSPLAY_RESULT ' "$log" || true)
+
+  while IFS= read -r line; do
+    printf "%s\t%s\t%s\n" "$players" "$lineup" "$line" >> "$ACTION_SUMMARY"
+  done < <(grep '^CROSSPLAY_ACTIONS ' "$log" || true)
+
+  completed_conditions=$((completed_conditions + 1))
+  overall_progress
+}
+
+echo "Cultivation Main expert crossplay"
+echo "All combinations with replacement among learners 1..5."
+echo "Total conditions: $total_conditions"
+echo "2p: 15 lineups x $SAMPLES_2P games"
+echo "3p: 35 lineups x $SAMPLES_3P games"
+echo "4p: 70 lineups x $SAMPLES_4P games"
+echo
+
+for a in 1 2 3 4 5; do
+  for b in $(seq "$a" 5); do
+    run_lineup 2 "$SAMPLES_2P" "$a" "$b"
+  done
+done
+
+for a in 1 2 3 4 5; do
+  for b in $(seq "$a" 5); do
+    for c in $(seq "$b" 5); do
+      run_lineup 3 "$SAMPLES_3P" "$a" "$b" "$c"
+    done
+  done
+done
+
+for a in 1 2 3 4 5; do
+  for b in $(seq "$a" 5); do
+    for c in $(seq "$b" 5); do
+      for d in $(seq "$c" 5); do
+        run_lineup 4 "$SAMPLES_4P" "$a" "$b" "$c" "$d"
+      done
+    done
+  done
+done
+
+{
+  echo "Leaf & Let Die — Cultivation Main Expert Crossplay"
+  echo
+  echo "Generated: $(date)"
+  echo "Purpose: test current 2p/3p/4p Cultivation Main candidates against one another rather than against Human Baseline."
+  echo "All non-Cultivation-Main decision families remain Human so this isolates the strategic family currently under study."
+  echo
+  echo "Conditions:"
+  echo "  2p: 15 combinations with replacement × $SAMPLES_2P games"
+  echo "  3p: 35 combinations with replacement × $SAMPLES_3P games"
+  echo "  4p: 70 combinations with replacement × $SAMPLES_4P games"
+  echo
+  echo "Primary report: reports/crossplay-results.tsv"
+  echo "Behavior report: reports/crossplay-actions.tsv"
+  echo
+  echo "Interpretation:"
+  echo "  - A learner that only crushed Human but falls back toward neutral against peers was exploiting baseline weakness, not proving a universal recipe."
+  echo "  - A learner that remains broadly superior across mixed expert lineups deserves focused counter-training."
+  echo "  - Mirror lineups provide a sanity check around expected 1/N win share."
+  echo "  - Strategic diversity is healthy when different learners remain competitive and retain different action/effect profiles."
+} > "$OUT/reports/README-FIRST.txt"
+
+archive_tmp="${OUT}.tar.gz.tmp"
+rm -f "$archive_tmp" "$OUT/cultivation-main-expert-crossplay-results.tar.gz"
+tar -C "$(dirname "$OUT")" -czf "$archive_tmp" "$(basename "$OUT")"
+mv "$archive_tmp" "$OUT/cultivation-main-expert-crossplay-results.tar.gz"
+
+echo
+echo "DONE"
+echo "Results: $OUT"
+echo "Archive: $OUT/cultivation-main-expert-crossplay-results.tar.gz"

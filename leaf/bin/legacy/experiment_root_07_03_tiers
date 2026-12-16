@@ -1,0 +1,255 @@
+#!/usr/bin/env bash
+#
+# Root_07_03 effect-tier calibration.
+#
+# Phase 1 (run first):
+#   bin/experiment_root_07_03_tiers screen
+#
+# After ChatGPT analyzes the screening archive, confirm only the plausible tiers:
+#   CONFIRM_TIERS=9,11 bin/experiment_root_07_03_tiers confirm
+#
+# The intervention changes only Root_07_03's effective acquisition cost on top
+# of the current provisional resync baseline. Canonical card CSVs are not
+# modified. Every tier uses the same Grove schedule and the same learner-index
+# seed cohorts, making tier comparisons deliberately paired.
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+source bin/lib/experiment_run_timing.sh
+
+PHASE="${1:-screen}"
+case "$PHASE" in
+  screen|confirm) ;;
+  *) echo "Usage: $0 [screen|confirm]" >&2; exit 2 ;;
+esac
+
+RESYNC_BASELINE="${RESYNC_BASELINE:-data/research/resync/resync-current.csv}"
+MERGE_OVERRIDES="bin/merge_plant_overrides"
+OVERRIDE_DIR="${OVERRIDE_DIR:-output/experiments/root-07-03-tier-calibration/overrides}"
+WEIGHTS_ROOT="${WEIGHTS_ROOT:-output/ai/root-07-03-tier-calibration}"
+RESULTS_ROOT="${RESULTS_ROOT:-output/experiments/root-07-03-tier-calibration}"
+RESUME="${RESUME:-1}"
+
+if [[ "$PHASE" == "screen" ]]; then
+  TIERS=(7 9 11 14)
+  LEARNERS=3
+  GENERATIONS="${GENERATIONS:-8}"
+  POPULATION="${POPULATION:-10}"
+  TRAIN_GAMES="${TRAIN_GAMES:-50}"
+  ELITES="${ELITES:-2}"
+  SIGMA="${SIGMA:-0.25}"
+  MUTATIONS="${MUTATIONS:-6}"
+
+  # Same training Grove schedule for every tier and learner.
+  TRAIN_GROVE_SEED="${TRAIN_GROVE_SEED:-121000}"
+
+  # Learner-index seeds are deliberately reused across tiers so the cost-tier
+  # comparison is blocked/paired. Different learner indices remain independent.
+  EVOLUTION_BASE="${EVOLUTION_BASE:-51000}"
+  MECHANICAL_BASE="${MECHANICAL_BASE:-61000}"
+  STRATEGY_BASE="${STRATEGY_BASE:-71000}"
+  TRAIN_SEED_SPACING="${TRAIN_SEED_SPACING:-100}"
+
+  # Screening held-out cohort. Every trained policy sees exactly this same set.
+  EVAL_GAMES="${EVAL_GAMES:-300}"
+  EVAL_MECHANICAL_SEED="${EVAL_MECHANICAL_SEED:-161000}"
+  EVAL_STRATEGY_SEED="${EVAL_STRATEGY_SEED:-171000}"
+  EVAL_GROVE_SEED="${EVAL_GROVE_SEED:-181000}"
+else
+  raw="${CONFIRM_TIERS:-}"
+  if [[ -z "$raw" ]]; then
+    echo "ERROR: confirmation requires CONFIRM_TIERS, e.g.:" >&2
+    echo "  CONFIRM_TIERS=9,11 $0 confirm" >&2
+    exit 2
+  fi
+  raw="${raw//,/ }"
+  read -r -a TIERS <<< "$raw"
+  for tier in "${TIERS[@]}"; do
+    case "$tier" in 7|9|11|14) ;; *) echo "ERROR: unsupported confirmation tier: $tier" >&2; exit 2 ;; esac
+  done
+
+  LEARNERS=5
+  GENERATIONS="${GENERATIONS:-20}"
+  POPULATION="${POPULATION:-16}"
+  TRAIN_GAMES="${TRAIN_GAMES:-100}"
+  ELITES="${ELITES:-2}"
+  SIGMA="${SIGMA:-0.25}"
+  MUTATIONS="${MUTATIONS:-6}"
+
+  # Fresh training environment for confirmation; do not recycle screening data.
+  TRAIN_GROVE_SEED="${TRAIN_GROVE_SEED:-381000}"
+  EVOLUTION_BASE="${EVOLUTION_BASE:-351000}"
+  MECHANICAL_BASE="${MECHANICAL_BASE:-361000}"
+  STRATEGY_BASE="${STRATEGY_BASE:-371000}"
+  TRAIN_SEED_SPACING="${TRAIN_SEED_SPACING:-200}"
+
+  # Fresh held-out confirmation cohort because the screening cohort was used to
+  # choose which tier(s) deserve confirmation.
+  EVAL_GAMES="${EVAL_GAMES:-1000}"
+  EVAL_MECHANICAL_SEED="${EVAL_MECHANICAL_SEED:-461000}"
+  EVAL_STRATEGY_SEED="${EVAL_STRATEGY_SEED:-471000}"
+  EVAL_GROVE_SEED="${EVAL_GROVE_SEED:-481000}"
+fi
+
+[[ -x "$MERGE_OVERRIDES" ]] || { echo "ERROR: missing $MERGE_OVERRIDES" >&2; exit 1; }
+[[ -f "$RESYNC_BASELINE" ]] || { echo "ERROR: missing resync baseline: $RESYNC_BASELINE" >&2; exit 1; }
+BASELINE_SHA256="$(sha256sum "$RESYNC_BASELINE" | awk '{print $1}')"
+BASELINE_LABEL="resync-${BASELINE_SHA256:0:12}"
+WEIGHTS_ROOT="$WEIGHTS_ROOT/$BASELINE_LABEL"
+RESULTS_ROOT="$RESULTS_ROOT/$BASELINE_LABEL"
+OVERRIDE_DIR="$OVERRIDE_DIR/$BASELINE_LABEL"
+mkdir -p "$WEIGHTS_ROOT/$PHASE" "$RESULTS_ROOT/$PHASE" "$OVERRIDE_DIR/layers" "$OVERRIDE_DIR/effective"
+cp "$RESYNC_BASELINE" "$RESULTS_ROOT/resync-baseline.csv"
+
+# Protect the intended independent training cohorts from accidental overlap.
+if (( TRAIN_GAMES > TRAIN_SEED_SPACING )); then
+  echo "ERROR: TRAIN_GAMES=$TRAIN_GAMES exceeds TRAIN_SEED_SPACING=$TRAIN_SEED_SPACING." >&2
+  echo "Increase TRAIN_SEED_SPACING so learner training cohorts remain non-overlapping." >&2
+  exit 2
+fi
+
+make_override() {
+  local tier="$1"
+  local layer="$OVERRIDE_DIR/layers/root-07-03-cost-${tier}.csv"
+  local effective="$OVERRIDE_DIR/effective/root-07-03-cost-${tier}.csv"
+  {
+    echo "card_id,cost,available,scoring,effect"
+    echo "Root_07_03,$tier,true,,"
+  } > "$layer"
+  "$MERGE_OVERRIDES" "$effective" "$RESYNC_BASELINE" "$layer"
+  printf '%s\n' "$effective"
+}
+
+for tier in "${TIERS[@]}"; do
+  make_override "$tier" >/dev/null
+done
+
+echo "================================================================"
+echo "ROOT_07_03 EFFECT-TIER CALIBRATION — ${PHASE^^}"
+echo "Tiers:              ${TIERS[*]}"
+echo "Learners/tier:      $LEARNERS"
+echo "Training:           generations=$GENERATIONS population=$POPULATION games/policy=$TRAIN_GAMES"
+echo "Training Grove:     seed=$TRAIN_GROVE_SEED (same schedule across comparable runs)"
+echo "Held-out eval:      matched samples=$EVAL_GAMES"
+echo "Eval mechanical:    $EVAL_MECHANICAL_SEED..$((EVAL_MECHANICAL_SEED + EVAL_GAMES - 1))"
+echo "Eval strategy:      $EVAL_STRATEGY_SEED..$((EVAL_STRATEGY_SEED + EVAL_GAMES - 1))"
+echo "Eval Grove:         seed=$EVAL_GROVE_SEED"
+echo "Resync baseline:     $RESYNC_BASELINE"
+echo "Baseline SHA-256:    $BASELINE_SHA256"
+echo "================================================================"
+echo
+
+MANIFEST="$RESULTS_ROOT/$PHASE/run-manifest.tsv"
+printf 'phase\ttier\tlearner\tevolution_seed\tmechanical_seed\tstrategy_seed\ttrain_grove_seed\teval_mechanical_seed\teval_strategy_seed\teval_grove_seed\tweights\ttrain_log\teval_log\n' > "$MANIFEST"
+cat > "$RESULTS_ROOT/$PHASE/resync-baseline.txt" <<EOF2
+path=$RESYNC_BASELINE
+sha256=$BASELINE_SHA256
+EOF2
+
+TOTAL_RUNS=$((${#TIERS[@]} * LEARNERS * 2))
+RUN=0
+experiment_timing_init
+start_run() {
+  experiment_timing_start "$*"
+}
+
+for tier in "${TIERS[@]}"; do
+  override="$OVERRIDE_DIR/effective/root-07-03-cost-${tier}.csv"
+  tier_weights="$WEIGHTS_ROOT/$PHASE/tier-$tier"
+  tier_results="$RESULTS_ROOT/$PHASE/tier-$tier"
+  mkdir -p "$tier_weights" "$tier_results"
+
+  for learner in $(seq 1 "$LEARNERS"); do
+    # Same learner number gets the same random cohorts at every tier.
+    evolution_seed=$((EVOLUTION_BASE + learner))
+    offset=$(((learner - 1) * TRAIN_SEED_SPACING))
+    mechanical_seed=$((MECHANICAL_BASE + offset))
+    strategy_seed=$((STRATEGY_BASE + offset))
+
+    weights="$tier_weights/learner-${learner}.weights"
+    train_log="$tier_results/learner-${learner}-train.log"
+    eval_log="$tier_results/learner-${learner}-eval.log"
+    train_done="$tier_results/learner-${learner}.train.done"
+    eval_done="$tier_results/learner-${learner}.eval.done"
+
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+      "$PHASE" "$tier" "$learner" "$evolution_seed" "$mechanical_seed" "$strategy_seed" \
+      "$TRAIN_GROVE_SEED" "$EVAL_MECHANICAL_SEED" "$EVAL_STRATEGY_SEED" "$EVAL_GROVE_SEED" \
+      "$weights" "$train_log" "$eval_log" >> "$MANIFEST"
+
+    echo "----------------------------------------------------------------"
+    echo "Tier $tier — learner $learner/$LEARNERS"
+    echo "  override:        $override"
+    echo "  evolution seed: $evolution_seed"
+    echo "  mechanical:     $mechanical_seed..$((mechanical_seed + TRAIN_GAMES - 1))"
+    echo "  strategy:       $strategy_seed..$((strategy_seed + TRAIN_GAMES - 1))"
+    echo "  weights:        $weights"
+
+    if [[ "$RESUME" == "1" && -f "$train_done" && -f "$weights" ]]; then
+      start_run "SKIP completed training — Root_07_03 tier=$tier learner=$learner"
+      echo "  training:       already complete — skipping"
+    else
+      start_run "Train Root_07_03 tier=$tier learner=$learner/$LEARNERS"
+      rm -f "$train_done"
+      bin/train_buy_policy \
+        --random-grove \
+        --grove-seed "$TRAIN_GROVE_SEED" \
+        --plant-overrides "$override" \
+        --generations "$GENERATIONS" \
+        --population "$POPULATION" \
+        --games "$TRAIN_GAMES" \
+        --elites "$ELITES" \
+        --sigma "$SIGMA" \
+        --mutations "$MUTATIONS" \
+        --evolution-seed "$evolution_seed" \
+        --seed "$mechanical_seed" \
+        --strategy-seed "$strategy_seed" \
+        --output "$weights" \
+        |& tee "$train_log"
+      touch "$train_done"
+    fi
+
+    if [[ "$RESUME" == "1" && -f "$eval_done" && -f "$eval_log" ]]; then
+      start_run "SKIP completed evaluation — Root_07_03 tier=$tier learner=$learner"
+      echo "  evaluation:     already complete — skipping"
+    else
+      start_run "Evaluate Root_07_03 tier=$tier learner=$learner/$LEARNERS"
+      rm -f "$eval_done"
+      bin/evaluate_buy_policy \
+        --weights "$weights" \
+        --games "$EVAL_GAMES" \
+        --seed "$EVAL_MECHANICAL_SEED" \
+        --strategy-seed "$EVAL_STRATEGY_SEED" \
+        --random-grove \
+        --grove-seed "$EVAL_GROVE_SEED" \
+        --plant-overrides "$override" \
+        |& tee "$eval_log"
+      touch "$eval_done"
+    fi
+    echo
+  done
+done
+
+ARCHIVE="$RESULTS_ROOT/root-07-03-${PHASE}-results.tar.gz"
+rm -f "$ARCHIVE"
+tar -czf "$ARCHIVE" \
+  "$RESULTS_ROOT/$PHASE" \
+  "$RESULTS_ROOT/resync-baseline.csv" \
+  "$WEIGHTS_ROOT/$PHASE" \
+  "$OVERRIDE_DIR"
+
+echo "================================================================"
+echo "${PHASE^^} COMPLETE"
+echo "Archive to send back to ChatGPT:"
+echo "  $ARCHIVE"
+echo
+if [[ "$PHASE" == "screen" ]]; then
+  echo "Do not run confirmation yet. Send the screening archive back first."
+  echo "We will identify the one or two plausible tiers, then run for example:"
+  echo "  CONFIRM_TIERS=9,11 bin/experiment_root_07_03_tiers confirm"
+else
+  echo "Send the confirmation archive back for the final tier assessment."
+fi
+echo "================================================================"

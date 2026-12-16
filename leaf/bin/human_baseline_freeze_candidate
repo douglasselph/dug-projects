@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Produces a proposed immutable fingerprint; never changes tags or policies.
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$ROOT"
+OUT="${1:-build/reports/human-baseline-freeze-candidate}"
+mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then echo 'A Git checkout is required' >&2; exit 2; fi
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+  echo 'Tracked files have uncommitted changes. Commit or revert before freezing.' >&2; exit 2
+fi
+find src/main src/simulation src/test src/integration src/simulationTest data/research data/ai -type f \
+  \( -name '*.kt' -o -name '*.csv' -o -name '*.weights' -o -name '*.json' \) -print0 \
+  | LC_ALL=C sort -z | xargs -0 sha256sum > "$OUT/source-sha256.txt"
+sha256sum build.gradle.kts settings.gradle.kts gradle/wrapper/gradle-wrapper.properties \
+  > "$OUT/build-sha256.txt"
+{ echo 'status=CANDIDATE_PENDING_DESIGNER_APPROVAL'; echo "git_commit=$(git rev-parse HEAD)";
+  echo "git_branch=$(git branch --show-current)";
+  echo "source_manifest_sha256=$(sha256sum "$OUT/source-sha256.txt" | awk '{print $1}')";
+  echo "build_manifest_sha256=$(sha256sum "$OUT/build-sha256.txt" | awk '{print $1}')";
+  echo "resync_sha256=$(sha256sum data/research/resync/resync-current.csv | awk '{print $1}')";
+  echo "round_resync_sha256=$(sha256sum data/research/resync/round-resync-current.csv | awk '{print $1}')";
+  echo "generated_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)";
+} > "$OUT/manifest.txt"
+printf 'Candidate manifest: %s\n' "$OUT/manifest.txt"
+echo 'After reviewing checkpoint results and committing changes, optionally tag with:'
+echo "  git tag -a human-baseline-5b12-approved-$(git rev-parse --short HEAD) -m 'Human Baseline 5B.12 approved'"

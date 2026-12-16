@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Evolve only high-level Cultivation Build Main Action selection.
+# Lower-level Plant/Round targets, Buy, Battle Main and Battle Support remain Human Baseline by default.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+exec bin/lib/run_simulation_task runTrainCultivationMainPolicy "$@"

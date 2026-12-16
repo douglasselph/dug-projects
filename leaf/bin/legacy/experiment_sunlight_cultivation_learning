@@ -1,0 +1,340 @@
+#!/usr/bin/env bash
+#
+# Learned Cultivation-Main Sunlight design diagnostic.
+#
+# Question:
+#   Does stronger Cultivation Main selection discover that GAIN_SUNLIGHT_TOKEN
+#   is a healthy contextual option, weak, or a near-mandatory action whenever
+#   it is legal?
+#
+# Decision isolation:
+#   Buy = Human Baseline
+#   Cultivation Main = Learned for the affected role only
+#   Battle Main/Support = Human Baseline
+#   lower-level effect targets = Human Baseline
+#
+# Default design:
+#   * 3 fresh independent Cultivation Main learners
+#   * random Groves using one shared Grove schedule
+#   * 8 generations, population 10, 50 games/policy
+#   * 300 matched held-out samples per learner
+#   * one shared held-out cohort for every learner
+#   * explicit provisional Plant resync baseline
+#   * explicit Sunlight Round-effect override
+#
+# Optional environment overrides:
+#   SUNLIGHT_LEARNERS, SUNLIGHT_GENERATIONS, SUNLIGHT_POPULATION,
+#   SUNLIGHT_TRAIN_GAMES, SUNLIGHT_EVAL_GAMES, SUNLIGHT_ELITES,
+#   SUNLIGHT_SIGMA, SUNLIGHT_MUTATIONS, SUNLIGHT_PLAYERS, SUNLIGHT_ROUNDS,
+#   SUNLIGHT_EVOLUTION_BASE, SUNLIGHT_MECHANICAL_BASE, SUNLIGHT_STRATEGY_BASE,
+#   SUNLIGHT_TRAIN_GROVE_SEED, SUNLIGHT_EVAL_MECHANICAL_SEED,
+#   SUNLIGHT_EVAL_STRATEGY_SEED, SUNLIGHT_EVAL_GROVE_SEED,
+#   SUNLIGHT_OUTPUT_ROOT, RESYNC_BASELINE, SUNLIGHT_ROUND_OVERRIDES,
+#   RESUME
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+source bin/lib/experiment_run_timing.sh
+
+RESYNC_BASELINE="${RESYNC_BASELINE:-data/research/resync/resync-current.csv}"
+ROUND_OVERRIDES="${SUNLIGHT_ROUND_OVERRIDES:-data/research/round-overrides/sunlight-token.csv}"
+OUTPUT_BASE="${SUNLIGHT_OUTPUT_ROOT:-output/experiments/sunlight-cultivation-learning}"
+RESUME="${RESUME:-1}"
+
+[[ -f "$RESYNC_BASELINE" ]] || { echo "ERROR: missing Plant resync baseline: $RESYNC_BASELINE" >&2; exit 1; }
+[[ -f "$ROUND_OVERRIDES" ]] || { echo "ERROR: missing Sunlight Round override: $ROUND_OVERRIDES" >&2; exit 1; }
+
+PLANT_SHA256="$(sha256sum "$RESYNC_BASELINE" | awk '{print $1}')"
+ROUND_SHA256="$(sha256sum "$ROUND_OVERRIDES" | awk '{print $1}')"
+OUTPUT_ROOT="$OUTPUT_BASE/resync-${PLANT_SHA256:0:12}-round-${ROUND_SHA256:0:12}"
+WEIGHT_DIR="$OUTPUT_ROOT/weights"
+TRAIN_DIR="$OUTPUT_ROOT/train"
+EVAL_DIR="$OUTPUT_ROOT/eval"
+CONFIG_DIR="$OUTPUT_ROOT/config"
+mkdir -p "$WEIGHT_DIR" "$TRAIN_DIR" "$EVAL_DIR" "$CONFIG_DIR"
+
+cp "$RESYNC_BASELINE" "$CONFIG_DIR/resync-current.csv"
+cp "$ROUND_OVERRIDES" "$CONFIG_DIR/sunlight-token.csv"
+
+LEARNERS="${SUNLIGHT_LEARNERS:-3}"
+GENERATIONS="${SUNLIGHT_GENERATIONS:-8}"
+POPULATION="${SUNLIGHT_POPULATION:-10}"
+TRAIN_GAMES="${SUNLIGHT_TRAIN_GAMES:-50}"
+EVAL_GAMES="${SUNLIGHT_EVAL_GAMES:-300}"
+ELITES="${SUNLIGHT_ELITES:-2}"
+SIGMA="${SUNLIGHT_SIGMA:-0.25}"
+MUTATIONS="${SUNLIGHT_MUTATIONS:-8}"
+PLAYERS="${SUNLIGHT_PLAYERS:-4}"
+ROUNDS="${SUNLIGHT_ROUNDS:-3/2/2}"
+
+EVOLUTION_BASE="${SUNLIGHT_EVOLUTION_BASE:-551000}"
+MECHANICAL_BASE="${SUNLIGHT_MECHANICAL_BASE:-561000}"
+STRATEGY_BASE="${SUNLIGHT_STRATEGY_BASE:-571000}"
+TRAIN_GROVE_SEED="${SUNLIGHT_TRAIN_GROVE_SEED:-581000}"
+TRAIN_SEED_SPACING="${SUNLIGHT_TRAIN_SEED_SPACING:-1000}"
+
+EVAL_MECHANICAL_SEED="${SUNLIGHT_EVAL_MECHANICAL_SEED:-661000}"
+EVAL_STRATEGY_SEED="${SUNLIGHT_EVAL_STRATEGY_SEED:-671000}"
+EVAL_GROVE_SEED="${SUNLIGHT_EVAL_GROVE_SEED:-681000}"
+
+[[ "$LEARNERS" =~ ^[1-9][0-9]*$ ]] || { echo "SUNLIGHT_LEARNERS must be positive" >&2; exit 2; }
+[[ "$PLAYERS" =~ ^[234]$ ]] || { echo "SUNLIGHT_PLAYERS must be 2, 3, or 4" >&2; exit 2; }
+if (( TRAIN_GAMES > TRAIN_SEED_SPACING )); then
+  echo "ERROR: SUNLIGHT_TRAIN_GAMES=$TRAIN_GAMES exceeds seed spacing=$TRAIN_SEED_SPACING" >&2
+  exit 2
+fi
+
+TOTAL_RUNS=$((LEARNERS * 2))
+RUN=0
+experiment_timing_init
+start_run() {
+  experiment_timing_start "$*"
+}
+
+MANIFEST="$OUTPUT_ROOT/run-manifest.tsv"
+printf 'learner\tevolution_seed\tmechanical_seed\tstrategy_seed\ttrain_grove_seed\teval_mechanical_seed\teval_strategy_seed\teval_grove_seed\tweights\ttrain_log\teval_log\n' > "$MANIFEST"
+
+cat > "$OUTPUT_ROOT/configuration.txt" <<EOF2
+experiment=Learned Cultivation-Main Sunlight diagnostic
+purpose=Test whether GAIN_SUNLIGHT_TOKEN becomes a near-mandatory Cultivation Main action
+learners=$LEARNERS
+generations=$GENERATIONS
+population=$POPULATION
+trainingGamesPerPolicy=$TRAIN_GAMES
+evaluationMatchedSamples=$EVAL_GAMES
+elites=$ELITES
+sigma=$SIGMA
+mutations=$MUTATIONS
+players=$PLAYERS
+rounds=$ROUNDS
+buyPolicy=human
+battleMainPolicy=human
+battleSupportPolicy=human
+lowerLevelEffectTargets=human
+randomGrove=true
+trainingGroveSeed=$TRAIN_GROVE_SEED
+evaluationGroveSeed=$EVAL_GROVE_SEED
+evaluationMechanicalSeed=$EVAL_MECHANICAL_SEED
+evaluationStrategySeed=$EVAL_STRATEGY_SEED
+plantBaseline=$RESYNC_BASELINE
+plantBaselineSha256=$PLANT_SHA256
+roundOverrides=$ROUND_OVERRIDES
+roundOverridesSha256=$ROUND_SHA256
+mandatoryNearUniversalThreshold=0.90
+mandatoryContextThreshold=0.85
+materialWinAdvantageThreshold=0.05
+strongCompetingActionProxy=Human Baseline preferred another legal Main at the same decision state
+EOF2
+
+cat <<EOF2
+================================================================
+LEARNED CULTIVATION-MAIN SUNLIGHT EXPERIMENT
+================================================================
+Learners:              $LEARNERS
+Training:              generations=$GENERATIONS population=$POPULATION games/policy=$TRAIN_GAMES
+Held-out samples:      $EVAL_GAMES per learner
+Players:               $PLAYERS
+Rounds:                $ROUNDS
+Training Grove seed:   $TRAIN_GROVE_SEED (shared schedule across learners)
+Evaluation Grove seed: $EVAL_GROVE_SEED (same held-out cohort for all learners)
+Plant resync baseline: $RESYNC_BASELINE
+Round overrides:       $ROUND_OVERRIDES
+Buy:                   Human Baseline
+Battle Main/Support:   Human Baseline
+Output:                $OUTPUT_ROOT
+================================================================
+EOF2
+
+for learner in $(seq 1 "$LEARNERS"); do
+  evolution_seed=$((EVOLUTION_BASE + learner))
+  offset=$(((learner - 1) * TRAIN_SEED_SPACING))
+  mechanical_seed=$((MECHANICAL_BASE + offset))
+  strategy_seed=$((STRATEGY_BASE + offset))
+  weights="$WEIGHT_DIR/learner-${learner}.weights"
+  train_log="$TRAIN_DIR/learner-${learner}.log"
+  eval_log="$EVAL_DIR/learner-${learner}.log"
+
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$learner" "$evolution_seed" "$mechanical_seed" "$strategy_seed" \
+    "$TRAIN_GROVE_SEED" "$EVAL_MECHANICAL_SEED" "$EVAL_STRATEGY_SEED" "$EVAL_GROVE_SEED" \
+    "$weights" "$train_log" "$eval_log" >> "$MANIFEST"
+
+  if [[ "$RESUME" == "1" && -f "$train_log.complete" && -f "$weights" ]]; then
+    start_run "SKIP completed training — Cultivation Main learner $learner/$LEARNERS"
+  else
+    start_run "Train Cultivation Main learner $learner/$LEARNERS with Sunlight token Round effects"
+    rm -f "$train_log.complete"
+    bin/train_cultivation_main_policy \
+      --random-grove \
+      --grove-seed "$TRAIN_GROVE_SEED" \
+      --plant-overrides "$RESYNC_BASELINE" \
+      --round-overrides "$ROUND_OVERRIDES" \
+      --players "$PLAYERS" \
+      --rounds "$ROUNDS" \
+      --buy-policy human \
+      --generations "$GENERATIONS" \
+      --population "$POPULATION" \
+      --games "$TRAIN_GAMES" \
+      --elites "$ELITES" \
+      --sigma "$SIGMA" \
+      --mutations "$MUTATIONS" \
+      --evolution-seed "$evolution_seed" \
+      --seed "$mechanical_seed" \
+      --strategy-seed "$strategy_seed" \
+      --output "$weights" \
+      |& tee "$train_log"
+    touch "$train_log.complete"
+  fi
+done
+
+for learner in $(seq 1 "$LEARNERS"); do
+  weights="$WEIGHT_DIR/learner-${learner}.weights"
+  eval_log="$EVAL_DIR/learner-${learner}.log"
+  [[ -f "$weights" ]] || { echo "ERROR: missing trained weights: $weights" >&2; exit 1; }
+
+  if [[ "$RESUME" == "1" && -f "$eval_log.complete" ]]; then
+    start_run "SKIP completed held-out evaluation — Cultivation Main learner $learner/$LEARNERS"
+  else
+    start_run "Evaluate Cultivation Main learner $learner/$LEARNERS against Human control on shared held-out cohort"
+    rm -f "$eval_log.complete"
+    bin/evaluate_cultivation_main_policy \
+      --weights "$weights" \
+      --games "$EVAL_GAMES" \
+      --seed "$EVAL_MECHANICAL_SEED" \
+      --strategy-seed "$EVAL_STRATEGY_SEED" \
+      --random-grove \
+      --grove-seed "$EVAL_GROVE_SEED" \
+      --plant-overrides "$RESYNC_BASELINE" \
+      --round-overrides "$ROUND_OVERRIDES" \
+      --players "$PLAYERS" \
+      --rounds "$ROUNDS" \
+      --buy-policy human \
+      |& tee "$eval_log"
+    touch "$eval_log.complete"
+  fi
+done
+
+# Build a compact experiment-level mandatory-action diagnostic from the stable
+# machine-readable lines printed by the evaluator. This is a designer-review
+# flag, not an automatic balance verdict.
+python3 - "$EVAL_DIR" "$LEARNERS" "$OUTPUT_ROOT" <<'PY'
+import re, sys
+from pathlib import Path
+
+eval_dir = Path(sys.argv[1])
+learners = int(sys.argv[2])
+out = Path(sys.argv[3])
+pattern = re.compile(r'^SUNLIGHT_MANDATORY_METRICS\s+(.*)$')
+
+def parse_fields(text):
+    fields = {}
+    for token in text.split():
+        if '=' not in token:
+            continue
+        k, v = token.split('=', 1)
+        fields[k] = v
+    return fields
+
+rows=[]
+for learner in range(1, learners+1):
+    log=eval_dir / f"learner-{learner}.log"
+    found={}
+    for line in log.read_text().splitlines():
+        m=pattern.match(line)
+        if m:
+            f=parse_fields(m.group(1))
+            found[f['label']]=f
+    if set(found) != {'CONTROL','LEARNED'}:
+        raise SystemExit(f"Missing mandatory metrics in {log}: {sorted(found)}")
+    c,l=found['CONTROL'],found['LEARNED']
+    def fnum(d,k): return float(d[k])
+    def inum(d,k): return int(d[k])
+    rows.append({
+        'learner': learner,
+        'control_take': fnum(c,'take_rate'),
+        'learned_take': fnum(l,'take_rate'),
+        'held_opps': inum(l,'held_opportunities'),
+        'held_take': fnum(l,'held_take_rate'),
+        'distant_opps': inum(l,'distant_opportunities'),
+        'distant_take': fnum(l,'distant_take_rate'),
+        'competitor_opps': inum(l,'competitor_opportunities'),
+        'competitor_take': fnum(l,'competitor_take_rate'),
+        'control_win': fnum(c,'win_share'),
+        'learned_win': fnum(l,'win_share'),
+        'control_vp': fnum(c,'final_vp'),
+        'learned_vp': fnum(l,'final_vp'),
+        'opportunities': inum(l,'opportunities'),
+    })
+
+with (out/'mandatory-action-summary.tsv').open('w') as fh:
+    fh.write('learner\topportunities\tcontrol_take_rate\tlearned_take_rate\theld_opportunities\theld_take_rate\tdistant_opportunities\tdistant_take_rate\tcompetitor_opportunities\tcompetitor_take_rate\tcontrol_win_share\tlearned_win_share\twin_delta\tcontrol_final_vp\tlearned_final_vp\n')
+    for r in rows:
+        fh.write(f"{r['learner']}\t{r['opportunities']}\t{r['control_take']:.4f}\t{r['learned_take']:.4f}\t{r['held_opps']}\t{r['held_take']:.4f}\t{r['distant_opps']}\t{r['distant_take']:.4f}\t{r['competitor_opps']}\t{r['competitor_take']:.4f}\t{r['control_win']:.4f}\t{r['learned_win']:.4f}\t{r['learned_win']-r['control_win']:.4f}\t{r['control_vp']:.2f}\t{r['learned_vp']:.2f}\n")
+
+near=0.90
+context=0.85
+material=0.05
+near_count=sum(r['learned_take'] >= near for r in rows)
+avg=lambda key: sum(r[key] for r in rows)/len(rows)
+# Context averages only include learners that actually saw that context.
+distant=[r['distant_take'] for r in rows if r['distant_opps']>0]
+competitor=[r['competitor_take'] for r in rows if r['competitor_opps']>0]
+avg_distant=sum(distant)/len(distant) if distant else None
+avg_comp=sum(competitor)/len(competitor) if competitor else None
+avg_win_delta=sum(r['learned_win']-r['control_win'] for r in rows)/len(rows)
+contexts_near=(avg_distant is not None and avg_distant >= context and avg_comp is not None and avg_comp >= context)
+flag=(near_count == len(rows) and avg_win_delta >= material and contexts_near)
+
+lines=[]
+lines.append('SUNLIGHT MANDATORY-ACTION CHECK — EXPERIMENT SUMMARY')
+lines.append('This is a designer-review screen, not an automatic overpowered verdict.')
+lines.append(f'Near-universal acquisition threshold: {near:.0%}')
+lines.append(f'Context-persistence threshold: {context:.0%}')
+lines.append(f'Material held-out win-share threshold: +{material:.0%}')
+lines.append('Strong competing-action proxy: Human Baseline preferred another legal Main at the same decision state.')
+lines.append('')
+for r in rows:
+    lines.append(
+        f"Learner {r['learner']}: take={r['learned_take']:.1%}; already-held={r['held_take']:.1%} "
+        f"(n={r['held_opps']}); Battle-distant={r['distant_take']:.1%} (n={r['distant_opps']}); "
+        f"Human-preferred-competitor={r['competitor_take']:.1%} (n={r['competitor_opps']}); "
+        f"win={r['learned_win']:.1%} vs control={r['control_win']:.1%} "
+        f"({r['learned_win']-r['control_win']:+.1%})"
+    )
+lines.append('')
+lines.append(f'Learner agreement: {near_count}/{len(rows)} learners at or above {near:.0%} overall Sunlight take rate.')
+lines.append(f'Mean learned take rate: {avg("learned_take"):.1%}')
+lines.append(f'Mean control take rate: {avg("control_take"):.1%}')
+lines.append(f'Mean held-out win-share delta: {avg_win_delta:+.1%}')
+lines.append('Mean Battle-distant take rate: ' + ('n/a' if avg_distant is None else f'{avg_distant:.1%}'))
+lines.append('Mean Human-preferred-competitor take rate: ' + ('n/a' if avg_comp is None else f'{avg_comp:.1%}'))
+lines.append('')
+if flag:
+    lines.append('DESIGNER REVIEW FLAG: YES — independent learners converge on near-universal acquisition,')
+    lines.append('show material held-out advantage, and remain near-universal in both tested context checks.')
+else:
+    lines.append('DESIGNER REVIEW FLAG: NO under this screening rule.')
+lines.append('Do not infer that Sunlight is balanced or overpowered from this flag alone; inspect the full held-out logs and behavior.')
+(out/'mandatory-action-summary.txt').write_text('\n'.join(lines)+'\n')
+print('\n'.join(lines))
+PY
+
+ARCHIVE="$OUTPUT_ROOT/sunlight-cultivation-learning-results.tar.gz"
+rm -f "$ARCHIVE"
+tar -czf "$ARCHIVE" -C "$OUTPUT_ROOT" \
+  weights train eval config run-manifest.tsv configuration.txt \
+  mandatory-action-summary.tsv mandatory-action-summary.txt
+
+echo
+echo "================================================================"
+echo "SUNLIGHT CULTIVATION LEARNING EXPERIMENT COMPLETE"
+echo "================================================================"
+echo "Results archive:"
+echo "  $ARCHIVE"
+echo
+echo "Send that archive back to ChatGPT for design analysis."
+echo "The mandatory-action flag is only a screening aid; the primary evidence"
+echo "remains the full held-out behavior across independent learners."
+echo "================================================================"

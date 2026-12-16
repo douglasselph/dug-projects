@@ -1,0 +1,298 @@
+#!/usr/bin/env bash
+#
+# Overnight whole-market validation of the current provisional Plant resync.
+#
+# Why one cohort instead of separate card-by-card confirmations?
+# Every focus card is being judged in the same evolving market. Training a
+# separate policy cohort for each card would repeat essentially the same games.
+# This script trains fresh independent Buy learners on the complete current
+# resync and uses the same held-out cohort shape to inspect all focus cards.
+#
+# Primary focus cards:
+#   Vine_07_02  Shift Happens          (unchanged control/viability check)
+#   Root_07_01  Root & Scoot           (protected effect, provisional cost 9)
+#   Root_07_02  Root Appreciation      (provisional cost 7 / Worm +1)
+#   Root_07_04  Root Recall            (provisional cost 7 / discard-redraw cap 2)
+#
+# Secondary resync checks:
+#   Vine_07_01  Berry Tasty            (retyped FLOWER, cost 14, Fixed 3, D8 +1)
+#   Vine_07_04  Vine Yield             (per-grafted-Flower scoring redesign)
+#
+# Usage:
+#   bin/experiment_resync_overnight_validation
+#
+# Optional environment overrides:
+#   LEARNERS=5
+#   GENERATIONS=8
+#   POPULATION=10
+#   TRAIN_GAMES=50
+#   EVAL_GAMES=1000
+#   PLAYERS=4
+#   RESYNC_BASELINE=data/research/resync/resync-current.csv
+#   ROUND_OVERRIDES=data/research/resync/round-resync-current.csv
+#   RESUME=1
+#
+# The simulator's current default round structure is used (3/2/2).
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+source bin/lib/experiment_run_timing.sh
+
+PLAYERS="${PLAYERS:-4}"
+LEARNERS="${LEARNERS:-5}"
+GENERATIONS="${GENERATIONS:-8}"
+POPULATION="${POPULATION:-10}"
+TRAIN_GAMES="${TRAIN_GAMES:-50}"
+EVAL_GAMES="${EVAL_GAMES:-1000}"
+ELITES="${ELITES:-2}"
+SIGMA="${SIGMA:-0.25}"
+MUTATIONS="${MUTATIONS:-6}"
+RESUME="${RESUME:-1}"
+
+RESYNC_BASELINE="${RESYNC_BASELINE:-data/research/resync/resync-current.csv}"
+ROUND_OVERRIDES="${ROUND_OVERRIDES:-data/research/resync/round-resync-current.csv}"
+
+TRAIN_GROVE_SEED="${TRAIN_GROVE_SEED:-1201000}"
+EVOLUTION_BASE="${EVOLUTION_BASE:-1211000}"
+MECHANICAL_BASE="${MECHANICAL_BASE:-1221000}"
+STRATEGY_BASE="${STRATEGY_BASE:-1231000}"
+TRAIN_SEED_SPACING="${TRAIN_SEED_SPACING:-100}"
+
+EVAL_MECHANICAL_SEED="${EVAL_MECHANICAL_SEED:-1241000}"
+EVAL_STRATEGY_SEED="${EVAL_STRATEGY_SEED:-1251000}"
+EVAL_GROVE_SEED="${EVAL_GROVE_SEED:-1261000}"
+
+OUTPUT_ROOT="${OUTPUT_ROOT:-output/experiments/resync-overnight-validation}"
+
+FOCUS_CARDS=(
+  Vine_07_02
+  Root_07_01
+  Root_07_02
+  Root_07_04
+  Vine_07_01
+  Vine_07_04
+)
+
+[[ "$PLAYERS" =~ ^[234]$ ]] || {
+  echo "ERROR: PLAYERS must be 2, 3, or 4." >&2
+  exit 2
+}
+[[ -f "$RESYNC_BASELINE" ]] || {
+  echo "ERROR: missing Plant resync baseline: $RESYNC_BASELINE" >&2
+  exit 1
+}
+[[ -x bin/train_buy_policy ]] || {
+  echo "ERROR: missing executable bin/train_buy_policy" >&2
+  exit 1
+}
+[[ -x bin/evaluate_buy_policy ]] || {
+  echo "ERROR: missing executable bin/evaluate_buy_policy" >&2
+  exit 1
+}
+[[ -f bin/lib/experiment_run_timing.sh ]] || {
+  echo "ERROR: missing timing helper bin/lib/experiment_run_timing.sh" >&2
+  exit 1
+}
+
+if (( TRAIN_GAMES > TRAIN_SEED_SPACING )); then
+  echo "ERROR: TRAIN_GAMES=$TRAIN_GAMES exceeds TRAIN_SEED_SPACING=$TRAIN_SEED_SPACING." >&2
+  exit 2
+fi
+
+BASELINE_SHA256="$(sha256sum "$RESYNC_BASELINE" | awk '{print $1}')"
+BASELINE_LABEL="resync-${BASELINE_SHA256:0:12}"
+
+ROUND_ARGS=()
+ROUND_SHA256=""
+ROUND_LABEL="canonical Round effects"
+if [[ -n "$ROUND_OVERRIDES" ]]; then
+  [[ -f "$ROUND_OVERRIDES" ]] || {
+    echo "ERROR: missing Round override file: $ROUND_OVERRIDES" >&2
+    exit 1
+  }
+  ROUND_SHA256="$(sha256sum "$ROUND_OVERRIDES" | awk '{print $1}')"
+  ROUND_LABEL="$ROUND_OVERRIDES (sha256 ${ROUND_SHA256:0:12})"
+  ROUND_ARGS=(--round-overrides "$ROUND_OVERRIDES")
+fi
+
+BASE="$OUTPUT_ROOT/$BASELINE_LABEL"
+[[ "$PLAYERS" == "4" ]] || BASE="$BASE/${PLAYERS}-player"
+if [[ -n "$ROUND_SHA256" ]]; then
+  BASE="$BASE/round-${ROUND_SHA256:0:12}"
+else
+  BASE="$BASE/round-canonical"
+fi
+
+WEIGHT_DIR="$BASE/weights"
+TRAIN_LOG_DIR="$BASE/train"
+EVAL_LOG_DIR="$BASE/eval"
+mkdir -p "$WEIGHT_DIR" "$TRAIN_LOG_DIR" "$EVAL_LOG_DIR"
+
+cp "$RESYNC_BASELINE" "$BASE/plant-resync-baseline.csv"
+if [[ -n "$ROUND_OVERRIDES" ]]; then
+  cp "$ROUND_OVERRIDES" "$BASE/round-resync-baseline.csv"
+fi
+
+cat > "$BASE/experiment-config.txt" <<EOF
+experiment=Whole-market provisional resync overnight validation
+roundStructure=simulator default 3/2/2
+players=$PLAYERS
+plantBaseline=$RESYNC_BASELINE
+plantBaselineSha256=$BASELINE_SHA256
+roundOverrides=${ROUND_OVERRIDES:-<none; canonical Round effects>}
+roundOverridesSha256=${ROUND_SHA256:-<none>}
+learners=$LEARNERS
+generations=$GENERATIONS
+population=$POPULATION
+trainingGamesPerPolicy=$TRAIN_GAMES
+evaluationMatchedSamples=$EVAL_GAMES
+trainingGroveSeed=$TRAIN_GROVE_SEED
+evaluationGroveSeed=$EVAL_GROVE_SEED
+evaluationMechanicalSeed=$EVAL_MECHANICAL_SEED
+evaluationStrategySeed=$EVAL_STRATEGY_SEED
+focusCards=${FOCUS_CARDS[*]}
+EOF
+
+echo "================================================================"
+echo "OVERNIGHT PROVISIONAL RESYNC VALIDATION"
+echo "================================================================"
+echo "Round structure:      simulator default 3/2/2"
+echo "Fresh learners:       $LEARNERS"
+echo "Training:             generations=$GENERATIONS population=$POPULATION games/policy=$TRAIN_GAMES"
+echo "Held-out samples:     $EVAL_GAMES per learner"
+echo "Plant resync:         $RESYNC_BASELINE"
+echo "Round environment:    $ROUND_LABEL"
+echo
+echo "Primary focus:"
+echo "  Vine_07_02  Shift Happens       — viability / strategic use in current market"
+echo "  Root_07_01  Root & Scoot        — protected effect at provisional cost 9"
+echo "  Root_07_02  Root Appreciation   — cost 7 with +1-per-resolution Worm boost"
+echo "  Root_07_04  Root Recall         — cost 7 with discard/redraw cap 2"
+echo
+echo "Secondary checks:"
+echo "  Vine_07_01  Berry Tasty         — FLOWER 14; Fixed 3; D8 +1"
+echo "  Vine_07_04  Vine Yield          — per-grafted-Flower scoring"
+echo
+echo "Interpretation goal:"
+echo "  Look for multiple healthy strategies, meaningful use without mandatory"
+echo "  convergence, repeat-copy pressure, actual activations, VP decomposition,"
+echo "  dice development, Wounds/Battle outcomes, and held-out win share."
+echo "================================================================"
+
+TOTAL_RUNS=$((LEARNERS * 2))
+RUN=0
+experiment_timing_init
+start_run() { experiment_timing_start "$*"; }
+
+MANIFEST="$BASE/run-manifest.tsv"
+printf 'learner\tevolution_seed\tmechanical_seed\tstrategy_seed\ttrain_grove_seed\teval_mechanical_seed\teval_strategy_seed\teval_grove_seed\tweights\ttrain_log\teval_log\n' > "$MANIFEST"
+
+for learner in $(seq 1 "$LEARNERS"); do
+  evolution_seed=$((EVOLUTION_BASE + learner))
+  offset=$(((learner - 1) * TRAIN_SEED_SPACING))
+  mechanical_seed=$((MECHANICAL_BASE + offset))
+  strategy_seed=$((STRATEGY_BASE + offset))
+
+  weights="$WEIGHT_DIR/learner-${learner}.weights"
+  train_log="$TRAIN_LOG_DIR/learner-${learner}.log"
+  eval_log="$EVAL_LOG_DIR/learner-${learner}.log"
+  train_done="$train_log.complete"
+  eval_done="$eval_log.complete"
+
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$learner" "$evolution_seed" "$mechanical_seed" "$strategy_seed" \
+    "$TRAIN_GROVE_SEED" "$EVAL_MECHANICAL_SEED" "$EVAL_STRATEGY_SEED" "$EVAL_GROVE_SEED" \
+    "$weights" "$train_log" "$eval_log" >> "$MANIFEST"
+
+  if [[ "$RESUME" == "1" && -f "$train_done" && -f "$weights" ]]; then
+    start_run "SKIP completed overnight training — learner=$learner"
+    echo "  already complete"
+  else
+    start_run "Train overnight resync learner=$learner/$LEARNERS"
+    rm -f "$train_done"
+
+    bin/train_buy_policy \
+      --players "$PLAYERS" \
+      --random-grove \
+      --grove-seed "$TRAIN_GROVE_SEED" \
+      --plant-overrides "$RESYNC_BASELINE" \
+      "${ROUND_ARGS[@]}" \
+      --generations "$GENERATIONS" \
+      --population "$POPULATION" \
+      --games "$TRAIN_GAMES" \
+      --elites "$ELITES" \
+      --sigma "$SIGMA" \
+      --mutations "$MUTATIONS" \
+      --evolution-seed "$evolution_seed" \
+      --seed "$mechanical_seed" \
+      --strategy-seed "$strategy_seed" \
+      --output "$weights" \
+      |& tee "$train_log"
+
+    touch "$train_done"
+  fi
+
+  if [[ "$RESUME" == "1" && -f "$eval_done" && -f "$eval_log" ]]; then
+    start_run "SKIP completed overnight evaluation — learner=$learner"
+    echo "  already complete"
+  else
+    start_run "Evaluate overnight resync learner=$learner/$LEARNERS"
+    rm -f "$eval_done"
+
+    bin/evaluate_buy_policy \
+      --players "$PLAYERS" \
+      --weights "$weights" \
+      --games "$EVAL_GAMES" \
+      --seed "$EVAL_MECHANICAL_SEED" \
+      --strategy-seed "$EVAL_STRATEGY_SEED" \
+      --random-grove \
+      --grove-seed "$EVAL_GROVE_SEED" \
+      --plant-overrides "$RESYNC_BASELINE" \
+      "${ROUND_ARGS[@]}" \
+      |& tee "$eval_log"
+
+    touch "$eval_done"
+  fi
+done
+
+FOCUS_SUMMARY="$BASE/focus-card-lines.txt"
+{
+  echo "Focus-card lines extracted from held-out evaluation logs."
+  echo "This is an index only; use the full logs for interpretation."
+  echo
+  grep -H -E 'Vine_07_02|Root_07_01|Root_07_02|Root_07_04|Vine_07_01|Vine_07_04|ROOT & SCOOT|Root & Scoot' \
+    "$EVAL_LOG_DIR"/*.log || true
+} > "$FOCUS_SUMMARY"
+
+ARCHIVE="$BASE/resync-overnight-validation-results.tar.gz"
+rm -f "$ARCHIVE"
+
+archive_items=(
+  "weights"
+  "train"
+  "eval"
+  "plant-resync-baseline.csv"
+  "experiment-config.txt"
+  "run-manifest.tsv"
+  "focus-card-lines.txt"
+)
+[[ -n "$ROUND_OVERRIDES" ]] && archive_items+=("round-resync-baseline.csv")
+
+tar -czf "$ARCHIVE" -C "$BASE" "${archive_items[@]}"
+
+echo
+echo "================================================================"
+echo "OVERNIGHT RESYNC VALIDATION COMPLETE"
+echo "================================================================"
+echo "Archive to send back to ChatGPT:"
+echo "  $ARCHIVE"
+echo
+echo "Focus cards to evaluate from the shared cohort:"
+printf '  %s\n' "${FOCUS_CARDS[@]}"
+echo
+echo "Because all cards were tested in the SAME learned market, compare them as"
+echo "parts of the evolving resync rather than as isolated one-card experiments."
+echo "================================================================"

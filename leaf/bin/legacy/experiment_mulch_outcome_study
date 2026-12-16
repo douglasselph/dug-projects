@@ -1,0 +1,252 @@
+#!/usr/bin/env bash
+#
+# Mulch outcome study using the five already-trained Compost-use-now learner pairs.
+#
+# Purpose:
+#   Use the per-player/per-game Mulch telemetry in evaluate_policy_interactions to
+#   distinguish a possible one-Mulch threshold from a continuing dose-response.
+#
+# This DOES NOT retrain anything.  It re-evaluates the five learned Buy +
+# Cultivation-Main policy pairs from the successful Compost-use-now confirmation
+# under the CURRENT Plant and Round resync baselines, while keeping the accepted
+# frozen companion policies learned.  Battle Main stays Human by default because
+# that family is not yet finalized.
+#
+# Usage:
+#   bin/experiment_mulch_outcome_study
+#
+# Useful overrides:
+#   SAMPLES=5000             held-out games per learner (default 5000)
+#   LEARNERS=5               number of prior learners to evaluate (default 5)
+#   RESUME=1                 skip completed runs (default 1)
+#   BATTLE_MAIN_MODE=human|learned
+#   OUTPUT_ROOT=...          output directory
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+source bin/lib/experiment_run_timing.sh
+
+SAMPLES="${SAMPLES:-5000}"
+LEARNERS="${LEARNERS:-5}"
+RESUME="${RESUME:-1}"
+PLAYERS="${PLAYERS:-4}"
+ROUNDS="${ROUNDS:-3/2/2}"
+BATTLE_MAIN_MODE="${BATTLE_MAIN_MODE:-human}"
+
+PLANT_OVERRIDES="${PLANT_OVERRIDES:-data/research/resync/resync-current.csv}"
+ROUND_OVERRIDES="${ROUND_OVERRIDES:-data/research/resync/round-resync-current.csv}"
+SOURCE_EXPERIMENT="${SOURCE_EXPERIMENT:-output/experiments/compost-use-now-confirm/joint/compost-use-now}"
+OUTPUT_ROOT="${OUTPUT_ROOT:-output/experiments/mulch-outcome-study}"
+
+MECHANICAL_SEED="${MECHANICAL_SEED:-4511000}"
+STRATEGY_SEED="${STRATEGY_SEED:-4521000}"
+GROVE_SEED="${GROVE_SEED:-4531000}"
+
+[[ "$BATTLE_MAIN_MODE" == human || "$BATTLE_MAIN_MODE" == learned ]] || {
+  echo "ERROR: BATTLE_MAIN_MODE must be human or learned" >&2
+  exit 2
+}
+
+for f in \
+  "$PLANT_OVERRIDES" \
+  "$ROUND_OVERRIDES" \
+  data/ai/4p/cultivation-support-policy-v1.weights \
+  data/ai/4p/wisp-play-policy-v1.weights \
+  data/ai/4p/plant-effect-policy-v1.weights \
+  data/ai/4p/battle-support-policy-v1.weights
+ do
+  [[ -f "$f" ]] || { echo "ERROR: missing $f" >&2; exit 1; }
+ done
+
+if [[ "$BATTLE_MAIN_MODE" == learned ]]; then
+  [[ -f data/ai/4p/battle-main-policy-v1.weights ]] || {
+    echo "ERROR: missing data/ai/4p/battle-main-policy-v1.weights" >&2
+    exit 1
+  }
+fi
+
+[[ -x bin/evaluate_policy_interactions ]] || {
+  echo "ERROR: missing executable bin/evaluate_policy_interactions" >&2
+  exit 1
+}
+
+# Fail early if the new telemetry patch has not actually been applied.
+if ! grep -q 'MULCH OUTCOME BY PLAYER-GAME' \
+    src/simulation/kotlin/dugsolutions/leaf/simulation/v35/learning/interaction/EvaluatePolicyInteractionMain.kt; then
+  echo "ERROR: Mulch outcome telemetry is not present in the current source." >&2
+  echo "Apply leaf-mulch-outcome-telemetry.zip first." >&2
+  exit 1
+fi
+
+PLANT_SHA="$(sha256sum "$PLANT_OVERRIDES" | awk '{print $1}')"
+ROUND_SHA="$(sha256sum "$ROUND_OVERRIDES" | awk '{print $1}')"
+
+# The Compost confirmation stored its trained pairs under the fingerprints of
+# the exact Plant and Round environments.  Since repaired Compost is now in the
+# current Round baseline, this should resolve directly to the former variant arm.
+WEIGHT_BASE="$SOURCE_EXPERIMENT/resync-${PLANT_SHA:0:12}/round-override-${ROUND_SHA:0:12}"
+
+if [[ ! -d "$WEIGHT_BASE" ]]; then
+  # Friendly fallback for old result directories whose path used the same
+  # content under a different generated filename.  Require exactly one match.
+  mapfile -t candidates < <(find "$SOURCE_EXPERIMENT" -type f -path '*/weights/buy/learner-1.weights' -printf '%h\n' 2>/dev/null | sed 's#/weights/buy$##' | sort -u)
+  if [[ ${#candidates[@]} -eq 1 ]]; then
+    WEIGHT_BASE="${candidates[0]}"
+    echo "NOTE: fingerprint path not found; using the only prior Compost-use-now learner set:"
+    echo "      $WEIGHT_BASE"
+  else
+    echo "ERROR: could not uniquely locate prior Compost-use-now learner weights." >&2
+    echo "Expected:" >&2
+    echo "  $SOURCE_EXPERIMENT/resync-${PLANT_SHA:0:12}/round-override-${ROUND_SHA:0:12}" >&2
+    echo "Found ${#candidates[@]} candidate learner sets under $SOURCE_EXPERIMENT." >&2
+    exit 1
+  fi
+fi
+
+mkdir -p "$OUTPUT_ROOT/logs" "$OUTPUT_ROOT/config"
+
+cat > "$OUTPUT_ROOT/config/study-config.txt" <<EOF2
+experiment=Mulch outcome / dose-response observational study
+samplesPerLearner=$SAMPLES
+learners=$LEARNERS
+players=$PLAYERS
+rounds=$ROUNDS
+plantOverrides=$PLANT_OVERRIDES
+plantSha256=$PLANT_SHA
+roundOverrides=$ROUND_OVERRIDES
+roundSha256=$ROUND_SHA
+sourceLearnerWeights=$WEIGHT_BASE
+battleMainMode=$BATTLE_MAIN_MODE
+mechanicalSeedStart=$MECHANICAL_SEED
+strategySeedStart=$STRATEGY_SEED
+groveSeed=$GROVE_SEED
+question=Does expert Mulch value look like a 0->1 threshold, or continuing benefit at 2/3/4/5+ uses?
+caution=Observational telemetry is correlation, not a causal Mulch-cap experiment.
+EOF2
+
+TOTAL_RUNS="$LEARNERS"
+RUN=0
+experiment_timing_init
+
+for learner in $(seq 1 "$LEARNERS"); do
+  buy="$WEIGHT_BASE/weights/buy/learner-${learner}.weights"
+  cult="$WEIGHT_BASE/weights/cultivation-main/learner-${learner}.weights"
+  log="$OUTPUT_ROOT/logs/learner-${learner}.log"
+  done_marker="$log.complete"
+
+  [[ -f "$buy" ]] || { echo "ERROR: missing $buy" >&2; exit 1; }
+  [[ -f "$cult" ]] || { echo "ERROR: missing $cult" >&2; exit 1; }
+
+  if [[ "$RESUME" == 1 && -f "$done_marker" ]]; then
+    experiment_timing_start "SKIP Mulch outcome learner $learner/$LEARNERS"
+    continue
+  fi
+
+  experiment_timing_start "Mulch outcome learner $learner/$LEARNERS ($SAMPLES games)"
+
+  args=(
+    --samples "$SAMPLES"
+    --seed "$MECHANICAL_SEED"
+    --strategy-seed "$STRATEGY_SEED"
+    --random-grove
+    --grove-seed "$GROVE_SEED"
+    --plant-overrides "$PLANT_OVERRIDES"
+    --round-overrides "$ROUND_OVERRIDES"
+    --players "$PLAYERS"
+    --rounds "$ROUNDS"
+    --buy-policy learned --buy-weights "$buy"
+    --cultivation-main-policy learned --cultivation-main-weights "$cult"
+    --cultivation-support-policy learned --cultivation-support-weights data/ai/4p/cultivation-support-policy-v1.weights
+    --wisp-policy learned --wisp-weights data/ai/4p/wisp-play-policy-v1.weights
+    --plant-effect-policy learned --plant-effect-weights data/ai/4p/plant-effect-policy-v1.weights
+    --battle-support-policy learned --battle-support-weights data/ai/4p/battle-support-policy-v1.weights
+    --battle-main-policy "$BATTLE_MAIN_MODE"
+    --config-output "$OUTPUT_ROOT/config/learner-${learner}.config.txt"
+  )
+  if [[ "$BATTLE_MAIN_MODE" == learned ]]; then
+    args+=(--battle-main-weights data/ai/4p/battle-main-policy-v1.weights)
+  fi
+
+  rm -f "$done_marker"
+  bin/evaluate_policy_interactions "${args[@]}" |& tee "$log"
+  touch "$done_marker"
+done
+
+experiment_timing_finish "Mulch outcome evaluation phase complete"
+
+SUMMARY="$OUTPUT_ROOT/summary.txt"
+{
+  echo "MULCH OUTCOME STUDY — DESIGNER SUMMARY"
+  echo "======================================"
+  echo
+  echo "Question: Is Mulch mainly a 0 -> 1 threshold, or does benefit continue with 2, 3, 4, 5+ uses?"
+  echo "Environment: current accepted Plant + Round resync; repaired Compost included."
+  echo "Policies: five prior Compost-use-now Buy/Cultivation-Main learners + frozen learned companions."
+  echo "Battle Main: $BATTLE_MAIN_MODE"
+  echo
+
+  for learner in $(seq 1 "$LEARNERS"); do
+    log="$OUTPUT_ROOT/logs/learner-${learner}.log"
+    echo "################################################################"
+    echo "LEARNER $learner"
+    echo "################################################################"
+    echo
+
+    # Keep only the immediately useful high-level outcome lines.
+    awk '
+      /^OUTCOME$/ {show=1}
+      show && /^CULTIVATION MAIN$/ {show=0}
+      show {print}
+    ' "$log"
+
+    echo
+    # This is the new telemetry section that answers the Mulch question.
+    awk '
+      /^MULCH OUTCOME BY PLAYER-GAME$/ {show=1}
+      show && /^ROUND-EFFECT RESEARCH$/ {show=0}
+      show {print}
+    ' "$log"
+
+    echo
+    # Include actual Mulch opportunity/use rate for context.
+    awk '
+      /^CULTIVATION MAIN$/ {show=1}
+      show && /^CULTIVATION SUPPORT$/ {show=0}
+      show && /MULCH_DIE_FROM_HAND|Cultivation Main actions\/game|Round-effect opportunities \/ uses:/ {print}
+    ' "$log"
+    echo
+  done
+
+  echo "INTERPRETATION CHECKLIST"
+  echo "------------------------"
+  echo "1. Are there enough player-games in the 0, 1, 2, 3, and 4 buckets to interpret them?"
+  echo "2. Does win share jump primarily from 0 to >=1?"
+  echo "3. Does the >=2, >=3, or >=4 threshold continue to improve materially?"
+  echo "4. Do total VP and Battle VP show the same shape as win share?"
+  echo "5. Does unused Mulch rise in the high-count buckets, suggesting over-acquisition?"
+  echo "6. Do wounds fall as Battle Mulch use rises, suggesting defensive value?"
+  echo "7. Do several successful learners show the same shape, or is it learner-specific?"
+  echo
+  echo "IMPORTANT: These buckets are observational. If they show a strong monotonic dose-response,"
+  echo "the next experiment should causally cap Round-card Mulch selections at 0/1/2/3/4 rather"
+  echo "than treating correlation as proof."
+} > "$SUMMARY"
+
+ARCHIVE="$OUTPUT_ROOT/mulch-outcome-results.tar.gz"
+ARCHIVE_TMP="${OUTPUT_ROOT%/}.mulch-outcome-results.$$.tar.gz"
+rm -f "$ARCHIVE_TMP"
+tar -czf "$ARCHIVE_TMP" -C "$OUTPUT_ROOT" --exclude='./mulch-outcome-results.tar.gz' .
+mv -f "$ARCHIVE_TMP" "$ARCHIVE"
+
+echo
+echo "================================================================"
+echo "MULCH OUTCOME STUDY COMPLETE"
+echo "Summary: $SUMMARY"
+echo "Archive: $ARCHIVE"
+echo "================================================================"
+echo
+echo "If the 0/1/2 buckets are sparse, rerun with a larger sample, e.g.:"
+echo "  SAMPLES=10000 RESUME=0 bin/experiment_mulch_outcome_study"

@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Merge Plant experiment override CSV layers.
+
+Usage:
+  bin/merge_plant_overrides OUTPUT.csv BASE.csv [LAYER.csv ...]
+
+Layers are applied left-to-right. A nonblank field in a later layer replaces
+that field from an earlier layer for the same card_id. A blank field preserves
+the value from the previous layer. Unquoted # begins an end-of-line comment.
+"""
+
+import csv
+import io
+import sys
+from collections import OrderedDict
+from pathlib import Path
+
+COLUMNS = ["card_id", "type", "cost", "available", "scoring", "effect"]
+REQUIRED = {"card_id", "cost", "available", "scoring"}
+
+
+def die(message: str) -> "None":
+    raise SystemExit(message)
+
+
+def strip_comments(text: str) -> str:
+    out = []
+    in_quotes = False
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if in_quotes:
+            out.append(ch)
+            if ch == '"':
+                if i + 1 < len(text) and text[i + 1] == '"':
+                    out.append('"')
+                    i += 1
+                else:
+                    in_quotes = False
+        else:
+            if ch == '"':
+                in_quotes = True
+                out.append(ch)
+            elif ch == '#':
+                while i + 1 < len(text) and text[i + 1] not in '\r\n':
+                    i += 1
+            else:
+                out.append(ch)
+        i += 1
+    return ''.join(out)
+
+
+def read_layer(path: Path):
+    if not path.is_file():
+        die(f"Plant override layer not found: {path}")
+
+    text = strip_comments(path.read_text(encoding="utf-8-sig"))
+    reader = csv.DictReader(io.StringIO(text))
+    if reader.fieldnames is None:
+        die(f"Plant override layer has no header: {path}")
+    fields = [field.strip() for field in reader.fieldnames]
+    missing = REQUIRED - set(fields)
+    if missing:
+        die(f"Plant override layer {path} is missing required columns: {sorted(missing)}")
+    unknown = set(fields) - set(COLUMNS)
+    if unknown:
+        die(f"Plant override layer {path} has unknown columns: {sorted(unknown)}")
+
+    seen = set()
+    rows = []
+    for row_number, raw in enumerate(reader, start=2):
+        if raw is None:
+            continue
+        card_id = (raw.get("card_id") or "").strip()
+        if not card_id and not any((raw.get(c) or "").strip() for c in COLUMNS[1:]):
+            continue
+        if not card_id:
+            die(f"Blank card_id in {path} at row {row_number}")
+        key = card_id.lower()
+        if key in seen:
+            die(f"Duplicate card_id {card_id!r} in {path} at row {row_number}")
+        seen.add(key)
+        rows.append((card_id, {c: (raw.get(c) or "").strip() for c in COLUMNS[1:]}))
+    return rows
+
+
+def main(argv):
+    if len(argv) < 3:
+        die("Usage: bin/merge_plant_overrides OUTPUT.csv BASE.csv [LAYER.csv ...]")
+
+    output = Path(argv[1])
+    layers = [Path(value) for value in argv[2:]]
+
+    merged = OrderedDict()
+    display_ids = {}
+
+    for layer in layers:
+        for card_id, values in read_layer(layer):
+            key = card_id.lower()
+            if key not in merged:
+                merged[key] = {c: "" for c in COLUMNS[1:]}
+                display_ids[key] = card_id
+            for column, value in values.items():
+                if value != "":
+                    merged[key][column] = value
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(COLUMNS)
+        for key, values in merged.items():
+            writer.writerow([display_ids[key]] + [values[c] for c in COLUMNS[1:]])
+
+
+if __name__ == "__main__":
+    main(sys.argv)

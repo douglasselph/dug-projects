@@ -1,0 +1,335 @@
+#!/usr/bin/env bash
+#
+# Compost "use it now" repair experiment.
+#
+# Questions this experiment addresses:
+#   1) Does UPGRADE_DIE_AND_USE_NOW turn Compost from nearly-dead into a
+#      healthy contextual Cultivation Main choice, or into a second near-mandatory
+#      Round effect alongside Mulch?
+#   2) Does the change improve held-out performance without making success depend
+#      on taking Compost whenever it is legal?
+#   3) Does the current equalized 4x9 Plant market survive the rule change when
+#      Buy is retrained from scratch?
+#   4) In particular, does Root Awakening (Root_09_01; currently in the Root-7
+#      slot via resync-current.csv), which has the same use-now Upgrade effect,
+#      become a purchase/activation magnet?
+#   5) Do the conclusions survive a near-expert interaction check with the
+#      accepted frozen Cultivation Support, Wisp, Plant Effect, and Battle Support
+#      policies active?
+#
+# The script deliberately leaves Battle Main HUMAN by default because the current
+# Codex says the Battle Main champion is not yet resolved. Set
+#   BATTLE_MAIN_MODE=learned
+# only if you intentionally want to include data/ai/4p/battle-main-policy-v1.weights.
+#
+# Usage:
+#   bin/experiment_compost_use_now_confirm
+#
+# Useful overrides:
+#   MODE=screen|confirm        (default: confirm)
+#   RESUME=1|0                (default: 1)
+#   PREFLIGHT_ONLY=1          validate setup only
+#   BATTLE_MAIN_MODE=human|learned
+#   INTERACTION_GAMES=3000    override near-expert held-out size
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+source bin/lib/experiment_run_timing.sh
+
+MODE="${MODE:-confirm}"
+RESUME="${RESUME:-1}"
+PREFLIGHT_ONLY="${PREFLIGHT_ONLY:-0}"
+PLAYERS="${PLAYERS:-4}"
+ROUNDS="${ROUNDS:-3/2/2}"
+BATTLE_MAIN_MODE="${BATTLE_MAIN_MODE:-human}"
+
+PLANT_OVERRIDES="${PLANT_OVERRIDES:-data/research/resync/resync-current.csv}"
+ROUND_CONTROL="${ROUND_CONTROL:-data/research/resync/round-resync-current.csv}"
+OUTPUT_ROOT="${OUTPUT_ROOT:-output/experiments/compost-use-now-confirm}"
+
+case "$MODE" in
+  screen)
+    LEARNERS="${LEARNERS:-3}"
+    BUY_GENERATIONS="${BUY_GENERATIONS:-6}"
+    BUY_POPULATION="${BUY_POPULATION:-8}"
+    BUY_TRAIN_GAMES="${BUY_TRAIN_GAMES:-40}"
+    CULT_GENERATIONS="${CULT_GENERATIONS:-6}"
+    CULT_POPULATION="${CULT_POPULATION:-8}"
+    CULT_TRAIN_GAMES="${CULT_TRAIN_GAMES:-40}"
+    EVAL_GAMES="${EVAL_GAMES:-500}"
+    INTERACTION_GAMES="${INTERACTION_GAMES:-1000}"
+    ;;
+  confirm)
+    LEARNERS="${LEARNERS:-5}"
+    BUY_GENERATIONS="${BUY_GENERATIONS:-8}"
+    BUY_POPULATION="${BUY_POPULATION:-10}"
+    BUY_TRAIN_GAMES="${BUY_TRAIN_GAMES:-50}"
+    CULT_GENERATIONS="${CULT_GENERATIONS:-8}"
+    CULT_POPULATION="${CULT_POPULATION:-10}"
+    CULT_TRAIN_GAMES="${CULT_TRAIN_GAMES:-50}"
+    EVAL_GAMES="${EVAL_GAMES:-1000}"
+    INTERACTION_GAMES="${INTERACTION_GAMES:-3000}"
+    ;;
+  *) echo "ERROR: MODE must be screen or confirm" >&2; exit 2 ;;
+esac
+
+[[ "$BATTLE_MAIN_MODE" == human || "$BATTLE_MAIN_MODE" == learned ]] || {
+  echo "ERROR: BATTLE_MAIN_MODE must be human or learned" >&2; exit 2;
+}
+
+for f in \
+  "$PLANT_OVERRIDES" \
+  "$ROUND_CONTROL" \
+  data/ai/4p/cultivation-support-policy-v1.weights \
+  data/ai/4p/wisp-play-policy-v1.weights \
+  data/ai/4p/plant-effect-policy-v1.weights \
+  data/ai/4p/battle-support-policy-v1.weights
+ do
+  [[ -f "$f" ]] || { echo "ERROR: missing $f" >&2; exit 1; }
+ done
+
+if [[ "$BATTLE_MAIN_MODE" == learned ]]; then
+  [[ -f data/ai/4p/battle-main-policy-v1.weights ]] || {
+    echo "ERROR: missing data/ai/4p/battle-main-policy-v1.weights" >&2; exit 1;
+  }
+fi
+
+for x in \
+  bin/experiment_joint_buy_round_learning \
+  bin/evaluate_policy_interactions \
+  bin/validate_plant_slot_market
+ do
+  [[ -x "$x" ]] || { echo "ERROR: missing executable $x" >&2; exit 1; }
+ done
+
+mkdir -p "$OUTPUT_ROOT/config"
+
+# Preserve the current Round-resync layer, then change only the three Compost
+# slots. This makes the experiment a true current-rule CONTROL vs one-variable
+# Compost variant; current Sunlight research overrides remain in both arms.
+ROUND_VARIANT="$OUTPUT_ROOT/config/round-compost-use-now.csv"
+cp "$ROUND_CONTROL" "$ROUND_VARIANT"
+cat >> "$ROUND_VARIANT" <<'CSV'
+Resource_Compost_Mulch,1,UPGRADE_DIE_AND_USE_NOW
+Resource_Sunlight_Compost,2,UPGRADE_DIE_AND_USE_NOW
+Resource_Water_Compost,2,UPGRADE_DIE_AND_USE_NOW
+CSV
+
+# Fail early if the equalized Plant market is not the expected legal 4x9 market.
+bin/validate_plant_slot_market "$PLANT_OVERRIDES" --show-cards > "$OUTPUT_ROOT/config/current-slot-map.txt"
+
+PLANT_SHA="$(sha256sum "$PLANT_OVERRIDES" | awk '{print $1}')"
+CONTROL_SHA="$(sha256sum "$ROUND_CONTROL" | awk '{print $1}')"
+VARIANT_SHA="$(sha256sum "$ROUND_VARIANT" | awk '{print $1}')"
+
+cat > "$OUTPUT_ROOT/experiment-config.txt" <<EOF2
+experiment=Compost use-now repair: control vs UPGRADE_DIE_AND_USE_NOW
+mode=$MODE
+players=$PLAYERS
+rounds=$ROUNDS
+plantOverrides=$PLANT_OVERRIDES
+plantSha256=$PLANT_SHA
+controlRoundOverrides=$ROUND_CONTROL
+controlRoundSha256=$CONTROL_SHA
+variantRoundOverrides=$ROUND_VARIANT
+variantRoundSha256=$VARIANT_SHA
+learnersPerCondition=$LEARNERS
+buyTraining=$BUY_GENERATIONS generations; population $BUY_POPULATION; $BUY_TRAIN_GAMES games/policy
+cultivationMainTraining=$CULT_GENERATIONS generations; population $CULT_POPULATION; $CULT_TRAIN_GAMES games/policy
+nativeHeldOutGames=$EVAL_GAMES
+nearExpertInteractionGames=$INTERACTION_GAMES
+battleMainMode=$BATTLE_MAIN_MODE
+rootAwakening=Root_09_01 (effective Root 7 in current resync; same UPGRADE_DIE_AND_USE_NOW effect)
+root7Peers=Root_07_02,Root_07_03,Root_09_01,Root_09_04
+EOF2
+
+run_joint_condition() {
+  local label="$1" round_file="$2"
+  echo
+  echo "================================================================"
+  echo "JOINT TRAINING / MARKET CHECK: $label"
+  echo "Round overrides: $round_file"
+  echo "================================================================"
+  env \
+    LEARNERS="$LEARNERS" \
+    BUY_GENERATIONS="$BUY_GENERATIONS" \
+    BUY_POPULATION="$BUY_POPULATION" \
+    BUY_TRAIN_GAMES="$BUY_TRAIN_GAMES" \
+    CULT_GENERATIONS="$CULT_GENERATIONS" \
+    CULT_POPULATION="$CULT_POPULATION" \
+    CULT_TRAIN_GAMES="$CULT_TRAIN_GAMES" \
+    EVAL_GAMES="$EVAL_GAMES" \
+    PLAYERS="$PLAYERS" \
+    ROUNDS="$ROUNDS" \
+    RESYNC_BASELINE="$PLANT_OVERRIDES" \
+    ROUND_OVERRIDES="$round_file" \
+    OUTPUT_ROOT="$OUTPUT_ROOT/joint/$label" \
+    RESUME="$RESUME" \
+    PREFLIGHT_ONLY="$PREFLIGHT_ONLY" \
+    bin/experiment_joint_buy_round_learning
+}
+
+run_joint_condition control "$ROUND_CONTROL"
+run_joint_condition compost-use-now "$ROUND_VARIANT"
+
+if [[ "$PREFLIGHT_ONLY" == 1 ]]; then
+  echo
+  echo "PREFLIGHT_ONLY=1; both conditions validated; no training/evaluation run."
+  exit 0
+fi
+
+condition_base() {
+  local label="$1" round_sha="$2"
+  printf '%s' "$OUTPUT_ROOT/joint/$label/resync-${PLANT_SHA:0:12}/round-override-${round_sha:0:12}"
+}
+
+CONTROL_BASE="$(condition_base control "$CONTROL_SHA")"
+VARIANT_BASE="$(condition_base compost-use-now "$VARIANT_SHA")"
+
+run_interactions() {
+  local label="$1" base="$2" round_file="$3"
+  local out="$OUTPUT_ROOT/interaction/$label"
+  mkdir -p "$out"
+
+  for learner in $(seq 1 "$LEARNERS"); do
+    local buy="$base/weights/buy/learner-${learner}.weights"
+    local cult="$base/weights/cultivation-main/learner-${learner}.weights"
+    local log="$out/learner-${learner}.log"
+    local done="$log.complete"
+
+    [[ -f "$buy" ]] || { echo "ERROR: missing $buy" >&2; exit 1; }
+    [[ -f "$cult" ]] || { echo "ERROR: missing $cult" >&2; exit 1; }
+
+    if [[ "$RESUME" == 1 && -f "$done" ]]; then
+      experiment_timing_start "SKIP near-expert interaction $label learner $learner/$LEARNERS"
+      continue
+    fi
+
+    experiment_timing_start "Near-expert interaction $label learner $learner/$LEARNERS ($INTERACTION_GAMES games)"
+    args=(
+      --samples "$INTERACTION_GAMES"
+      --seed 3511000
+      --strategy-seed 3521000
+      --random-grove
+      --grove-seed 3531000
+      --plant-overrides "$PLANT_OVERRIDES"
+      --round-overrides "$round_file"
+      --players "$PLAYERS"
+      --rounds "$ROUNDS"
+      --buy-policy learned --buy-weights "$buy"
+      --cultivation-main-policy learned --cultivation-main-weights "$cult"
+      --cultivation-support-policy learned --cultivation-support-weights data/ai/4p/cultivation-support-policy-v1.weights
+      --wisp-policy learned --wisp-weights data/ai/4p/wisp-play-policy-v1.weights
+      --plant-effect-policy learned --plant-effect-weights data/ai/4p/plant-effect-policy-v1.weights
+      --battle-support-policy learned --battle-support-weights data/ai/4p/battle-support-policy-v1.weights
+      --battle-main-policy "$BATTLE_MAIN_MODE"
+      --config-output "$out/learner-${learner}.config.txt"
+    )
+    if [[ "$BATTLE_MAIN_MODE" == learned ]]; then
+      args+=(--battle-main-weights data/ai/4p/battle-main-policy-v1.weights)
+    fi
+
+    rm -f "$done"
+    bin/evaluate_policy_interactions "${args[@]}" |& tee "$log"
+    touch "$done"
+  done
+}
+
+# The joint-learning child script already prints per-run timing.  Give the
+# near-expert phase the same visibility so a long silent evaluation is not
+# mistaken for a hang.  Timing is intentionally scoped to this phase because
+# the child scripts maintain their own independent timing state.
+TOTAL_RUNS=$((LEARNERS * 2))
+RUN=0
+experiment_timing_init
+
+run_interactions control "$CONTROL_BASE" "$ROUND_CONTROL"
+run_interactions compost-use-now "$VARIANT_BASE" "$ROUND_VARIANT"
+experiment_timing_finish "Near-expert interaction phase complete"
+
+# Compact designer-facing index. Full logs remain authoritative.
+SUMMARY="$OUTPUT_ROOT/summary.txt"
+{
+  echo "COMPOST USE-NOW REPAIR — DESIGNER SUMMARY INDEX"
+  echo "================================================"
+  echo
+  echo "The key interpretation is across matched CONTROL vs COMPOST-USE-NOW conditions."
+  echo "Do not treat frequency equality as the target. Look for contextual use without"
+  echo "near-automatic use, held-out success, and preservation of market diversity."
+  echo
+
+  for label in control compost-use-now; do
+    if [[ "$label" == control ]]; then base="$CONTROL_BASE"; else base="$VARIANT_BASE"; fi
+    echo "############################################################"
+    echo "CONDITION: $label"
+    echo "############################################################"
+    echo
+    echo "JOINT CULTIVATION-MAIN HELD-OUT HIGHLIGHTS"
+    for learner in $(seq 1 "$LEARNERS"); do
+      log="$base/eval/joint/learner-${learner}.log"
+      echo "--- learner $learner ---"
+      grep -E \
+        '^(CONTROL|LEARNED|  win share:|  final VP:|  Plant VP:|  Battle VP:|  final dice:|  ROUND EFFECT UTILIZATION|    (UPGRADE_DIE_FROM_HAND|UPGRADE_DIE_AND_USE_NOW|MULCH_DIE_FROM_HAND|GAIN_WATER_TOKEN|GAIN_SUNLIGHT_TOKEN):|  PLANT ACTIVATIONS \(Cultivation\)|    Root Awakening:|    Root_09_01:)' \
+        "$log" || true
+      echo
+    done
+
+    echo "BUY / MARKET HIGHLIGHTS"
+    for learner in $(seq 1 "$LEARNERS"); do
+      log="$base/eval/buy-market/learner-${learner}.log"
+      echo "--- learner $learner ---"
+      # Root Awakening is Root_09_01. Compare it with its current Root-7 peers.
+      grep -E \
+        '^(Held-out result|  Control win share:|  Learned win share:|  Win-share delta:|  Avg VP:|  Plant purchases:|  Die purchases:|Individual Plant acquisitions|  Root_07_02:|  Root_07_03:|  Root_09_01:|  Root_09_04:|  UPGRADE_DIE_FROM_HAND:|  UPGRADE_DIE_AND_USE_NOW:|  MULCH_DIE_FROM_HAND:)' \
+        "$log" || true
+      echo
+    done
+
+    echo "NEAR-EXPERT INTERACTION HIGHLIGHTS"
+    for learner in $(seq 1 "$LEARNERS"); do
+      log="$OUTPUT_ROOT/interaction/$label/learner-${learner}.log"
+      echo "--- learner $learner ---"
+      grep -E \
+        '^(OUTCOME|  win share=|  total VP=|  Plant VP=|  Battle VP=|  wounds=|  Plant purchases/game=|    Root_09_01:|CULTIVATION MAIN|  Plant activations/game=|  Round-effect opportunities / uses:|    (UPGRADE_DIE_FROM_HAND|UPGRADE_DIE_AND_USE_NOW|MULCH_DIE_FROM_HAND|GAIN_WATER_TOKEN|GAIN_SUNLIGHT_TOKEN):)' \
+        "$log" || true
+      echo
+    done
+    echo
+  done
+
+  echo "DESIGN QUESTIONS TO ANSWER FROM THE FULL LOGS"
+  echo "---------------------------------------------"
+  echo "1. Compost repair: Does UPGRADE_DIE_AND_USE_NOW reach meaningful but contextual use?"
+  echo "2. Dominance: Does Compost approach Mulch-like near-automatic take rates across several successful learners?"
+  echo "3. Substitution: What falls when Compost rises — Draw, Plant activation, Mulch, Water, or Sunlight?"
+  echo "4. Payoff: Do successful Compost-using learners actually improve win share / VP / dice development?"
+  echo "5. Learner diversity: Do strong learners disagree about Compost, or all converge on the same recipe?"
+  echo "6. Market stability: After fresh Buy retraining, do current card acquisition patterns remain broadly healthy?"
+  echo "7. Root Awakening: Does Root_09_01 become a Root-7 purchase magnet relative to Root_07_02, Root_07_03, Root_09_04?"
+  echo "8. Root Awakening use: When acquired, is it activated disproportionately often because it duplicates repaired Compost?"
+  echo "9. Redundancy: Even if balanced, does repaired Compost make Root Awakening less distinctive enough to justify redesign/removal?"
+  echo "10. System interaction: Does the near-expert check preserve the same conclusion when Support/Wisp/Plant-targeting/Battle-support are learned?"
+  echo "11. Dice economy: Does use-now Compost accelerate D10/D12/D20 development enough to distort Battle outcomes or Doom exposure?"
+  echo "12. Resource crowd-out: Does repaired Compost reduce Water/Sunlight/Plant use so sharply that it creates a new fake choice?"
+} > "$SUMMARY"
+
+ARCHIVE="$OUTPUT_ROOT/compost-use-now-results.tar.gz"
+# Do not create the archive inside the directory tar is currently walking.
+# Even when the archive filename itself is excluded, creating it changes the
+# OUTPUT_ROOT directory mtime and GNU tar can exit 1 with:
+#   tar: .: file changed as we read it
+# With set -e that used to abort the otherwise-completed experiment.
+ARCHIVE_TMP="${OUTPUT_ROOT%/}.compost-use-now-results.$$.tar.gz"
+rm -f "$ARCHIVE_TMP"
+tar -czf "$ARCHIVE_TMP" -C "$OUTPUT_ROOT" .
+mv -f "$ARCHIVE_TMP" "$ARCHIVE"
+
+echo
+echo "================================================================"
+echo "COMPOST USE-NOW EXPERIMENT COMPLETE"
+echo "Summary:  $SUMMARY"
+echo "Archive:  $ARCHIVE"
+echo "================================================================"

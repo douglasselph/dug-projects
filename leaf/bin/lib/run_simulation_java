@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Launch already-compiled Kotlin simulation classes directly; never starts Gradle.
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+if (( $# < 1 )); then
+  echo "Usage: bin/lib/run_simulation_java <main-class> [arguments ...]" >&2
+  exit 2
+fi
+CLASSPATH_FILE="$ROOT/build/simulation-runtime-classpath.txt"
+if [[ ! -s "$CLASSPATH_FILE" ]]; then
+  echo "Missing $CLASSPATH_FILE; run ./gradlew writeSimulationRuntimeClasspath first" >&2
+  exit 2
+fi
+IFS= read -r CLASSPATH < "$CLASSPATH_FILE" || [[ -n "${CLASSPATH:-}" ]]
+[[ -n "${CLASSPATH:-}" ]] || { echo "Empty simulation classpath" >&2; exit 2; }
+# Preserve every argument literally, including whitespace in paths.
+MAIN_CLASS="$1"
+shift
+# JVM flags may be provided as a whitespace-separated JAVA_OPTS string.
+JVM_ARGS=()
+if [[ -n "${JAVA_OPTS:-}" ]]; then
+  read -r -a JVM_ARGS <<< "$JAVA_OPTS"
+fi
+exec java "${JVM_ARGS[@]}" -cp "$CLASSPATH" "$MAIN_CLASS" "$@"

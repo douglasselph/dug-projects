@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+usage() { cat <<EOF2
+Usage: $0 [--detail] [--players 2|3|4] [--grove CODE] <mechanical-seed> <strategy-seed>
+
+Grove CODE is nine digits in slot order R5 R7 R9 V7 V9 V11 F11 F14 F17.
+Digits 1-4 select that card; 0 leaves that slot rules-randomized by the game's
+mechanical seed. Without --grove, the FirstGameDefault is used.
+
+Examples:
+  $0 12000 22000
+  $0 --detail --grove 314241123 12000 22000
+  $0 --grove 004000000 12000 22000
+EOF2
+}
+DETAIL=false; GROVE=""; PLAYERS=4; POSITIONAL=()
+while (($#)); do
+ case "$1" in
+  --detail) DETAIL=true; shift;;
+  --grove) [[ $# -ge 2 ]] || { echo "Missing value for --grove" >&2; exit 2; }; GROVE="$2"; shift 2;;
+  --grove=*) GROVE="${1#*=}"; shift;;
+  --players) [[ $# -ge 2 ]] || { echo "Missing value for --players" >&2; exit 2; }; PLAYERS="$2"; shift 2;;
+  --players=*) PLAYERS="${1#*=}"; shift;;
+  -h|--help) usage; exit 0;;
+  --*) echo "Unknown option: $1" >&2; usage >&2; exit 2;;
+  *) POSITIONAL+=("$1"); shift;;
+ esac
+done
+[[ ${#POSITIONAL[@]} -eq 2 && "${POSITIONAL[0]}" =~ ^-?[0-9]+$ && "${POSITIONAL[1]}" =~ ^-?[0-9]+$ ]] || { usage >&2; exit 2; }
+[[ "$PLAYERS" =~ ^[234]$ ]] || { echo "--players must be 2, 3, or 4" >&2; exit 2; }
+[[ -z "$GROVE" || "$GROVE" =~ ^[0-4]{9}$ ]] || { echo "--grove must be exactly 9 digits, each 0..4" >&2; exit 2; }
+MECHANICAL_SEED="${POSITIONAL[0]}"; STRATEGY_SEED="${POSITIONAL[1]}"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ARGS=(runHumanBaselineSmoke -PsmokeSeed="$MECHANICAL_SEED" -PsmokeStrategySeed="$STRATEGY_SEED" -Pplayers="$PLAYERS")
+[[ "$DETAIL" == true ]] && ARGS+=(-Pdetail=true)
+[[ -n "$GROVE" ]] && ARGS+=(-Pgrove="$GROVE")
+cd "$ROOT"; exec ./gradlew "${ARGS[@]}"

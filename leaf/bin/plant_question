@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Declarative Plant question execution planner and conservative legacy R3A adapter.
+
+Plans all requested conditions/stages. Execution is deliberately restricted to
+an exactly representable official two-player R3A discovery/holdout cohort.
+Unsupported configurations fail before building or writing research outputs.
+"""
+import argparse
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import os
+import shutil
+import tarfile
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'bin'))
+import plant_question_spec as specification
+import plant_question_conditions as conditions
+from lib import research_ruleset_provenance as ruleset_provenance
+
+STAGE_ORDER = ('targeted_discovery', 'unrestricted_discovery', 'frozen_comparison',
+               'adapted_comparison', 'heldout_evaluation', 'countersearch')
+SUPPORTED_R3A_STAGES = {'targeted_discovery', 'unrestricted_discovery', 'heldout_evaluation'}
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def make_plan(question_file):
+    raw = json.loads(Path(question_file).read_text(encoding='utf8'))
+    validated = specification.validate(raw)
+    resolved = conditions.resolve(raw)
+    paths = {c['name']: c for c in resolved['conditions']}
+    units = []
+    for condition in raw['conditions']:
+        c = paths[condition['name']]
+        for players in validated['player_counts']:
+            for stage in STAGE_ORDER:
+                if stage not in validated['stages']:
+                    continue
+                units.append({
+                    'condition': c['name'], 'condition_fingerprint': c['fingerprint'],
+                    'scope': c['scope'], 'players': players, 'stage': stage,
+                    'role': 'targeted' if stage in ('targeted_discovery', 'countersearch') else
+                            'unrestricted' if stage == 'unrestricted_discovery' else 'paired',
+                    'policies': validated['policies'], 'seeds': validated['seeds'],
+                    'seat_rotation': validated['policies']['seat_rotation'],
+                    'budget': validated['budgets'],
+                    'output': f"output/experiments/plant-questions/{validated['question_id']}/battle-{validated['rules']['battle_structure'].lower()}/{c['name']}/players-{players}/{stage}",
+                    'status': 'PLANNED_NOT_EXECUTED',
+                })
+    plan = {
+        'plan_schema': 'plant-question-plan-v1',
+        'question_id': validated['question_id'], 'target': validated['target'],
+        'grove': validated['grove'], 'rules': validated['rules'],
+        'ruleset_provenance': ruleset_provenance.collect(validated['rules']['battle_structure']),
+        'thresholds': validated['thresholds'],
+        'conditions': resolved['conditions'], 'units': units,
+        'status': 'PLAN_ONLY_NO_EVIDENCE',
+    }
+    plan['fingerprint'] = digest({**plan, 'ruleset_provenance': {k:v for k,v in plan['ruleset_provenance'].items() if k != 'git'}})
+    return plan
+
+
+def load_legacy_r3a():
+    loader = importlib.machinery.SourceFileLoader('plant_question_legacy_r3a', str(ROOT / 'bin/r3a_plant_screen'))
+    sp = importlib.util.spec_from_loader(loader.name, loader)
+    module = importlib.util.module_from_spec(sp)
+    loader.exec_module(module)
+    return module
+
+
+def execution_args(plan, selected_condition, players):
+    """Return historical R3A args only when every mapped input is equivalent."""
+    matches = [c for c in plan['conditions'] if c['name'] == selected_condition]
+    if len(matches) != 1:
+        raise ValueError(f'unknown condition {selected_condition!r}')
+    c = matches[0]
+    if c['kind'] != 'official' or c['scope'] != 'all_players' or c['global_plant_overrides'] or c['target_role_effects']:
+        raise ValueError('R3A adapter supports official/all_players only; other condition adapters require A1.5')
+    if players != 2 or not any(u['players'] == players for u in plan['units']):
+        raise ValueError('R3A supports only a requested two-player cohort')
+    # R3A's Kotlin engine now accepts either explicit Battle structure.
+    # The plan fingerprint (and R3A manifest) isolates their checkpoints.
+    stages = {u['stage'] for u in plan['units'] if u['players'] == players and u['condition'] == selected_condition}
+    if stages != SUPPORTED_R3A_STAGES:
+        raise ValueError('R3A adapter executes exactly targeted_discovery + unrestricted_discovery + heldout_evaluation; it cannot skip/add stages. A1.5 must supply other stage adapters')
+    p = plan['units'][0]['policies']
+    if p['frozen_weights'] or p['seat_rotation'] != 'all' or p['search_family'] != 'buy' or p['companion'] != 'human_baseline':
+        raise ValueError('requested policies cannot be represented faithfully by legacy R3A')
+    r3a = load_legacy_r3a()
+    selection = [x['id'] for x in plan['grove']]
+    grove = r3a.choose_grove(plan['target']['id'], 0, r3a.read_catalog()[1], plan['units'][0]['seeds']['market'])
+    if selection != grove:
+        raise ValueError('legacy R3A generated Grove differs from explicitly specified Grove; refusing silent substitution')
+    b, s = plan['units'][0]['budget'], plan['units'][0]['seeds']
+    if b['population'] < 3 or b['elites'] >= b['population']:
+        raise ValueError('legacy R3A requires population >=3 and elites < population')
+    return ['--cards', plan['target']['id'], '--contexts', '1', '--market-seed', str(s['market']),
+            '--generations', str(b['generations']), '--population', str(b['population']),
+            '--elites', str(b['elites']), '--games', str(b['train_games']),
+            '--holdout-games', str(b['holdout_games']), '--seed', str(s['mechanical']),
+            '--strategy-seed', str(s['strategy']), '--evolution-seed', str(s['holdout']),
+            '--effect-variant', 'official', '--battle-structure', plan['rules']['battle_structure'], '--output-root',
+            f"output/experiments/plant-questions/{plan['question_id']}/battle-{plan['rules']['battle_structure'].lower()}/{selected_condition}/players-2"]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('question_file', type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--plan', action='store_true')
+    mode.add_argument('--run-paired-frozen', action='store_true', help='execute official discovery plus isolated suppressed frozen comparison (two players)')
+    mode.add_argument('--run-adapted-countersearch', action='store_true', help='run adapted suppressed Buy search and official specialist countersearch after paired-frozen')
+    mode.add_argument('--run-r3a-official', action='store_true', help='execute only an exactly compatible official two-player R3A cohort')
+    parser.add_argument('--condition', default='official')
+    parser.add_argument('--players', type=int, default=2)
+    parser.add_argument('--no-build', action='store_true')
+    args = parser.parse_args(argv)
+    try:
+        plan = make_plan(args.question_file)
+        if args.plan:
+            print(json.dumps(plan, sort_keys=True, indent=2))
+            return 0
+        if args.run_paired_frozen:
+            if args.condition != 'official' or args.players != 2:
+                raise ValueError('paired frozen adapter runs official/suppressed two-player comparison only')
+            cmd = [sys.executable, str(ROOT / 'bin/plant_question_pair.py'), str(args.question_file), '--run']
+            if args.no_build: cmd.append('--no-build')
+            return subprocess.call(cmd, cwd=ROOT)
+        if args.run_adapted_countersearch:
+            cmd = [sys.executable, str(ROOT / "bin/plant_question_adapt.py"), str(args.question_file), "--run"]
+            if args.no_build: cmd.append("--no-build")
+            return subprocess.call(cmd, cwd=ROOT)
+        command_args = execution_args(plan, args.condition, args.players)
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
+        parser.error(str(exc))
+    cmd = [sys.executable, str(ROOT / 'bin/r3a_plant_screen'), *command_args]
+    if args.no_build:
+        cmd.append('--no-build')
+    # Historical R3A owns its own manifest, locks, checkpoint validation,
+    # progress, archive, and compile-once/direct-Java process isolation.
+    rc = subprocess.call(cmd, cwd=ROOT)
+    if rc:
+        return rc
+    folder = ROOT / command_args[command_args.index('--output-root') + 1]
+    archives = list(folder.glob('*.tgz'))
+    if len(archives) != 1:
+        print(f'ERROR: expected exactly one R3A archive in {folder}, found {len(archives)}', file=sys.stderr)
+        return 1
+    source = archives[0]
+    with tarfile.open(source, 'r:gz') as tar:
+        if not any(member.name.endswith('/holdout.tsv') for member in tar.getmembers()):
+            print('ERROR: completed archive lacks held-out evidence', file=sys.stderr)
+            return 1
+    downloads = Path.home() / 'Downloads'
+    downloads.mkdir(parents=True, exist_ok=True)
+    destination = downloads / f'{plan["question_id"]}-{args.condition}-{source.name}'
+    shutil.copy2(source, destination)
+    if specification.sha(source) != specification.sha(destination):
+        print('ERROR: downloaded archive copy checksum mismatch', file=sys.stderr)
+        return 1
+    print(f'UPLOAD THIS FILE: {destination}', flush=True)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

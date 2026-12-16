@@ -1,0 +1,247 @@
+#!/usr/bin/env bash
+# Fresh 2p/3p/4p Cultivation Main study with Round-effect consequence lineage.
+#
+# Purpose:
+#   Compare what independently learned Cultivation Main policies discover at
+#   2, 3, and 4 players under one identical current rules environment.
+#
+# Isolation:
+#   ONLY Cultivation Main is learned. Buy, lower-level effect targeting,
+#   Cultivation Support, Wisps, Plant Effect, Battle Main, and Battle Support
+#   remain Human Baseline. This prevents a player-count-specific companion
+#   policy from explaining a Round-effect preference.
+#
+# This experiment NEVER promotes weights into data/ai.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+MODE="${MODE:-overnight}"
+RESUME="${RESUME:-1}"
+PLAYERS_LIST="${PLAYERS_LIST:-2 3 4}"
+ROUNDS="${ROUNDS:-3/2/2}"
+LEARNERS="${LEARNERS:-5}"
+GENERATIONS="${GENERATIONS:-8}"
+POPULATION="${POPULATION:-10}"
+TRAIN_GAMES="${TRAIN_GAMES:-50}"
+EVAL_GAMES="${EVAL_GAMES:-5000}"
+ELITES="${ELITES:-2}"
+SIGMA="${SIGMA:-0.25}"
+MUTATIONS="${MUTATIONS:-8}"
+
+PLANT_OVERRIDES="${PLANT_OVERRIDES:-data/research/resync/resync-current.csv}"
+ROUND_OVERRIDES="${ROUND_OVERRIDES:-data/research/resync/round-resync-current.csv}"
+OUTPUT_ROOT="${OUTPUT_ROOT:-output/experiments/cultivation-main-player-count-study}"
+
+if [[ "$MODE" == "screen" ]]; then
+  LEARNERS="${SCREEN_LEARNERS:-3}"
+  GENERATIONS="${SCREEN_GENERATIONS:-4}"
+  POPULATION="${SCREEN_POPULATION:-8}"
+  TRAIN_GAMES="${SCREEN_TRAIN_GAMES:-25}"
+  EVAL_GAMES="${SCREEN_EVAL_GAMES:-1000}"
+elif [[ "$MODE" != "overnight" ]]; then
+  echo "ERROR: MODE must be overnight or screen" >&2
+  exit 2
+fi
+
+[[ -x bin/train_cultivation_main_policy ]] || { echo "ERROR: missing bin/train_cultivation_main_policy" >&2; exit 1; }
+[[ -x bin/evaluate_cultivation_main_policy ]] || { echo "ERROR: missing bin/evaluate_cultivation_main_policy" >&2; exit 1; }
+[[ -f "$PLANT_OVERRIDES" ]] || { echo "ERROR: missing $PLANT_OVERRIDES" >&2; exit 1; }
+[[ -f "$ROUND_OVERRIDES" ]] || { echo "ERROR: missing $ROUND_OVERRIDES" >&2; exit 1; }
+# Ensure the consequence-lineage evaluator patch is actually installed.
+grep -q 'ROUND EFFECT DOWNSTREAM CONSEQUENCES' \
+  src/simulation/kotlin/dugsolutions/leaf/simulation/v35/learning/cultivation/EvaluateCultivationMainPolicyMain.kt || {
+    echo "ERROR: Round-effect consequence-lineage evaluator is not installed." >&2
+    exit 1
+  }
+
+mkdir -p "$OUTPUT_ROOT"/{config,reports}
+plant_hash="$(sha256sum "$PLANT_OVERRIDES" | awk '{print $1}')"
+round_hash="$(sha256sum "$ROUND_OVERRIDES" | awk '{print $1}')"
+cp -f "$PLANT_OVERRIDES" "$OUTPUT_ROOT/config/plant-overrides.csv"
+cp -f "$ROUND_OVERRIDES" "$OUTPUT_ROOT/config/round-overrides.csv"
+
+cat > "$OUTPUT_ROOT/config/experiment.txt" <<CFG
+experiment=fresh-cultivation-main-player-count-study
+mode=$MODE
+players=$PLAYERS_LIST
+rounds=$ROUNDS
+learnersPerCount=$LEARNERS
+generations=$GENERATIONS
+population=$POPULATION
+trainingGamesPerPolicy=$TRAIN_GAMES
+heldOutGamesPerLearner=$EVAL_GAMES
+elites=$ELITES
+sigma=$SIGMA
+mutations=$MUTATIONS
+buyPolicy=human
+allOtherPolicyFamilies=human
+lowerLevelEffectTargets=human
+plantOverrides=$PLANT_OVERRIDES
+plantSha256=$plant_hash
+roundOverrides=$ROUND_OVERRIDES
+roundSha256=$round_hash
+CFG
+
+fmt_time() {
+  local s="$1"
+  printf '%02d:%02d:%02d' $((s/3600)) $(((s%3600)/60)) $((s%60))
+}
+
+started_all=$(date +%s)
+completed_jobs=0
+total_jobs=0
+for p in $PLAYERS_LIST; do total_jobs=$((total_jobs + LEARNERS * 2)); done
+
+outer_progress() {
+  local label="$1"
+  local now elapsed remain eta
+  now=$(date +%s); elapsed=$((now-started_all))
+  completed_jobs=$((completed_jobs+1))
+  if (( completed_jobs > 0 )); then
+    remain=$(( elapsed * (total_jobs-completed_jobs) / completed_jobs ))
+  else
+    remain=0
+  fi
+  eta=$(date -d "+$remain seconds" '+%a %I:%M:%S %p' 2>/dev/null || echo '?')
+  echo "STUDY_PROGRESS jobs=$completed_jobs/$total_jobs completed=[$label] elapsed=$(fmt_time "$elapsed") estRemaining=$(fmt_time "$remain") ETA=$eta"
+}
+
+# Truly fresh start: --input deliberately names a nonexistent file so the
+# trainer starts from zero weights instead of data/ai/4p/cultivation-main-policy-v1.weights.
+FRESH_INPUT="$OUTPUT_ROOT/config/START_FROM_ZERO.weights"
+rm -f "$FRESH_INPUT"
+
+manifest="$OUTPUT_ROOT/reports/run-manifest.tsv"
+printf 'players\tlearner\tweights\ttrain_log\teval_log\n' > "$manifest"
+
+cat <<HEADER
+================================================================
+FRESH CULTIVATION MAIN × PLAYER COUNT STUDY
+================================================================
+Counts:               $PLAYERS_LIST
+Learners/count:       $LEARNERS
+Training:             generations=$GENERATIONS population=$POPULATION games/policy=$TRAIN_GAMES
+Held-out:             $EVAL_GAMES matched games/learner
+Rounds:               $ROUNDS
+Only learned family:  Cultivation Main
+Buy:                  Human Baseline
+All other decisions:  Human Baseline
+Plant baseline:       $PLANT_OVERRIDES
+Round baseline:       $ROUND_OVERRIDES
+Output:               $OUTPUT_ROOT
+
+Interpretation goal:
+  Compare WHICH Round effects are learned at 2p/3p/4p and WHAT those effects
+  actually produce downstream. Do not promote any learner from this run yet.
+================================================================
+HEADER
+
+for p in $PLAYERS_LIST; do
+  out="$OUTPUT_ROOT/${p}p"
+  mkdir -p "$out"/{weights,train,eval}
+
+  # Different training schedules by learner. One common held-out schedule
+  # within each player count makes learner comparisons matched.
+  base=$((7100000 + p * 100000))
+  eval_mech=$((base + 70000))
+  eval_strat=$((base + 80000))
+  eval_grove=$((base + 90000))
+
+  for learner in $(seq 1 "$LEARNERS"); do
+    weights="$out/weights/learner-${learner}.weights"
+    train_log="$out/train/learner-${learner}.log"
+    eval_log="$out/eval/learner-${learner}.log"
+    printf '%s\t%s\t%s\t%s\t%s\n' "$p" "$learner" "$weights" "$train_log" "$eval_log" >> "$manifest"
+
+    evo=$((base + 1000 + learner))
+    mech=$((base + 10000 + (learner-1)*1000))
+    strat=$((base + 20000 + (learner-1)*1000))
+    grove=$((base + 30000 + learner*1000))
+
+    echo
+    echo "================================================================"
+    echo "${p}p LEARNER $learner/$LEARNERS — TRAIN"
+    echo "Clock: $(date)"
+    echo "================================================================"
+    if [[ "$RESUME" == 1 && -f "$train_log.complete" && -f "$weights" ]]; then
+      echo "SKIP: already complete"
+    else
+      rm -f "$train_log.complete"
+      bin/train_cultivation_main_policy \
+        --generations "$GENERATIONS" --population "$POPULATION" --games "$TRAIN_GAMES" \
+        --elites "$ELITES" --sigma "$SIGMA" --mutations "$MUTATIONS" \
+        --evolution-seed "$evo" --seed "$mech" --strategy-seed "$strat" \
+        --input "$FRESH_INPUT" --output "$weights" \
+        --plant-overrides "$PLANT_OVERRIDES" --round-overrides "$ROUND_OVERRIDES" \
+        --random-grove --grove-seed "$grove" --players "$p" --rounds "$ROUNDS" \
+        --buy-policy human --battle-support-policy human \
+        |& tee "$train_log"
+      touch "$train_log.complete"
+    fi
+    outer_progress "${p}p learner $learner train"
+
+    echo
+    echo "================================================================"
+    echo "${p}p LEARNER $learner/$LEARNERS — HELD-OUT + LINEAGE"
+    echo "Clock: $(date)"
+    echo "================================================================"
+    if [[ "$RESUME" == 1 && -f "$eval_log.complete" ]]; then
+      echo "SKIP: already complete"
+    else
+      rm -f "$eval_log.complete"
+      bin/evaluate_cultivation_main_policy \
+        --games "$EVAL_GAMES" --seed "$eval_mech" --strategy-seed "$eval_strat" \
+        --weights "$weights" \
+        --plant-overrides "$PLANT_OVERRIDES" --round-overrides "$ROUND_OVERRIDES" \
+        --random-grove --grove-seed "$eval_grove" --players "$p" --rounds "$ROUNDS" \
+        --buy-policy human --battle-support-policy human \
+        |& tee "$eval_log"
+      touch "$eval_log.complete"
+    fi
+    outer_progress "${p}p learner $learner eval"
+  done
+done
+
+# Compact report: preserve the exact evaluator lines that matter for review.
+summary="$OUTPUT_ROOT/reports/summary.txt"
+{
+  echo "LEAF & LET DIE — FRESH CULTIVATION MAIN × PLAYER COUNT STUDY"
+  echo "============================================================="
+  echo "Only Cultivation Main learned; Buy and all other families Human."
+  echo "Plant SHA256=$plant_hash"
+  echo "Round SHA256=$round_hash"
+  echo
+  for p in $PLAYERS_LIST; do
+    echo
+    echo "################################################################"
+    echo "${p} PLAYERS"
+    echo "################################################################"
+    for learner in $(seq 1 "$LEARNERS"); do
+      log="$OUTPUT_ROOT/${p}p/eval/learner-${learner}.log"
+      echo
+      echo "---------------- learner $learner ----------------"
+      # Outcome + action mix + exact Round utilization + downstream lineage +
+      # Sunlight mandatory diagnostics. Full logs remain authoritative.
+      grep -E \
+        '^(  win share|  final VP|  Plant VP|  Battle VP|  wounds|  CULTIVATION MAIN ACTION MIX|    DRAW|    ACTIVATE_PLANT|    ROUND_EFFECT|  ROUND EFFECT UTILIZATION|    (GAIN_|MULCH_|UPGRADE_).*opportunities=|  ROUND EFFECT DOWNSTREAM CONSEQUENCES|    (GAIN_|MULCH_|UPGRADE_).*acquired/game=|      Battle:|      source die avg|      result die avg|      Water reroll avg|      Water refresh/game|      uses:|      Sunlight-funded Mains:|  SUNLIGHT GAIN:|  SUNLIGHT BATTLE USE|    gained/game=|    Support opportunities/game=|    immediate Strike contributions=|  SUNLIGHT MANDATORY-ACTION CHECK|SUNLIGHT_MANDATORY_METRICS|DELTA LEARNED - CONTROL|  win share:|  final VP:|  Plant VP:|  Battle VP:)' \
+        "$log" || true
+    done
+  done
+} > "$summary"
+
+archive_tmp="${OUTPUT_ROOT%/}-results.tar.gz.tmp"
+archive="$OUTPUT_ROOT/cultivation-main-player-count-study-results.tar.gz"
+rm -f "$archive_tmp" "$archive"
+tar -czf "$archive_tmp" -C "$OUTPUT_ROOT" config reports 2p 3p 4p
+mv "$archive_tmp" "$archive"
+
+echo
+echo "================================================================"
+echo "STUDY COMPLETE"
+echo "================================================================"
+echo "Summary: $summary"
+echo "Archive: $archive"
+echo "Elapsed: $(fmt_time $(( $(date +%s) - started_all )))"
+echo "Upload the archive for analysis. Do NOT promote candidates yet."

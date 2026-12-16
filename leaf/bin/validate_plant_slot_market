@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Validate that an effective Plant override produces exactly four cards per Grove slot.
+
+Usage:
+  bin/validate_plant_slot_market OVERRIDES.csv [--show-cards]
+
+OVERRIDES.csv should be an effective/merged override applied on top of canonical
+Plant CSV data. The command fails non-zero if an available card occupies an
+illegal type/cost slot or if any of the nine legal Grove slots has a count other
+than four.
+"""
+from __future__ import annotations
+import argparse, csv, io
+from collections import defaultdict
+from pathlib import Path
+
+TARGET=4
+LEGAL=[('ROOT',5),('ROOT',7),('ROOT',9),('VINE',7),('VINE',9),('VINE',11),('FLOWER',11),('FLOWER',14),('FLOWER',17)]
+LEGAL_SET=set(LEGAL)
+CANONICAL=(Path('data/Cultivation_Cards - Root.csv'),Path('data/Cultivation_Cards - VF.csv'))
+
+def strip_comments(text:str)->str:
+    out=[]; in_quotes=False; i=0
+    while i<len(text):
+        ch=text[i]
+        if in_quotes:
+            out.append(ch)
+            if ch=='"':
+                if i+1<len(text) and text[i+1]=='"': out.append('"'); i+=1
+                else: in_quotes=False
+        else:
+            if ch=='"': in_quotes=True; out.append(ch)
+            elif ch=='#':
+                while i+1<len(text) and text[i+1] not in '\r\n': i+=1
+            else: out.append(ch)
+        i+=1
+    return ''.join(out)
+
+def boolv(s):
+    x=s.strip().lower()
+    if x in ('true','1','yes','y'): return True
+    if x in ('false','0','no','n'): return False
+    raise SystemExit(f'Invalid available value {s!r}')
+
+def main():
+    ap=argparse.ArgumentParser(); ap.add_argument('overrides'); ap.add_argument('--show-cards',action='store_true'); args=ap.parse_args()
+    cards={}
+    for p in CANONICAL:
+        if not p.is_file(): raise SystemExit(f'Missing canonical Plant data: {p}')
+        with p.open(newline='',encoding='utf-8-sig') as h:
+            for r in csv.DictReader(h):
+                cid=(r.get('name') or '').strip()
+                if cid.lower().startswith('zflower_'): cid=cid[1:]
+                if cid:
+                    cards[cid]={'type':(r.get('type') or '').strip().upper(),'cost':int((r.get('cost') or '').strip()),'available':True}
+    p=Path(args.overrides)
+    if not p.is_file(): raise SystemExit(f'Override file not found: {p}')
+    reader=csv.DictReader(io.StringIO(strip_comments(p.read_text(encoding='utf-8-sig'))))
+    for n,r in enumerate(reader,start=2):
+        cid=(r.get('card_id') or '').strip()
+        if not cid: continue
+        if cid not in cards: raise SystemExit(f'Unknown card_id {cid!r} at {p}:{n}')
+        if (r.get('type') or '').strip(): cards[cid]['type']=(r.get('type') or '').strip().upper()
+        if (r.get('cost') or '').strip(): cards[cid]['cost']=int((r.get('cost') or '').strip())
+        if (r.get('available') or '').strip(): cards[cid]['available']=boolv(r.get('available') or '')
+    slots=defaultdict(list)
+    illegal=[]
+    for cid,s in cards.items():
+        if not s['available']: continue
+        key=(s['type'],s['cost'])
+        if key not in LEGAL_SET: illegal.append((cid,*key))
+        else: slots[key].append(cid)
+    if illegal:
+        for cid,t,c in illegal: print(f'ILLEGAL\t{cid}\t{t}\t{c}')
+        raise SystemExit('Plant market contains illegal type/cost slots')
+    bad=False
+    for key in LEGAL:
+        vals=sorted(slots[key]); ok=len(vals)==TARGET; bad|=not ok
+        print(f'{key[0]}\t{key[1]}\t{len(vals)}\t' + ('OK' if ok else f'EXPECTED_{TARGET}'))
+        if args.show_cards: print('  ' + ', '.join(vals))
+    if bad: raise SystemExit('Plant market is not exactly four candidates in every Grove slot')
+    print('VALID\t4 candidates in each of 9 Grove slots')
+if __name__=='__main__': main()

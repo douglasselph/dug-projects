@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Usage: $0 [--players 2|3|4] <number-of-games>"
+}
+PLAYERS=4
+GAMES=""
+while (($#)); do
+  case "$1" in
+    --players) [[ $# -ge 2 ]] || { echo "Missing value for --players" >&2; exit 2; }; PLAYERS="$2"; shift 2;;
+    --players=*) PLAYERS="${1#*=}"; shift;;
+    -h|--help) usage; exit 0;;
+    *) [[ -z "$GAMES" ]] || { usage >&2; exit 2; }; GAMES="$1"; shift;;
+  esac
+done
+[[ "$PLAYERS" =~ ^[234]$ ]] || { echo "--players must be 2, 3, or 4" >&2; exit 2; }
+[[ "$GAMES" =~ ^[1-9][0-9]*$ ]] || { usage >&2; exit 2; }
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+cd "$PROJECT_ROOT"
+exec ./gradlew runBaselineRandomnessDiagnostic -Pgames="$GAMES" -Pplayers="$PLAYERS"

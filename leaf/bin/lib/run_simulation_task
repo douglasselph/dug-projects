@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Shared research task dispatcher. Each invocation is exactly one JVM process.
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+(( $# >= 1 )) || { echo 'Usage: run_simulation_task <Gradle-task> [program arguments...]' >&2; exit 2; }
+task="$1"; shift
+case "$task" in
+  runEvaluateBuyPolicy) main=dugsolutions.leaf.simulation.v35.learning.buy.EvaluateBuyPolicyMainKt ;;
+  runEvaluateCultivationMainPolicy) main=dugsolutions.leaf.simulation.v35.learning.cultivation.EvaluateCultivationMainPolicyMainKt ;;
+  runEvaluateCultivationSupportPolicy) main=dugsolutions.leaf.simulation.v35.learning.cultivation.support.EvaluateCultivationSupportPolicyMainKt ;;
+  runEvaluateBattleSupportPolicy) main=dugsolutions.leaf.simulation.v35.learning.battle.EvaluateBattleSupportPolicyMainKt ;;
+  runEvaluateBattleMainPolicy) main=dugsolutions.leaf.simulation.v35.learning.battle.main.EvaluateBattleMainPolicyMainKt ;;
+  runEvaluateWispPolicy) main=dugsolutions.leaf.simulation.v35.learning.wisp.EvaluateWispPlayPolicyMainKt ;;
+  runEvaluatePlantEffectPolicy) main=dugsolutions.leaf.simulation.v35.learning.plant.EvaluatePlantEffectPolicyMainKt ;;
+  runEvaluateMulchTargetPolicy) main=dugsolutions.leaf.simulation.v35.learning.mulch.EvaluateMulchTargetPolicyMainKt ;;
+  runEvaluatePolicyInteractions) main=dugsolutions.leaf.simulation.v35.learning.interaction.EvaluatePolicyInteractionMainKt ;;
+  runTrainBuyPolicy) main=dugsolutions.leaf.simulation.v35.learning.buy.TrainBuyPolicyMainKt ;;
+  runTrainCultivationMainPolicy) main=dugsolutions.leaf.simulation.v35.learning.cultivation.TrainCultivationMainPolicyMainKt ;;
+  runTrainCultivationSupportPolicy) main=dugsolutions.leaf.simulation.v35.learning.cultivation.support.TrainCultivationSupportPolicyMainKt ;;
+  runTrainBattleSupportPolicy) main=dugsolutions.leaf.simulation.v35.learning.battle.TrainBattleSupportPolicyMainKt ;;
+  runTrainBattleMainPolicy) main=dugsolutions.leaf.simulation.v35.learning.battle.main.TrainBattleMainPolicyMainKt ;;
+  runTrainWispPolicy) main=dugsolutions.leaf.simulation.v35.learning.wisp.TrainWispPlayPolicyMainKt ;;
+  runTrainPlantEffectPolicy) main=dugsolutions.leaf.simulation.v35.learning.plant.TrainPlantEffectPolicyMainKt ;;
+  runTrainMulchTargetPolicy) main=dugsolutions.leaf.simulation.v35.learning.mulch.TrainMulchTargetPolicyMainKt ;;
+  *) echo "Unsupported simulation task: $task" >&2; exit 2 ;;
+esac
+mode="${LEAF_SIM_LAUNCH:-java}"
+case "$mode" in
+  gradle)
+    # Gradle's -Pargs convention uses one whitespace-joined property.
+    exec ./gradlew -q "$task" "-Pargs=$*" ;;
+  java)
+    if [[ ! -s build/simulation-runtime-classpath.txt ]]; then
+      if [[ "${LEAF_SIM_AUTO_BUILD:-1}" == 1 ]]; then
+        ./gradlew --no-daemon writeSimulationRuntimeClasspath
+      else
+        echo 'Missing compiled simulation classpath. Run ./gradlew writeSimulationRuntimeClasspath' >&2
+        exit 2
+      fi
+    fi
+    exec bin/lib/run_simulation_java "$main" "$@" ;;
+  *) echo "Unknown LEAF_SIM_LAUNCH=$mode (expected java or gradle)" >&2; exit 2 ;;
+esac

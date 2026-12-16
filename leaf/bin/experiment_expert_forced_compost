@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+GAMES="${GAMES:-500}"
+MAX_FORCED="${MAX_FORCED:-3}"
+CHRONICLES="${CHRONICLES:-24}"
+SEED="${SEED:-860000}"
+PLAYERS="${PLAYERS:-2}"
+DELAY_SECONDS="${DELAY_SECONDS:-0}"
+OUTPUT_ROOT="${OUTPUT_ROOT:-output/experiments/expert-forced-compost}"
+ROUND_BASE="${ROUND_BASE:-data/research/resync/round-resync-current.csv}"
+MAIN_WEIGHTS="${MAIN_WEIGHTS:?Provide MAIN_WEIGHTS=path/to/learned-cultivation-main.weights}"
+BUY_WEIGHTS="${BUY_WEIGHTS:?Provide BUY_WEIGHTS=path/to/learned-buy.weights}"
+[[ -f "$MAIN_WEIGHTS" ]] || { echo "Missing MAIN_WEIGHTS: $MAIN_WEIGHTS" >&2; exit 1; }
+[[ -f "$BUY_WEIGHTS" ]] || { echo "Missing BUY_WEIGHTS: $BUY_WEIGHTS" >&2; exit 1; }
+mkdir -p "$OUTPUT_ROOT/config"
+python3 - "$ROUND_BASE" "$OUTPUT_ROOT/config/original.csv" <<'PY'
+import csv,sys
+src,dst=sys.argv[1:]
+slots={('Resource_Compost_Mulch','1'),('Resource_Sunlight_Compost','2'),('Resource_Water_Compost','2')}
+with open(src,newline='') as f:
+    reader=csv.DictReader(f); fields=reader.fieldnames; rows=list(reader)
+assert fields and {'round_card','effect_slot','effect'}<=set(fields)
+rows=[r for r in rows if (r['round_card'],r['effect_slot']) not in slots]
+for card,slot in sorted(slots):
+    r={k:'' for k in fields};r.update(round_card=card,effect_slot=slot,effect='UPGRADE_DIE_FROM_HAND');rows.append(r)
+with open(dst,'w',newline='') as f:
+    w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
+print('Original Compost confirmed in all three Round card slots')
+PY
+if [[ "${PREFLIGHT_ONLY:-0}" == 1 ]]; then exit 0; fi
+if (( DELAY_SECONDS > 0 )); then echo "Sleeping $DELAY_SECONDS seconds"; sleep "$DELAY_SECONDS"; fi
+./gradlew --no-daemon -q runExpertForcedCompostExperiment -Pargs="--games=$GAMES --max-forced=$MAX_FORCED --chronicles=$CHRONICLES --seed=$SEED --players=$PLAYERS --main-weights=$MAIN_WEIGHTS --buy-weights=$BUY_WEIGHTS --round-overrides=$OUTPUT_ROOT/config/original.csv --output=$OUTPUT_ROOT"
+python3 - "$OUTPUT_ROOT" <<'PY'
+import csv,statistics,sys,pathlib
+root=pathlib.Path(sys.argv[1]); rows=list(csv.DictReader((root/'pairs.tsv').open(),delimiter='\t'))
+lines=['EXPERT ORIGINAL COMPOST: FORCED DEVIATION RESULTS','delta_vp = forced minus unforced, negative means forcing Compost hurt expert VP.']
+for target in sorted({int(r['requested_forced']) for r in rows}):
+    group=[r for r in rows if int(r['requested_forced'])==target and int(r['actual_forced'])==target]
+    if not group: continue
+    vals=[int(r['delta_vp']) for r in group]; battle=[int(r['delta_battle_vp']) for r in group]; plant=[int(r['delta_plant_vp']) for r in group]
+    lines.append(f'forced={target}: complete n={len(group)} mean delta VP={statistics.mean(vals):+.3f}; median={statistics.median(vals):+.3f}; mean Battle delta={statistics.mean(battle):+.3f}; mean Plant delta={statistics.mean(plant):+.3f}; forced worse={sum(v<0 for v in vals)/len(vals):.1%}; equal={sum(v==0 for v in vals)/len(vals):.1%}')
+    partial=sum(int(r['requested_forced'])==target and int(r['actual_forced'])<target for r in rows)
+    lines.append(f'  partial forced-count rows excluded from this estimate: {partial}')
+lines.append('Important: seed-matched branches can diverge in RNG consumption after action change; do not attribute a single game swing solely to Compost.')
+(root/'summary.txt').write_text('\n'.join(lines)+'\n');print('\n'.join(lines))
+PY
+tar -czf "$OUTPUT_ROOT/expert-forced-compost-results.tar.gz" -C "$OUTPUT_ROOT" summary.txt manifest.txt pairs.tsv config cases 2>/dev/null || tar -czf "$OUTPUT_ROOT/expert-forced-compost-results.tar.gz" -C "$OUTPUT_ROOT" summary.txt manifest.txt pairs.tsv config
+printf '\nUPLOAD: %s/expert-forced-compost-results.tar.gz\n' "$OUTPUT_ROOT"

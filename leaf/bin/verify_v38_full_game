@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Ubuntu entry point for TASKS.md V38-4. Never treats absent test reports as success.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+DOWNLOADS="${HOME}/Downloads"
+mkdir -p "$DOWNLOADS"
+RUN_ID="leaf-v38-verification-$(date +%Y%m%d-%H%M%S)-$$"
+RESULT="$DOWNLOADS/$RUN_ID"
+mkdir -p "$RESULT/targeted-junit" "$RESULT/full-junit"
+
+{
+    printf 'run_id=%s\n' "$RUN_ID"
+    printf 'local_started=%s\n' "$(date -Is)"
+    printf 'repository=%s\n' "$ROOT"
+    printf 'git_head=%s\n' "$(git rev-parse HEAD 2>/dev/null || echo NOT_A_GIT_CHECKOUT)"
+    printf 'java=%s\n' "$(java -version 2>&1 | head -n 1)"
+    printf 'gradle_wrapper=%s\n' "$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties || true)"
+    printf 'command_targeted=%s\n' "./gradlew simulationTest --tests '*V38BattleStructureFullGameRegressionTest' --rerun-tasks"
+    printf 'command_full=%s\n' "./gradlew test integrationTest simulationTest --rerun-tasks"
+} > "$RESULT/provenance.txt"
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git status --short > "$RESULT/git-status.txt"
+fi
+for f in \
+  doc/rules/Leaf_and_Let_Die_v38-01.pdf \
+  data/'Cultivation_Cards - Root.csv' \
+  data/'Cultivation_Cards - VF.csv' \
+  data/Round_Cards.csv \
+  data/Wisp_Cards.csv \
+  src/simulationTest/kotlin/dugsolutions/leaf/simulation/v35/experiment/battlepacing/V38BattleStructureFullGameRegressionTest.kt \
+  src/main/kotlin/dugsolutions/leaf/simulation/v35/experiment/battlepacing/ThreeEngagementBattle.kt; do
+    if [[ -f "$f" ]]; then
+        sha256sum "$f" >> "$RESULT/source-sha256.txt"
+    else
+        printf 'MISSING %s\n' "$f" >> "$RESULT/source-sha256.txt"
+    fi
+done
+
+run_gradle() {
+    local log="$1"; shift
+    set +e
+    ./gradlew "$@" 2>&1 | tee "$log"
+    local rc=${PIPESTATUS[0]}
+    set -e
+    return "$rc"
+}
+
+printf '\n=== Targeted v38 deterministic matrix ===\n'
+TARGET_RC=0
+run_gradle "$RESULT/targeted.log" simulationTest \
+    --tests '*V38BattleStructureFullGameRegressionTest' --rerun-tasks || TARGET_RC=$?
+if [[ -d build/test-results/simulationTest ]]; then
+    cp -a build/test-results/simulationTest/. "$RESULT/targeted-junit/"
+fi
+printf 'targeted_gradle_exit=%s\n' "$TARGET_RC" >> "$RESULT/provenance.txt"
+
+FULL_RC=0
+if [[ "$TARGET_RC" -eq 0 ]]; then
+    printf '\n=== All Gradle regression groups ===\n'
+    run_gradle "$RESULT/full.log" test integrationTest simulationTest --rerun-tasks || FULL_RC=$?
+    for task in test integrationTest simulationTest; do
+        if [[ -d "build/test-results/$task" ]]; then
+            mkdir -p "$RESULT/full-junit/$task"
+            cp -a "build/test-results/$task/." "$RESULT/full-junit/$task/"
+        fi
+    done
+else
+    FULL_RC=99
+    printf 'SKIPPED: targeted matrix Gradle failed with exit %s\n' "$TARGET_RC" > "$RESULT/full.log"
+fi
+printf 'full_gradle_exit=%s\n' "$FULL_RC" >> "$RESULT/provenance.txt"
+printf 'local_finished=%s\n' "$(date -Is)" >> "$RESULT/provenance.txt"
+
+GATE_RC=0
+python3 bin/verify_v38_junit.py --targeted-dir "$RESULT/targeted-junit" \
+    --full-dir "$RESULT/full-junit" --json "$RESULT/assessment.json" \
+    > "$RESULT/assessment.txt" 2>&1 || GATE_RC=$?
+cat "$RESULT/assessment.txt"
+if [[ "$TARGET_RC" -ne 0 || "$FULL_RC" -ne 0 ]]; then GATE_RC=1; fi
+printf 'verification_exit=%s\n' "$GATE_RC" >> "$RESULT/provenance.txt"
+ARCHIVE="$DOWNLOADS/$RUN_ID.tgz"
+tar -czf "$ARCHIVE" -C "$DOWNLOADS" "$RUN_ID"
+tar -tzf "$ARCHIVE" > /dev/null
+sha256sum "$ARCHIVE" | tee "$RESULT-archive-sha256.txt"
+printf '\nUPLOAD THIS FILE: %s\n' "$ARCHIVE"
+if [[ "$GATE_RC" -ne 0 ]]; then
+    printf 'V38-4 NOT VERIFIED. Upload the archive to review the failed/missing evidence.\n' >&2
+fi
+exit "$GATE_RC"
