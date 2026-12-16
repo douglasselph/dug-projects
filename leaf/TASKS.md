@@ -34,7 +34,7 @@ That is goal A (and B, D) in [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`
     - Add v39 copies of the two `-v38` example questions, with Three Engagements and official data, not the empty resync CSVs.
     - Point the tests at them, and keep the `-v38` files as history.
   - **Gate:** `python3 -m unittest discover -s bin/tests -p 'test_*.py'` passes with 0 failures and 0 errors.
-- [ ] **R-03 · Bring the card-question runner to v39.**
+- [x] **R-03 · Bring the card-question runner to v39.** ✅ 16 Dec 2026. Three Engagements and Full by default; each output folder records and enforces its run identity; 9-game smoke run passed and resumed.
   - **Defaults:** `R3APlantScreenMain` (and the `bin/r3a_plant_screen` launcher) default to the pre-v38 battle structure. Make Three Engagements, `GameMode.FULL` and v39 identity the defaults. A current question must not run the old structure.
   - **Tests:** add Kotlin and Python tests for the defaults and for the identity written into results.
   - **Smoke:** one tiny run (a few games), with its result recorded. Ask before running anything longer.

@@ -11,10 +11,12 @@ import dugsolutions.leaf.v35.chronicle.domain.ChroniclePhase
 import dugsolutions.leaf.v35.chronicle.domain.EffectSourceKind
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.chronicle.domain.PurchaseKind
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.di.appModules
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.game.GameConfig
 import dugsolutions.leaf.v35.game.BattleStructure
+import dugsolutions.leaf.v35.game.GameMode
 import dugsolutions.leaf.v35.game.GameRunner
 import dugsolutions.leaf.v35.game.PlayerDecisionFactory
 import dugsolutions.leaf.v35.game.di.GameFactory
@@ -45,14 +47,40 @@ import kotlin.math.max
  * Training-only purchase shaping encourages exploration; evaluation rewards only wins.
  * Activation counts are observations, NOT causally credited effect contributions.
  * Non-Buy decisions remain Human Baseline; this is NOT a balance certification.
+ *
+ * Defaults to the current rules: Three Engagements in Full games. The pre-v38
+ * whole-Battle structure runs only when named explicitly, for historical
+ * comparison. Every output folder records its [runIdentity] and refuses reuse
+ * under a different one.
  */
 object R3APlantScreenMain {
+    const val IDENTITY_FILE = "run-identity.txt"
+    val MODE = GameMode.FULL
+
     private val slots = listOf(
         PlantType.ROOT to 5, PlantType.ROOT to 7, PlantType.ROOT to 9,
         PlantType.VINE to 7, PlantType.VINE to 9, PlantType.VINE to 11,
         PlantType.FLOWER to 11, PlantType.FLOWER to 14, PlantType.FLOWER to 17
     )
     private const val SCORES = "generation\tcandidate\twin_share\tpurchaser_game_rate\tbattle_activations_per_game\ttraining_fitness"
+    /** Rules edition, mode, approved catalog digest and Battle structure for one output folder. */
+    fun runIdentity(battleStructure: BattleStructure): String =
+        "${ResearchIdentity.key(MODE)} battle=$battleStructure"
+
+    /** Write the identity into a fresh folder, or fail if the folder holds another identity. */
+    fun requireRunIdentity(outputDir: File, battleStructure: BattleStructure) {
+        val expected = runIdentity(battleStructure)
+        val file = File(outputDir, IDENTITY_FILE)
+        if (file.isFile) {
+            val recorded = file.readText().trim()
+            require(recorded == expected) {
+                "Output ${outputDir.path} belongs to another run identity. Recorded: $recorded. Current: $expected. Use a fresh output folder."
+            }
+        } else {
+            file.writeText(expected + "\n")
+        }
+    }
+
     private const val EVAL = "matchup\tsample\trole\tseat\twin_share\tfinal_vp\tstrike_vp\tplant_vp\ttarget_purchases\ttarget_cultivation_resolutions\ttarget_battle_resolutions\ttarget_other_resolutions\ttarget_grafted\tnamed_plant_purchases\tfinal_named_plants\tfinal_dice\tstored_mulch_dice\toutput_immediate_vp\toutput_die_raise_pips\toutput_drawn_dice\toutput_drawn_pips\toutput_resolutions"
 
     /**
@@ -77,7 +105,7 @@ object R3APlantScreenMain {
         val flowerEnablerBoost: Double, val effectVariant: String, val effectAudience: String,
         val grove: List<String>, val outputDir: File, val fingerprint: String,
         val targeted: File?, val unrestricted: File?, val fixedOpponent: File?,
-        val battleStructure: BattleStructure = BattleStructure.LEGACY_WHOLE_BATTLE
+        val battleStructure: BattleStructure = BattleStructure.THREE_ENGAGEMENTS
     ) {
         init {
             require(phase in setOf("train", "evaluate"))
@@ -128,7 +156,7 @@ object R3APlantScreenMain {
                     fields["effect-variant"] ?: "official", fields["effect-audience"] ?: "all", fields.getValue("grove").split(','),
                     File(fields.getValue("output-dir")), fields.getValue("fingerprint"),
                     fields["targeted"]?.let(::File), fields["unrestricted"]?.let(::File), fields["fixed-opponent"]?.let(::File),
-                    fields["battle-structure"]?.let(BattleStructure::valueOf) ?: BattleStructure.LEGACY_WHOLE_BATTLE
+                    fields["battle-structure"]?.let(BattleStructure::valueOf) ?: BattleStructure.THREE_ENGAGEMENTS
                 )
             }
         }
@@ -165,8 +193,9 @@ object R3APlantScreenMain {
             val values = if (calibratedEffect == null || o.effectAudience == "targeted") PlantExperimentConfig.EMPTY else
                 PlantExperimentConfig.of(o.targetId to PlantExperimentOverride(effect = calibratedEffect))
             require(o.outputDir.isDirectory || o.outputDir.mkdirs())
+            requireRunIdentity(o.outputDir, o.battleStructure)
             val initial = LearnedBuyCardCatalog.prepare(LearnedBuyWeights.zeros(), all)
-            println("R3A ${o.phase}: ${o.targetId} / ${target.title} / ${o.objective} / effect=${o.effectVariant} / rules=${o.battleStructure} / nine official cards")
+            println("R3A ${o.phase}: ${o.targetId} / ${target.title} / ${o.objective} / effect=${o.effectVariant} / ${runIdentity(o.battleStructure)} / nine official cards")
             println("Grove: " + grove.joinToString("; ") { it.title })
             if (o.phase == "train") train(o, initial, grove, values, calibratedEffect, koin.get(), koin.get())
             else evaluate(o, all, grove, values, calibratedEffect, koin.get(), koin.get())
@@ -224,6 +253,7 @@ object R3APlantScreenMain {
                         val game = factory(GameConfig(
                             selectedPlantCards = grove, playerDecisionFactories = policies,
                             battleStructure = o.battleStructure,
+                            gameMode = MODE,
                             seed = o.seed + sample, strategySeed = o.strategySeed + sample,
                             plantValues = values,
                             researchPlantEffectsBySeat = if (o.effectAudience == "targeted" && calibratedEffect != null)
@@ -309,6 +339,7 @@ object R3APlantScreenMain {
                         selectedPlantCards = grove,
                         playerDecisionFactories = roleAt.map { role -> getWeights(role)?.let(::buyFactory) ?: PlayerDecisionFactory.humanBaseline() },
                         battleStructure = o.battleStructure,
+                        gameMode = MODE,
                         seed = o.seed + 1000000L + mi * o.holdoutGames + sample,
                         strategySeed = o.strategySeed + 1000000L + mi * o.holdoutGames + sample,
                         plantValues = values,

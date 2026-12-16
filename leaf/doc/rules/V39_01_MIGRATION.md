@@ -24,6 +24,34 @@ These are approved rules interpretations, not experimental variants. They supers
 | Any Ready Plant | **Answered after acceptance.** A Ready Plant may be activated when no part of its effect can be performed, simply to spend it. | **Implemented.** Build and Battle accept the activation, spend the Plant and log a `No-effect activation` marker without an `EffectResolved`. Legal-choice generation offers it only to directors that set `DecisionDirector.considersNoEffectActivations`. All current policies leave it `false`, so their choice sets and traces are unchanged. Letting Human Baseline consider it is later policy work. | `V39FlowersTest.noEffectActivationSpendsTheReadyPlantInBuildAndBattle` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-03 · Card-question runner on v39
+
+16 Dec 2026. The R3A study runner (`R3APlantScreenMain`, launched by `bin/r3a_plant_screen` and used by the plant-question tools) now runs current rules by default and records the identity it ran under.
+
+**Defaults.** Both the Kotlin options and the launcher default to `THREE_ENGAGEMENTS` (previously `LEGACY_WHOLE_BATTLE`). The pre-v38 structure still runs, but only when named explicitly, for historical comparison, and the R-02 provenance labels it `pre-v38-Battle-on-v39-02-data`. Both game set-ups now pass `gameMode = FULL` explicitly (it was the implicit `GameConfig` default). The v38 note in `V38_07_RESEARCH_PROVENANCE_AND_PILOT.md` about the old default is historical.
+
+**Identity in results.**
+- Each Kotlin output folder (train, targeted, held-out) gets `run-identity.txt`, containing `rules=v39-02 mode=FULL catalog=<approved digest> battle=<structure>`, built from `ResearchIdentity.key`. A folder holding a different identity is refused, so the run needs a fresh folder; the same identity resumes normally.
+- The launcher's `validate_generations` and `holdout_valid` now count results only when that file carries the current rules, mode and catalog. The structure is already bound by the run fingerprint. This also catches any drift between the Kotlin and Python identity.
+- `holdout_valid`'s signature is unchanged, so `plant_question_pair.py` and `plant_question_adapt.py` get the same check.
+- Trained weights already carried the v39-02 header and are rejected otherwise (R-01).
+
+**Tests.**
+- `R3APlantScreenOptionsTest`: the default is now Three Engagements, with legacy only when named. Two new cases check the run identity string, and that a folder records its identity, resumes under the same one, and refuses a different structure or an old edition.
+- `test_r3a_plant_screen.py`: three new cases check the plan output's default structure, that the rules key matches the Kotlin format, and that results without an identity, or with another one, never count.
+
+**Smoke run (9 games).** `python3 bin/r3a_plant_screen --cards Root_05_02 --contexts 1 --generations 1 --population 3 --elites 1 --games 1 --holdout-games 1 --output-root <scratch>`: exit 0 in 23 s, including the compile. Every phase printed `rules=v39-02 mode=FULL catalog=298089… battle=THREE_ENGAGEMENTS`.
+- All three output folders hold the matching `run-identity.txt`. The manifest records `game_revision v39-02` without machine-local fields, and the champion weights start with the v39-02 header.
+- Root Four More was bought, grafted and resolved in both phases, with effect outputs recorded (6 held-out rows).
+- Rerunning the same command with `--no-build` skipped every completed unit.
+- This was a pipeline check only; no balance meaning.
+
+**Verification.**
+- `./gradlew simulationTest --tests '*R3APlantScreenOptionsTest' --tests '*R3AExperimentalOpponentIsolationTest' --tests '*R3BEffectSanityOptionsTest'`: 10 + 3 + 2 passed.
+- `./gradlew simulationTest --rerun-tasks`: 300 passed, 1 opt-in skip, 0 failures.
+- `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 84 OK.
+- Main engine code is unchanged since R-01, and `test` and `integrationTest` do not use the simulation source set, so their R-01 results stand.
+
 ## R-02 · Python research tools on v39-02
 
 16 Dec 2026. Clears the last 5 Python errors. All 5 came from the plant-question provenance, which still labelled current-rules runs `game_revision v38-01` with the archived v38 rulebook.

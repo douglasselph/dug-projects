@@ -85,7 +85,23 @@ def generation_digest(folder, fingerprint, population):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
+IDENTITY_FILE='run-identity.txt'
+
+
+def current_rules_key():
+    """Kotlin R3APlantScreenMain.runIdentity without the Battle part (bound by the fingerprint)."""
+    edition,catalog=ruleset_provenance.research_identity(ROOT)
+    return f'rules={edition} mode=FULL catalog={catalog} battle='
+
+
+def identity_matches(folder):
+    """Results count only when Kotlin recorded the current rules, mode and catalog."""
+    path=Path(folder)/IDENTITY_FILE
+    return path.is_file() and path.read_text(encoding='utf8').strip().startswith(current_rules_key())
+
+
 def validate_generations(folder,fingerprint,generations,population):
+    if not identity_matches(folder): return 0
     done=0
     for gen in range(1,generations+1):
         d=folder/f'generation-{gen:03d}'
@@ -104,7 +120,7 @@ def validate_generations(folder,fingerprint,generations,population):
 
 def holdout_valid(folder,fingerprint,targeted,unrestricted,games):
     p=folder/'holdout.tsv'; m=folder/'holdout.tsv.complete'
-    if not p.is_file() or not m.is_file(): return False
+    if not p.is_file() or not m.is_file() or not identity_matches(folder): return False
     expected=f'{fingerprint}:{audit.sha256(targeted)}:{audit.sha256(unrestricted)}:{audit.sha256(p)}'
     if m.read_text().strip()!=expected: return False
     with p.open(newline='',encoding='utf8') as f:
@@ -245,8 +261,9 @@ def main(argv=None):
     p.add_argument('--strategy-seed',type=int,default=3110000)
     p.add_argument('--output-root',default='output/experiments/r3a-plant-screen')
     p.add_argument('--effect-variant',choices=('official','disabled','root-raise20','queen-draw4'),default='official')
-    p.add_argument('--battle-structure',choices=ruleset_provenance.RULES,default='LEGACY_WHOLE_BATTLE',
-                   help='explicit Battle ruleset; defaults to historical legacy for backwards compatibility')
+    p.add_argument('--battle-structure',choices=ruleset_provenance.RULES,default='THREE_ENGAGEMENTS',
+                   help='Battle ruleset; defaults to the current Three Engagements rules. '
+                        'LEGACY_WHOLE_BATTLE is a historical comparison and must be named explicitly')
     p.add_argument('--no-build',action='store_true',help='explicitly assert compiled sources are fresh')
     p.add_argument('--plan',action='store_true',help='show all Grove selections and game budget without compiling or running')
     a=p.parse_args(argv)
