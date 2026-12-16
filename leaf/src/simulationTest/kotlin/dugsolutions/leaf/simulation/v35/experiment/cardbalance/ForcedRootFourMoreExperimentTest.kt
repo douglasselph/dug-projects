@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.cardbalance
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.effect.GameEffect
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
@@ -14,7 +15,7 @@ class ForcedRootFourMoreExperimentTest {
     fun `forced target is D20 despite size-sorted player Hand`() {
         // PlayerDice sorts the supplied [D20, D6, D4] to [D4, D6, D20].
         // A wrong index-0 choice would affect the D4 in the Low Strike instead.
-        assertTrue(rows.all { it.preState.startsWith("v39-01|Root_05_02|") })
+        assertTrue(rows.all { it.preState.startsWith("${ResearchIdentity.EDITION}|Root_05_02|") })
         assertTrue(rows.all { "P2roots=[Root_07_01]" in it.preState })
         assertTrue(rows.all { it.ownStrikeTotal == it.after })
         assertTrue(rows.all { it.before == ForcedRootFourMoreExperiment.scenarios.single { s -> s.id == it.scenario }.ownFace })

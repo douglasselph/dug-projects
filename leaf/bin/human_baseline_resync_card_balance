@@ -18,14 +18,14 @@ p_sha="$(sha256sum "$PLANT" | cut -d' ' -f1)"
 r_sha="$(sha256sum "$ROUND" | cut -d' ' -f1)"
 # Isolate by exact invocation, policy source fingerprint, and research inputs.
 source_sha="$(find src/main src/simulation -type f -name '*.kt' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
-run_id="v39-01-$MODE-${catalog:0:12}-${rev:0:12}-${source_sha:0:10}-p${PLAYERS}-g${GAMES}-c${CHUNK}-s${SEED}-${STRATEGY_SEED}-${GROVE_SEED}-${p_sha:0:8}-${r_sha:0:8}"
+run_id="v39-02-$MODE-${catalog:0:12}-${rev:0:12}-${source_sha:0:10}-p${PLAYERS}-g${GAMES}-c${CHUNK}-s${SEED}-${STRATEGY_SEED}-${GROVE_SEED}-${p_sha:0:8}-${r_sha:0:8}"
 OUT="${OUTPUT_ROOT:-output/experiments/human-resync-card-balance}/$run_id"
 mkdir -p "$OUT/chunks"
 OUT="$(cd "$OUT" && pwd)"
 exec 9>"$OUT/.lock"
 flock -n 9 || { echo "Another run holds $OUT" >&2; exit 3; }
 cat > "$OUT/manifest.txt" <<MANIFEST
-rules_edition=v39-01
+rules_edition=v39-02
 game_mode=$MODE
 catalog_sha256=$catalog
 revision=$rev

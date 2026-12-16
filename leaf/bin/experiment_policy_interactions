@@ -1,0 +1,474 @@
+#!/usr/bin/env bash
+# Full expert-boundary modular policy interaction experiment runner.
+# This script never trains. Every learned family loads an independent frozen weight file.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+source bin/lib/experiment_run_timing.sh
+
+MODE="focused"
+CONDITIONS="A,C,F,H"
+SAMPLES="500"
+PLAYERS="4"
+ROUNDS="3/2/2"
+PLANT_BASELINE="data/research/resync/resync-current.csv"
+ROUND_OVERRIDE="data/research/resync/round-resync-current.csv"
+BUY_WEIGHTS="data/ai/4p/buy-policy-v1.weights"
+CULT_WEIGHTS="data/ai/4p/cultivation-main-policy-v1.weights"
+CULT_SUPPORT_WEIGHTS="data/ai/4p/cultivation-support-policy-v1.weights"
+WISP_WEIGHTS="data/ai/4p/wisp-play-policy-v1.weights"
+PLANT_EFFECT_WEIGHTS="data/ai/4p/plant-effect-policy-v1.weights"
+BATTLE_SUPPORT_WEIGHTS="data/ai/4p/battle-support-policy-v1.weights"
+BATTLE_MAIN_WEIGHTS="data/ai/4p/battle-main-policy-v1.weights"
+OUTPUT_ROOT="output/experiments/policy-interactions"
+OUTPUT_DIR=""
+MECH_SEED="401000"
+STRATEGY_SEED="402000"
+GROVE_SEED="403000"
+RESUME="1"
+DRY_RUN="0"
+conditions_explicit=0
+samples_explicit=0
+
+usage() {
+cat <<'USAGE'
+Usage: bin/experiment_policy_interactions [options]
+
+Modes:
+  --screen          Curated broad screen (13 conditions; default 100 samples)
+  --focused         Focused comparison A,C,F,H (default 500 samples)
+  --expert-ladder   Staged A-H expert ladder (default 300 samples)
+
+Selection:
+  --conditions LIST       Comma-separated aliases/names; e.g. A,D,H or HUMAN_ALL,FULLY_LEARNED
+  --samples N
+  --players 2|3|4
+  --rounds PATTERN        Research default: 3/2/2
+
+Research inputs:
+  --plant-overrides PATH
+  --round-overrides PATH
+
+Frozen learned policy weights:
+  --buy-weights PATH
+  --cultivation-main-weights PATH
+  --cultivation-support-weights PATH
+  --wisp-weights PATH
+  --plant-effect-weights PATH
+  --battle-support-weights PATH
+  --battle-main-weights PATH
+
+Matching / output:
+  --seed N                 Mechanical seed start
+  --strategy-seed N
+  --grove-seed N
+  --output-root PATH
+  --output-dir PATH        Reuse an exact run directory (useful with resume)
+  --no-resume
+  --dry-run                Build/validate/archive plan without invoking evaluator
+
+Expert ladder aliases:
+  A HUMAN_ALL
+  B LADDER_BUY
+  C LADDER_CULTIVATION_MAIN
+  D LADDER_CULTIVATION_SUPPORT
+  E LADDER_WISP
+  F LADDER_PLANT_EFFECT
+  G LADDER_BATTLE_SUPPORT
+  H FULLY_LEARNED
+
+Curated screen also includes:
+  ISOLATED_BUY
+  ISOLATED_CULTIVATION_MAIN
+  ISOLATED_CULTIVATION_SUPPORT
+  ISOLATED_WISP
+  ISOLATED_PLANT_EFFECT
+  ISOLATED_BATTLE_SUPPORT
+  ISOLATED_BATTLE_MAIN
+  BUY_PLUS_CULTIVATION_MAIN
+  CULT_MAIN_PLUS_CULT_SUPPORT
+  CULT_MAIN_PLUS_PLANT_EFFECT
+  BATTLE_SUPPORT_PLUS_BATTLE_MAIN
+USAGE
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --screen)
+      MODE="screen"
+      [[ $conditions_explicit == 1 ]] || CONDITIONS="HUMAN_ALL,ISOLATED_BUY,ISOLATED_CULTIVATION_MAIN,ISOLATED_CULTIVATION_SUPPORT,ISOLATED_WISP,ISOLATED_PLANT_EFFECT,ISOLATED_BATTLE_SUPPORT,ISOLATED_BATTLE_MAIN,BUY_PLUS_CULTIVATION_MAIN,CULT_MAIN_PLUS_CULT_SUPPORT,CULT_MAIN_PLUS_PLANT_EFFECT,BATTLE_SUPPORT_PLUS_BATTLE_MAIN,FULLY_LEARNED"
+      [[ $samples_explicit == 1 ]] || SAMPLES="100"
+      shift ;;
+    --focused)
+      MODE="focused"; [[ $conditions_explicit == 1 ]] || CONDITIONS="A,C,F,H"; [[ $samples_explicit == 1 ]] || SAMPLES="500"; shift ;;
+    --expert-ladder)
+      MODE="expert-ladder"; [[ $conditions_explicit == 1 ]] || CONDITIONS="A,B,C,D,E,F,G,H"; [[ $samples_explicit == 1 ]] || SAMPLES="300"; shift ;;
+    --conditions) CONDITIONS="$2"; conditions_explicit=1; shift 2 ;;
+    --samples) SAMPLES="$2"; samples_explicit=1; shift 2 ;;
+    --players) PLAYERS="$2"; shift 2 ;;
+    --rounds) ROUNDS="$2"; shift 2 ;;
+    --plant-overrides) PLANT_BASELINE="$2"; shift 2 ;;
+    --round-overrides) ROUND_OVERRIDE="$2"; shift 2 ;;
+    --buy-weights) BUY_WEIGHTS="$2"; shift 2 ;;
+    --cultivation-main-weights) CULT_WEIGHTS="$2"; shift 2 ;;
+    --cultivation-support-weights) CULT_SUPPORT_WEIGHTS="$2"; shift 2 ;;
+    --wisp-weights) WISP_WEIGHTS="$2"; shift 2 ;;
+    --plant-effect-weights) PLANT_EFFECT_WEIGHTS="$2"; shift 2 ;;
+    --battle-support-weights) BATTLE_SUPPORT_WEIGHTS="$2"; shift 2 ;;
+    --battle-main-weights) BATTLE_MAIN_WEIGHTS="$2"; shift 2 ;;
+    --output-root) OUTPUT_ROOT="$2"; shift 2 ;;
+    --output-dir) OUTPUT_DIR="$2"; shift 2 ;;
+    --seed) MECH_SEED="$2"; shift 2 ;;
+    --strategy-seed) STRATEGY_SEED="$2"; shift 2 ;;
+    --grove-seed) GROVE_SEED="$2"; shift 2 ;;
+    --no-resume) RESUME="0"; shift ;;
+    --dry-run) DRY_RUN="1"; shift ;;
+    --help) usage; exit 0 ;;
+    *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+[[ "$PLAYERS" =~ ^[234]$ ]] || { echo "--players must be 2, 3, or 4" >&2; exit 2; }
+[[ "$SAMPLES" =~ ^[1-9][0-9]*$ ]] || { echo "--samples must be positive" >&2; exit 2; }
+[[ "$MECH_SEED" =~ ^-?[0-9]+$ ]] || { echo "--seed must be an integer" >&2; exit 2; }
+[[ "$STRATEGY_SEED" =~ ^-?[0-9]+$ ]] || { echo "--strategy-seed must be an integer" >&2; exit 2; }
+[[ "$GROVE_SEED" =~ ^-?[0-9]+$ ]] || { echo "--grove-seed must be an integer" >&2; exit 2; }
+for f in "$PLANT_BASELINE" "$ROUND_OVERRIDE"; do [[ -f "$f" ]] || { echo "Missing required research input: $f" >&2; exit 1; }; done
+[[ -x bin/evaluate_policy_interactions ]] || { echo "Missing executable bin/evaluate_policy_interactions" >&2; exit 1; }
+[[ -x bin/validate_plant_slot_market ]] || { echo "Missing executable bin/validate_plant_slot_market" >&2; exit 1; }
+bin/validate_plant_slot_market "$PLANT_BASELINE" >/dev/null
+
+# Seven policy bits are always ordered:
+# buy cult-main cult-support wisp plant-effect battle-support battle-main
+canonical_condition() {
+  case "$1" in
+    A|HUMAN_ALL) echo "HUMAN_ALL" ;;
+    B|LADDER_BUY) echo "LADDER_BUY" ;;
+    C|LADDER_CULTIVATION_MAIN) echo "LADDER_CULTIVATION_MAIN" ;;
+    D|LADDER_CULTIVATION_SUPPORT) echo "LADDER_CULTIVATION_SUPPORT" ;;
+    E|LADDER_WISP) echo "LADDER_WISP" ;;
+    F|LADDER_PLANT_EFFECT) echo "LADDER_PLANT_EFFECT" ;;
+    G|LADDER_BATTLE_SUPPORT) echo "LADDER_BATTLE_SUPPORT" ;;
+    H|FULLY_LEARNED) echo "FULLY_LEARNED" ;;
+    ISOLATED_BUY|ISOLATED_CULTIVATION_MAIN|ISOLATED_CULTIVATION_SUPPORT|ISOLATED_WISP|ISOLATED_PLANT_EFFECT|ISOLATED_BATTLE_SUPPORT|ISOLATED_BATTLE_MAIN|BUY_PLUS_CULTIVATION_MAIN|CULT_MAIN_PLUS_CULT_SUPPORT|CULT_MAIN_PLUS_PLANT_EFFECT|BATTLE_SUPPORT_PLUS_BATTLE_MAIN) echo "$1" ;;
+    *) return 1 ;;
+  esac
+}
+
+condition_bits() {
+  case "$1" in
+    HUMAN_ALL)                         echo "0 0 0 0 0 0 0" ;;
+    LADDER_BUY|ISOLATED_BUY)          echo "1 0 0 0 0 0 0" ;;
+    LADDER_CULTIVATION_MAIN)           echo "1 1 0 0 0 0 0" ;;
+    LADDER_CULTIVATION_SUPPORT)        echo "1 1 1 0 0 0 0" ;;
+    LADDER_WISP)                       echo "1 1 1 1 0 0 0" ;;
+    LADDER_PLANT_EFFECT)               echo "1 1 1 1 1 0 0" ;;
+    LADDER_BATTLE_SUPPORT)             echo "1 1 1 1 1 1 0" ;;
+    FULLY_LEARNED)                     echo "1 1 1 1 1 1 1" ;;
+    ISOLATED_CULTIVATION_MAIN)         echo "0 1 0 0 0 0 0" ;;
+    ISOLATED_CULTIVATION_SUPPORT)      echo "0 0 1 0 0 0 0" ;;
+    ISOLATED_WISP)                     echo "0 0 0 1 0 0 0" ;;
+    ISOLATED_PLANT_EFFECT)             echo "0 0 0 0 1 0 0" ;;
+    ISOLATED_BATTLE_SUPPORT)           echo "0 0 0 0 0 1 0" ;;
+    ISOLATED_BATTLE_MAIN)              echo "0 0 0 0 0 0 1" ;;
+    BUY_PLUS_CULTIVATION_MAIN)         echo "1 1 0 0 0 0 0" ;;
+    CULT_MAIN_PLUS_CULT_SUPPORT)       echo "0 1 1 0 0 0 0" ;;
+    CULT_MAIN_PLUS_PLANT_EFFECT)       echo "0 1 0 0 1 0 0" ;;
+    BATTLE_SUPPORT_PLUS_BATTLE_MAIN)   echo "0 0 0 0 0 1 1" ;;
+    *) return 1 ;;
+  esac
+}
+
+IFS=',' read -r -a RAW_CONDITIONS <<< "$CONDITIONS"
+CONDITION_LIST=()
+for raw in "${RAW_CONDITIONS[@]}"; do
+  raw="${raw//[[:space:]]/}"
+  [[ -n "$raw" ]] || continue
+  c="$(canonical_condition "$raw")" || { echo "Unknown condition '$raw'" >&2; usage >&2; exit 2; }
+  CONDITION_LIST+=("$c")
+done
+(( ${#CONDITION_LIST[@]} > 0 )) || { echo "No conditions selected" >&2; exit 2; }
+
+weight_paths=("$BUY_WEIGHTS" "$CULT_WEIGHTS" "$CULT_SUPPORT_WEIGHTS" "$WISP_WEIGHTS" "$PLANT_EFFECT_WEIGHTS" "$BATTLE_SUPPORT_WEIGHTS" "$BATTLE_MAIN_WEIGHTS")
+weight_keys=("buy" "cultivation-main" "cultivation-support" "wisp" "plant-effect" "battle-support" "battle-main")
+weight_labels=("Buy" "Cultivation Main" "Cultivation Support" "Wisp" "Plant Effect" "Battle Support" "Battle Main")
+required=(0 0 0 0 0 0 0)
+for c in "${CONDITION_LIST[@]}"; do
+  read -r -a bits <<< "$(condition_bits "$c")"
+  for i in {0..6}; do (( bits[i] == 1 )) && required[i]=1; done
+done
+for i in {0..6}; do
+  if (( required[i] == 1 )); then
+    [[ -f "${weight_paths[i]}" ]] || { echo "Missing ${weight_labels[i]} weights required by selected condition(s): ${weight_paths[i]}" >&2; exit 1; }
+  fi
+done
+
+plant_hash="$(sha256sum "$PLANT_BASELINE" | awk '{print $1}')"
+round_hash="$(sha256sum "$ROUND_OVERRIDE" | awk '{print $1}')"
+run_identity="${MODE}|${CONDITION_LIST[*]}|${SAMPLES}|${PLAYERS}|${ROUNDS}|${MECH_SEED}|${STRATEGY_SEED}|${GROVE_SEED}|${plant_hash}|${round_hash}"
+run_hash="$(printf '%s' "$run_identity" | sha256sum | awk '{print substr($1,1,12)}')"
+if [[ -z "$OUTPUT_DIR" ]]; then
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  OUTPUT_DIR="$OUTPUT_ROOT/${stamp}-${MODE}-${run_hash}"
+fi
+OUT="$OUTPUT_DIR"
+if [[ -f "$OUT/config/experiment.txt" ]]; then
+  previous_hash="$(sed -n 's/^runIdentitySha256=//p' "$OUT/config/experiment.txt" | head -1)"
+  if [[ -n "$previous_hash" && "$previous_hash" != "$run_hash" ]]; then
+    echo "Refusing to reuse --output-dir with a different experiment configuration." >&2
+    echo "Existing runIdentitySha256=$previous_hash" >&2
+    echo "Requested runIdentitySha256=$run_hash" >&2
+    exit 1
+  fi
+fi
+mkdir -p "$OUT/config" "$OUT/weights" "$OUT/logs" "$OUT/reports" "$OUT/complete"
+
+cp -f "$PLANT_BASELINE" "$OUT/config/plant-resync.csv"
+cp -f "$ROUND_OVERRIDE" "$OUT/config/round-overrides.csv"
+
+# Copy only weights that are actually needed by selected conditions.
+for i in {0..6}; do
+  if (( required[i] == 1 )); then
+    cp -f "${weight_paths[i]}" "$OUT/weights/${weight_keys[i]}.weights"
+  fi
+done
+
+cat > "$OUT/config/experiment.txt" <<CFG
+experiment=Full expert-boundary modular policy interactions
+mode=$MODE
+conditions=$(IFS=,; echo "${CONDITION_LIST[*]}")
+samples=$SAMPLES
+players=$PLAYERS
+rounds=$ROUNDS
+mechanicalSeed=$MECH_SEED
+strategySeed=$STRATEGY_SEED
+groveSeed=$GROVE_SEED
+plantOverrides=$PLANT_BASELINE
+plantOverridesSha256=$plant_hash
+roundOverrides=$ROUND_OVERRIDE
+roundOverridesSha256=$round_hash
+resume=$RESUME
+dryRun=$DRY_RUN
+runIdentitySha256=$run_hash
+buyWeights=$BUY_WEIGHTS
+cultivationMainWeights=$CULT_WEIGHTS
+cultivationSupportWeights=$CULT_SUPPORT_WEIGHTS
+wispWeights=$WISP_WEIGHTS
+plantEffectWeights=$PLANT_EFFECT_WEIGHTS
+battleSupportWeights=$BATTLE_SUPPORT_WEIGHTS
+battleMainWeights=$BATTLE_MAIN_WEIGHTS
+CFG
+
+weight_hash() { [[ -f "$1" ]] && sha256sum "$1" | awk '{print $1}' || printf '-'; }
+weight_provenance() {
+  local f="$1"
+  [[ -f "$f" ]] || { printf '-'; return; }
+  awk -F= '/^(formatVersion|policy|trainingStatus|trainedRoundPattern|trainedGrove|plantManifest|roundManifest|trainingSeed|strategySeed|groveSeed)=/{gsub(/[\t\r\n]/," ",$0); printf "%s%s",(n++?";":""),$0}' "$f"
+}
+
+# Machine-readable condition manifest.
+manifest="$OUT/manifest.tsv"
+printf 'condition\tbuy\tcultivation_main\tcultivation_support\twisp\tplant_effect\tbattle_support\tbattle_main\tbuy_weights\tcultivation_main_weights\tcultivation_support_weights\twisp_weights\tplant_effect_weights\tbattle_support_weights\tbattle_main_weights\tbuy_sha256\tcultivation_main_sha256\tcultivation_support_sha256\twisp_sha256\tplant_effect_sha256\tbattle_support_sha256\tbattle_main_sha256\tplant_resync\tplant_sha256\tround_override\tround_sha256\tplayers\trounds\tsamples\tgrove_seed\tmechanical_seed\tstrategy_seed\tlog\tconfig\n' > "$manifest"
+
+condition_table="$OUT/condition-table.tsv"
+printf 'condition\tbuy\tcult_main\tcult_support\twisp\tplant_fx\tbattle_support\tbattle_main\n' > "$condition_table"
+
+mode_for_bit(){ (( $1 == 1 )) && printf learned || printf human; }
+path_for_bit(){ local bit="$1" path="$2"; (( bit == 1 )) && printf '%s' "$path" || printf '-'; }
+
+for c in "${CONDITION_LIST[@]}"; do
+  read -r b cm cs w pe bs bm <<< "$(condition_bits "$c")"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$c" "$(mode_for_bit "$b")" "$(mode_for_bit "$cm")" "$(mode_for_bit "$cs")" "$(mode_for_bit "$w")" "$(mode_for_bit "$pe")" "$(mode_for_bit "$bs")" "$(mode_for_bit "$bm")" >> "$condition_table"
+done
+
+# Human-readable Markdown condition table.
+{
+  echo '| Condition | Buy | Cult Main | Cult Support | Wisp | Plant FX | Battle Support | Battle Main |'
+  echo '|---|---|---|---|---|---|---|---|'
+  tail -n +2 "$condition_table" | while IFS=$'\t' read -r c b cm cs w pe bs bm; do
+    short(){ [[ "$1" == learned ]] && printf L || printf H; }
+    printf '| %s | %s | %s | %s | %s | %s | %s | %s |\n' "$c" "$(short "$b")" "$(short "$cm")" "$(short "$cs")" "$(short "$w")" "$(short "$pe")" "$(short "$bs")" "$(short "$bm")"
+  done
+} > "$OUT/condition-table.md"
+
+cat > "$OUT/weights/provenance.tsv" <<'HDR'
+family\tsource_path\tsha256\tprovenance
+HDR
+for i in {0..6}; do
+  if (( required[i] == 1 )); then
+    printf '%s\t%s\t%s\t%s\n' "${weight_keys[i]}" "${weight_paths[i]}" "$(weight_hash "${weight_paths[i]}")" "$(weight_provenance "${weight_paths[i]}")" >> "$OUT/weights/provenance.tsv"
+  fi
+done
+
+printf '%s\n' "Full Expert-Boundary Policy Interaction Conditions" > "$OUT/reports/summary.txt"
+cat "$OUT/condition-table.md" >> "$OUT/reports/summary.txt"
+printf '\nMatched schedule: groveSeed=%s mechanicalSeed=%s strategySeed=%s samples=%s players=%s rounds=%s\n' "$GROVE_SEED" "$MECH_SEED" "$STRATEGY_SEED" "$SAMPLES" "$PLAYERS" "$ROUNDS" >> "$OUT/reports/summary.txt"
+
+printf '%s\n' "ROUND-EFFECT RESEARCH SUMMARY" > "$OUT/reports/round-effect-research.txt"
+printf 'condition\teffect\topportunities\tuses\ttake_rate\n' > "$OUT/reports/round-effect-research.tsv"
+printf 'condition\tdraw_rate\tplant_rate\tround_effect_rate\n' > "$OUT/reports/cultivation-action-mix.tsv"
+
+extract_after() {
+  local line="$1" key="$2"
+  printf '%s\n' "$line" | sed -n "s/.*${key}=\([^ ;]*\).*/\1/p"
+}
+
+append_condition_summary() {
+  local c="$1" log="$2"
+  {
+    echo
+    echo "================================================================"
+    echo "CONDITION $c"
+    echo "================================================================"
+    grep -E '^(OUTCOME|  win share=|ECONOMY|  Plant purchases/game=|  affected-player final holdings/game:|  Sunlight affected-player flow/game:|CULTIVATION MAIN|  total Main actions/game=|  DRAW:|  ACTIVATE_PLANT:|  ROUND_EFFECT_1:|  ROUND_EFFECT_2:|  Gain Sunlight take rate=|CULTIVATION SUPPORT|  decision windows/game=|  Supports/game=|WISP PLAY|  gains/game=|BATTLE MAIN|  FIRST total/game=|  FINAL total/game=|  SUNLIGHT-FUNDED total/game=|BATTLE SUPPORT|  Supports before FINAL/game=|  Sunlight opportunities/game=|BATTLE OUTCOME|  Battle Plant activations/game=|  Battle VP/game=|ROUND-EFFECT RESEARCH|  UPGRADE_DIE_FROM_HAND:|  GAIN_WATER_TOKEN:|  GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD:|  GAIN_SUNLIGHT_TOKEN:|  Cultivation action mix:)' "$log" || true
+  } >> "$OUT/reports/summary.txt"
+
+  local effect line opp uses rate
+  for effect in UPGRADE_DIE_FROM_HAND GAIN_WATER_TOKEN GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD GAIN_SUNLIGHT_TOKEN; do
+    line="$(grep -E "^  ${effect}: opportunities=" "$log" | tail -1 || true)"
+    if [[ -n "$line" ]]; then
+      opp="$(extract_after "$line" opportunities)"; uses="$(extract_after "$line" uses)"; rate="$(extract_after "$line" take-rate)"
+    else
+      opp="-"; uses="-"; rate="-"
+    fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$c" "$effect" "$opp" "$uses" "$rate" >> "$OUT/reports/round-effect-research.tsv"
+    printf '%s: opportunities=%s uses=%s take-rate=%s\n' "$effect" "$opp" "$uses" "$rate" >> "$OUT/reports/round-effect-research.txt"
+  done
+  line="$(grep -E '^  Cultivation action mix:' "$log" | tail -1 || true)"
+  local draw plant round
+  if [[ -n "$line" ]]; then
+    draw="$(extract_after "$line" Draw)"; plant="$(extract_after "$line" Plant)"; round="$(extract_after "$line" RoundEffect)"
+  else
+    draw="-"; plant="-"; round="-"
+  fi
+  printf '%s\t%s\t%s\t%s\n' "$c" "$draw" "$plant" "$round" >> "$OUT/reports/cultivation-action-mix.tsv"
+  printf 'Cultivation action mix: Draw=%s Plant=%s RoundEffect=%s\n\n' "$draw" "$plant" "$round" >> "$OUT/reports/round-effect-research.txt"
+}
+
+# Compile once before launching separate, isolated condition JVMs.
+# LEAF_SIM_LAUNCH=gradle preserves the original per-condition Gradle invocation.
+# A dry run does not compile anything.
+if [[ "$DRY_RUN" != 1 && "${LEAF_SIM_LAUNCH:-java}" == java ]]; then
+  ./gradlew --no-daemon writeSimulationRuntimeClasspath
+  export LEAF_SIM_AUTO_BUILD=0
+fi
+
+# One timed run slot per selected condition, including resume skips.
+TOTAL_RUNS=${#CONDITION_LIST[@]}
+RUN=0
+experiment_timing_init
+
+printf '\n================================================================\n'
+printf 'FULL EXPERT-BOUNDARY POLICY INTERACTION EXPERIMENT\n'
+printf '================================================================\n'
+printf 'Mode:                 %s\n' "$MODE"
+printf 'Conditions:           %s\n' "$(IFS=,; echo "${CONDITION_LIST[*]}")"
+printf 'Samples/condition:    %s\n' "$SAMPLES"
+printf 'Players:              %s\n' "$PLAYERS"
+printf 'Rounds:               %s\n' "$ROUNDS"
+printf 'Plant resync:         %s\n' "$PLANT_BASELINE"
+printf 'Round override:       %s\n' "$ROUND_OVERRIDE"
+printf 'Grove seed:           %s\n' "$GROVE_SEED"
+printf 'Mechanical seed:      %s\n' "$MECH_SEED"
+printf 'Strategy seed:        %s\n' "$STRATEGY_SEED"
+printf 'Output:               %s\n' "$OUT"
+printf 'Matched seeds are identical across conditions.\n'
+printf 'No training occurs in this experiment.\n'
+printf '================================================================\n'
+cat "$OUT/condition-table.md"
+
+for c in "${CONDITION_LIST[@]}"; do
+  read -r b cm cs w pe bs bm <<< "$(condition_bits "$c")"
+  buy="$(mode_for_bit "$b")"; cult="$(mode_for_bit "$cm")"; cultsupport="$(mode_for_bit "$cs")"; wispm="$(mode_for_bit "$w")"; plantfx="$(mode_for_bit "$pe")"; battlesupport="$(mode_for_bit "$bs")"; battlemain="$(mode_for_bit "$bm")"
+  log="$OUT/logs/${c}.log"
+  cfg="$OUT/config/${c}.properties"
+  complete="$OUT/complete/${c}.complete"
+
+  # Record manifest row before execution so even interrupted experiments preserve intent.
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$c" "$buy" "$cult" "$cultsupport" "$wispm" "$plantfx" "$battlesupport" "$battlemain" \
+    "$(path_for_bit "$b" "$BUY_WEIGHTS")" "$(path_for_bit "$cm" "$CULT_WEIGHTS")" "$(path_for_bit "$cs" "$CULT_SUPPORT_WEIGHTS")" "$(path_for_bit "$w" "$WISP_WEIGHTS")" "$(path_for_bit "$pe" "$PLANT_EFFECT_WEIGHTS")" "$(path_for_bit "$bs" "$BATTLE_SUPPORT_WEIGHTS")" "$(path_for_bit "$bm" "$BATTLE_MAIN_WEIGHTS")" \
+    "$([[ $b == 1 ]] && weight_hash "$BUY_WEIGHTS" || echo -)" "$([[ $cm == 1 ]] && weight_hash "$CULT_WEIGHTS" || echo -)" "$([[ $cs == 1 ]] && weight_hash "$CULT_SUPPORT_WEIGHTS" || echo -)" "$([[ $w == 1 ]] && weight_hash "$WISP_WEIGHTS" || echo -)" "$([[ $pe == 1 ]] && weight_hash "$PLANT_EFFECT_WEIGHTS" || echo -)" "$([[ $bs == 1 ]] && weight_hash "$BATTLE_SUPPORT_WEIGHTS" || echo -)" "$([[ $bm == 1 ]] && weight_hash "$BATTLE_MAIN_WEIGHTS" || echo -)" \
+    "$PLANT_BASELINE" "$plant_hash" "$ROUND_OVERRIDE" "$round_hash" "$PLAYERS" "$ROUNDS" "$SAMPLES" "$GROVE_SEED" "$MECH_SEED" "$STRATEGY_SEED" "$log" "$cfg" >> "$manifest"
+
+  if [[ "$RESUME" == 1 && -f "$complete" && -s "$log" ]]; then
+    experiment_timing_start "SKIP $c (complete)"
+    echo "Using completed log: $log"
+    append_condition_summary "$c" "$log"
+    continue
+  fi
+
+  experiment_timing_start "$c"
+  rm -f "$complete"
+  args=(
+    --samples "$SAMPLES"
+    --seed "$MECH_SEED"
+    --strategy-seed "$STRATEGY_SEED"
+    --grove-seed "$GROVE_SEED"
+    --random-grove
+    --plant-overrides "$PLANT_BASELINE"
+    --round-overrides "$ROUND_OVERRIDE"
+    --players "$PLAYERS"
+    --rounds "$ROUNDS"
+    --config-output "$cfg"
+    --buy-policy "$buy"
+    --cultivation-main-policy "$cult"
+    --cultivation-support-policy "$cultsupport"
+    --wisp-policy "$wispm"
+    --plant-effect-policy "$plantfx"
+    --battle-support-policy "$battlesupport"
+    --battle-main-policy "$battlemain"
+  )
+  [[ "$buy" == human ]] || args+=(--buy-weights "$BUY_WEIGHTS")
+  [[ "$cult" == human ]] || args+=(--cultivation-main-weights "$CULT_WEIGHTS")
+  [[ "$cultsupport" == human ]] || args+=(--cultivation-support-weights "$CULT_SUPPORT_WEIGHTS")
+  [[ "$wispm" == human ]] || args+=(--wisp-weights "$WISP_WEIGHTS")
+  [[ "$plantfx" == human ]] || args+=(--plant-effect-weights "$PLANT_EFFECT_WEIGHTS")
+  [[ "$battlesupport" == human ]] || args+=(--battle-support-weights "$BATTLE_SUPPORT_WEIGHTS")
+  [[ "$battlemain" == human ]] || args+=(--battle-main-weights "$BATTLE_MAIN_WEIGHTS")
+
+  if [[ "$DRY_RUN" == 1 ]]; then
+    {
+      echo "DRY RUN — evaluator not invoked"
+      printf 'command=bin/evaluate_policy_interactions'; printf ' %q' "${args[@]}"; echo
+      echo "OUTCOME"
+      echo "  win share=0.00% total VP=0.000 Plant VP=0.000 Battle VP=0.000 Wisp VP=0.000 other VP=0.000 wounds=0.000"
+      echo "ROUND-EFFECT RESEARCH"
+      echo "  UPGRADE_DIE_FROM_HAND: opportunities=0 uses=0 take-rate=0.00%"
+      echo "  GAIN_WATER_TOKEN: opportunities=0 uses=0 take-rate=0.00%"
+      echo "  GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD: opportunities=0 uses=0 take-rate=0.00%"
+      echo "  GAIN_SUNLIGHT_TOKEN: opportunities=0 uses=0 take-rate=0.00%"
+      echo "  Cultivation action mix: Draw=0.00% Plant=0.00% RoundEffect=0.00%"
+    } > "$log"
+    cat > "$cfg" <<CFG
+condition=$c
+dryRun=true
+samples=$SAMPLES
+players=$PLAYERS
+rounds=$ROUNDS
+mechanicalSeed=$MECH_SEED
+strategySeed=$STRATEGY_SEED
+groveSeed=$GROVE_SEED
+CFG
+  else
+    bin/evaluate_policy_interactions "${args[@]}" |& tee "$log"
+  fi
+  [[ -s "$log" ]] || { echo "Condition $c produced no log" >&2; exit 1; }
+  touch "$complete"
+  append_condition_summary "$c" "$log"
+done
+
+archive="$OUT/policy-interactions-full-results.tar.gz"
+rm -f "$archive"
+tar -czf "$archive" -C "$OUT" config weights logs reports complete manifest.tsv condition-table.tsv condition-table.md
+
+printf '\n================================================================\n'
+printf 'COMPLETE\n'
+printf '================================================================\n'
+printf 'Output directory: %s\n' "$OUT"
+printf 'Summary:          %s\n' "$OUT/reports/summary.txt"
+printf 'Round research:   %s\n' "$OUT/reports/round-effect-research.txt"
+printf 'Manifest:         %s\n' "$manifest"
+printf 'Archive:          %s\n' "$archive"
+printf '================================================================\n'

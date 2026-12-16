@@ -1,18 +1,116 @@
 # Leaf & Let Die - Active Research and Engineering Tasks
 
+## Road to research (set 16 Dec 2026)
+
+**Goal.** Before the real research starts, the simulator must reliably answer three questions about each card and each new game feature:
+- Does it work as written?
+- Does it create an easy win or exploit?
+- Does it dominate once present?
+
+That is goal A (and B, D) in [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`](doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md). The tasks below are in order, and each is sized for one reviewable change. Finish each with exact commands and results, an entry in [`V39_01_MIGRATION.md`](doc/rules/V39_01_MIGRATION.md), and a ✅ here.
+
+**Where research starts.** Research begins after R-19. Do not start broad balance runs, personality tuning beyond R-08–R-17, or all-36-card screens before then.
+
+### Phase 1 · Foundations
+
+- [x] **R-01 · Adopt the v39-02 rulebook.** ✅ 16 Dec 2026. No engine change; edition `v39-02`. One removed `bin/` script was restored (see the [record](doc/rules/V39_01_MIGRATION.md)).
+  - **Source:** `doc/rules/Leaf_and_Let_Die_v39-02small.pdf`, SHA-256 `61b6b882c9f4a7a43b3282395ae8c1917b30e20a653a8eaad1584dc63fc48e25`. Rulebook PDFs in `doc/rules` are gitignored, so record the hash and keep the file local.
+  - **Changes from v39-01 (text and word diff):** five, and the engine already matches all of them.
+    - the general resolution principle;
+    - Root & Scoot withdrawal from an empty square;
+    - Reap What You Roll's required discard;
+    - Vine Yield: 1 VP for a 1, +1 with a Flower and a second 1, at most 2 VP;
+    - a Growth Pop in Battle costs 1 Support Action.
+  - **Verify:** run the focused tests that cover these five (V39RootsTest, V39VinesTest, V39GrowthPopTest, V39EngagementAccountingTest).
+  - **Edition label:** set `ResearchIdentity.EDITION` and the `bin/human_baseline_resync_card_balance` labels to `v39-02`, and update any tests that pin the string. No v39 evidence exists yet, so nothing is invalidated. Leave `StrikeScoring.VERSION` alone; the rule it names did not change.
+  - **Docs:** repoint README, CLAUDE.md, `doc/README.md` and the migration record from the v39-01 PDF (now deleted locally) to v39-02. Note that the 16 Dec designer decisions are now printed rules. The no-effect activation ruling remains a designer decision.
+  - **Cleanup:**
+    - Commit the trailing-newline fix to the two example question specs.
+    - Several November Human Baseline items below say "awaiting Ubuntu tests". Mark them passed where their tests are in the green local suite.
+- [ ] **R-02 · Clear the Python failures.**
+  - **Problem:** the plant-question tools still identify current-rules runs as `game_revision v38-01` with the archived v38 rulebook.
+  - **Provenance:** move `bin/lib/research_ruleset_provenance.py` to v39-02 identity: edition, rulebook hash and catalog digest from `bin/audit_v39_research.py`.
+  - **Questions:**
+    - Add v39 copies of the two `-v38` example questions, with Three Engagements and official data, not the empty resync CSVs.
+    - Point the tests at them, and keep the `-v38` files as history.
+  - **Gate:** `python3 -m unittest discover -s bin/tests -p 'test_*.py'` passes with 0 failures and 0 errors.
+- [ ] **R-03 · Bring the card-question runner to v39.**
+  - **Defaults:** `R3APlantScreenMain` (and the `bin/r3a_plant_screen` launcher) default to the pre-v38 battle structure. Make Three Engagements, `GameMode.FULL` and v39 identity the defaults. A current question must not run the old structure.
+  - **Tests:** add Kotlin and Python tests for the defaults and for the identity written into results.
+  - **Smoke:** one tiny run (a few games), with its result recorded. Ask before running anything longer.
+- [ ] **R-04 · Close the acceptance gaps.**
+  - **Dice count:** add a dice-conservation check to `V39AcceptanceGameReplayTest`. No die may be created or lost across Supply, Hand, Discard, Mulch, Strike squares and the Graft Bed. Critters, tokens, Plants and Wisps are already checked.
+  - **Packaged gate:** run `bin/verify_current_card_mechanics` once (ask first; it is long).
+  - **Decision for the designer:** the `bin/a03_verify_boundaries.py` guard fails against its pre-v39 protected baseline. Either rebaseline it after review, or retire it.
+- [ ] **R-05 · Prove the tests can catch a broken card (controls).**
+  - **Controls:** under v39 Full rules, confirm that each research control routes, executes and is detected:
+    - `RESEARCH_NO_EFFECT` (negative control);
+    - `RESEARCH_GAIN_TWENTY_VP` (obvious positive control);
+    - `RESEARCH_RAISE_DIE_PLUS_20` and `RESEARCH_DRAW_FOUR_DICE` (non-VP positive controls).
+  - **What "detected" means:**
+    - the treated seat receives the effect and the control seat does not;
+    - the effect's real output is measured;
+    - the untreated matched games stay identical.
+  - **Representative cards:** one Root, one Vine and one Flower. A control that is not detected means *Investigate*, never a pass.
+- [ ] **R-06 · Add a switch for each new feature.**
+  - **Problem:** Wisps, Butterflies and Growth Pops can only be switched off together, by choosing Training mode (`GameMode` derives all three).
+  - **Change:** add separate research switches, recorded in run identity, so a single feature can be compared on and off with everything else matched. The defaults keep today's Full and Training behavior.
+  - **Feature list:** confirm it with the designer first. Candidates are Wisps, Butterflies, Growth Pops, Mulch, Wisp transfers and Wispquake.
+
+### Phase 2 · Simulated players use every card well
+
+The simulated players must use each card the way a sensible human would, or the simulations cannot judge the card.
+- **Human Baseline gaps today:**
+  - most new or reworded v39 effects carry flat placeholder scores (for example, Root Transplant is 45 in either round);
+  - Root Transplant's replacement choice and Queen's Blossom's draw-or-Vine choice simply take the first legal option;
+  - the "activate only to spend it" option is not offered to any player.
+- **Card-by-card process.** For each card, Claude proposes in a few lines how a human would buy, activate and target it. Claude then asks the designer only what does not simply make sense, one question at a time with a recommended default, and usually no more than three questions per card. "Makes sense" accepts the defaults. Each card then gets:
+  - **Unit tests:** given a set-up position, Human Baseline buys, activates or targets as agreed, and avoids the agreed mistakes. The effect mechanics are already covered by the `V39*Test` classes.
+  - **One integration test:** in a fixed-seed Full game with a forced Grove containing the card, it is offered, bought, activated and resolves with real output, with no illegal or wasted use.
+- **Batches.** Each batch below is one task of about four cards. Start each batch from the guide.
+
+- [ ] **R-07 · Card-play framework.**
+  - **Guide:** create `doc/policies/human-baseline/CARD_PLAY_GUIDE.md`, with one section per card: current text, agreed human use (buy / activate / target / avoid), status.
+  - **Inventory:** list how each of the 36 Plants, 11 playable Wisps and 12 Round cards is handled today (purpose-built logic, placeholder score, first legal option). Use the inventory to confirm the batch order below.
+  - **Test pattern:** establish a shared per-card unit-test helper and a forced-Grove integration helper, reusing the `V39AcceptanceGameReplayTest` machinery.
+  - **History:** `doc/rules/CARD_EFFECT_SCENARIOS.md` and `CARD_EFFECT_INTERPRETATIONS.md` are v38-era; reuse their still-valid scenarios.
+- [ ] **R-08 · Roots A:** Root Transplant (replacement choice), Root Loot, Root Recall, Root & Scoot.
+- [ ] **R-09 · Roots B:** Root Double Down, Root Four More, Root Well, Root Kindred.
+- [ ] **R-10 · Roots C:** Root on a Roll, Root Awakening, Root Appreciation, Root Cause.
+- [ ] **R-11 · Vines A:** Shift Happens, Vine and Again, Vine and Punishment, Vine Yield.
+- [ ] **R-12 · Vines B:** Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine.
+- [ ] **R-13 · Vines C:** Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit.
+- [ ] **R-14 · Flowers A:** Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower.
+- [ ] **R-15 · Flowers B:** Bee-loved Bloom, Bloom Backflip, Gust of Petals, Petal To Die 4.
+- [ ] **R-16 · Flowers C:** Bursting Blossom, Forget-Me-Not, O Edelweiss, Queen's Blossom (draw-or-Vine choice).
+- [ ] **R-17 · Wisps, Round cards and spending a Plant.**
+  - **Wisps:** the 11 playable Wisps (when to play or hold; transfer targets).
+  - **Round cards:** the 12 Round cards (24 slots).
+  - **No-effect activation:** when Human Baseline should activate a Plant only to spend it, for example to reach the all-Spent Refresh. Then set `considersNoEffectActivations` for Human Baseline.
+  - **Size:** this batch may split into two tasks if the Wisp and Round inventory is large.
+
+### Phase 3 · Trained players and first pilot
+
+- [ ] **R-18 · Trained-player pipeline on v39.**
+  - **Problem:** all checked-in weight files are unsupported under v39.
+  - **Run:** one tiny train and held-out evaluation per policy family that exploit search needs (at least Buy and Cultivation Main), producing fresh weights stamped with v39 identity.
+  - **Confirm:** the loaders accept the new weights and reject the old ones. Fix any v39 gaps the run exposes. Ask before any long run.
+- [ ] **R-19 · First card-question pilot.**
+  - **Run:** the generalized question path on two or three representative cards, with the R-05 controls, to produce full per-card reports (research document §4).
+  - **Then:** review the results with the designer and plan the all-card study and the feature (R-06) studies. **Real research starts here.**
+
+---
+
 **December 16, 2026 | v39-01 post-acceptance rulings** — [Decisions](doc/rules/V39_01_MIGRATION.md). A Ready Plant may be activated only to spend it. The engine supports this, and it is offered only to directors that opt in; no current policy does. Late-Flower readiness is intended. Full Gradle rerun: 2,068 + 89 + 298 passed, 1 opt-in skip.
 
-**December 16, 2026 | v39-01 Task 17** — [Acceptance](doc/rules/V39_01_MIGRATION.md). The migration is mechanically accepted, pending your review; nothing is committed.
+**December 16, 2026 | v39-01 Task 17** — [Acceptance](doc/rules/V39_01_MIGRATION.md). The migration is mechanically accepted and was committed as `081b1b29`.
 - Designer decisions of 16 Dec are recorded. Reap What You Roll and Root & Scoot were corrected.
 - All 21 Root, Vine and Flower gates were released by family after their focused tests passed. The guard is retained.
 - Results:
   - `test integrationTest simulationTest`: 2,067 + 89 + 298 passed, 1 opt-in skip.
   - Fixed-seed Training/Full replay matrix: 30/30 passed.
 - v39-01 PDF is authoritative; v38-01 is archived. The plan is in [V39_01_MIGRATION_PLAN.md](doc/rules/V39_01_MIGRATION_PLAN.md).
-- Open:
-  - dice-inventory audit;
-  - 35 v38-era Python research-tool failures;
-- **Next, after review:** the "After acceptance" Human Baseline work (fresh Build snapshot, Compost versus Draw, acquisition preferences), then current-card pilot and A2 revalidation under v39. Stop before tuning until it is scheduled.
+- Open items moved into the *Road to research* tasks above (R-02 Python failures, R-04 dice audit). Obsolete `bin/` scripts were removed in `073d312d`.
 
 **December 15, 2026 | v39-01 Task 16** — [Policy and research compatibility](doc/rules/V39_01_MIGRATION.md). Task 15 passed locally per Doug. Run Task 16 Kotlin checks before Task 17. Keep full-game guards in place. Use python3 bin/audit_v39_research.py for the file inventory.
 
@@ -79,37 +177,37 @@ A historical task ID appearing in an older document does **not** mean that task 
   - [x] Add a deterministic replay regression test and a one-command archive-producing launcher; no scoring logic changed.
   - [x] Diagnose uploaded `leaf-human-baseline-build-20261116-210640.tgz` as `FAIL_INCOMPLETE`: snapshot main incorrectly used `CardDataFiles.WISP_CARD_LIST`; correct it to `CardDataFiles.WISP_LIST` without touching the legacy scorer.
   - [x] Reran `bin/capture_human_baseline_build` on Ubuntu: `leaf-human-baseline-build-20261116-214822.tgz` status `PASS_OBSERVATION_ONLY`; two focused simulation tests passed, 4 games, 120 Build decisions, 18 Round-resource lineages. Preserve this unchanged-policy dataset as the reference.
-- [ ] **Calculate shared immediate pips and roll rewards (implementation ready; awaiting Ubuntu tests).** Reuse existing `DieValueHeuristics`, `CultivationPipOutcome`, `ExpectedDrawProjection` and `SharedDieEffectOutcome`. Expected roll plus eligible roll-1 Critter (provisional +2 equivalent) and roll-2 Wisp (provisional +3 equivalent), while keeping *actual spending pips* separately typed. Account for caps, phase and no-reward effects; no speculative reward from Raise.
+- [x] **Calculate shared immediate pips and roll rewards (tests passed locally 16 Dec 2026).** Reuse existing `DieValueHeuristics`, `CultivationPipOutcome`, `ExpectedDrawProjection` and `SharedDieEffectOutcome`. Expected roll plus eligible roll-1 Critter (provisional +2 equivalent) and roll-2 Wisp (provisional +3 equivalent), while keeping *actual spending pips* separately typed. Account for caps, phase and no-reward effects; no speculative reward from Raise.
   - [x] Add `ImmediatePipValuation` and typed `ImmediatePipValue` with separate expected spending pips, Critter/Wisp option equivalents, supported-die validation and signed reroll/upgrade replacement math; never change production decisions in this step.
   - [x] Add explicit visible reward availability, NORMAL/IGNORE/DEFER support, pure multi-Draw projection, capped Raise and existing deterministic face-effect handling; unsupported effects remain `null` rather than zero.
   - [x] Add focused mathematical/reward regression tests and explain the immediate/future and spending/strategic-value boundaries in [`doc/policies/human-baseline/IMMEDIATE_PIP_AND_ROLL_REWARD_VALUES.md`](doc/policies/human-baseline/IMMEDIATE_PIP_AND_ROLL_REWARD_VALUES.md).
-  - [ ] Run `./gradlew test --tests '*ImmediatePipValuationTest'` on Ubuntu and review results; then mark this step complete.
-- [ ] **Forecast dice across future rounds (implemented; pending Ubuntu test).** Deterministic, read-only projection of actual Supply→Discard lowest-first cycling and *public* upcoming v38 phase types. **4 draws/Cultivation** by default, 3/5 scenario bounds, 3 opening Battle dice, optional explicitly supplied extra Draws. Record per-die future encounters, purchase latency, strictly future-only expected spending pips and separately estimated reward value; verify D12→D20 expected **+4** per subsequent roll (ordinary upgrades **+1**).
+  - [x] Run `./gradlew test --tests '*ImmediatePipValuationTest'` on Ubuntu and review results; then mark this step complete. *Passed locally in the full Gradle suite, 16 Dec 2026 (R-01).*
+- [x] **Forecast dice across future rounds (tests passed locally 16 Dec 2026).** Deterministic, read-only projection of actual Supply→Discard lowest-first cycling and *public* upcoming v38 phase types. **4 draws/Cultivation** by default, 3/5 scenario bounds, 3 opening Battle dice, optional explicitly supplied extra Draws. Record per-die future encounters, purchase latency, strictly future-only expected spending pips and separately estimated reward value; verify D12→D20 expected **+4** per subsequent roll (ordinary upgrades **+1**).
   - [x] Add `FutureDiceForecast`, `FutureDiceZones`, separate per-die/per-round value records, purchase/Hand-upgrade scenario snapshots and visible-only `DecisionContext` adapter; no changes to Build decisions, dice mechanics or RNG.
   - [x] Add test cases for 3/4/5 Draw budgets, real lowest-first refill/cleanup parity, delayed purchased D20, future-only exclusion, upgrade lifetime gains, rewards, explicit special Draw assumptions and invalid inputs.
   - [x] Document assumptions, examples and partial coverage in [`doc/policies/human-baseline/FUTURE_DICE_LIFETIME_FORECAST.md`](doc/policies/human-baseline/FUTURE_DICE_LIFETIME_FORECAST.md).
-  - [ ] Run `./gradlew test --tests '*FutureDiceForecastTest' --tests '*ImmediatePipValuationTest'` on Ubuntu and inspect any failures before checking the forecast step complete.
-- [ ] **Compare Build actions on a common valuation scale (read-only implementation ready; Ubuntu test pending).** Keep current-round consequence separate from future-state valuation and compute a typed, explainable result from *actual offered legal Main Actions*. No action scoring is changed yet: Buy thresholds, Plant Refresh and resource options are explicitly partial/unmodeled instead of arbitrary zero or an invented value.
+  - [x] Run `./gradlew test --tests '*FutureDiceForecastTest' --tests '*ImmediatePipValuationTest'` on Ubuntu and inspect any failures before checking the forecast step complete.
+- [ ] **Compare Build actions on a common valuation scale (read-only; tests passed locally 16 Dec 2026; production migration still open).** Keep current-round consequence separate from future-state valuation and compute a typed, explainable result from *actual offered legal Main Actions*. No action scoring is changed yet: Buy thresholds, Plant Refresh and resource options are explicitly partial/unmodeled instead of arbitrary zero or an invented value.
   - [x] Add `CommonBuildActionValuation` / `BuildActionComparison`: Draw1, legal one-step Round Compost targets, Root Four More and straightforward +1 Raises, and Queen's Blossom Draw2; use the same future Draw assumption on both sides of each scenario and report projected target and unpriced consequences.
   - [x] Report current spending pips versus roll-reward equivalents, future spending versus future reward *deltas*, possible Buy-tier crossings and a pip-only ordering; refuse to use a partial result as the production action choice.
   - [x] Add eleven deterministic tests for legal offers/slots, current/future separation, early/late D12→D20, capping, Roll Rewards, Draw2, unsupported Water/Sunlight/Mulch, missing Graft Bed and threshold warnings. Standalone Kotlin checks pass; project Gradle acceptance remains open.
   - [x] Document the measured and unmodeled parts in [`doc/policies/human-baseline/COMMON_BUILD_ACTION_VALUATION.md`](doc/policies/human-baseline/COMMON_BUILD_ACTION_VALUATION.md).
-  - [ ] Run `./gradlew test --tests '*CommonBuildActionValuationTest' --tests '*FutureDiceForecastTest' --tests '*ImmediatePipValuationTest'` on Ubuntu and resolve any failures.
+  - [x] Run `./gradlew test --tests '*CommonBuildActionValuationTest' --tests '*FutureDiceForecastTest' --tests '*ImmediatePipValuationTest'` on Ubuntu and resolve any failures.
   - [ ] Only after personality/resource and target-alignment work: migrate supported production Build decisions from unrelated legacy fixed scores to a comparable value; verify chosen target matches downstream Effect action and old-vs-new decisions are explained. This is *not part of the present read-only patch*.
-- [ ] **Configure per-player resource personalities (implemented; awaiting Ubuntu tests).** Start `NEUTRAL`, `WATER_KEEPER`, `BATTLE_PREPARER`, `WATER_MULCH_NO_SUNLIGHT`. Independently express Water/Sunlight/Mulch `LIKE/NEUTRAL/AVOID` and soft inventory aims (usually 0–2), **without learned win-rate calibration**. Inject via `HumanBaselinePolicy`/director without changing expert policies or another player's preference.
+- [x] **Configure per-player resource personalities (tests passed locally 16 Dec 2026).** Start `NEUTRAL`, `WATER_KEEPER`, `BATTLE_PREPARER`, `WATER_MULCH_NO_SUNLIGHT`. Independently express Water/Sunlight/Mulch `LIKE/NEUTRAL/AVOID` and soft inventory aims (usually 0–2), **without learned win-rate calibration**. Inject via `HumanBaselinePolicy`/director without changing expert policies or another player's preference.
   - [x] Add immutable `ResourcePersonality` / `ResourceGoal` / `ResourceInclination` configuration and four named profiles, including custom per-resource combinations and stable human-readable descriptions for future research manifests.
   - [x] Preserve exact neutral default and configure independent personalities by passing each player's own `HumanBaselinePolicy(resourcePersonality = ...)` to `DecisionDirector.humanBaseline(policy = ...)`. No scoring, action or learned-policy changes in this configuration-only step.
   - [x] Add focused tests for all four profiles, custom independent axes, invalid targets, reproducible descriptions and policy isolation through two separate directors.
-  - [ ] Run `./gradlew test --tests '*ResourcePersonalityTest' --tests '*HumanBaselineResourcePersonalityWiringTest'` on Ubuntu and confirm existing scorer behavior; then mark this task complete. See [`Resource Personalities — Configuration and Wiring`](doc/policies/human-baseline/RESOURCE_PERSONALITIES_CONFIGURATION.md).
+  - [x] Run `./gradlew test --tests '*ResourcePersonalityTest' --tests '*HumanBaselineResourcePersonalityWiringTest'` on Ubuntu and confirm existing scorer behavior; then mark this task complete. See [`Resource Personalities — Configuration and Wiring`](doc/policies/human-baseline/RESOURCE_PERSONALITIES_CONFIGURATION.md).
 
-- [ ] **Apply personalities to Round resource acquisition (implemented; awaiting Ubuntu tests).** The legacy Water/Sunlight/Mulch valuations remain the context-sensitive starting scores; `ResourceAcquisitionPreference` adds a small, explained LIKE/NEUTRAL/AVOID adjustment against each player's soft resource target. This is **not** a replacement for the pending common pip-engine migration or a learned win-rate weight.
+- [x] **Apply personalities to Round resource acquisition (tests passed locally 16 Dec 2026).** The legacy Water/Sunlight/Mulch valuations remain the context-sensitive starting scores; `ResourceAcquisitionPreference` adds a small, explained LIKE/NEUTRAL/AVOID adjustment against each player's soft resource target. This is **not** a replacement for the pending common pip-engine migration or a learned win-rate weight.
   - [x] Apply each player's own immutable personality **only** to legal Cultivation Round resource acquisitions; Neutral remains a literal scoring no-op, while liking a resource below its soft target promotes near-ties and avoiding it modestly discourages acquisition.
   - [x] Retain Water reserve value, Sunlight remaining-Battle timing, Mulch's actual stored/pending count and compatible Hand target/current Buy-power cost; no target or no remaining Battle cannot be rescued by preference. Preserve current Mulch willingness gate, random consumption and Round slot legality.
   - [x] Add small pure preference tests and observable decision tests for Water versus Draw, Sunlight versus Draw, Mulch versus Draw, and a Round card offering Water and Sunlight in both slots. **No** spending, personality optimization, expert policy or game mechanics changes.
-  - [ ] Run focused Gradle tests on Ubuntu; keep full seeded personality behavior cohorts and acquisition-versus-spending alignment separate. See [`Round Resource Acquisition and Personalities`](doc/policies/human-baseline/ROUND_RESOURCE_ACQUISITION_PERSONALITIES.md).
-- [ ] **Verify resource spending remains independent of personality (same-state regression tests implemented; Ubuntu acceptance pending).** Keep Water Refresh/reroll, Mulch placement/use, and Battle Sunlight spending under their existing shared tactical and resource-preservation evaluators. A preference for *acquiring* a resource must not impose a personality-specific hold/spend bonus or penalty. Audit any earlier unmerged spending-preference patch before applying it; if present locally, remove only its personality-specific spending influence while preserving the pre-existing worthwhile-use, legality, reserve and future-opportunity checks.
+  - [x] Run focused Gradle tests on Ubuntu; keep full seeded personality behavior cohorts and acquisition-versus-spending alignment separate. See [`Round Resource Acquisition and Personalities`](doc/policies/human-baseline/ROUND_RESOURCE_ACQUISITION_PERSONALITIES.md).
+- [x] **Verify resource spending remains independent of personality (tests passed locally 16 Dec 2026).** Keep Water Refresh/reroll, Mulch placement/use, and Battle Sunlight spending under their existing shared tactical and resource-preservation evaluators. A preference for *acquiring* a resource must not impose a personality-specific hold/spend bonus or penalty. Audit any earlier unmerged spending-preference patch before applying it; if present locally, remove only its personality-specific spending influence while preserving the pre-existing worthwhile-use, legality, reserve and future-opportunity checks.
   - [x] Add `ResourceSpendingPersonalityIndependenceTest`: same-state, same-seed selections and scoring across all four named profiles for Water reroll/Refresh, Cultivation/Battle Mulch, Battle Water transition gates, and Sunlight continuation, with worthwhile and conserve-for-later cases. Verify both live Human Baseline choice paths and existing shared tactical evaluators. Personality can still change **whether a resource was previously acquired**.
-  - [ ] Run the new focused Gradle regression on Ubuntu alongside `CultivationSupportPriorityTest`, `BattleSupportPriorityTest`, `BattleTurnOrchestratorTest`, `SunlightBattleSpendingValueTest`, `ResourceAcquisitionPreferenceTest`, `HumanBaselineResourcePersonalityWiringTest` and existing game-rule/physical-token regressions; confirm no resource-expenditure or action-cap mechanics changed. The new tests cover decision/continuation and gates, **not physical mutations**.
+  - [x] Run the new focused Gradle regression on Ubuntu alongside `CultivationSupportPriorityTest`, `BattleSupportPriorityTest`, `BattleTurnOrchestratorTest`, `SunlightBattleSpendingValueTest`, `ResourceAcquisitionPreferenceTest`, `HumanBaselineResourcePersonalityWiringTest` and existing game-rule/physical-token regressions; confirm no resource-expenditure or action-cap mechanics changed. The new tests cover decision/continuation and gates, **not physical mutations**.
   - [x] Keep acquisition-versus-use telemetry as a requirement for the later behavioral study without asserting personality-specific reluctance to spend once identical resources and game states are supplied. See [`Resource Spending — Shared Tactical Decisions`](doc/policies/human-baseline/RESOURCE_SPENDING_INDEPENDENCE.md).
 - [ ] **Value Compost using the dice-lifetime forecast (production implementation added November 18; math implemented, decision quality INVESTIGATE).** Normal Round Compost now uses `CompostLifetimeValuation` and `CompostLifetimePriority` for its candidate score and downstream Hand-die target, replacing the fixed base/percentage gate. Actual showing-face loss, future encounters, next-size Graft Bed availability, legal Trash fallback, and separate current Buy-tier loss are represented. Draw uses the same future assumption. Nine focused tests plus revised choice tests were added for early/mid/late, Supply/Hand/Discard, targets, replacement scarcity and personality invariance. **Do not mark complete until focused/full Gradle regressions pass AND the opportunity-cost and judgment tests below are reviewed.** The four-game November 18 observation found **zero selections from 65 legal offers**; this is a reason to investigate, not to automatically boost Compost. See [`Compost Dice-Lifetime Valuation`](doc/policies/human-baseline/COMPOST_DICE_LIFETIME_VALUATION.md).
   - [ ] **C-BUY — Audit the immediate Buy opportunity cost before adjusting weights.** Reconstruct the **actual Game 2, Round 5, Player 2, sequence 364** D12(showing 3)→D20 versus Draw state, including current Hand values, legal purchases and affordability combinations. Inspect the provisional **10-point penalty per crossed Buy threshold**: three lost nominal thresholds do not necessarily represent three independent purchases. Compare best feasible purchase plans under both actions; avoid double counting the same die/purchase opportunity. Retain a visible breakdown of immediate lost pips, truly lost purchase utility, future upgrade value and rewards. Keep canonical Compost rules unchanged; change a penalty only with same-state decision tests and traced explanations.

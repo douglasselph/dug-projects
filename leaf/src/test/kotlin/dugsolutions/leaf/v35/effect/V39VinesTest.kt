@@ -164,12 +164,15 @@ class V39VinesTest {
 
     @Test
     fun yieldNeedsASecondOneAndAFlowerForItsSecondPoint() {
-        for (battle in listOf(false, true)) for (flower in listOf(false, true)) for (ones in 0..2) {
-            with(Table("Vine_07_04", battle)) {
+        // v39-02 p. 20: at most 2 VP per activation, so three 1s still score 2.
+        for (battle in listOf(false, true)) for (flower in listOf(false, true)) for (ones in 0..3) {
+            val hand = listOf(FixedEffectDie(8, 3), FixedEffectDie(6, 2), FixedEffectDie(6, 4))
+            with(Table("Vine_07_04", battle, hand = hand)) {
                 if (flower) graft("Flower_11_04", false)
+                assertTrue(actor.dice.hand.size >= ones)
                 actor.dice.hand.take(ones).forEach { it.adjustTo(1) }
                 play()
-                assertEquals(if (flower) ones else minOf(1, ones), actor.vp)
+                assertEquals(minOf(ones, if (flower) 2 else 1), actor.vp)
                 assertEquals(0, other.vp)
             }
         }

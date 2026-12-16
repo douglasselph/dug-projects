@@ -1,7 +1,7 @@
 # Leaf & Let Die · v39-01 migration inventory
 
 **16 December 2026 · Task 17 · Acceptance · readiness gate released · mechanical confidence only**
-[Backlog](../../TASKS.md) · [v39-01 rulebook](Leaf_and_Let_Die_v39-01.pdf) · [Original plan](V39_01_MIGRATION_PLAN.md) · [v38 reference (archived)](../legacy/Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+[Backlog](../../TASKS.md) · [v39-02 rulebook](Leaf_and_Let_Die_v39-02small.pdf) (local, gitignored) · [Original plan](V39_01_MIGRATION_PLAN.md) · [v38 reference (archived)](../legacy/Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
 
 ## Designer decisions · 16 December
 
@@ -23,6 +23,35 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root & Scoot | **Correction.** May withdraw from a Strike Square with no dice. Critters there return to the Grove. No rejoining. | **Corrected.** `withdrawalRows` now offers every open Strike the actor still participates in. In Battle, the optional discard alone also makes the card executable when no Strike remains to leave (general principle). | `scootWithdrawsFromAnEmptyStrikeSquareAndReturnsItsCritters`, `scootResolvesTheDiscardWhenNoStrikeRemainsToLeave` |
 | Any Ready Plant | **Answered after acceptance.** A Ready Plant may be activated when no part of its effect can be performed, simply to spend it. | **Implemented.** Build and Battle accept the activation, spend the Plant and log a `No-effect activation` marker without an `EffectResolved`. Legal-choice generation offers it only to directors that set `DecisionDirector.considersNoEffectActivations`. All current policies leave it `false`, so their choice sets and traces are unchanged. Letting Human Baseline consider it is later policy work. | `V39FlowersTest.noEffectActivationSpendsTheReadyPlantInBuildAndBattle` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
+
+## R-01 · Adopt the v39-02 rulebook
+
+16 Dec 2026. First task of *Road to research* in [TASKS](../../TASKS.md).
+
+**Source.** `doc/rules/Leaf_and_Let_Die_v39-02small.pdf`, SHA-256 `61b6b882c9f4a7a43b3282395ae8c1917b30e20a653a8eaad1584dc63fc48e25`, 23 pages. Rulebook PDFs under `doc/rules/` are gitignored, so it stays local. It replaces v39-01 (`3e6c589d…3b54`), which was compared from a local copy.
+
+**Differences from v39-01.** The `pdftotext` line and word diffs show exactly five changes. The engine already matched all of them, so no engine code changed.
+
+| Rule (v39-02) | Engine evidence |
+|---|---|
+| General principle: resolve in order, skip unperformable parts; costs and conditions still apply (Almanac preface) | 16 Dec decisions table above |
+| Root & Scoot may withdraw from a Strike Square with no dice; return its Critters | `scootWithdrawsFromAnEmptyStrikeSquareAndReturnsItsCritters` |
+| Reap What You Roll: the discard is required for Draw 2; then activate a Ready Root if available | `V39VinesTest.rootOnlyFollowUpWhenThePrimaryStepCannotResolve` |
+| Vine Yield: 1 VP with a die showing 1; +1 with a grafted Flower and a second 1; at most 2 VP per activation (p. 20) | `yieldNeedsASecondOneAndAFlowerForItsSecondPoint`, now also checking that three 1s score 2 |
+| A Growth Pop in Battle costs 1 Support Action | `V39EngagementAccountingTest.growthPopsCostTwoPaidSupportsAndOnlyReturnAfterFinalStrike` asserts 1 paid slot per Pop |
+
+**Edition.** `ResearchIdentity.EDITION` is now `v39-02`. It feeds run identity, game summaries and the weights and overlay headers. `bin/audit_v39_research.py` and `bin/human_baseline_resync_card_balance` changed with it, and `ForcedRootFourMoreExperimentTest` now reads the constant instead of a literal. No v39 evidence, weights or overlays existed, so nothing is invalidated. `StrikeScoring.VERSION` and the code comments that cite v39-01 pages were left unchanged; the rules they cite are unchanged.
+
+**Correction.** The `bin/` cleanup (`073d312d`) removed `bin/experiment_policy_interactions`, which `PolicyInteractionExperimentRunnerTest` runs. The pre-removal check scanned only `bin/` and missed this caller in `src/`. The full suite exposed it (3 simulation failures). The script was restored from `6f7c430b`, and its dependencies are present. A rescan of `src/` and `build.gradle.kts` found no other caller of a removed script.
+
+**Docs.** README, CLAUDE.md, `doc/README.md`, this record's header and `doc/battle/V38_01_CURRENT_STATUS.md` now point to v39-02. The README notes that the November interpretation register and scenario matrix are v38-era. In TASKS, the November Human Baseline items marked "awaiting Ubuntu tests" are ticked: all 11 named test classes passed in the local full suite. "Compare Build actions" stays open for its production migration step.
+
+**Verification.**
+- `./gradlew test --tests '*V39RootsTest' --tests '*V39VinesTest' --tests '*V39GrowthPopTest' --tests '*V39EngagementAccountingTest' --rerun-tasks`: 35 + 29 + 2 + 9 passed.
+- `./gradlew test integrationTest simulationTest --rerun-tasks --continue`, after the restore: integration 89 passed, simulation 298 passed with 1 opt-in skip. Unit had 1 failure in my new Vine Yield case: the test table's two-die hand cannot show three 1s. With a three-die hand the class passes 29/29.
+- `./gradlew test --rerun-tasks`: 2,068 passed.
+- `python3 bin/audit_authoritative_cards.py`: PASS. The manifest matches V39_01_CATALOG.json except for git metadata. `python3 bin/audit_v39_research.py` prints `rules=v39-02` and the unchanged digest `298089…fa74`.
+- Python discovery: 79 tests, 5 errors. These are the known plant-question provenance failures, which are task R-02.
 
 ## Task 17 · Acceptance and handoff
 

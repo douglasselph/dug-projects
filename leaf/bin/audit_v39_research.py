@@ -18,7 +18,7 @@ def digest():
         value.update(hashlib.sha256((DATA / filename).read_bytes()).digest())
     result = value.hexdigest()
     if f'APPROVED = "{result}"' not in (KOTLIN / "common/ResearchIdentity.kt").read_text():
-        raise ValueError(f"Unsupported research catalog for v39-01: {result}")
+        raise ValueError(f"Unsupported research catalog for v39-02: {result}")
     return result
 
 
@@ -53,10 +53,10 @@ def main():
     if args.digest:
         print(current)
         return
-    print(f"rules=v39-01 mode=FULL catalog={current}")
+    print(f"rules=v39-02 mode=FULL catalog={current}")
     ids = inventory()
     for kind, folder, suffix in (("weights", "ai", "*.weights"), ("overlay", "research", "*.csv")):
-        expected = f"# leaf-{kind}-v1 rules=v39-01 mode=FULL catalog={current}"
+        expected = f"# leaf-{kind}-v1 rules=v39-02 mode=FULL catalog={current}"
         for path in sorted((DATA / folder).rglob(suffix)):
             lines = path.read_text().splitlines()
             body = [line.split("#")[0].strip() for line in lines if line.split("#")[0].strip()]

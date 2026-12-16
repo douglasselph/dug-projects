@@ -7,7 +7,7 @@ import java.security.MessageDigest
 
 /** SHA-256 over the four binary SHA-256 hashes, in Root, VF, Wisp, Round order. */
 object ResearchIdentity {
-    const val EDITION = "v39-01"
+    const val EDITION = "v39-02"
     private const val APPROVED = "298089369cc0e0b9f6f8235ac770a1f96f0016d2c40bea1960a094bbcf2ffa74"
 
     val catalogDigest: String by lazy {

@@ -8,7 +8,7 @@ The repository [README](../README.md) explains the purpose and working agreement
 - [Operational readiness](engineering/SIMULATION_OPERATIONAL_READINESS.md) — verified gates versus unvalidated balance conclusions
 - [Launch architecture](engineering/SIMULATION_LAUNCH_ARCHITECTURE.md) — direct Java, persistent JVMs, checkpoints and long-run contracts
 - [How to use the simulator](engineering/USING_THE_SIMULATOR.md) and [architecture](engineering/CODE_ARCHITECTURE.md)
-- [Authoritative tabletop rulebook v39-01](rules/Leaf_and_Let_Die_v39-01.pdf) — current rules; the explicit designer decisions in the [v39-01 migration record](rules/V39_01_MIGRATION.md) supersede conflicting provisional interpretations until v39-02. [v38-01](legacy/Leaf_and_Let_Die_v38-01.pdf), [v37-03](legacy/Leaf_and_Let_Die_v37-03.pdf) and [v36-01](legacy/Leaf_and_Let_Die_v36-01.pdf) are historical; research overrides are distinct
+- [Authoritative tabletop rulebook v39-02](rules/Leaf_and_Let_Die_v39-02small.pdf) — current rules (PDF kept locally; gitignored). Designer decisions not yet printed are in the [migration record](rules/V39_01_MIGRATION.md). [v38-01](legacy/Leaf_and_Let_Die_v38-01.pdf), [v37-03](legacy/Leaf_and_Let_Die_v37-03.pdf) and [v36-01](legacy/Leaf_and_Let_Die_v36-01.pdf) are historical; research overrides are distinct
 - [v39-01 migration record](rules/V39_01_MIGRATION.md) (current status, designer decisions, Task 17 acceptance) and [original migration plan](rules/V39_01_MIGRATION_PLAN.md)
 
 ## By subject
@@ -24,7 +24,7 @@ The repository [README](../README.md) explains the purpose and working agreement
 | [research/provenance/](research/provenance/) | Protected research boundaries, source-of-truth and historical rule/data decisions |
 | [engineering/](engineering/) | Launcher architecture, simulation tooling, test and execution instructions |
 | [tools/](tools/) | Executable Python helpers and report generators (not narrative documentation) |
-| [rules/](rules/) | Current v39-01 rulebook, migration record, migration plan and catalog manifest |
+| [rules/](rules/) | Current v39-02 rulebook (local, gitignored), v39 migration record, migration plan and catalog manifest |
 | [legacy/](legacy/) | Superseded handoffs, old rulebooks (v36-01, v37-03, v38-01), archived implementation notes and backups |
 
 ## Active pointers
