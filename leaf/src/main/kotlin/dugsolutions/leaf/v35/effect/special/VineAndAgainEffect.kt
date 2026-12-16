@@ -136,6 +136,10 @@ class VineAndAgainEffect : EffectHandler {
         // The reused card was already spent and remains spent. This is an
         // effect rule, not a strategy choice, so restore that state even if
         // the nested effect could otherwise manipulate its own source.
+        // Designer, 16 Dec: if the nested effect swapped the reused card away
+        // (Root Transplant), the restore cannot be performed and is skipped;
+        // the new card stays face up as Transplant places it.
+        if (request.actor.creature.get(current.id) == null) return
         stateCheck(
             request.actor.creature.faceDown(
                 current.id

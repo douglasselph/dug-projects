@@ -34,7 +34,8 @@ class BattleDeterministicStrikeRowTargetAnalyzer(
         if (!before.available) return null
 
         val after = when (effect) {
-            GameEffect.RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE ->
+            GameEffect.RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE,
+            GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW ->
                 afterActorWithdrawal(context, before)
 
             GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 ->

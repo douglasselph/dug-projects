@@ -25,8 +25,9 @@ class CardPlayInventoryTest {
     }
 
     @Test
-    fun `known first-legal fallbacks are detected`() {
+    fun `first-legal fallbacks are detected and overrides clear them`() {
         val firstLegal = rows.filter { it.status == "first legal" }.map { it.title }.toSet()
-        assertTrue("Root Transplant" in firstLegal && "Queen's Blossom" in firstLegal, "Detected: $firstLegal")
+        // Queen's Blossom's draw-or-Vine choice is open until R-16; R-08 gave Root Transplant its own choice.
+        assertEquals(setOf("Queen's Blossom"), firstLegal)
     }
 }

@@ -73,7 +73,7 @@ The simulated players must use each card the way a sensible human would, or the 
   - **Inventory:** list how each of the 36 Plants, 11 playable Wisps and 12 Round cards is handled today (purpose-built logic, placeholder score, first legal option). Use the inventory to confirm the batch order below.
   - **Test pattern:** establish a shared per-card unit-test helper and a forced-Grove integration helper, reusing the `V39AcceptanceGameReplayTest` machinery.
   - **History:** `doc/rules/CARD_EFFECT_SCENARIOS.md` and `CARD_EFFECT_INTERPRETATIONS.md` are v38-era; reuse their still-valid scenarios.
-- [ ] **R-08 · Roots A:** Root Transplant (replacement choice), Root Loot, Root Recall, Root & Scoot.
+- [x] **R-08 · Roots A:** Root Transplant (replacement choice), Root Loot, Root Recall, Root & Scoot. ✅ 16 Dec 2026. Agreed play in the guide; Human Baseline follows it; Vine and Again + Transplant ruling and engine fix.
 - [ ] **R-09 · Roots B:** Root Double Down, Root Four More, Root Well, Root Kindred.
 - [ ] **R-10 · Roots C:** Root on a Roll, Root Awakening, Root Appreciation, Root Cause.
 - [ ] **R-11 · Vines A:** Shift Happens, Vine and Again, Vine and Punishment, Vine Yield.

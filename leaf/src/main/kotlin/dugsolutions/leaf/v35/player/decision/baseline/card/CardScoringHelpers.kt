@@ -116,6 +116,32 @@ object CardScoringHelpers {
                 } ?: 0
                 addBestGain(gain, "Best lowest-value +1 target")
             }
+            GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW -> {
+                // Battle activation is BattleWithdrawalActivationPriority.
+                val cycled = RootCardPlay.scootDiscard(context.self.board.supply).size
+                score = if (cycled == 0) score.adjusted(-30, "No small Supply dice ahead of bigger ones")
+                else score.adjusted(cycled * 8, "Cycles $cycled small Supply dice so bigger ones come up")
+            }
+            GameEffect.DRAW_CHOSEN_SUPPLY_DIE -> {
+                val gain = RootCardPlay.lootGain(context.self.board.supply)
+                score = when {
+                    gain == null -> score.adjusted(-30, "Empty Supply")
+                    gain <= 0.0 -> score.adjusted(-15, "No better than a plain Draw")
+                    else -> score.adjusted((gain * POINTS_PER_VALUE).roundToInt(), "Draws the biggest Supply die instead of the smallest")
+                }
+            }
+            GameEffect.MULCH_CHOSEN_DISCARD_DIE -> {
+                val target = RootCardPlay.recallTarget(context.self.board.discard)
+                score = if (target == null) score.adjusted(-25, "Only small dice in the Discard")
+                else score.adjusted(target, "Mulch a D$target from the Discard")
+            }
+            GameEffect.TRANSPLANT_GRAFT_PLUS_TWO_READY -> {
+                score = when {
+                    RootCardPlay.transplantHasSpentSwap(context) -> score.adjusted(20, "A spent card comes back Ready as a +2 card")
+                    RootCardPlay.noLaterCultivation(context) -> score.adjusted(5, "Last Cultivation: swap Transplant itself")
+                    else -> score.adjusted(-15, "Only Transplant itself or a Ready card to swap")
+                }
+            }
             GameEffect.RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE -> {
                 addBestGain(bestRaise(dice, 1), "Best +1 target")
                 if (phase == CardPhase.BATTLE && context.battle != null) {

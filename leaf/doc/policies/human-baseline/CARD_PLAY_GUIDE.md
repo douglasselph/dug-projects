@@ -110,17 +110,19 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Swap a grafted card for one costing 2 more. Place the new card face up. (cost 7)
 
-**Known gap.** The replacement choice takes the first legal option.
+**Known gap.** Closed in R-08 (the replacement took the first legal option).
 
-**Human use.** *To agree in R-08.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Human use.** *Agreed 16 Dec (R-08).*
+- Buy: like any 7-cost Root.
+- Activate: when a spent card other than Transplant has a +2 card in stock; in the last Cultivation round, also to swap Transplant itself. Otherwise hold it.
+- Target: a spent (face-down) card other than Transplant, so it returns Ready and Transplant is kept; then Transplant itself; best replacement card breaks ties. Once no later Cultivation round remains, swapping Transplant itself is as good as swapping a spent card.
+- Avoid: swapping away a Ready card you could still use.
 
-**Tests.** None yet.
+**Ruling (16 Dec).** A Transplant reached through Vine and Again may swap the card being reused; Vine and Again's "stays spent" is then skipped and the new card stays face up.
 
-**Status.** Not started.
+**Tests.** `R08RootsCardPlayTest` (swap a spent card and keep Transplant; swap Transplant rather than a Ready card; activation scores in the last and a non-last Cultivation round; Vine and Again chain); `R08RootsCardPlayGameTest` (seed 3).
+
+**Status.** Done.
 
 ### Root Kindred · `Root_07_04` · R-09
 
@@ -140,15 +142,17 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** You may discard up to 3 dice from your Dice Supply. [battle] Withdraw all your dice from one Strike Square. You no longer participate in that strike. (cost 9)
 
-**Human use.** *To agree in R-08.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Human use.** *Agreed 16 Dec (R-08).*
+- Buy: like any 9-cost Root.
+- Activate: in Cultivation, when small dice (D4, D6) are next in the Supply with a D8 or bigger behind them. In Battle, only when hopelessly losing a Strike (facing a Wound and behind by the hopeless deficit, 10).
+- Target: discard up to three of the smallest Supply dice (the next draws), only D4/D6, and only when a bigger die waits. In Battle, withdraw from the Strike where withdrawing helps most.
+- Avoid: withdrawing from a Strike you are winning, tied in or only narrowly losing: a withdrawn player earns no win VP.
 
-**Tests.** None yet.
+**Rules check (16 Dec).** Withdrawing does not lock in a win; the designer confirmed the printed rule.
 
-**Status.** Not started.
+**Tests.** `R08RootsCardPlayTest` (cycles the small front dice; keeps the Supply with nothing big behind; withdraws from a hopeless Strike; not played when narrowly behind); `R08RootsCardPlayGameTest` (seed 14).
+
+**Status.** Done.
 
 ### Root Cause · `Root_09_02` · R-10
 
@@ -168,29 +172,33 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Draw any die from your Dice Supply (cost 9)
 
-**Human use.** *To agree in R-08.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Human use.** *Agreed 16 Dec (R-08).*
+- Buy: like any 9-cost Root.
+- Activate: when the biggest Supply die beats the die a plain Draw would take (the smallest).
+- Target: the biggest Supply die, in both rounds.
+- Avoid: playing it when the Supply holds only one size, where a plain Draw does the same.
 
-**Tests.** None yet.
+**Designer note.** Activating a Plant just so it is spent before a full Plant refresh going into Battle is common; that is a general consideration, not this card's. See the R-17 section.
 
-**Status.** Not started.
+**Tests.** `R08RootsCardPlayTest` (draws the biggest; wanted only when it beats a Draw); `R08RootsCardPlayGameTest` (seed 14).
+
+**Status.** Done.
 
 ### Root Recall · `Root_09_04` · R-08
 
 **Text.** Mulch any die from your Dice Discard Bin. (cost 9)
 
-**Human use.** *To agree in R-08.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Human use.** *Agreed 16 Dec (R-08).*
+- Buy: like any 9-cost Root.
+- Activate: when the Discard holds a D8 or bigger (most often a D12 or D20).
+- Target: the biggest Discard die; its showing value does not matter.
+- Avoid: Mulching a D4 or D6 just to use the card.
 
-**Tests.** None yet.
+**Designer note.** Mulching a small die to thin the dice that cycle is advanced play; the Human Baseline need not do it.
 
-**Status.** Not started.
+**Tests.** `R08RootsCardPlayTest` (biggest die even when a small die shows low; activation by size); `R08RootsCardPlayGameTest` (seed 14).
+
+**Status.** Done.
 
 ## Vines
 
@@ -881,5 +889,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 ## Spending a Ready Plant with no effect (R-17)
 
 The designer allows activating a Ready Plant only to spend it (16 Dec). The engine offers it only to players that opt in (`DecisionDirector.considersNoEffectActivations`); the Human Baseline does not yet. R-17 decides when a sensible human would do it.
+
+**Designer note (R-08).** A common reason to activate a Plant, with or without a useful effect, is that it is then spent before a full Plant refresh going into Battle.
 
 **Status.** Not started.

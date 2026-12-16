@@ -6,7 +6,7 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 
 **Status:** *first legal* = a decision the effect asks for takes the first legal option; *card-specific* = the effect is named in Human Baseline decision logic or its scorer adds influences; *flat score* = only its flat Cultivation / Battle base scores set it apart. *Logic* lists the Human Baseline files naming the effect (a pointer to where card knowledge lives, not a judgment of it).
 
-**Totals:** 60 cards: 2 first legal, 50 card-specific, 8 flat score.
+**Totals:** 60 cards: 1 first legal, 54 card-specific, 5 flat score.
 
 ## Roots
 
@@ -18,12 +18,12 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 | R-09 | `Root_05_04` | Root Well | `GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT` | 40 / 65 | — | card-specific | — |
 | R-10 | `Root_07_01` | Root Awakening | `UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW` | 75 / 75 | die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, PlantActivationPriority |
 | R-10 | `Root_07_02` | Root Appreciation | `GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT` | 60 / 60 | — | card-specific | — |
-| R-08 | `Root_07_03` | Root Transplant | `TRANSPLANT_GRAFT_PLUS_TWO_READY` | 45 / 45 | transplant_pair **(first legal)** | first legal | — |
+| R-08 | `Root_07_03` | Root Transplant | `TRANSPLANT_GRAFT_PLUS_TWO_READY` | 45 / 45 | transplant_pair | card-specific | CardScoringHelpers, RootCardPlay |
 | R-09 | `Root_07_04` | Root Kindred | `SET_DIE_TO_MATCH_ANOTHER` | 55 / 55 | die_pair | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-08 | `Root_09_01` | Root & Scoot | `DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW` | 40 / 55 | dice_set, strike_row | flat score | — |
+| R-08 | `Root_09_01` | Root & Scoot | `DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW` | 40 / 55 | dice_set, strike_row | card-specific | BattleDeterministicStrikeRowTargetAnalyzer, BattleWithdrawalActivationPriority, CardScoringHelpers, HumanBaselineEffectStrategy |
 | R-10 | `Root_09_02` | Root Cause | `FLIP_OWN_DIE_TO_OPPOSITE_FACE` | 55 / 75 | die | card-specific | BattleDirectDieActivationPriority, BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, SharedDieEffectOutcome |
-| R-08 | `Root_09_03` | Root Loot | `DRAW_CHOSEN_SUPPLY_DIE` | 65 / 65 | battle_die_placement, die_size, reward_critter | flat score | — |
-| R-08 | `Root_09_04` | Root Recall | `MULCH_CHOSEN_DISCARD_DIE` | 55 / 55 | die | flat score | — |
+| R-08 | `Root_09_03` | Root Loot | `DRAW_CHOSEN_SUPPLY_DIE` | 65 / 65 | battle_die_placement, die_size, reward_critter | card-specific | CardScoringHelpers |
+| R-08 | `Root_09_04` | Root Recall | `MULCH_CHOSEN_DISCARD_DIE` | 55 / 55 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 
 ## Vines
 

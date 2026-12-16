@@ -40,6 +40,9 @@ object BattleMainPriority {
                     reroll.score(context, effectiveEffect, intrinsic) ?: BattlePlantFallbackScore.normalize(intrinsic)
                 } else if (effectiveEffect in BattleDirectDieActivationPriority.DIRECT_EFFECTS) {
                     directDie.score(context, effectiveEffect, intrinsic) ?: BattlePlantFallbackScore.normalize(intrinsic)
+                } else if (effectiveEffect in BattleWithdrawalActivationPriority.EFFECTS) {
+                    BattleWithdrawalActivationPriority().score(context, effectiveEffect)
+                        ?: BattlePlantFallbackScore.normalize(intrinsic)
                 } else if (effectiveEffect in setOf(
                         GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE,
                     )) {

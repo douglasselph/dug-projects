@@ -44,6 +44,8 @@ import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import dugsolutions.leaf.v35.player.decision.effect.*
 import dugsolutions.leaf.v35.player.decision.mechanical.effect.MechanicalEffectStrategy
 import dugsolutions.leaf.v35.tokens.Critter
+import dugsolutions.leaf.v35.player.decision.baseline.card.RootCardPlay
+import dugsolutions.leaf.v35.player.decision.context.DieView
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -98,6 +100,12 @@ class HumanBaselineEffectStrategy(
 
     override fun chooseDie(request: ChooseEffectDieRequest): EffectDieChoice {
         if (request.context == DecisionContext.EMPTY) return delegate.chooseDie(request)
+        if (request.effect == GameEffect.MULCH_CHOSEN_DISCARD_DIE) {
+            // R-08 Root Recall: the stored die is rolled when used, so only its size matters.
+            return choose(request.context, request.legalChoices.map {
+                DecisionCandidate(it, PriorityScore(it.sides).adjusted(0, "Mulch the biggest Discard die"))
+            })
+        }
         if (request.effect == GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW) {
             val evaluations = twoStepUpgradeEvaluator.evaluateAll(request.context, request.legalChoices)
             if (evaluations.isNotEmpty()) {
@@ -358,6 +366,17 @@ class HumanBaselineEffectStrategy(
 
     override fun chooseDice(request: ChooseEffectDiceRequest): EffectDiceChoice {
         if (request.context == DecisionContext.EMPTY) return delegate.chooseDice(request)
+        if (request.effect == GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW) {
+            // R-08: the Supply is drawn smallest first; cycle past small dice ahead of big ones.
+            val discard = RootCardPlay.scootDiscard(
+                request.legalChoices.map { DieView(it.index, it.sides, it.value) }
+            ).map { view -> request.legalChoices.first { it.index == view.index } }
+                .take(request.maxChoices)
+            return choose(
+                request.context,
+                listOf(DecisionCandidate(EffectDiceChoice(discard), PriorityScore(50).adjusted(discard.size, "Cycle small Supply dice ahead of bigger ones")))
+            )
+        }
         val candidates = LegalChoiceCombinations.between(
             choices = request.legalChoices,
             minSize = request.minChoices,
@@ -367,6 +386,22 @@ class HumanBaselineEffectStrategy(
             DecisionCandidate(choice, scoreDiceSet(request.effect, request.context, choice))
         }
         return choose(request.context, candidates)
+    }
+
+    override fun chooseTransplant(request: ChooseTransplantRequest): TransplantChoice {
+        if (request.context == DecisionContext.EMPTY) return delegate.chooseTransplant(request)
+        return choose(
+            request.context,
+            request.legalChoices.map { choice ->
+                val quality = cardScorers.findByName(choice.replacementName)
+                    ?.let { max(it.cultivationPlayBase, it.battlePlayBase) }?.coerceIn(0, 99) ?: 40
+                DecisionCandidate(
+                    choice,
+                    PriorityScore(RootCardPlay.transplantTier(request.context, choice))
+                        .adjusted(quality, "Replacement card quality")
+                )
+            }
+        )
     }
 
     override fun chooseDiePair(request: ChooseEffectDiePairRequest): EffectDiePairChoice {
@@ -980,6 +1015,7 @@ class HumanBaselineEffectStrategy(
 
         val DETERMINISTIC_STRIKE_ROW_BATTLE_EFFECTS = setOf(
             GameEffect.RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE,
+            GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW,
             GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3
         )
 

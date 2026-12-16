@@ -23,7 +23,38 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root & Scoot | **Correction.** May withdraw from a Strike Square with no dice. Critters there return to the Grove. No rejoining. | **Corrected.** `withdrawalRows` now offers every open Strike the actor still participates in. In Battle, the optional discard alone also makes the card executable when no Strike remains to leave (general principle). | `scootWithdrawsFromAnEmptyStrikeSquareAndReturnsItsCritters`, `scootResolvesTheDiscardWhenNoStrikeRemainsToLeave` |
 | Any Ready Plant | **Answered after acceptance.** A Ready Plant may be activated when no part of its effect can be performed, simply to spend it. | **Implemented.** Build and Battle accept the activation, spend the Plant and log a `No-effect activation` marker without an `EffectResolved`. Legal-choice generation offers it only to directors that set `DecisionDirector.considersNoEffectActivations`. All current policies leave it `false`, so their choice sets and traces are unchanged. Letting Human Baseline consider it is later policy work. | `V39FlowersTest.noEffectActivationSpendsTheReadyPlantInBuildAndBattle` |
 | Research feature switches | **Answered 16 Dec (R-06).** Switches only for Wisps, Butterflies, Growth Pops and the Wispquake event. Mulch is never switched off, and Wisp of Honor and Berry Patient always steal and give a Wisp as printed; those candidates were an abandoned idea. | `GameFeatures` | `GameFeaturesTest`, `V39FeatureSwitchTest` |
+| Vine and Again reusing Root Transplant | **Answered 16 Dec (R-08).** A Transplant reached through Vine and Again may swap a card in the current chain, including the card being reused. The swap happens and the new card is face up; "the reused card stays spent" is skipped because that card is gone (general principle). | `VineAndAgainEffect` skips the restore when the reused card is no longer grafted. | `R08RootsCardPlayTest` Vine and Again chain |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
+
+## R-08 · Roots A: Root Transplant, Root Loot, Root Recall, Root & Scoot
+
+16 Dec 2026. The first card-play batch. Human use was agreed with the designer and recorded in `CARD_PLAY_GUIDE.md`; the Human Baseline now follows it. One engine fix.
+
+**Designer answers.** Transplant, Recall and Loot as drafted. On Root & Scoot, the designer first described withdrawing to "take the win now", then confirmed the printed rule (a withdrawn player neither wins nor is wounded) after a check against the card text and the Strike glossary entry: withdraw only when hopelessly losing. The Supply half cycles the small dice that are next to be drawn. New ruling: Vine and Again reusing Root Transplant (decisions table).
+
+**Human Baseline.**
+- Root Transplant: `chooseTransplant` is overridden, closing the first-legal gap. The tiers are a spent card other than Transplant, then Transplant itself (as good as a spent card once no later Cultivation round remains), then a Ready card; replacement quality breaks ties. Activation scores +20 with a spent swap, +5 in the last Cultivation round, and −15 otherwise.
+- Root Loot: activation scores 3 points per expected pip of the biggest Supply die over the smallest (what a plain Draw takes); −15 if no gain, −30 for an empty Supply. The draw was already the biggest.
+- Root Recall: the die choice now takes the biggest Discard die. Before, the generic die score Mulched a D4@2 over a D8@7, which a seed-14 game exposed. Activation scores +sides for a D8 or more, −25 otherwise.
+- Root & Scoot: the Supply discard is up to three D4/D6, smallest first, only when a D8 or bigger is in the Supply. Before, it discarded a D10 and kept a D4. In Cultivation, activation scores +8 per die cycled and −30 with none. In Battle, the new `BattleWithdrawalActivationPriority` scores only Strikes that are a Wound now and behind by the policy's hopeless deficit (10), using the existing withdrawal projection, which now also covers the v39 effect. Otherwise it scores −100. Row choice uses the same projection.
+- Shared rules live in `RootCardPlay` (baseline/card).
+
+**Engine fix.** `VineAndAgainEffect` crashed when a reused Transplant swapped the reused card away. This was latent: the forced-Grove acceptance replay (seed 1) hit it once Transplant stopped choosing the first legal option. The restore is now skipped when the card is gone. The focused test fails without the fix.
+
+**Tests.**
+- `R08RootsCardPlayTest`, 13 cases with `CardPlayTable`. `CardPlayTable` gains `laterCultivationRounds`, and fills unlisted Grove slots from the first-game Grove so swaps have real cards.
+- `R08RootsCardPlayGameTest`, 4 cases, one fixed-seed game per card: Transplant seed 3, the others seed 14. Each card is offered, bought and resolved in both rounds with no wasted spend, and every recorded choice follows the guide.
+- The inventory now shows 1 first legal (Queen's Blossom), 54 card-specific and 5 flat score; `CardPlayInventoryTest` pins the first-legal set.
+
+**Observed, not changed.**
+- In 40 seeds Root & Scoot was used in 4 games and Root Recall in 6; both are rarely bought. Buying stays "like any 9-cost Root", as agreed.
+- Some uses come from other decisions: Growth Pops, and Vines that activate a Root (for example `DISCARD_DRAW_TWO_ACTIVATE_ROOT` picking Recall with only a D6 to Mulch). Those choices belong to their own cards' batches.
+
+**Evidence note.** Human Baseline behavior changed for these four cards, so runs made before R-08 (including R-05's pair runs) are not reproducible with this code. Their recorded results stand as history.
+
+**Verification.**
+- `./gradlew test integrationTest simulationTest --continue`: 2089 unit, 95 integration, 329 simulation passed, 1 opt-in skip.
+- `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
 
 ## R-07 · Card-play framework
 

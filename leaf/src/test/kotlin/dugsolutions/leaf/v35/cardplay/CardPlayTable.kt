@@ -4,6 +4,7 @@ import dugsolutions.leaf.v35.battle.BattleState
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.common.CardDataFiles
+import dugsolutions.leaf.v35.common.FirstGameDefault
 import dugsolutions.leaf.v35.effect.DefaultGameEffectExecutor
 import dugsolutions.leaf.v35.effect.EffectTestFixture
 import dugsolutions.leaf.v35.effect.FixedEffectDie
@@ -46,12 +47,16 @@ import dugsolutions.leaf.v35.round.domain.RoundCard
 class CardPlayTable(
     val battle: Boolean,
     grafts: List<Graft>,
+    /** Extra official Plants for the Grove; remaining slots use the first-game Grove. */
+    market: List<String> = emptyList(),
     hand: List<Die> = listOf(FixedEffectDie(8, 3), FixedEffectDie(6, 2)),
     supply: List<Die> = emptyList(),
     discard: List<Die> = emptyList(),
     opponentHand: List<Die> = listOf(FixedEffectDie(8, 7), FixedEffectDie(6, 2)),
     opponentSupply: List<Die> = emptyList(),
-    strategySeed: Long = 7L
+    strategySeed: Long = 7L,
+    /** Cultivation rounds after this one; 0 makes this the last Cultivation round. */
+    laterCultivationRounds: Int = 0
 ) {
     companion object {
         val REGISTRY: PlantCardRegistry by lazy {
@@ -86,11 +91,13 @@ class CardPlayTable(
     }
 
     val game: Game = GameEngineTestFixture.game(
-        cultivationRounds = if (battle) 0 else 1,
+        cultivationRounds = if (battle) 0 else 1 + laterCultivationRounds,
         battleRounds = if (battle) 1 else 0,
         battleStructure = BattleStructure.THREE_ENGAGEMENTS,
         players = listOf(actor, opponent),
-        rootCards = grafts.map { checkNotNull(REGISTRY.getCard(it.id)) { "Unknown Plant ${it.id}" } }
+        // First match per type/cost slot wins: grafts, then market, then the official first-game Grove.
+        rootCards = (grafts.map { it.id } + market + FirstGameDefault.PLANT_NAMES)
+            .map { checkNotNull(REGISTRY.getCard(it)) { "Unknown Plant $it" } }
     )
 
     /** Grafted Plants by card ID, in [grafts] order. */
