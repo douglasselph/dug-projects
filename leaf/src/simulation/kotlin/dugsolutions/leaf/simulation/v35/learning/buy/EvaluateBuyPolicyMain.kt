@@ -556,7 +556,7 @@ private fun scoreWatchedCard(
         is PlantScoringRule.Fixed -> rule.points
         PlantScoringRule.PerGraftedVine -> p.plantCreatureSignature.cards.count { it.plantName.startsWith("Vine_") }
         PlantScoringRule.PerGraftedFlower -> p.plantCreatureSignature.cards.count { it.plantName.startsWith("Flower_") }
-        PlantScoringRule.PerButterfly -> return null // reported separately as unavailable from compact final summary
+        PlantScoringRule.PerButterfly -> p.finalButterflyCount ?: return null
         PlantScoringRule.PerOwnedD4 -> p.ownedDiceSignature.d4
     }
     return copies * perCopy
@@ -1048,19 +1048,10 @@ internal class VpLedgerAccumulator {
         }
         otherExistingVp += other
 
-        val vineCount = p.plantCreatureSignature.cards.count { it.plantName.startsWith("Vine_") }
-        val flowerCount = p.plantCreatureSignature.cards.count { it.plantName.startsWith("Flower_") }
         var attributedPlants = 0
         p.plantCreatureSignature.cards.groupingBy { it.plantName }.eachCount().forEach { (name, copies) ->
             val card = plantsByName[name] ?: return@forEach
-            val perCopy = when (val rule = plantValues.scoringRuleFor(card)) {
-                is PlantScoringRule.Fixed -> rule.points
-                PlantScoringRule.PerGraftedVine -> vineCount
-                PlantScoringRule.PerGraftedFlower -> flowerCount
-                PlantScoringRule.PerOwnedD4 -> p.ownedDiceSignature.d4
-                PlantScoringRule.PerButterfly -> return@forEach
-            }
-            val vp = copies * perCopy
+            val vp = scoreWatchedCard(card, copies, p, plantValues) ?: return@forEach
             attributedPlants += vp
             plantVpByCard[name] = (plantVpByCard[name] ?: 0L) + vp
         }
@@ -1344,7 +1335,7 @@ private fun printVpLedger(c: VpLedgerAccumulator, l: VpLedgerAccumulator) {
         println("    $k: control=${avg(c.plantVpByCard[k]?:0,c.games)} learned=${avg(l.plantVpByCard[k]?:0,l.games)} per game")
     }
     if(c.unattributedPlantVp != 0L || l.unattributedPlantVp != 0L) {
-        println("    Butterfly-dependent Plant VP (identity not attributable from compact final state): control=${avg(c.unattributedPlantVp,c.games)} learned=${avg(l.unattributedPlantVp,l.games)} per game")
+        println("    Unattributed Plant VP (missing definition or legacy ownership data): control=${avg(c.unattributedPlantVp,c.games)} learned=${avg(l.unattributedPlantVp,l.games)} per game")
     }
     println("  Note: 'Other in-play VP' is the exact FinalScore existing-VP remainder after recorded Battle Strike VP and GAIN_ONE_VP effects; it includes variable VP effects whose awarded amount is not carried by EffectResolved.")
 }
@@ -1358,7 +1349,7 @@ private fun printWatchedCards(c:EvalAccumulator,l:EvalAccumulator) {
         println("  $name present (n=$n): win share ${pct(cw)} -> ${pct(lw)} delta=${signedPct(lw-cw)}; final copies ${c.watchedCardCopies[name]?:0} -> ${l.watchedCardCopies[name]?:0}; attributed Plant VP $cvp -> $lvp")
     }
     println("  Note: conditional Grove win shares are exploratory associations, not isolated causal effects, because the other eight Grove slots also vary.")
-    println("  Attributed Plant VP follows the production scoring rule; Butterfly-based scoring is omitted from this compact attribution because final Butterfly count is not retained in GameSummary.")
+    println("  Attributed Plant VP uses final ownership counts. Legacy summaries without Butterfly counts retain those points in the residual.")
 }
 
 private fun printRootAndScootResearch(c: RootAndScootResearchAccumulator, l: RootAndScootResearchAccumulator) {

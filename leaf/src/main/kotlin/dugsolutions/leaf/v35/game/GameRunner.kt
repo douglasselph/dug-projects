@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.game
 
+import dugsolutions.leaf.v35.game.scoring.unplayedScoringWisps
 import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.v35.error.stateNotNull
 import dugsolutions.leaf.v35.error.lifecycleCheck
@@ -49,7 +50,7 @@ class GameRunner(
                     unplayedWispVp = score.unplayedWispVp,
                     totalVp = score.totalVp,
                     graftedPlantCount = score.graftedPlantCount,
-                    unplayedWispNames = game.players.single { it.id == score.playerId }.wisps.cards.cards.map { it.name }
+                    unplayedWispNames = game.unplayedScoringWisps(game.players.single { it.id == score.playerId }).map { it.name }
                 )
             )
         }

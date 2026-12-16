@@ -1,5 +1,7 @@
 # Leaf & Let Die - Active Research and Engineering Tasks
 
+**December 15, 2026 | v39-01 Task 15** — [Final scoring](doc/rules/V39_01_MIGRATION.md). Verified all 48 printed identities against the exports. Run the Kotlin scoring and export checks before Task 16, policy compatibility. Full-game gates remain in place.
+
 **December 15, 2026 | v39-01 Task 14** — [Flowers](doc/rules/V39_01_MIGRATION.md). All twelve definitions have routes. Run the Kotlin checks and confirm partial cost-17 resolutions before reviewing full-game readiness. Next is Task 15, final scoring.
 
 **December 15, 2026 | v39-01 Task 13** — [Vines](doc/rules/V39_01_MIGRATION.md). Verify the seven newly routed Vine effects in Kotlin before lifting their full-game guard. Confirm the empty-target cases. Task 14 covers Flowers.

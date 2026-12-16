@@ -118,7 +118,9 @@ data class PlayerGameSummary(
     /** Canonical count-by-size description of all final owned dice. */
     val ownedDiceSignature: OwnedDiceSignature,
     /** One record per acquisition/use of a tracked Round effect for downstream consequence research. */
-    val roundEffectConsequences: List<RoundEffectConsequenceSummary> = emptyList()
+    val roundEffectConsequences: List<RoundEffectConsequenceSummary> = emptyList(),
+    /** Null only for legacy summaries which did not retain this ownership count. */
+    val finalButterflyCount: Int? = null
 ) {
     init {
         require(seat >= 0) { "Seat cannot be negative: $seat" }
@@ -128,6 +130,7 @@ data class PlayerGameSummary(
         require(rollRewardWispsGained >= 0)
         require(wispsPlayed >= 0)
         require(finalWispCount >= 0)
+        require(finalButterflyCount == null || finalButterflyCount >= 0)
         require(sunlightGained >= 0)
         require(sunlightSpent >= 0)
         require(finalSunlightCount >= 0)

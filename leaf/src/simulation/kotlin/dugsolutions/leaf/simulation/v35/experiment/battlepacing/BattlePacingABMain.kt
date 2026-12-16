@@ -17,6 +17,7 @@ import dugsolutions.leaf.v35.wisp.WispCardRegistry
 import dugsolutions.leaf.v35.tokens.Critter
 import dugsolutions.leaf.v35.player.Player
 import dugsolutions.leaf.v35.game.scoring.FinalScorer
+import dugsolutions.leaf.v35.game.scoring.FinalScoringResult
 import org.koin.dsl.koinApplication
 import java.nio.file.Files
 import java.nio.file.Path
@@ -78,7 +79,20 @@ private data class BatchOptions(
     }
 }
 
-private class CsvFile(path: Path, header: String) : AutoCloseable {
+internal const val PAIR_SCORE_HEADER =
+    "baselineTotalIfGameEndedNow,candidateTotalIfGameEndedNow,baselinePlantVP,candidatePlantVP,baselineWispVP,candidateWispVP,baselineWouldWin,candidateWouldWin"
+
+internal fun pairScoreColumns(a: FinalScoringResult, b: FinalScoringResult, seat: Int): Array<Any> {
+    val baseline = a.scores[seat]
+    val candidate = b.scores[seat]
+    return arrayOf(
+        baseline.totalVp, candidate.totalVp, baseline.plantVp, candidate.plantVp,
+        baseline.unplayedWispVp, candidate.unplayedWispVp,
+        baseline.playerId in a.winnerIds, candidate.playerId in b.winnerIds
+    )
+}
+
+internal class CsvFile(path: Path, header: String) : AutoCloseable {
     private val writer = Files.newBufferedWriter(path, Charsets.UTF_8,
         StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
     init { writer.appendLine(header) }
@@ -221,7 +235,7 @@ fun main(args: Array<String>) {
         CsvFile(options.output.resolve("main_plans.csv"),
             "players,battle,policy,sample,openingSha,planTrace").use { mainPlans ->
         CsvFile(options.output.resolve("pairs.csv"),
-            "players,battle,policy,sample,seed,strategySeed,wispSeed,openingSha,player,initialVP,baselineFinalVP,candidateFinalVP,baselineBattleVP,candidateBattleVP,deltaBattleVP,initialSupports,baselineRemainingSupports,candidateRemainingSupports,baselineTotalIfGameEndedNow,candidateTotalIfGameEndedNow,baselinePlantVP,candidatePlantVP,baselineWispVP,candidateWispVP,baselineWouldWin,candidateWouldWin").use { pairs ->
+            "players,battle,policy,sample,seed,strategySeed,wispSeed,openingSha,player,initialVP,baselineFinalVP,candidateFinalVP,baselineBattleVP,candidateBattleVP,deltaBattleVP,initialSupports,baselineRemainingSupports,candidateRemainingSupports,$PAIR_SCORE_HEADER").use { pairs ->
             CsvFile(options.output.resolve("strikes.csv"),
                 "players,battle,policy,sample,openingSha,row,baselineWinners,candidateWinners,baselineVPPerWinner,candidateVPPerWinner,baselineWounds,candidateWounds,candidateStarter,candidateLastActor,lastUniqueWin,lastSharedWin,lastSwing,lastHadAction,initialTotals,initialProjectedWinners,lastBeforeTotals,lastAfterTotals").use { strikes ->
                 CsvFile(options.output.resolve("opportunities.csv"),
@@ -390,17 +404,13 @@ fun main(args: Array<String>) {
                                     result.baselineFinalVP.indices.forEach { seat ->
                                         val aGain = result.baselineFinalVP[seat] - initialVP[seat]
                                         val bGain = result.candidateFinalVP[seat] - initialVP[seat]
-                                        val aScore = aFinal.scores[seat]
-                                        val bScore = bFinal.scores[seat]
                                         pairs.row(players, ordinal, options.policy, sample, mechanicalSeed,
                                             strategySeed, deckSeed, result.openingSha256, seat + 1,
                                             initialVP[seat], result.baselineFinalVP[seat],
                                             result.candidateFinalVP[seat], aGain, bGain, bGain - aGain,
                                             initialSupports[seat], supportInventory(paired.controlGame.players[seat]),
                                             supportInventory(paired.candidateGame.players[seat]),
-                                            aScore.totalVp, bScore.totalVp, aScore.plantVp, bScore.plantVp,
-                                            aScore.unplayedWispVp, bScore.unplayedWispVp,
-                                            aScore.playerId in aFinal.winnerIds, bScore.playerId in bFinal.winnerIds)
+                                            *pairScoreColumns(aFinal, bFinal, seat))
                                     }
                                     result.candidate.trace.asSequence()
                                         .filter { it.startsWith("ENGAGEMENT_MAIN_PLAN,") }

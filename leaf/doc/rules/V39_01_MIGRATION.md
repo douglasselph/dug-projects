@@ -1,7 +1,26 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**15 December 2026 · Task 14 · Flowers · Kotlin verification pending · full games blocked**
+**15 December 2026 · Task 15 · Final scoring · Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+### Task 15 · Final scoring
+
+Source archive leaf(20261216-041011).tgz. Rulebook pp. 16 and 20–21. The installed Root, VF and Wisp CSV bytes matched Sources. An independent Python CSV check counted repeated victory icons and mapped the four variable icons explicitly. All 48 entries matched the literal V39ScoringTest expectations without using the engine parser.
+
+| Definitions | 0 VP | 1 VP | 2 VP | 3 VP | Variable |
+|---|---:|---:|---:|---:|---:|
+| Roots | 0 | 5 | 7 | 0 | 0 |
+| Vines | 0 | 1 | 10 | 1 | 0 |
+| Flowers | 0 | 0 | 8 | 0 | 4 |
+| Wisps | 1 event | 9 | 1 | 1 | 0 |
+
+Each remaining copy scores 1 per current Butterfly (Nectar), grafted Flower (Backbone), grafted Vine (Snapdragon) or owned D4 (Petal). The flower2 asset means one VP. With three Flowers, Backbone raises a D12 from 2 to 8 and scores 3 per copy. Count Supply, Hand, Discard and both Mulch states once. Exclude removed cards, played Wisps and the Quake reference. Training excludes Wisps and Butterflies even if stray components remain. Rank by total, then surviving grafts, then share.
+
+**Independent example**. Root_05_03 (1), Vine_07_03 (2), Vine_09_01 (2), Flower_11_01 (2 Butterflies), Flower_14_04 (5 D4s), Flower_17_03 (2) give 14 Plant VP. Seven tokens plus 14 plus Honor (2) and Berry Patient (3) give 26 VP. Playing Wisp_Gain_Critters removes its one held point. The Python check independently reproduced 26.
+
+**Kotlin checks authored**. V39ScoringTest compares literal values to FinalScorer, DecisionContextFactory, CardScoringHelpers and the rendered Chronicle. V39ScoreExportTest uses an isolated one-round finalization fixture, with the existing cost-11 placeholder outside the scored cards. It compares the compact summary, buy ledger and paired CSV scoring columns. CardGameMetrics now shares the engine's per-copy scoring. New summaries record final Butterfly ownership. Older summaries with unknown ownership keep the residual. No catalog, frozen policy, training, historical output or full-game readiness changes.
+
+**Verification**. The catalog audit reproduced V39_01_CATALOG.json byte for byte. Inventory, research readiness and B08 parity suites passed 10 + 5 + 2 Python tests. The Gradle 8.13 wrapper failed before compilation with Network is unreachable, including offline. No Kotlin pass is claimed. Run ./gradlew test integrationTest compileSimulationKotlin simulationTest --tests '*V39ScoreExportTest'. Next after verification is Task 16, policy compatibility.
 
 ### Task 14 · Flowers
 

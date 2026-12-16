@@ -6,7 +6,7 @@ import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.chronicle.domain.PurchaseKind
 import dugsolutions.leaf.v35.game.Game
 import dugsolutions.leaf.v35.game.GameRunResult
-import dugsolutions.leaf.v35.plant.domain.PlantScoringRule
+import dugsolutions.leaf.v35.game.scoring.finalPlantVp
 import dugsolutions.leaf.v35.player.PlayerId
 
 /** Extracts focused-card metrics from one completed production Game. */
@@ -53,19 +53,7 @@ internal object CardGameMetrics {
         val targetCardsAtEnd = focusPlayer.creature.cards.filter {
             it.card.name == targetCard.cardName
         }
-        val targetPlantVp = targetCardsAtEnd.sumOf { creatureCard ->
-            when (val rule = game.config.plantValues.scoringRuleFor(creatureCard.card)) {
-                is PlantScoringRule.Fixed -> rule.points
-                PlantScoringRule.PerGraftedVine -> focusPlayer.creature.vines.size
-                PlantScoringRule.PerGraftedFlower -> focusPlayer.creature.flowers.size
-                PlantScoringRule.PerButterfly -> focusPlayer.butterflies.size
-                PlantScoringRule.PerOwnedD4 ->
-                    (focusPlayer.dice.supply + focusPlayer.dice.hand + focusPlayer.dice.discard)
-                        .count { it.sides == 4 } +
-                        focusPlayer.tokens.mulchTokens.count { it.sides?.value == 4 } +
-                        focusPlayer.tokens.pendingMulchTokens.count { it.sides?.value == 4 }
-            }
-        }
+        val targetPlantVp = targetCardsAtEnd.sumOf { game.finalPlantVp(focusPlayer, it.card) }
 
         return CardFocusGameObservation(
             focusSeat = focusSeat,

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.analysis
 
+import dugsolutions.leaf.v35.game.scoring.unplayedScoringWisps
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.chronicle.domain.RollRewardKind
 import dugsolutions.leaf.v35.chronicle.domain.SupportActionKind
@@ -42,7 +43,8 @@ object GameSummaryExtractor {
                 woundsTaken = woundsTaken(entries, player.id),
                 rollRewardWispsGained = rollRewardWispsGained(entries, player.id),
                 wispsPlayed = wispsPlayed(entries, player.id),
-                finalWispCount = player.wisps.size,
+                finalWispCount = game.unplayedScoringWisps(player).size,
+                finalButterflyCount = if (game.config.gameMode.butterfliesEnabled) player.butterflies.size else 0,
                 sunlightGained = sunlightChanges(entries, player.id, SunlightTokenChange.GAINED),
                 sunlightSpent = sunlightChanges(entries, player.id, SunlightTokenChange.SPENT),
                 finalSunlightCount = player.tokens.sunlightCount,

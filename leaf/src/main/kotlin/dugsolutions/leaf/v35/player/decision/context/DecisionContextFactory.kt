@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.context
 
+import dugsolutions.leaf.v35.game.scoring.unplayedScoringWisps
 import dugsolutions.leaf.v35.battle.BattleState
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
@@ -47,7 +48,7 @@ internal object DecisionContextFactory {
             round = round,
             self = SelfPlayerView(
                 board = boardView(game, actor),
-                wisps = actor.wisps.cards.cards.mapIndexed { index, card ->
+                wisps = game.unplayedScoringWisps(actor).mapIndexed { index, card ->
                     WispView(
                         index = index,
                         name = card.name,
@@ -64,7 +65,7 @@ internal object DecisionContextFactory {
                 .map { player ->
                     OpponentView(
                         board = boardView(game, player),
-                        wispCount = player.wisps.size
+                        wispCount = game.unplayedScoringWisps(player).size
                     )
                 },
             grove = groveView(game, actor),
@@ -143,7 +144,7 @@ internal object DecisionContextFactory {
                 MulchView(index, token.sides, pending = true)
             },
             butterflies = Butterfly.entries
-                .filter { it in player.butterflies.all }
+                .filter { game.config.gameMode.butterfliesEnabled && it in player.butterflies.all }
                 .map { butterfly ->
                     ButterflyView(
                         butterfly = butterfly,
