@@ -68,7 +68,7 @@ The simulated players must use each card the way a sensible human would, or the 
   - **One integration test:** in a fixed-seed Full game with a forced Grove containing the card, it is offered, bought, activated and resolves with real output, with no illegal or wasted use.
 - **Batches.** Each batch below is one task of about four cards. Start each batch from the guide.
 
-- [ ] **R-07 · Card-play framework.**
+- [x] **R-07 · Card-play framework.** ✅ 16 Dec 2026. Guide (60 sections), generated inventory with a staleness test, `CardPlayTable` and `CardPlayGame` helpers. The inventory confirms the batch order: R-08 holds four of the eight flat-score cards and Root Transplant's first-legal choice.
   - **Guide:** create `doc/policies/human-baseline/CARD_PLAY_GUIDE.md`, with one section per card: current text, agreed human use (buy / activate / target / avoid), status.
   - **Inventory:** list how each of the 36 Plants, 11 playable Wisps and 12 Round cards is handled today (purpose-built logic, placeholder score, first legal option). Use the inventory to confirm the batch order below.
   - **Test pattern:** establish a shared per-card unit-test helper and a forced-Grove integration helper, reusing the `V39AcceptanceGameReplayTest` machinery.

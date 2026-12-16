@@ -25,6 +25,40 @@ These are approved rules interpretations, not experimental variants. They supers
 | Research feature switches | **Answered 16 Dec (R-06).** Switches only for Wisps, Butterflies, Growth Pops and the Wispquake event. Mulch is never switched off, and Wisp of Honor and Berry Patient always steal and give a Wisp as printed; those candidates were an abandoned idea. | `GameFeatures` | `GameFeaturesTest`, `V39FeatureSwitchTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-07 · Card-play framework
+
+16 Dec 2026. Groundwork for the card-play batches R-08 to R-17. No engine or Human Baseline behavior changed.
+
+**Guide.** `doc/policies/human-baseline/CARD_PLAY_GUIDE.md` has one section per official card (36 Plants, 12 Wisp entries including the Wispquake event, 12 Round cards), plus one for spending a Ready Plant with no effect.
+- Each section has the printed text from the CSVs, any known gap, v38 notes, **Human use** prompts, tests and status. The prompts are Buy / Activate / Target / Avoid for Plants, Play / Target / Avoid for Wisps, and Choose / Target / Avoid for Round cards.
+- The header records the quiz protocol from TASKS and the per-card test pattern.
+- The skeleton was generated once from the CSVs; from here the guide is edited by hand as cards are agreed.
+
+**Inventory (generated).** `CardPlayInventory` (simulation source set; `./gradlew runCardPlayInventory`) writes `CARD_PLAY_INVENTORY.md` from the live registries and the Human Baseline source. For each card it lists the effect, the flat Cultivation / Battle base scores, the decisions the effect asks for (from `GameEffectDecisionRequirements`), any that fall back to the first legal option, and the Human Baseline files that name the effect.
+- First-legal detection reads the overrides in `HumanBaselineEffectStrategy` from source. Reflection also sees the interface defaults Kotlin compiles into the class, which hid both real gaps in the first draft.
+- **Today:** 2 first legal (Root Transplant's replacement, Queen's Blossom's draw-or-Vine), 50 card-specific, 8 flat score only (Root Double Down, Root & Scoot, Root Loot, Root Recall, the four Pollinating Wisps).
+- This confirms the batch order. R-08 covers Root Transplant and three of the flat-score Roots. Root Double Down is in R-09, the Pollinating Wisps in R-17 and Queen's Blossom in R-16.
+- "Card-specific" means the card's effect is named in Human Baseline code; it does not mean the logic is good. Vine Yield counts as card-specific, but the player never buys it (R-05).
+- `CardPlayInventoryTest` (simulationTest, 3 cases) fails when the committed file is stale. It also checks that every official card is covered and every Plant has a batch, and that the known first-legal gaps are detected.
+
+**Per-card unit helper.** `CardPlayTable` (`src/test/.../v35/cardplay/`), generalized from the private `Table` in `V39FlowersTest`. It sets up a real two-player position: the actor is the real Human Baseline (seeded tie-breaks) and the opponent is Mechanical Control, with Ready or face-down grafts in list order and chosen hand, supply and discard dice.
+- `buildChoice()` gives the actor's first Main from the production Build step.
+- `battleChoice()` gives the actor's first Battle Main, from the production legal set and decision context.
+- `resolve(id)` resolves a grafted Plant with the actor's own effect choices and reports the hand and VP change and the new entries.
+- `CardPlayTableTest` (4 cases) covers the plumbing only: only Ready Plants are offered and the choice is legal; resolve applies Root Four More's four raises; Build reports the first Main; a Plant with nothing to perform is never offered.
+
+**Per-card integration helper.** `CardPlayGame` (`src/integration/.../support/`) plays one fixed-seed v39-02 Full game (Three Engagements, standard rounds, Human Baseline players) with the Grove forced to contain the card. It reports whether the card was offered, purchases and grafts per seat, resolutions, measured outputs and no-effect spends. `findSeed` picks a seed once, and tests pin it. `GameScenario` gains `recordResearchEffectOutputs`, default off.
+- `CardPlayGameIntegrationTest` (2 cases): Root Four More at seed 1 is offered, bought and resolved, and every resolution raises existing dice by 1–4 and does nothing else, with no wasted spend. The same seed replays identically.
+
+**v38 scenarios.** The guide points to the positions in `CARD_EFFECT_SCENARIOS.md` that can still seed decision tests, after comparing each card's text with v39.
+- Reusable: the free-Support scenarios (Root Appreciation, Bee-loved Bloom, Alluring Nectar), Saplink Trellis raises, Forget-Me-Not and Petal To Die 4 use-now, Surge to Discard, and Root Awakening showing a 3.
+- Stale: Bloom Backbone (now per Flower), Vine Yield, Swell (now to Discard), and the Wisp of Honor and Berry Patient trash versions.
+- Check first: Root Awakening's no-fallback cases, given "otherwise, 1 step".
+
+**Verification.**
+- `./gradlew test integrationTest simulationTest --continue`: 2076 unit, 91 integration, 329 simulation passed, 1 opt-in skip. Each suite reran in full because its inputs changed.
+- `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-06 · Research switches for Wisps, Butterflies, Growth Pops and Wispquake
 
 16 Dec 2026. **Designer decision:** the switches are Wisps, Butterflies, Growth Pops and the Wispquake event. Mulch is never switched off, and Wisp of Honor and Berry Patient always steal and give a Wisp as printed. My candidate list wrongly included both (see Decisions).

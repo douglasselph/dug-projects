@@ -83,6 +83,15 @@ This verifies that the research source set compiles against production code and 
 
 This is the most useful pre-commit sanity command when changes may affect the engine, deterministic scenarios, and research layer.
 
+### Per-card play tests (R-07)
+
+Each card worked through in R-08 to R-17 gets decision unit tests built on `CardPlayTable` (`src/test/kotlin/dugsolutions/leaf/v35/cardplay/`, a real position with the real Human Baseline), and one forced-Grove game test built on `CardPlayGame` (`src/integration/kotlin/dugsolutions/leaf/integration/v35/support/`). The agreed behavior is recorded in `doc/policies/human-baseline/CARD_PLAY_GUIDE.md`. `./gradlew runCardPlayInventory` regenerates `CARD_PLAY_INVENTORY.md`, and `CardPlayInventoryTest` (simulationTest) fails when that file is stale.
+
+```bash
+./gradlew test --tests 'dugsolutions.leaf.v35.cardplay.*'
+./gradlew integrationTest --tests '*cardplay*'
+```
+
 ### Human Baseline area-certification tests
 
 During Milestone 2, run the narrow unit package for the decision area being reviewed before running the full suite. For the certified Buy area:

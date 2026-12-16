@@ -301,6 +301,16 @@ tasks.register<JavaExec>("runHumanBaselineSmoke") {
 }
 
 // Add custom task to run SimpleTestRunner
+tasks.register<JavaExec>("runCardPlayInventory") {
+    description = "Regenerates doc/policies/human-baseline/CARD_PLAY_INVENTORY.md (R-07)."
+    group = "documentation"
+
+    dependsOn("simulationClasses")
+    classpath = sourceSets["simulation"].runtimeClasspath
+    mainClass.set("dugsolutions.leaf.simulation.v35.experiment.card.CardPlayInventory")
+    workingDir = projectDir
+}
+
 tasks.register<JavaExec>("runSimpleTestRunner") {
     description = "Runs the SimpleTestRunner to view test output"
     group = "application"

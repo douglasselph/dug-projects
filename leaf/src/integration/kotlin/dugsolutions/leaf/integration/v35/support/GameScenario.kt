@@ -46,7 +46,9 @@ data class GameScenario(
     /** Optional explicit per-game Plant value/effect resolver for integration research scenarios. */
     val plantValues: PlantValueResolver = PlantValueResolver.CANONICAL,
     /** Historical integration suite validates the main-source whole-Battle executor. */
-    val battleStructure: BattleStructure = BattleStructure.LEGACY_WHOLE_BATTLE
+    val battleStructure: BattleStructure = BattleStructure.LEGACY_WHOLE_BATTLE,
+    /** Record per-resolution research effect outputs (card-play evidence, R-07). */
+    val recordResearchEffectOutputs: Boolean = false
 ) {
     init {
         require(numPlayers in 2..4) {
@@ -85,7 +87,8 @@ data class GameScenario(
             recordDecisionReasoning = recordDecisionReasoning,
             chronicleDetail = chronicleDetail,
             mechanicalInterventionFactory = mechanicalInterventionFactory,
-            plantValues = plantValues
+            plantValues = plantValues,
+            recordResearchEffectOutputs = recordResearchEffectOutputs
         )
     }
 }
