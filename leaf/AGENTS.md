@@ -17,6 +17,8 @@ Do not place `companion object` at the bottom unless the existing file strongly 
 
 ## Delivering source changes (required across conversations)
 
+Since 16 December 2026 the default is to edit the working tree directly and commit only when explicitly requested. The ZIP rules below apply whenever a changed-files ZIP is requested.
+
 For **every** changed-files ZIP, assume the user is already in the repository's top-level `leaf/` directory when extracting. ZIP entry paths **must be relative to that directory** (`src/...`, `doc/...`, `README.md`, `TASKS.md`, etc.), **never prefixed by `leaf/`**. Do not create a nested `leaf/leaf/` directory. Give the unzip command in this form, with the archive in Downloads:
 
 ```bash

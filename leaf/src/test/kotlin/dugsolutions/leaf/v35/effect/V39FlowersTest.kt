@@ -62,9 +62,11 @@ class V39FlowersTest {
         hand: List<Die> = listOf(FixedEffectDie(8, 3), FixedEffectDie(6, 2)),
         vineId: String = "Vine_09_01",
         ready: Boolean = false,
-        extras: List<String> = emptyList()
+        extras: List<String> = emptyList(),
+        noEffectActivations: Boolean = false
     ) {
         val actor = Player(PlayerId(1), DecisionDirector.mechanicalControl().copy(
+            considersNoEffectActivations = noEffectActivations,
             effect = strategy,
             cultivation = object : CultivationStrategy {
                 override fun chooseAction(request: ChooseCultivationActionRequest): CultivationAction {
@@ -158,6 +160,42 @@ class V39FlowersTest {
         }
     }
 
+    /** Designer ruling, 16 Dec 2026: a Ready Plant may be activated only to spend it. */
+    @Test
+    fun noEffectActivationSpendsTheReadyPlantInBuildAndBattle() {
+        // Bursting Blossom with no Ready Vine and no maximum die has no performable part.
+        with(Table("Flower_17_01", battle = false, noEffectActivations = true)) {
+            repeat(4) { actor.dice.addToSupply(FixedEffectDie(6, 4)) }
+            repeat(2) { other.dice.addToSupply(FixedEffectDie(6, 4)) }
+            assertFalse(engine.canExecute(request))
+            val result = CultivationRound(engine).executeBuildActions(game, round)
+            val actions = result.actions.filter { it.playerId == actor.id }.map { it.action }
+            assertEquals(CultivationMainAction.ActivatePlant(source), actions.first())
+            assertTrue(checkNotNull(actor.creature.get(source.id)).isFaceDown)
+            assertTrue(entries.none { it is GameEntry.EffectResolved && it.effect == source.card.effect })
+            assertTrue(entries.any { it is GameEntry.Marker && it.message.contains("No-effect activation") })
+            assertTrue(checkNotNull(actor.creature.get(vine.id)).isFaceDown)
+        }
+        with(Table("Flower_17_01", noEffectActivations = true)) {
+            val active = checkNotNull(state)
+            assertFalse(engine.canExecute(request))
+            val coordinator = BattleRound(engine).researchActionCoordinator(game, active)
+            val action = BattleMainAction.ActivatePlant(source)
+            assertTrue(action in coordinator.researchLegalMains(game, actor, round, active))
+            val before = actor.dice.hand.map { it.value }
+            coordinator.researchTakeMain(game, actor, round, active, action, BattleMainActionStage.FIRST)
+            assertTrue(checkNotNull(actor.creature.get(source.id)).isFaceDown)
+            assertEquals(before, values)
+            assertTrue(entries.none { it is GameEntry.EffectResolved })
+        }
+        // Policies that do not evaluate such spends keep their previous choice sets.
+        with(Table("Flower_17_01")) {
+            val active = checkNotNull(state)
+            assertFalse(BattleMainAction.ActivatePlant(source) in
+                BattleRound(engine).researchActionCoordinator(game, active).researchLegalMains(game, actor, round, active))
+        }
+    }
+
     @Test
     fun actualCatalogScorersAndRoutes() {
         val policies = HumanBaselineCardScorerRegistry()
@@ -177,6 +215,10 @@ class V39FlowersTest {
                 val game = GameEngineTestFixture.game(rootCards = listOf(card))
                 val failure = assertFailsWith<IllegalStateException> { CardEffectReadiness.requireExecutableGame(game) }
                 assertTrue(failure.message.orEmpty().contains(card.name))
+            } else {
+                val game = GameEngineTestFixture.game(rootCards = listOf(card))
+                val blocked = runCatching { CardEffectReadiness.requireExecutableGame(game) }
+                assertFalse(blocked.exceptionOrNull()?.message.orEmpty().contains("Plant ${card.name}:"), card.name)
             }
         }
     }
@@ -315,6 +357,12 @@ class V39FlowersTest {
         }
         with(Table("Flower_14_02", false, hand = listOf(FixedEffectDie(4, 2)))) {
             assertFalse(engine.canExecute(request))
+        }
+        // Designer ruling, 16 Dec 2026: the opponent half resolves without an own flip.
+        with(Table("Flower_14_02", hand = listOf(FixedEffectDie(4, 2)))) {
+            play()
+            assertEquals(listOf(2), values)
+            assertEquals(listOf(7, 5), other.dice.hand.map { it.value })
         }
     }
 

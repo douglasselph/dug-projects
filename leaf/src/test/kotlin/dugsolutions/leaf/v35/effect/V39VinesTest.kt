@@ -378,7 +378,7 @@ class V39VinesTest {
     }
 
     @Test
-    fun rootOnlyFollowUpAndMandatoryDiscard() {
+    fun rootOnlyFollowUpWhenThePrimaryStepCannotResolve() {
         for ((id, sides) in listOf("Vine_11_02" to 6, "Vine_11_04" to 20)) {
             with(Table(id, hand = listOf(FixedEffectDie(sides, 2)))) {
                 assertFalse(engine.canExecute(request))
@@ -387,9 +387,19 @@ class V39VinesTest {
                 assertEquals(listOf(sides - 1), values)
             }
         }
-        with(Table("Vine_11_01", hand = emptyList())) {
-            graft("Root_05_04")
-            assertFalse(engine.canExecute(request))
+        // Designer ruling, 16 Dec 2026: the discard is required only for the Draw 2.
+        for (battle in listOf(false, true)) {
+            with(Table("Vine_11_01", battle, hand = emptyList())) {
+                actor.dice.addToSupply(FixedEffectDie(10, 6))
+                assertFalse(engine.canExecute(request))
+                val well = graft("Root_05_04")
+                play()
+                assertTrue(actor.dice.hand.isEmpty())
+                assertTrue(actor.dice.isDiscardEmpty)
+                assertEquals(1, actor.dice.supplySize)
+                assertTrue(actor.enhancedWater)
+                assertTrue(checkNotNull(actor.creature.get(well.id)).isFaceDown)
+            }
         }
     }
 

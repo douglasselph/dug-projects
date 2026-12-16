@@ -17,7 +17,10 @@ internal class VineRootEffect(
         if (request.phase == GameEffectPhase.BATTLE) battleHandChoices(request) else handChoices(request.actor)
 
     override fun canExecute(request: GameEffectRequest): Boolean = when (request.effect) {
-        GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT -> draws.canExecute(request)
+        // Designer ruling (16 Dec 2026): the discard is required only for the Draw 2;
+        // without one, the Ready Root activation still resolves.
+        GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT ->
+            draws.canExecute(request) || followUp.choices(request).isNotEmpty()
         GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT ->
             targets(request).any { it.sides == 8 } || followUp.choices(request).isNotEmpty()
         GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT ->
@@ -30,7 +33,8 @@ internal class VineRootEffect(
     override fun execute(request: GameEffectRequest, executor: GameEffectExecutor) {
         val dice = targets(request)
         when (request.effect) {
-            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT -> draws.execute(request, executor)
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT ->
+                if (draws.canExecute(request)) draws.execute(request, executor)
             GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT ->
                 dice.filter { it.sides == 8 }.forEach { resolveHandDie(request.actor, it).adjustBy(4) }
             GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT ->

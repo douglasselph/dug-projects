@@ -17,12 +17,13 @@ import dugsolutions.leaf.v35.wisp.domain.WispCard
  * dependency injection, deterministic replay, or bookkeeping -- not coverage
  * of every revised card effect. Production games always use the full catalog.
  *
- * Do not remove pending effects from CardEffectReadiness to make tests pass.
- * The full official deck is intentionally not executable until NC-05..NC-22.
+ * Do not remove entries from CardEffectReadiness to make tests pass. Since Task 17
+ * (16 Dec 2026) the full official v39-01 catalog is executable; [plants] is accepted
+ * only while none of its Plants is blocked, and lifecycle tests keep their isolated subset.
  */
 internal object ExecutableGameFixture {
-    // Isolated lifecycle runs only. Every official cost-11 Vine needs an unverified
-    // Root chain, so move a routed cost-9 Vine without changing its identity.
+    // Isolated lifecycle runs only. This subset predates the Task 17 release of the
+    // cost-11 Vine chains; it still moves a routed cost-9 Vine without changing its identity.
     val lifecycleValues = object : PlantValueResolver {
         override fun costFor(card: PlantCard): Int = if (card.name == "Vine_09_03") 11 else card.cost
         override fun isAvailable(card: PlantCard): Boolean = true

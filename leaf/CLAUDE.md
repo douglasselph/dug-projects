@@ -1,0 +1,43 @@
+# CLAUDE.md — Leaf & Let Die simulator
+
+Analysis-only Kotlin rules engine and research tooling for the board game *Leaf & Let Die*. The goal is defensible answers to game-design questions, not a stronger AI. The documents below are authoritative. This file only points to them.
+
+## Read first (in order)
+
+1. `AGENTS.md`: Kotlin member ordering (`companion object` near the top) and the patch-ZIP convention.
+2. `README.md`: purpose, evidence discipline, workflow requirements, sources of truth.
+3. `TASKS.md`: the dated v39-01 entries at the top are the active backlog. Most of the November material below them is v38 history.
+4. `doc/rules/V39_01_MIGRATION.md`: current migration record, newest entry first. Also read the *Designer decisions · 14 December* table, the rule matrix and the card ledger.
+5. `doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`: evidence standards.
+6. Read `doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md` before touching launchers, runners or checkpoints.
+7. Read `doc/engineering/TESTING_AND_VERIFICATION.md` for the unit / integration / simulation boundaries.
+
+Inspect the current source before claiming a mechanic or effect is implemented. Many `doc/` files are historical (see `doc/README.md`).
+
+## Current state (v39-01 migration)
+
+- Tasks 01–17 are complete. Task 17 (acceptance, 16 Dec 2026) awaits the user's review and commit. The plan is `doc/rules/V39_01_MIGRATION_PLAN.md`.
+- Rules come from `doc/rules/Leaf_and_Let_Die_v39-01.pdf` plus the designer-decision tables (14 and 16 Dec) in `doc/rules/V39_01_MIGRATION.md`. Those tables supersede provisional readings until v39-02. The general principle: resolve effects in order, skip any part that cannot be performed, and still meet required costs and conditions. Bring genuinely new rules ambiguities to the user; do not decide them silently.
+- Card data is the four CSVs in `data/`. The catalog digest and hashes are in the migration record.
+- `CardEffectReadiness` (`src/main/kotlin/dugsolutions/leaf/v35/effect/`) is a permanent guard with no bypass. It currently blocks nothing. A newly recognized effect goes into `pending` or a family set until its focused tests pass.
+- The Kotlin package `v35` is still the active package. Do not rename it. Extend the existing `ThreeEngagementBattle` path. Do not create a parallel engine.
+- `bin/` is gitignored (untracked), so edits there are invisible to git.
+- Next after review: the plan's "After acceptance" Human Baseline work. Do not start personality tuning, policy calibration, training or balance research unless asked.
+
+## Build and verify (run from `leaf/`; the git root is the parent `dug-projects/`)
+
+- Gradle 8.13 is cached locally and runs with JDK 11 (`jvmTarget = "11"`). Entries for Tasks 02–16 say "Kotlin pending" because the Codex sandbox could not bootstrap Gradle.
+- Unit tests: `./gradlew test`. Integration (also runs `test`): `./gradlew integrationTest`. Simulation layer: `./gradlew simulationTest`. Combined, about 3 minutes: `./gradlew test integrationTest simulationTest`. README's *Quick verification* table lists the actual task definitions.
+- v39 acceptance replay: `./gradlew simulationTest --tests '*V39AcceptanceGameReplayTest'`.
+- Focused tests: `./gradlew test --tests '*V39RootsTest'`. Each migration entry lists the exact focused command for its task.
+- Catalog audit: `python3 bin/audit_authoritative_cards.py --out <file>`. Compare the output with `doc/rules/V39_01_CATALOG.json`.
+- Python: the v39-relevant suites are `test_authoritative_card_inventory`, `test_current_card_research_readiness` and `test_b08_sunlight_parity` (`python3 -m unittest discover -s bin/tests -p '<name>.py'`). Full discovery has 35 known v38-era research-tool failures, listed in the migration record. Research inventory: `python3 bin/audit_v39_research.py`.
+- `bin/verify_*` gates, training and multi-game experiments are long. Ask before launching them.
+
+## Working rules
+
+- Report exactly which commands ran and their results. Compiling is not passing. Record unrun gates as open.
+- Preserve seeds, mechanical vs strategy RNG separation, frozen weights, historical evidence and provenance. Keep official data separate from research overrides.
+- After each migration step, add an entry to `doc/rules/V39_01_MIGRATION.md` and a dated line at the top of `TASKS.md`. Follow their existing terse style.
+- Commit only when asked. Do not create commits or PRs on the user's behalf by default.
+- Edit files directly in the working tree. Produce a changed-files ZIP only when the user asks for one. Follow the `AGENTS.md` / `README.md` convention: entries relative to `leaf/`, no `leaf/` prefix, and verify the entry list.

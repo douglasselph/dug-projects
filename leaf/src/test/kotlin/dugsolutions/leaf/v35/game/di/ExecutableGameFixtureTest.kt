@@ -24,12 +24,17 @@ class ExecutableGameFixtureTest {
         val wisps = WispCardRegistry(GameEffectConverter()).apply {
             loadFromCsv(CardDataFiles.dataPath(CardDataFiles.WISP_LIST))
         }
-        // All cost-11 Vines chain into a Ready Root. A nine-stack fixture
-        // still needs an isolated Grove until the chains are verified.
+        // All cost-11 Vines chain into a Ready Root; Task 17 released their
+        // full-game gate. The nine-stack fixture is accepted only when none of
+        // its official Plants remains blocked.
         val tier = plants.getAllCards().filter { it.type.name == "VINE" && it.cost == 11 }
         assertEquals(4, tier.size)
-        assertTrue(tier.all { it.effect in CardEffectReadiness.awaitingVineVerification })
-        kotlin.test.assertFailsWith<IllegalStateException> { ExecutableGameFixture.plants(plants) }
+        assertTrue(tier.none { it.effect in CardEffectReadiness.blockedForFullGames })
+        val fixtureIds = setOf("Root_05_02", "Root_07_02", "Root_09_04", "Vine_07_03", "Vine_09_01",
+            "Vine_11_03", "zFlower_11_01", "zFlower_14_01", "zFlower_17_04")
+        val fixtureBlocked = fixtureIds
+            .any { requireNotNull(plants.getCard(it)).effect in CardEffectReadiness.blockedForFullGames }
+        assertEquals(!fixtureBlocked, runCatching { ExecutableGameFixture.plants(plants) }.isSuccess)
 
         val isolated = ExecutableGameFixture.lifecyclePlants(plants)
         assertEquals(11, isolated.single { it.name == "Vine_09_03" }.cost)

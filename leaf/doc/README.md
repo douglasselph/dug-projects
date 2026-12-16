@@ -8,7 +8,8 @@ The repository [README](../README.md) explains the purpose and working agreement
 - [Operational readiness](engineering/SIMULATION_OPERATIONAL_READINESS.md) — verified gates versus unvalidated balance conclusions
 - [Launch architecture](engineering/SIMULATION_LAUNCH_ARCHITECTURE.md) — direct Java, persistent JVMs, checkpoints and long-run contracts
 - [How to use the simulator](engineering/USING_THE_SIMULATOR.md) and [architecture](engineering/CODE_ARCHITECTURE.md)
-- [Current tabletop rulebook v38-01](rules/Leaf_and_Let_Die_v38-01.pdf) — adopted tabletop rules; [v37-03](legacy/Leaf_and_Let_Die_v37-03.pdf) is retained for historical comparison; research overrides are distinct
+- [Authoritative tabletop rulebook v39-01](rules/Leaf_and_Let_Die_v39-01.pdf) — current rules; the explicit designer decisions in the [v39-01 migration record](rules/V39_01_MIGRATION.md) supersede conflicting provisional interpretations until v39-02. [v38-01](legacy/Leaf_and_Let_Die_v38-01.pdf), [v37-03](legacy/Leaf_and_Let_Die_v37-03.pdf) and [v36-01](legacy/Leaf_and_Let_Die_v36-01.pdf) are historical; research overrides are distinct
+- [v39-01 migration record](rules/V39_01_MIGRATION.md) (current status, designer decisions, Task 17 acceptance) and [original migration plan](rules/V39_01_MIGRATION_PLAN.md)
 
 ## By subject
 
@@ -23,12 +24,13 @@ The repository [README](../README.md) explains the purpose and working agreement
 | [research/provenance/](research/provenance/) | Protected research boundaries, source-of-truth and historical rule/data decisions |
 | [engineering/](engineering/) | Launcher architecture, simulation tooling, test and execution instructions |
 | [tools/](tools/) | Executable Python helpers and report generators (not narrative documentation) |
-| [rules/](rules/) | Current rulebook |
-| [legacy/](legacy/) | Superseded handoffs, old rulebook, archived implementation notes and backups |
+| [rules/](rules/) | Current v39-01 rulebook, migration record, migration plan and catalog manifest |
+| [legacy/](legacy/) | Superseded handoffs, old rulebooks (v36-01, v37-03, v38-01), archived implementation notes and backups |
 
 ## Active pointers
 
-- [Current v38 Battle implementation/verification status](battle/V38_01_CURRENT_STATUS.md), [Battle rules configuration](battle/BATTLE_STRUCTURE_CONFIGURATION.md), and [historical v37 pacing A/B status](battle/BATTLE_PACING_RESEARCH_STATUS.md)
+- [v39-01 migration record](rules/V39_01_MIGRATION.md) — current rules-engine status
+- [Historical v38 Battle status](battle/V38_01_CURRENT_STATUS.md), [Battle rules configuration](battle/BATTLE_STRUCTURE_CONFIGURATION.md), and [historical v37 pacing A/B status](battle/BATTLE_PACING_RESEARCH_STATUS.md)
 - [Human Baseline](policies/human-baseline/HUMAN_BASELINE.md) and [Battle baseline](policies/human-baseline/HUMAN_BASELINE_BATTLE.md)
 - [Effect sanity gate](research/experiments/card-balance/EFFECT_SANITY_GATE.md) and [effect-aware decisions](research/experiments/card-balance/EFFECT_AWARE_DECISIONS.md)
 - [Protected baseline](research/provenance/protected-baseline/PROTECTED_BASELINE.json) — deliberately remains at its established path because verification tools consume it

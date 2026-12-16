@@ -53,9 +53,11 @@ class DieValueEffectHandler : EffectHandler {
             GameEffect.DISTRIBUTE_FOUR_RAISES ->
                 raiseTargets(request).isNotEmpty()
 
+            // Resolve available parts in printed order: either the optional discard
+            // or (Battle only) the withdrawal makes the activation executable.
             GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW ->
-                if (request.phase == GameEffectPhase.BATTLE) withdrawalRows(request).isNotEmpty()
-                else request.actor.dice.supply.isNotEmpty()
+                request.actor.dice.supply.isNotEmpty() ||
+                    (request.phase == GameEffectPhase.BATTLE && withdrawalRows(request).isNotEmpty())
 
             GameEffect.DOUBLE_ONE_DIE,
             GameEffect.RAISE_DIE_PLUS_4,
@@ -397,12 +399,13 @@ class DieValueEffectHandler : EffectHandler {
         (if (request.phase == GameEffectPhase.BATTLE) battleHandChoices(request)
          else handChoices(request.actor)).filter { it.value < it.sides }
 
-    private fun withdrawalRows(request: GameEffectRequest): List<StrikeRow> {
-        val grid = request.battleState?.grid ?: return emptyList()
-        return actorParticipatingStrikeRows(request).filter {
-            grid.square(request.actor.id, it).dice.isNotEmpty()
-        }
-    }
+    /**
+     * Designer ruling (16 Dec 2026): Root & Scoot may withdraw from any open Strike
+     * the actor still participates in, even when that Strike Square holds no dice.
+     * Critters in the square return to the Grove and the player cannot rejoin.
+     */
+    private fun withdrawalRows(request: GameEffectRequest): List<StrikeRow> =
+        actorParticipatingStrikeRows(request)
 
     private fun scoot(request: GameEffectRequest) {
         val dice = request.actor.dice
@@ -414,8 +417,8 @@ class DieValueEffectHandler : EffectHandler {
         ).selected
         decisionCheck(selected.size <= limit && selected.all { it in choices } &&
             selected.distinctBy { it.index }.size == selected.size) { "Illegal Root & Scoot Supply selection" }
-        val row = if (request.phase == GameEffectPhase.BATTLE)
-            chooseRequiredStrikeRow(request, withdrawalRows(request)) else null
+        val rows = if (request.phase == GameEffectPhase.BATTLE) withdrawalRows(request) else emptyList()
+        val row = if (rows.isNotEmpty()) chooseRequiredStrikeRow(request, rows) else null
         for (choice in selected) {
             val die = supply[choice.index]
             check(dice.removeFromSupply(die) === die)

@@ -1,5 +1,20 @@
 # Leaf & Let Die - Active Research and Engineering Tasks
 
+**December 16, 2026 | v39-01 post-acceptance rulings** — [Decisions](doc/rules/V39_01_MIGRATION.md). A Ready Plant may be activated only to spend it. The engine supports this, and it is offered only to directors that opt in; no current policy does. Late-Flower readiness is intended. Full Gradle rerun: 2,068 + 89 + 298 passed, 1 opt-in skip.
+
+**December 16, 2026 | v39-01 Task 17** — [Acceptance](doc/rules/V39_01_MIGRATION.md). The migration is mechanically accepted, pending your review; nothing is committed.
+- Designer decisions of 16 Dec are recorded. Reap What You Roll and Root & Scoot were corrected.
+- All 21 Root, Vine and Flower gates were released by family after their focused tests passed. The guard is retained.
+- Results:
+  - `test integrationTest simulationTest`: 2,067 + 89 + 298 passed, 1 opt-in skip.
+  - Fixed-seed Training/Full replay matrix: 30/30 passed.
+- v39-01 PDF is authoritative; v38-01 is archived. The plan is in [V39_01_MIGRATION_PLAN.md](doc/rules/V39_01_MIGRATION_PLAN.md).
+- Open:
+  - dice-inventory audit;
+  - 35 v38-era Python research-tool failures;
+  - `bin/` is not version-controlled.
+- **Next, after review:** the "After acceptance" Human Baseline work (fresh Build snapshot, Compost versus Draw, acquisition preferences), then current-card pilot and A2 revalidation under v39. Stop before tuning until it is scheduled.
+
 **December 15, 2026 | v39-01 Task 16** — [Policy and research compatibility](doc/rules/V39_01_MIGRATION.md). Task 15 passed locally per Doug. Run Task 16 Kotlin checks before Task 17. Keep full-game guards in place. Use python3 bin/audit_v39_research.py for the file inventory.
 
 **December 15, 2026 | v39-01 Task 15** — [Final scoring](doc/rules/V39_01_MIGRATION.md). Verified all 48 printed identities against the exports. Run the Kotlin scoring and export checks before Task 16, policy compatibility. Full-game gates remain in place.
@@ -29,6 +44,10 @@
 **December 14, 2026 | v39-01 Task 03** — [Training and Full setup](doc/rules/V39_01_MIGRATION.md) implemented. Full is the research default. Mulch belongs to both modes. Vine Yield needs two 1s and a Flower for 2 VP. Catalog unchanged, 15 Python tests passed. Gradle blocked before compilation. Task 04 is next. Keep the 29 pending effect gates in place.
 
 **December 14, 2026 | v39-01 migration** — [Task 02 catalog ingestion](doc/rules/V39_01_MIGRATION.md) implemented. Audit and 15 Python tests passed. Gradle bootstrap blocked before Kotlin compilation. Full games blocked with 29 pending effects. [Manifest](doc/rules/V39_01_CATALOG.json) · [ID and override review](doc/rules/V39_01_CATALOG_CHANGES.md). November evidence below belongs to v38.
+
+---
+
+**Everything below this line is v38-era (November 2026) backlog and history.** It is retained for provenance and is not the active priority unless re-adopted after the v39-01 migration. Its test counts, catalog fingerprints and gates refer to the November catalog.
 
 **Status date:** November 13, 2026 — all revised official effect identities now have implementation routes (`CardEffectReadiness.pending` is empty), but individual card-effect balance is not certified. **NC-25/26 mechanical gate PASS:** the newly uploaded `leaf-current-card-mechanics-20261113-131420.tgz` records 1,807 passed `test`, 88 passed `integrationTest`, and 253 passed `simulationTest` cases (one additional simulation test skipped). It includes the previously repaired integration tests, and its official catalog fingerprint is `1c3ae395d2c24db6db70954b7d81b15b1f4ee6afcec8eb31c0e5a3b12c808ea9`. HEAD at test was `c726183563828c8a580d8dd4e2f9372e8a21965f`; working tree was recorded dirty/unknown. This confirms the regression stage, not full deterministic coverage of every effect, clean source parity or balanced cards.
 
@@ -457,7 +476,7 @@ set -o pipefail
   |& tee ~/Downloads/leaf-v38-all-regressions.log
 ```
 
-Do not treat authored test classes as passed tests. The current authority is [`doc/rules/Leaf_and_Let_Die_v38-01.pdf`](doc/rules/Leaf_and_Let_Die_v38-01.pdf) together with the official card CSVs. Current-state details are in [`doc/battle/V38_01_CURRENT_STATUS.md`](doc/battle/V38_01_CURRENT_STATUS.md).
+Do not treat authored test classes as passed tests. The authority at the time was the v38-01 rulebook (now archived at [`doc/legacy/Leaf_and_Let_Die_v38-01.pdf`](doc/legacy/Leaf_and_Let_Die_v38-01.pdf)) together with the official card CSVs; v39-01 supersedes it. Current-state details are in [`doc/battle/V38_01_CURRENT_STATUS.md`](doc/battle/V38_01_CURRENT_STATUS.md).
 
 ## Parallel research follow-up — Human weak-Plant Refresh judgment
 

@@ -14,6 +14,8 @@ import dugsolutions.leaf.integration.v35.support.random.ScriptedRandomizer
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.game.GameRoundSetup
+import dugsolutions.leaf.v35.effect.CardEffectReadiness
+import dugsolutions.leaf.v35.game.BattleStructure
 import dugsolutions.leaf.v35.player.PlayerId
 import dugsolutions.leaf.v35.player.decision.battle.BattleMainAction
 import dugsolutions.leaf.v35.player.decision.battle.BattleTurnAction
@@ -25,13 +27,19 @@ import kotlin.test.assertTrue
 
 class WholeGameSanityTest {
     @Test
-    fun `official first game remains guarded while required Vine chains await verification`() {
-        IntegrationGameHarness(GameScenario()).use { harness ->
+    fun `official first game passes the readiness guard and completes under v39 Battle`() {
+        // Task 17 released the Root, Vine and Flower gates after their isolated suites passed.
+        val scenario = GameScenario(
+            roundSetup = GameRoundSetup.standard(),
+            battleStructure = BattleStructure.THREE_ENGAGEMENTS
+        )
+        IntegrationGameHarness(scenario).use { harness ->
             assertEquals(IntegrationCatalog.FIRST_GAME_PLANT_NAMES.toSet(),
                 harness.snapshot().grove.plantStacks.map { it.name }.toSet())
-            val failure = assertFailsWith<IllegalStateException> { harness.runGame() }
-            assertTrue(failure.message.orEmpty().contains("Plant Vine_11_04"))
-            assertEquals(0, harness.game.roundNumber)
+            CardEffectReadiness.requireExecutableGame(harness.game)
+            val result = harness.runGame()
+            assertEquals(10, result.roundsCompleted)
+            assertTrue(result.finalScoring.winnerIds.isNotEmpty())
         }
     }
 

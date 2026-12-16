@@ -54,10 +54,11 @@ class CardEffectReadinessTest {
     fun routedPlantsStillNeedFullGameVerification() {
         val executor = DefaultGameEffectExecutor()
         assertTrue(CardEffectReadiness.pending.isEmpty())
-        val groups = listOf(CardEffectReadiness.awaitingRootVerification,
-            CardEffectReadiness.awaitingVineVerification, CardEffectReadiness.awaitingFlowerVerification)
-        for (group in groups) {
-            assertEquals(7, group.size)
+        // Task 17 releases one family at a time after its isolated suite passes.
+        val groups = listOf(CardEffectReadiness.awaitingRootVerification to 0,
+            CardEffectReadiness.awaitingVineVerification to 0, CardEffectReadiness.awaitingFlowerVerification to 0)
+        for ((group, size) in groups) {
+            assertEquals(size, group.size)
             for (effect in group) {
                 assertTrue(executor.supports(effect), effect.name)
                 assertTrue(GameEffectDecisionRequirements.forEffect(effect) != null)

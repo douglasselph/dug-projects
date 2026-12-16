@@ -1,7 +1,7 @@
 # Leaf & Let Die — Current v38-01 Battle Status
 
 **As of:** November 5, 2026  
-**Current rulebook:** [`doc/rules/Leaf_and_Let_Die_v38-01.pdf`](../rules/Leaf_and_Let_Die_v38-01.pdf)  
+**Rulebook at the time (archived; superseded by [v39-01](../rules/Leaf_and_Let_Die_v39-01.pdf)):** [`doc/legacy/Leaf_and_Let_Die_v38-01.pdf`](../legacy/Leaf_and_Let_Die_v38-01.pdf)  
 **Scope:** Implementation status and remaining acceptance, **not** a claim of proven balance or a new experiment proposal.
 
 ## Adopted behavior and selectable compatibility

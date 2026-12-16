@@ -707,7 +707,7 @@ class BattleActionCoordinator(
             player.creature.cards
                 .filter { it.isFaceUp }
                 .filter { card ->
-                    effectExecutor.canExecute(
+                    player.decisions.considersNoEffectActivations || effectExecutor.canExecute(
                         GameEffectRequest(
                             game = game,
                             actor = player,
@@ -975,10 +975,17 @@ class BattleActionCoordinator(
                     phase = GameEffectPhase.BATTLE,
                     battleState = battleState
                 )
-                effectCheck(effectExecutor.canExecute(request)) {
-                    "Battle Plant effect is no longer executable: ${game.effectFor(player, current.card)}"
+                if (effectExecutor.canExecute(request)) {
+                    effectExecutor.execute(request)
+                } else {
+                    // Designer ruling (16 Dec 2026): a Ready Plant may be activated only to spend it.
+                    decisionCheck(player.decisions.considersNoEffectActivations, context = "BattleActionCoordinator") {
+                        "Battle Plant effect is no longer executable: ${game.effectFor(player, current.card)}"
+                    }
+                    game.chronicle.record(Moment.Marker(
+                        "No-effect activation: ${player.id.value} spends ${current.card.name}"
+                    ))
                 }
-                effectExecutor.execute(request)
                 if (player.creature.get(current.id) != null) stateCheck(player.creature.faceDown(current.id)) {
                     "Activated Battle Plant could not be flipped face down: ${current.id}"
                 }

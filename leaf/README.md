@@ -2,23 +2,26 @@
 
 This repository contains the **analysis-only Kotlin rules engine and research tooling** for the board game **Leaf & Let Die**. It is not a player-facing implementation. Its purpose is to make concrete game-design questions **testable, reproducible, and interpretable**.
 
-## December 14, 2026 · v39-01 setup
+## Current status · v39-01 rules migration (Task 17, 16 December 2026)
 
-GameConfig defaults to GameMode.FULL. Use GameMode.TRAINING for the fixed nine-stack Grove without Wisps, Butterflies or Growth Pops. Both modes include Mulch. Mode is part of batch output and checkpoint identity. Use a fresh output directory per mode.
+The engine implements the **v39-01** rules ([rulebook](doc/rules/Leaf_and_Let_Die_v39-01.pdf)) with the four official CSV exports. The [migration record](doc/rules/V39_01_MIGRATION.md) is the current status document. It holds the designer decisions of 14 and 16 December, which supersede conflicting provisional interpretations until v39-02. The record also contains the Task 17 acceptance report. The original 17-task plan is in [V39_01_MIGRATION_PLAN.md](doc/rules/V39_01_MIGRATION_PLAN.md).
 
-[Current migration status](doc/rules/V39_01_MIGRATION.md) supersedes v38 catalog and readiness statements below. Full games are blocked. The four official exports are current, with 29 effect identities awaiting implementation. Use the [catalog manifest](doc/rules/V39_01_CATALOG.json) and review [stale overrides](doc/rules/V39_01_CATALOG_CHANGES.md) before reusing any prior setup. Keep v38 evidence separate.
+- All official effects have implementation routes. `CardEffectReadiness` now blocks **no** official effect. The Root, Vine and Flower gates were released family by family after their focused Kotlin tests passed. The guard itself is permanent and fails closed for future catalog changes.
+- `GameConfig` defaults to `GameMode.FULL`. `GameMode.TRAINING` uses the fixed nine-stack Grove and has no Wisps, Butterflies or Growth Pops. Both modes include Mulch. Mode, rules edition and catalog digest are part of batch and checkpoint identity, so use a fresh output directory per mode.
+- **Mechanical confidence only.** Passing acceptance does not mean any card is balanced. v38 and earlier evidence, frozen weights, markets and research overlays are not v39 evidence (see the migration record's *Unsupported research paths*). Review stale overrides with the [catalog manifest](doc/rules/V39_01_CATALOG.json) and [catalog changes](doc/rules/V39_01_CATALOG_CHANGES.md) before reusing any prior setup.
 
-## Start here - especially for a new ChatGPT/coding conversation
+## Start here (for a new coding conversation)
 
 Before proposing code changes or experiments:
 
-1. Read this `README.md`.
-2. Read [`TASKS.md`](TASKS.md) for the **current active backlog and deferred work**.
-3. Read [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`](doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md) for the governing research philosophy and evidence standards.
-4. Read [`doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md`](doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md) before changing launchers, runners, training/evaluation scripts, checkpointing, or long-running experiments.
-5. Read [`doc/engineering/SIMULATION_OPERATIONAL_READINESS.md`](doc/engineering/SIMULATION_OPERATIONAL_READINESS.md) before making claims about the current simulator's operational readiness.
-6. For current v38 Battle work, read [`doc/battle/V38_01_CURRENT_STATUS.md`](doc/battle/V38_01_CURRENT_STATUS.md) and [`doc/battle/BATTLE_STRUCTURE_CONFIGURATION.md`](doc/battle/BATTLE_STRUCTURE_CONFIGURATION.md). The older [`BATTLE_PACING_RESEARCH_STATUS.md`](doc/battle/BATTLE_PACING_RESEARCH_STATUS.md) documents the pre-adoption v37 research, not current rules.
-7. Inspect the **current source and data files themselves** before claiming a mechanic, policy, effect, task, or experiment is implemented or current.
+1. Read this `README.md`, `AGENTS.md` (Kotlin style) and `CLAUDE.md`.
+2. Read [`TASKS.md`](TASKS.md). The dated v39-01 entries at the top are the active backlog. Material below them is v38-era history unless re-adopted.
+3. Read the [v39-01 migration record](doc/rules/V39_01_MIGRATION.md) for current engine status and designer decisions.
+4. Read [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`](doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md) for the governing research philosophy and evidence standards.
+5. Read [`doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md`](doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md) before changing launchers, runners, training/evaluation scripts, checkpointing, or long-running experiments.
+6. Read [`doc/engineering/SIMULATION_OPERATIONAL_READINESS.md`](doc/engineering/SIMULATION_OPERATIONAL_READINESS.md) before making claims about operational readiness. Its October gate predates v39.
+7. The v38 Battle documents ([`V38_01_CURRENT_STATUS.md`](doc/battle/V38_01_CURRENT_STATUS.md), [`BATTLE_STRUCTURE_CONFIGURATION.md`](doc/battle/BATTLE_STRUCTURE_CONFIGURATION.md)) explain the Three Engagements structure that v39 retains. Their verification status is historical.
+8. Inspect the **current source and data files themselves** before claiming a mechanic, policy, effect, task, or experiment is implemented or current.
 
 Do **not** treat every older task/checkpoint document under `doc/` as an active task. Many are retained implementation or research records. [`doc/README.md`](doc/README.md) distinguishes current governing documents from historical detail.
 
@@ -270,7 +273,7 @@ python3 bin/audit_authoritative_cards.py --out ~/Downloads/leaf-cards-manifest.j
 
 The [catalog source-of-truth guide](doc/research/provenance/card-catalogs/CARD_CATALOG_SOURCE_OF_TRUTH.md) describes the four official input files, validation boundaries, and reproducible manifests. Active code, tests, and documentation are named for their purpose rather than transient task IDs; milestone IDs belong in `TASKS.md` and historical records.
 
-It validates and fingerprints the four canonical files. Every authoritative effect text now has a deliberate `GameEffect` identity and an implementation route; the pending-effect list is currently empty. `CardEffectReadiness` is retained to fail closed if newly recognized but unfinished effects are added in the future. **Full-game research on these revised rules is not certified until the NC-23–27 test, policy, and provenance gates pass.**
+It validates and fingerprints the four canonical files. Every authoritative v39-01 effect text has a deliberate `GameEffect` identity and an implementation route. `CardEffectReadiness.pending` and its three family verification sets are empty after Task 17. The guard is retained to fail closed if newly recognized but unfinished effects are added in the future. The v39 catalog digest used in research provenance is recorded in the [migration record](doc/rules/V39_01_MIGRATION.md). Mechanical acceptance is not a balance certificate.
 
 Card **names** are preferred human-facing identifiers. IDs are trace keys and can change as catalogs are reorganized. Preserve fingerprints/checksums when comparing historical results.
 
@@ -290,7 +293,7 @@ The intended current research/game structure is **3/2/2**:
 
 ### Rulebook
 
-The **authoritative current tabletop rulebook** is [`doc/rules/Leaf_and_Let_Die_v38-01.pdf`](doc/rules/Leaf_and_Let_Die_v38-01.pdf). The previous [`v37-03`](doc/legacy/Leaf_and_Let_Die_v37-03.pdf) and [`v36-01`](doc/legacy/Leaf_and_Let_Die_v36-01.pdf) rulebooks are historical references only. For the simulator, the official CSVs above are the card-definition source of truth; a research override is **never** automatically an official rule.
+The **authoritative current tabletop rulebook** is [`doc/rules/Leaf_and_Let_Die_v39-01.pdf`](doc/rules/Leaf_and_Let_Die_v39-01.pdf) (SHA-256 `3e6c589d…3b54`). Until v39-02 is supplied, the explicit designer decisions in the [v39-01 migration record](doc/rules/V39_01_MIGRATION.md) supersede conflicting provisional interpretations. That includes the general rule: resolve effects in order, skipping any part that cannot be performed, while required costs and stated conditions must still be met. The previous [`v38-01`](doc/legacy/Leaf_and_Let_Die_v38-01.pdf), [`v37-03`](doc/legacy/Leaf_and_Let_Die_v37-03.pdf) and [`v36-01`](doc/legacy/Leaf_and_Let_Die_v36-01.pdf) rulebooks are historical references only. For the simulator, the official CSVs above are the card-definition source of truth; a research override is **never** automatically an official rule.
 
 For proposed interpretations of revised CSV card effects, see [Card Effect Interpretation Register](doc/rules/CARD_EFFECT_INTERPRETATIONS.md) and its [mechanical test-scenario matrix](doc/rules/CARD_EFFECT_SCENARIOS.md). These distinguish existing procedural rules from **unapproved design choices**; they are not substitutes for approved card wording.
 
@@ -336,7 +339,9 @@ When changing source or research tooling:
 - say exactly which tests/commands actually ran and which did not;
 - never claim a test passed merely because code compiled or a script parsed.
 
-**Required patch ZIP layout (for every future coding conversation):** The user is **already inside the top-level `leaf/` project directory** when running the unzip command. Deliver a **changes-only ZIP whose entries are relative to that directory**, with paths such as `src/...`, `bin/...`, `data/...`, `doc/...`, `README.md`, `AGENTS.md`, or `TASKS.md`. **Never add a containing `leaf/` folder** to the archive, and never instruct the user to extract from its parent directory. Otherwise the patch silently creates a nested `leaf/leaf/` tree rather than updating the project. Exclude `build/`, `.gradle/`, `output/`, caches, and temporary files. Provide a suggested Git commit message.
+**Default delivery (designer decision D-5, 16 December 2026):** edit the working tree directly; ZIP delivery is no longer necessary, and nothing is committed until explicitly requested.
+
+**Patch ZIP layout (only when a ZIP is requested):** The user is **already inside the top-level `leaf/` project directory** when running the unzip command. Deliver a **changes-only ZIP whose entries are relative to that directory**, with paths such as `src/...`, `bin/...`, `data/...`, `doc/...`, `README.md`, `AGENTS.md`, or `TASKS.md`. **Never add a containing `leaf/` folder** to the archive, and never instruct the user to extract from its parent directory. Otherwise the patch silently creates a nested `leaf/leaf/` tree rather than updating the project. Exclude `build/`, `.gradle/`, `output/`, caches, and temporary files. Provide a suggested Git commit message.
 
 Installation commands must assume the user is already in `leaf/` and the ZIP was downloaded to `~/Downloads`:
 
@@ -345,7 +350,7 @@ Installation commands must assume the user is already in `leaf/` and the ZIP was
 unzip -o ~/Downloads/<changed-files.zip>
 ```
 
-Before delivering any patch, **inspect the archive entry names** and confirm the ZIP has no `leaf/` prefix and would update the intended files in place. This convention persists across ChatGPT conversations and applies to every future changed-files ZIP.
+Before delivering any patch, **inspect the archive entry names** and confirm the ZIP has no `leaf/` prefix and would update the intended files in place. This layout applies to every changed-files ZIP that is requested.
 
 For long-running research runs, preserve the compile-once/direct-Java and persistent-JVM architecture where appropriate, while retaining process isolation where policy/condition state requires it. Runs should be resumable, visibly report current stage plus whole-batch progress, elapsed time, ETA and projected finish time, use `|& tee`, and produce **one verified upload-ready archive copied to `~/Downloads`** with an obvious `UPLOAD THIS FILE:` path.
 
@@ -355,56 +360,54 @@ See [`doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md`](doc/engineering/SIMULA
 
 ## Quick verification
 
-Operational gate:
+Gradle task definitions (`build.gradle.kts`, checked 16 December 2026):
 
-```bash
-bash doc/SIMULATION_OPERATIONAL_READINESS.sh
-cat output/readiness/latest/summary.txt
-```
+| Task | What it runs |
+|---|---|
+| `./gradlew test` | Unit tests under `dugsolutions.leaf.v35.*` in `src/test`. |
+| `./gradlew integrationTest` | Integration tests under `dugsolutions.leaf.integration.v35.*`. It **depends on `test`**. `v35IntegrationTest` is an identical alias. |
+| `./gradlew simulationTest` | Simulation-layer tests under `dugsolutions.leaf.simulation.v35.*`. It compiles `src/simulation` and does not run `test`. |
+| `./gradlew simulationCheck` | `compileSimulationKotlin` plus `simulationTest`. It is equivalent to `simulationTest`, because compilation is already implied. |
+| `./gradlew pythonTest` | pytest over `src/research/python` only. It is not the `bin/tests` unittest suite. |
 
-Optional small experimental-control probe:
-
-```bash
-bash doc/SIMULATION_OPERATIONAL_READINESS.sh --extremes
-```
-
-Standard source-set regression commands:
-
-```bash
-./gradlew test
-./gradlew integrationTest
-./gradlew simulationTest
-```
-
-A convenient combined regression is:
-
-```bash
-./gradlew test integrationTest simulationTest
-```
-
-For the required v38 deterministic full-game matrix (**six cases, two seeded executions each**):
+The complete regression is:
 
 ```bash
 set -o pipefail
-./gradlew simulationTest \
-  --tests '*V38BattleStructureFullGameRegressionTest' \
-  --rerun-tasks |& tee ~/Downloads/leaf-v38-full-game-regression.log
+./gradlew test integrationTest simulationTest |& tee ~/Downloads/leaf-regression.log
 ```
 
-The matrix is **present, not independently confirmed passing** in this archive. Preserve the resulting JUnit report/log and record any failures in `TASKS.md` before running large research batches. The old readiness gate predates the v38 migration; its October 30 PASS is not a v38 certificate. Do not treat an operational PASS as proof of balance, statistical power, policy optimality, or human pacing.
+The v39 acceptance replay matrix (Training and Full × 2/3/4 players × Human Baseline and Mechanical Control, each game replayed twice, plus forced-Grove Full games) is part of `simulationTest`:
 
----
+```bash
+./gradlew simulationTest --tests '*V39AcceptanceGameReplayTest'
+```
+
+Catalog and Python checks:
+
+```bash
+python3 bin/audit_authoritative_cards.py --out /tmp/leaf-cards-manifest.json   # compare with doc/rules/V39_01_CATALOG.json
+python3 -m unittest discover -s bin/tests -p 'test_authoritative_card_inventory.py'
+python3 -m unittest discover -s bin/tests -p 'test_current_card_research_readiness.py'
+python3 -m unittest discover -s bin/tests -p 'test_b08_sunlight_parity.py'
+python3 bin/audit_v39_research.py
+```
+
+Full `bin/tests` discovery still has v38-era research-tool failures. They are listed in the migration record and are not engine failures.
+
+`bash bin/verify_current_card_mechanics` packages the catalog audit and the three Gradle suites into an upload-ready `.tgz`. It is catalog-agnostic, despite its historical "NC-25/26" labels. The `bin/verify_v38_*` gates and `doc/SIMULATION_OPERATIONAL_READINESS.sh` predate v39. Do not treat their output as v39 evidence without review. None of these proves balance, statistical power, policy optimality or human pacing.
 
 ## Documentation map
 
 For current work, use these as the front door:
 
 - [`TASKS.md`](TASKS.md) - active and deferred backlog.
+- [`doc/rules/V39_01_MIGRATION.md`](doc/rules/V39_01_MIGRATION.md) - current v39-01 engine status, designer decisions and Task 17 acceptance.
 - [`doc/README.md`](doc/README.md) - documentation map and current-vs-historical guidance.
 - [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`](doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md) - research mission, evidence standards, card assessment method, strategy-diversity goals.
 - [`doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md`](doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md) - execution architecture and operational constraints.
 - [`doc/engineering/SIMULATION_OPERATIONAL_READINESS.md`](doc/engineering/SIMULATION_OPERATIONAL_READINESS.md) - stop-and-use-it gate.
-- [`doc/battle/V38_01_CURRENT_STATUS.md`](doc/battle/V38_01_CURRENT_STATUS.md) - current Battle adoption, migration, verification and open work.
+- [`doc/battle/V38_01_CURRENT_STATUS.md`](doc/battle/V38_01_CURRENT_STATUS.md) - historical v38 Battle adoption and verification record.
 - [`doc/battle/BATTLE_STRUCTURE_CONFIGURATION.md`](doc/battle/BATTLE_STRUCTURE_CONFIGURATION.md) - current simulation Battle-selection configuration.
 - [`doc/battle/BATTLE_PACING_RESEARCH_STATUS.md`](doc/battle/BATTLE_PACING_RESEARCH_STATUS.md) - historical v37 pacing A/B research status; not the v38 adoption status.
 - [`doc/engineering/CODE_ARCHITECTURE.md`](doc/engineering/CODE_ARCHITECTURE.md) - programming architecture.
@@ -416,7 +419,7 @@ The repository is the handoff. A fresh conversation should not require a separat
 
 ## Repository-root file conventions
 
-The root keeps `README.md` (orientation), `TASKS.md` (active backlog), and `AGENTS.md` (coding-agent Kotlin style rules). Gradle configuration and wrapper entry points stay at the root. Subject-specific historical notes live under `doc/`; see [documentation index](doc/README.md).
+The root keeps `README.md` (orientation), `TASKS.md` (active backlog), `AGENTS.md` (coding-agent Kotlin style rules) and `CLAUDE.md` (Claude Code instructions). Gradle configuration and wrapper entry points stay at the root. Subject-specific historical notes live under `doc/`; see [documentation index](doc/README.md).
 
 ### v38 reusable Plant-question research checkpoint
 

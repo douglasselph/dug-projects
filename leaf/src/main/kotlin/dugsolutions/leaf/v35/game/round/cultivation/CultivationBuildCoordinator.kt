@@ -660,7 +660,7 @@ class CultivationBuildCoordinator(
                     it.owner == player.id && (it.action as? CultivationMainAction.ActivatePlant)?.card?.id == card.id
                 } }
                 .filter { card ->
-                    effectExecutor.canExecute(
+                    player.decisions.considersNoEffectActivations || effectExecutor.canExecute(
                         GameEffectRequest(
                             game = game,
                             actor = player,
@@ -779,6 +779,8 @@ class CultivationBuildCoordinator(
         fun intent(key: String? = null, prepared: GameEffectRequest? = effect, stock: () -> Int = { 0 }) =
             BuildIntent(player, choice, number, prepared, key, stock)
         if (effect == null || !effectExecutor.supports(effect.effect)) return intent()
+        // A no-effect activation only spends the Plant; there is nothing to claim or target.
+        if (action is CultivationMainAction.ActivatePlant && !effectExecutor.canExecute(effect)) return intent()
         val tokens = game.grove.tokens
         return when (effect.effect) {
             GameEffect.GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT ->
@@ -949,8 +951,18 @@ class CultivationBuildCoordinator(
                     val roll = stateNotNull(rollResolver.draw(player)) { "Draw became unavailable for ${player.id.value}" }
                     if (intent.number == null) game.assetProvenance.markSunlightFundedDraw(player.id, roll.die)
                 } else {
-                    effectCheck(effectExecutor.canExecute(request)) { "Build effect became unavailable: ${request.effect}" }
-                    effectExecutor.execute(request)
+                    if (action is CultivationMainAction.ActivatePlant && !effectExecutor.canExecute(request)) {
+                        // Designer ruling (16 Dec 2026): skip every part that cannot be performed.
+                        effectCheck(player.decisions.considersNoEffectActivations) {
+                            "Build effect became unavailable: ${request.effect}"
+                        }
+                        game.chronicle.record(Moment.Marker(
+                            "No-effect activation: ${player.id.value} spends ${action.card.card.name}"
+                        ))
+                    } else {
+                        effectCheck(effectExecutor.canExecute(request)) { "Build effect became unavailable: ${request.effect}" }
+                        effectExecutor.execute(request)
+                    }
                     if (action is CultivationMainAction.ActivatePlant) {
                         if (player.creature.get(action.card.id) != null) {
                             stateCheck(player.creature.faceDown(action.card.id)) { "Could not spend activated Plant" }

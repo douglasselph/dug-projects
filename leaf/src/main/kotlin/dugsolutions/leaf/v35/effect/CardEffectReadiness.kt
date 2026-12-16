@@ -10,38 +10,26 @@ import dugsolutions.leaf.v35.game.Game
  * This is an implementation checklist, not a game rule or card-data override.
  */
 object CardEffectReadiness {
-    /** Routed for isolated verification. Keep full-game entry closed until the Kotlin suite passes. */
-    internal val awaitingRootVerification = setOf(
-        GameEffect.DOUBLE_DIE_DRAW_IF_MAX,
-        GameEffect.DISTRIBUTE_FOUR_RAISES,
-        GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT,
-        GameEffect.TRANSPLANT_GRAFT_PLUS_TWO_READY,
-        GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW,
-        GameEffect.DRAW_CHOSEN_SUPPLY_DIE,
-        GameEffect.MULCH_CHOSEN_DISCARD_DIE,
-    )
+    /**
+     * Routed for isolated verification. Keep full-game entry closed until the Kotlin suite passes.
+     * Released 16 Dec 2026 (Task 17): all seven v39-01 Root routes passed V39RootsTest,
+     * including the designer's missing-component rulings. See doc/rules/V39_01_MIGRATION.md.
+     */
+    internal val awaitingRootVerification: Set<GameEffect> = emptySet()
 
-    internal val awaitingVineVerification = setOf(
-        GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE,
-        GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS,
-        GameEffect.SPEND_CRITTER_TO_RAISE_FIVE,
-        GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,
-        GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT,
-        GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT,
-        GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT,
-    )
+    /**
+     * Released 16 Dec 2026 (Task 17): all seven v39-01 Vine routes passed V39VinesTest,
+     * including the Reap What You Roll and cost-11 missing-component rulings.
+     */
+    internal val awaitingVineVerification: Set<GameEffect> = emptySet()
 
     val pending: Set<GameEffect> = emptySet()
 
-    internal val awaitingFlowerVerification = setOf(
-        GameEffect.RAISE_ALL_TWO_PER_FLOWER,
-        GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE,
-        GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE,
-        GameEffect.REROLL_PER_DISTINCT_SIZE,
-        GameEffect.ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA,
-        GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE,
-        GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE,
-    )
+    /**
+     * Released 16 Dec 2026 (Task 17): all seven v39-01 Flower routes passed V39FlowersTest,
+     * including the Bursting, Forget-Me-Not, Queen's Blossom and Bloom Backflip rulings.
+     */
+    internal val awaitingFlowerVerification: Set<GameEffect> = emptySet()
 
     internal val blockedForFullGames: Set<GameEffect>
         get() = pending + awaitingRootVerification + awaitingVineVerification + awaitingFlowerVerification

@@ -28,6 +28,13 @@ See [Human Baseline Specification](../policies/human-baseline/HUMAN_BASELINE.md)
 
 ## 1. Standard commands
 
+> **v39-01 (16 December 2026).** The task definitions below were re-checked against `build.gradle.kts`.
+> - `integrationTest` depends on `test`.
+> - `simulationTest` neither depends on `test` nor needs a separate compile step, so `simulationCheck` adds nothing beyond it.
+> - `pythonTest` runs pytest over `src/research/python`, not the `bin/tests` unittest suite.
+>
+> The complete regression is `./gradlew test integrationTest simulationTest`. The v39 fixed-seed acceptance matrix is `V39AcceptanceGameReplayTest`, inside `simulationTest`. See README *Quick verification* and the [v39-01 migration record](../rules/V39_01_MIGRATION.md).
+
 ### Unit tests
 
 ```bash

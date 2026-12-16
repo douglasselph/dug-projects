@@ -1,7 +1,81 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**15 December 2026 · Task 16 · Policy compatibility · Kotlin verification pending · full games blocked**
-[Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+**16 December 2026 · Task 17 · Acceptance · readiness gate released · mechanical confidence only**
+[Backlog](../../TASKS.md) · [v39-01 rulebook](Leaf_and_Let_Die_v39-01.pdf) · [Original plan](V39_01_MIGRATION_PLAN.md) · [v38 reference (archived)](../legacy/Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+## Designer decisions · 16 December
+
+These are approved rules interpretations, not experimental variants. They supersede the provisional handling recorded under Tasks 12–14 and any conflicting provisional reading until the v39-02 Almanac is supplied. The printed card wording is unchanged.
+
+**General principle.** Resolve effects in the order given, skipping any part that cannot be performed. A skipped part does not prevent other parts from resolving. Required costs and stated conditions must still be met.
+
+| Card | Ruling | Engine (Task 17) | Regression |
+|---|---|---|---|
+| Bursting Blossom | Draw may resolve without a Ready Vine. Count existing maxima. | Already compliant | `V39FlowersTest.burstingCountsAfterVineAndCapsBeforeDrawing` |
+| Forget-Me-Not | Ready Vine may activate with no Discard die. | Already compliant | `unavailableStepsNeverCreateDiceOrReplaySpentVines` |
+| Queen's Blossom | Second portion may resolve when the first Draw cannot occur. | Already compliant | `unavailableStepsNeverCreateDiceOrReplaySpentVines` |
+| Bloom Backflip | Either applicable portion resolves independently. | Already compliant. The opponent-only case is newly tested. | `backflipExcludesD4CurrentAndAlreadyFinishedRows` |
+| Reap What You Roll | Discarding a die is required for the Draw 2. | **Corrected.** Without a die to discard, the Draw 2 is skipped and the Ready Root still activates. Previously the whole card was rejected. | `V39VinesTest.rootOnlyFollowUpWhenThePrimaryStepCannotResolve` (both phases) |
+| Berry Tasty | Root may activate with no eligible D8. A missing Root does not cancel the Raise. | Already compliant | `rootOnlyFollowUp…`, `costElevenChains` (ready=false) |
+| Vine's the Limit | Root may activate with no eligible die. A missing Root does not cancel the first portion. | Already compliant | `rootOnlyFollowUp…`, `costElevenChains` |
+| Root Well | Enhancements apply with an empty Water supply. No unavailable Water is created. | Already compliant | `V39RootsTest.shortagesAndCaps` |
+| Root Double Down | Raise stands when the Draw cannot occur (dice or Battle capacity). | Already compliant. The capacity case is newly tested. | `shortagesAndCaps`, `doubleDownKeepsItsRaiseWithoutBattleCapacityToDraw` |
+| Root & Scoot | **Correction.** May withdraw from a Strike Square with no dice. Critters there return to the Grove. No rejoining. | **Corrected.** `withdrawalRows` now offers every open Strike the actor still participates in. In Battle, the optional discard alone also makes the card executable when no Strike remains to leave (general principle). | `scootWithdrawsFromAnEmptyStrikeSquareAndReturnsItsCritters`, `scootResolvesTheDiscardWhenNoStrikeRemainsToLeave` |
+| Any Ready Plant | **Answered after acceptance.** A Ready Plant may be activated when no part of its effect can be performed, simply to spend it. | **Implemented.** Build and Battle accept the activation, spend the Plant and log a `No-effect activation` marker without an `EffectResolved`. Legal-choice generation offers it only to directors that set `DecisionDirector.considersNoEffectActivations`. All current policies leave it `false`, so their choice sets and traces are unchanged. Letting Human Baseline consider it is later policy work. | `V39FlowersTest.noEffectActivationSpendsTheReadyPlantInBuildAndBattle` |
+| Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
+
+## Task 17 · Acceptance and handoff
+
+**Source.** Commit `6346e0e781a2a9633eb063f1107e7bc1e1122cb8` plus the uncommitted Task 17 working tree (not committed, pending review). Rulebook `doc/rules/Leaf_and_Let_Die_v39-01.pdf` SHA-256 `3e6c589d75840b6ebb02c1a6dba7300a13c4438ba54bc23ed538a83211293b54`. CSV SHA-256: Root `172a8343…a617a5`, VF `46b9ebfe…587957`, Round `551f6fd6…e4e2`, Wisp `5860e1a4…25cf`, all matching the plan. Catalog digest independently recomputed as `298089369cc0e0b9f6f8235ac770a1f96f0016d2c40bea1960a094bbcf2ffa74`. Toolchain: Gradle 8.13 (Kotlin JVM plugin 1.9.21, `jvmTarget` 11), OpenJDK 11.0.33.1, run locally.
+
+**Inventory closure.** `python3 bin/audit_authoritative_cards.py` passed (36 Plants, 12 Wisp and 12 Round definitions; audit fingerprint `80763a4fe4c1b47cad3d0f270ac25dbe54b39b16745645b992362d4d973a97ce`, a different definition from the provenance digest above). The manifest matches `V39_01_CATALOG.json` except for its provenance block, which now records HEAD and `dirty: true`. The rule matrix and card ledger above were reconciled against the rulebook, the four CSVs and both designer-decision tables. The only engine changes are the two D-1 corrections. Every catalog effect is routed, and `pending` and the three family sets are empty.
+
+**Staged readiness release (D-2).** The guard (`CardEffectReadiness.requireExecutableGame`, called from `GameRunner.run`) is retained without a bypass. Every released effect has a focused ordinary-resolution case and a missing-component case.
+
+| Stage | Released | Evidence before release | Suite after release |
+|---|---|---|---|
+| Focused baseline (HEAD source) | none | Task 16 focused command: BUILD SUCCESSFUL; unit 2,064/2,064, integration 89/89, focused simulation 52/52 (7 classes) | — |
+| Isolated v39 suites + D-1 | none | `./gradlew test --tests '*V39*' --tests '*CardEffectReadinessTest'`: 12 V39 classes + readiness, all passed, including the new edge cases | — |
+| 1 · Roots | 7 | V39RootsTest 35/35 (24 phase scenarios plus 11 cases, three of them new for D-1) | `test` 2,067/2,067, `integrationTest` 89/89 |
+| 2 · Vines | 7 | V39VinesTest 29/29 | `test` 2,067/2,067, `integrationTest` 89/89 (after updating the guard-encoding first-game test) |
+| 3 · Flowers | 7 | V39FlowersTest 26/26 | `test` 2,067/2,067, `integrationTest` 89/89. The official first-game Grove now passes the guard and completes a 3/2/2 game under Three Engagements. |
+
+Tests that asserted the old blocked state were updated in the same change as each release: `CardEffectReadinessTest`, the V39 family identity tests, `ExecutableGameFixtureTest` and `WholeGameSanityTest`.
+
+**Complete regression.** `./gradlew test integrationTest simulationTest --rerun-tasks` gave BUILD SUCCESSFUL (2 min 35 s). Results: `test` 2,067 passed; `integrationTest` 89 passed; `simulationTest` 298 passed, 0 failed, 1 skipped (`BaselineLongRunMemoryTest`, opt-in stress test). The 17 simulation failures recorded after Task 16 are gone, and `V38BattleStructureFullGameRegressionTest` passes on v39 data. The complete command was rerun on the finished Task 17 tree (after the documentation and comment edits): BUILD SUCCESSFUL in 2 min 29 s, with identical counts. Log: scratch only, not archived.
+
+**Fixed-seed games.** New `V39AcceptanceGameReplayTest` (simulationTest, 30 dynamic cases, all passed):
+
+- Training and Full × 2/3/4 players × Human Baseline and Mechanical Control, with seeds `20261216 + offset`. Each game is played twice in one application. Grove, `GameSummary` and the complete Chronicle (decision trace) are identical between replays.
+- Three forced Full Groves × 2/3/4 players × both policies. These place the Plants that random Groves did not resolve into actual legal games.
+- Every game checks:
+  - 10 rounds and three Battles, each resolving High, Middle and Low exactly once with one Doom each (no double resolution).
+  - Training: no Wisps, Butterflies or Growth Pops.
+  - Full: 32 physical Wisps; deck + held + Wisp-sourced resolutions = 32; never the Quake reference.
+  - Bee, Worm, Water, Sunlight and Mulch totals conserved at 9 each.
+  - Each stack's stock + grafted copies = 6.
+  - Final score = existing + Plant + unplayed Wisp, and Plant VP matches an independent per-copy recomputation (Fixed, per Vine, per Flower, per Butterfly, per owned D4).
+
+**Exercise coverage.** Random and forced games resolved 20 Plants, every Wisp definition including the Wispquake event, and 14 Round slots. Of the 21 released effects, Transplant, Recall, Vine and Dine, Reap and Rise and Vine resolved only in forced Groves. Berry Tasty was a legal Cultivation Main 15 times without being chosen (policy preference, not tuned). Bloom Backbone, Gust of Petals, Forget-Me-Not and Queen's Blossom were grafted but never Ready at a recorded Cultivation decision, because late purchases stay Spent until a full Refresh. Their legality and execution in real legal states are covered by forced scenarios: `V39FlowersTest.legalBuildActivations` (a Build activation for every Flower ID), the Battle Main cases and the effect-specific tests. Barkskin/Swish and Swell/Endure did not occur in these Round schedules. They are covered in forced states by `StrikeResolverTest` (Barkskin), `V39EngagementAccountingTest` (Barkskin and Swish), and `BoundedDieGainEffectTest` and `WispLastWordEffectTest` (Endure).
+
+**Python.** `test_authoritative_card_inventory` 10/10, `test_current_card_research_readiness` 5/5, `test_b08_sunlight_parity` 2/2, `test_v38_forced_root_four_more` 6/6. `bin/audit_v39_research.py` ran. Full `bin/tests` discovery: 165 tests, 7 failures and 28 errors, identical before and after Task 17. All are in v38-era research tooling (plant-question, A04/A06, R3B, v38 sensitivity and provenance) whose fixtures assume November catalog text or fingerprints. These are **unsupported research paths, not engine failures**, and remain open.
+
+**Other changes.**
+
+- v38-01 rulebook moved to `doc/legacy/` (D-3). The v38-only `bin/lib/research_ruleset_provenance.py` and its test now point there; the bytes are unchanged.
+- Plan converted to `V39_01_MIGRATION_PLAN.md` (D-4).
+- README, TASKS, `doc/README.md`, the catalog ledger and AGENTS.md (delivery default, D-5) updated.
+
+**Open gates (not run or not passed).**
+
+- **Policy and research work, deliberately stopped:** Human Baseline personality tuning, policy calibration, training and balance research.
+- **Inventory conservation:** dice inventory is not yet independently audited (tokens, Critters, Plant copies and Wisps are).
+- **Packaged gates not run:** `bin/verify_current_card_mechanics` (packaged archive) and the v38 `bin/verify_*` gates.
+- **Historical inputs:** frozen weights, markets and overlays still need review before reuse.
+- **Python tooling:** the 35 v38-era Python research-tool failures remain.
+- **Version control:** `bin/` is excluded by `.gitignore`, so the research tooling (including the catalog audit) is not version-controlled.
+
+**Questions for the designer.** Both were answered on 16 Dec and are recorded in the decisions table above. (1) A no-effect activation is allowed; the engine was updated. (2) Late-Flower pacing is intended; no change. Rerun afterwards: `./gradlew test integrationTest simulationTest --rerun-tasks` BUILD SUCCESSFUL (2m22s): unit 2,068, integration 89, simulation 298 passed, 1 opt-in skip, 0 failures.
 
 ### Task 16 follow-up · Simulation tests
 
@@ -64,7 +138,7 @@ V39FlowersTest takes actual stack copies, grafts a supporting Vine before each F
 - **Flower_11_01–04**. AlluringNectarEffect refreshes existing and acquired Butterflies. Verify free use and cleanup. FlowerEffectHandler raises all live dice by twice the Flower count including Spent cards. Snapdragon raises one, rebuilds Battle targets, then reduces one remaining die of either owner by twice the Vine count. Test the floor, same-die selection and absence of Roll Rewards. ResourceEffectHandler supplies up to two Sunlight and the Battle test spends one immediately.
 - **Flower_14_01–04**. BeeLovedBloomEffect stacks through two activations, with owner-only free placement until cleanup. Backflip excludes D4s, closed rows and the current opposing row. Gust freezes the distinct size count, rebuilds choices and credits rerolls to the die owner. PetalToDie4Effect requires D4 stock and immediate placement capacity. Test cycling the existing and gained D4 together and drawing replacements.
 - **Flower_17_01–04**. ReadyPlantFollowUp shares Vine and Root targeting, active-path exclusion, seat-specific effects and surviving-card spending. Bursting counts maxima after activation, capped at two. Forget rolls and rewards the selected physical die before Vine selection. OEdelweissEffect and its Battle preview allow flipping another copy but exclude it from Play. Test stopping, repeats, forged choices and nested spending. Queen resolves its first draw before chooseDrawOrVine, with a separate target selection. The default strategy takes the first legal branch, drawing when both are available.
-- **Provisional missing-step handling**. Bursting can draw from existing maxima without a usable Vine. Forget and Queen can activate a legal Vine when the initial die is unavailable. Resolve available steps only. Reject the activation when no step can run. Backflip likewise permits an eligible single half. Confirm these interpretations before full-game approval.
+- **Provisional missing-step handling** (superseded by the 16 December designer decisions above; behavior confirmed). Bursting can draw from existing maxima without a usable Vine. Forget and Queen can activate a legal Vine when the initial die is unavailable. Resolve available steps only. Reject the activation when no step can run. Backflip likewise permits an eligible single half. Confirm these interpretations before full-game approval.
 
 **Checks**. VF SHA-256 46b9ebfedd142705808135b9d394216a26dfdbdbc9c4cc6097508218b1587957 matched Sources. The authoritative audit reproduced V39_01_CATALOG.json exactly. Python inventory, current-card readiness and B08 parity suites passed 10 + 5 + 2 tests. Sunlight parity passed. Static checks matched all 12 CSV identities to converter, executor, decision contracts, scenarios and named scorers.
 
@@ -81,7 +155,7 @@ Based on the December 15 archive ending 234557, v39-01 pp. 19–20 and the appro
 - **Vine_07_01–04**. ShiftHappensEffect offers own cards in either phase and opposing Roots and Vines in Battle through chooseShiftTarget. Check spent reuse and ancestor exclusion for Vine and Again, the roll and row branches of Punishment, and Yield with zero through two ones. A Flower raises the cap to two. One 1 always scores one VP.
 - **Vine_09_01–04**. Check tied minima for Low & Behold, optional own flip and actor-directed wound for Parting Thorn, repeated distinct-die pairs for Saplink and payment before the capped Raise for Vine and Dine. Return the spent Critter to stock.
 - **Vine_11_01–04**. VineRootEffect resolves discard and draws, D8 raises, all-dice raises or a maximum through D12 before recomputing executable Ready Roots. Spend the activated Root if still present. No extra Main or Support. Cases cover both phases, blocked Roots, changed legality, invalid selection, reward timing and Growth Pop cost.
-- **Provisional**. Reap requires a discard. Berry Tasty and Vine's the Limit may proceed with only a valid Root if there is no primary die. A missing legal Root leaves the first step intact.
+- **Provisional** (superseded by the 16 December designer decisions above: Reap's discard gates only the Draw 2, and the Root still activates). Reap requires a discard. Berry Tasty and Vine's the Limit may proceed with only a valid Root if there is no primary die. A missing legal Root leaves the first step intact.
 - **Verification**. VF SHA-256 matches Sources. The authoritative audit reproduced V39_01_CATALOG.json byte for byte. The inventory, research readiness and B08 Sunlight Python suites passed 10 + 5 + 2 tests. Sunlight parity passed. Static checks found all twelve IDs, titles, costs, six-copy counts and executor and decision references.
 - **Blocked**. The offline wrapper still attempted to fetch Gradle 8.13 and failed before compilation with Network is unreachable. Run ./gradlew test integrationTest compileSimulationKotlin locally. Seven new Vine routes remain guarded alongside seven Roots and seven pending Flower effects. No training. Review the guards after successful verification. Next is Task 14, Flowers.
 
@@ -109,7 +183,7 @@ Source archive `leaf(20261215-210547).tgz`. The v39-01 Almanac on p. 19, Build o
 | Root_07_01 through 04 | Awakening counts ladder steps before skipping exhausted sizes, rolls the replacement and retains its Battle location. Appreciation stacks +1 per Worm. Transplant selects one legal source and exact +2 stock pair, including itself, checks again before transfer, returns stock and replaces in place with a fresh Ready identity. Kindred excludes a source too large for the target. |
 | Root_09_01 through 04 | Scoot discards up to three Supply dice and withdraws from one occupied own Battle square. Its dice go to Discard and Critters return. The player loses participation and re-entry in that row. Cause excludes D4 and grants no reward. Loot selects a Supply size, refilling from Discard only if empty. Recall needs both a discarded die and empty Grove Mulch and stores it for later. |
 
-Direct Build reserves shared components. Transplant uses one compound choice so incompatible pairs cannot be assembled. Both action coordinators spend the original only if it remains. The existing Creature connectivity model governs placement. Well and Appreciation grant free owner Supports for the remainder of Battle and clear at round cleanup. Interpretation for shortages follows the existing independent bonus pattern. An empty Water supply still permits Well's modifier without creating Water. Double Down retains the Raise if no die or legal Battle space remains. Scoot requires a die in the withdrawn square. No valuation tuning.
+Direct Build reserves shared components. Transplant uses one compound choice so incompatible pairs cannot be assembled. Both action coordinators spend the original only if it remains. The existing Creature connectivity model governs placement. Well and Appreciation grant free owner Supports for the remainder of Battle and clear at round cleanup. Interpretation for shortages follows the existing independent bonus pattern. An empty Water supply still permits Well's modifier without creating Water. Double Down retains the Raise if no die or legal Battle space remains. Scoot requires a die in the withdrawn square (corrected in Task 17: an empty square may be withdrawn from). No valuation tuning.
 
 **Evidence**. Root export SHA-256 `172a83437b6736b2a8f0dd4d284acfc73b1a213866dc3c3ba05ffcc6e71617a5` matches Sources. The authoritative audit reproduced the committed manifest byte for byte. Static checks matched all twelve title/ID pairs, six copies each, named scorer effects, dispatch and decision declarations. Python unittest discovery in `bin/tests` passed `test_authoritative_card_inventory` (10), `test_current_card_research_readiness` (5) and `test_b08_sunlight_parity` (2). The standalone Sunlight parity check passed.
 

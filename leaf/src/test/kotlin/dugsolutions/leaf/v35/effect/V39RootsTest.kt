@@ -127,6 +127,9 @@ class V39RootsTest {
             }
             if (card.effect in CardEffectReadiness.awaitingRootVerification) {
                 assertFailsWith<IllegalStateException> { CardEffectReadiness.requireExecutableGame(Table(spec.id).game) }
+            } else {
+                val blocked = runCatching { CardEffectReadiness.requireExecutableGame(Table(spec.id).game) }
+                assertFalse(blocked.exceptionOrNull()?.message.orEmpty().contains("Plant ${card.name}:"), card.name)
             }
         }
     }
@@ -385,6 +388,75 @@ class V39RootsTest {
         with(Table("Root_09_01", battle = true)) {
             play()
             assertSame(second, actor.dice.hand.single())
+        }
+    }
+
+    /** Designer ruling, 16 Dec 2026: the Raise stands when Battle capacity prevents the Draw. */
+    @Test
+    fun doubleDownKeepsItsRaiseWithoutBattleCapacityToDraw() {
+        with(Table("Root_05_01", battle = true)) {
+            val grid = checkNotNull(state).grid
+            first.adjustTo(3)
+            repeat(2) {
+                val filler = FixedEffectDie(4, 1)
+                actor.dice.addToHand(filler)
+                grid.placeDie(actor, StrikeRow.TOP, filler)
+            }
+            grid.withdrawPlayer(actor.id, StrikeRow.MIDDLE)
+            grid.withdrawPlayer(actor.id, StrikeRow.BOTTOM)
+            actor.dice.addToSupply(FixedEffectDie(4, 4))
+            assertEquals(0, BattlePlacementResolver().availableSlots(state, actor))
+
+            play()
+
+            assertEquals(6, first.value)
+            assertEquals(1, actor.dice.supplySize)
+            assertEquals(4, actor.dice.handSize)
+        }
+    }
+
+    /** Designer ruling, 16 Dec 2026: an empty Strike Square may still be withdrawn from. */
+    @Test
+    fun scootWithdrawsFromAnEmptyStrikeSquareAndReturnsItsCritters() {
+        val offered = mutableListOf<StrikeRow>()
+        val bottom = object : Choices() {
+            override fun chooseStrikeRow(request: ChooseEffectStrikeRowRequest): StrikeRow {
+                offered += request.legalChoices
+                return StrikeRow.BOTTOM
+            }
+        }
+        with(Table("Root_09_01", battle = true, strategy = bottom)) {
+            val grid = checkNotNull(state).grid
+            game.grove.critters.remove(Critter.WORM)
+            actor.critters.add(Critter.WORM)
+            grid.placeCritter(actor, StrikeRow.BOTTOM, Critter.WORM)
+            val grovedWorms = game.grove.critters.count(Critter.WORM)
+            assertTrue(grid.square(actor.id, StrikeRow.BOTTOM).dice.isEmpty())
+            assertTrue(actor.dice.isSupplyEmpty)
+
+            play()
+
+            assertEquals(StrikeRow.entries.toList(), offered)
+            assertTrue(grid.isPlayerWithdrawn(actor.id, StrikeRow.BOTTOM))
+            assertTrue(grid.square(actor.id, StrikeRow.BOTTOM).critters.isEmpty())
+            assertEquals(grovedWorms + 1, game.grove.critters.count(Critter.WORM))
+            assertFalse(StrikeRow.BOTTOM in BattlePlacementResolver().legalRows(state, actor))
+            assertEquals(2, actor.dice.handSize)
+            assertTrue(actor.dice.isDiscardEmpty)
+            assertFalse(grid.isPlayerWithdrawn(actor.id, StrikeRow.TOP))
+        }
+    }
+
+    @Test
+    fun scootResolvesTheDiscardWhenNoStrikeRemainsToLeave() {
+        with(Table("Root_09_01", battle = true)) {
+            val grid = checkNotNull(state).grid
+            StrikeRow.entries.forEach { grid.withdrawPlayer(actor.id, it) }
+            assertFalse(executor.canExecute(request))
+            actor.dice.addToSupply(FixedEffectDie(6, 2))
+            play()
+            assertTrue(actor.dice.isSupplyEmpty)
+            assertEquals(1, actor.dice.discardSize)
         }
     }
 
