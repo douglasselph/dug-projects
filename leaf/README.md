@@ -71,7 +71,9 @@ To capture unchanged Human Baseline Build choices before the new valuation and p
 
 [Resource Personalities — Configuration and Wiring](doc/policies/human-baseline/RESOURCE_PERSONALITIES_CONFIGURATION.md) explains the four immutable named profiles and per-player policy injection. Configuration **now influences legal Water/Sunlight/Mulch Round resource acquisition**. See [Round Resource Acquisition and Personalities](doc/policies/human-baseline/ROUND_RESOURCE_ACQUISITION_PERSONALITIES.md) for bounded preference rules and focused tests. Resource **spending stays personality-independent**: Water reroll/Refresh, Mulch use and Battle Sunlight continuation use their established tactical and resource-preservation reasoning. The [Resource Spending — Shared Tactical Decisions](doc/policies/human-baseline/RESOURCE_SPENDING_INDEPENDENCE.md) regression verifies this across four personalities (Ubuntu acceptance pending). The shared pip forecast and common Build valuation remain independent of personalities. The forecast now drives **ordinary Round Compost** production selection; the wider common Build-action migration remains pending.
 
-## Current v38 research sensitivity pilot
+## v38 research sensitivity pilot (historical)
+
+*Historical (v38). The scripts named in this section were removed from `bin/` on 16 Dec 2026 as obsolete under v39-01. Recover them from commit `6f7c430b` if needed.*
 
 The four-state forced Root Four More experiment has verified **local mechanical
 sensitivity**. The next full-game research stage is
@@ -149,6 +151,8 @@ controlled card-question smoke tests, followed by targeted A2/A3/A4 balance rese
 
 ## Forced matched-state effect calibration (A2 mechanical diagnostic)
 
+*Historical (v38). The scripts named in this section were removed from `bin/` on 16 Dec 2026 as obsolete under v39-01. Recover them from commit `6f7c430b` if needed.*
+
 The next A2 vertical slice is `bin/verify_v38_forced_root_four_more.py --run`,
 which forces Root Four More activations in identical local v38 Battle states with
 its official effect, a suppressed/no-op effect, and Raise +20. It records real
@@ -158,7 +162,9 @@ audit. Read [`V38_FORCED_MATCHED_ROOT_FOUR_MORE.md`](doc/research/experiments/ca
 for the explicit limitations and run commands. This slice is authored but
 requires Ubuntu Kotlin/Java execution before acceptance.
 
-## Current v38 effect-sensitivity calibration (A2 diagnostic pilot)
+## v38 effect-sensitivity calibration (A2 diagnostic pilot, historical)
+
+*Historical (v38). The scripts named in this section were removed from `bin/` on 16 Dec 2026 as obsolete under v39-01. Recover them from commit `6f7c430b` if needed.*
 
 The first uploaded A2 experiment (`leaf-v38-effect-sensitivity-20261113-135015.tgz`)
 was **FAIL_INCOMPLETE**, not an effect-balance result: official Root Four More
@@ -216,6 +222,8 @@ R3B.1a added effect-aware Human Baseline handling for the simple research contro
 The v38 official card-text synchronization changed **definition fingerprints** even where card effect semantics were unchanged. The Root Four More and Sapping Snapdragon *example question specifications* have been deliberately re-fingerprinted to the current official CSV rows (without changing their explicit historical `LEGACY_WHOLE_BATTLE` selection). Their old fingerprints remain historical provenance, not current valid inputs. On this documentation checkpoint, **80 Python research-tool tests passed** after the example correction; these do not exercise the Kotlin game engine or certify the old experiment artifacts against v38.
 
 ### November 13 verified mechanical gate and next research check
+
+*Historical (v38). The scripts named in this section were removed from `bin/` on 16 Dec 2026 as obsolete under v39-01. Recover them from commit `6f7c430b` if needed.*
 
 The uploaded mechanical report `leaf-current-card-mechanics-20261113-131420.tgz` reports **PASS**: 1,807 unit, 88 integration and 253 simulation tests passed (one long-memory simulation test skipped). It confirms a current catalog audit and the existing v38 full-game regression tests; it **does not** certify each individual effect or balanced gameplay. Its recorded checkout had uncommitted/unknown changes.
 
@@ -388,7 +396,7 @@ Catalog and Python checks:
 ```bash
 python3 bin/audit_authoritative_cards.py --out /tmp/leaf-cards-manifest.json   # compare with doc/rules/V39_01_CATALOG.json
 python3 -m unittest discover -s bin/tests -p 'test_authoritative_card_inventory.py'
-python3 -m unittest discover -s bin/tests -p 'test_current_card_research_readiness.py'
+python3 -m unittest discover -s bin/tests -p 'test_*.py'   # every remaining research-tool test
 python3 -m unittest discover -s bin/tests -p 'test_b08_sunlight_parity.py'
 python3 bin/audit_v39_research.py
 ```
@@ -423,9 +431,13 @@ The root keeps `README.md` (orientation), `TASKS.md` (active backlog), `AGENTS.m
 
 ### v38 reusable Plant-question research checkpoint
 
+*Historical (v38). The scripts named in this section were removed from `bin/` on 16 Dec 2026 as obsolete under v39-01. Recover them from commit `6f7c430b` if needed.*
+
 `V38-6` main-runtime integration passed on November 5 (20 focused Kotlin tests), and `V38-7` passed its seven-stage Ubuntu v38 two-question pilot. Its direct-Java output was independently reviewed with `bin/plant_question_evidence.py`, which produces comparable `evidence.json` and `ASSESSMENT.md` reports after verifying original stage-archive checksums, paired suppression and ruleset identities. Run `python3 bin/plant_question_evidence.py ~/Downloads/leaf-v38-question-runner-verification-20261105-144745.tgz` to recreate the report without new games. See `doc/research/experiments/card-balance/PLANT_QUESTION_EVIDENCE.md` and `TASKS.md`. The pilot is intentionally too small for any card-balance conclusion; old legacy Battle cohorts remain separate.
 
 ### A2 v38 Root Four More activation opportunity-cost diagnostic
+
+*Historical (v38). The scripts named in this section were removed from `bin/` on 16 Dec 2026 as obsolete under v39-01. Recover them from commit `6f7c430b` if needed.*
 
 To see which Main Actions the Human Baseline **actually takes** when Root
 Four More's effect is suppressed, replay the saved competitive-study Buy

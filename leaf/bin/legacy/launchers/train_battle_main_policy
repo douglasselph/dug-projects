@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-# Evolve ordinary Battle Main selection. Battle Support timing remains independent.
-set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT"
-exec ./gradlew -q runTrainBattleMainPolicy -Pargs="$*"

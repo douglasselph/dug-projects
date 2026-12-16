@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-exec "$(dirname "$0")/research_python" -m leaf_experiments.market.flower_plant_effect "$@"

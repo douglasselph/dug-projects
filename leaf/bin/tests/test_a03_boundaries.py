@@ -24,7 +24,7 @@ class A03BoundaryChecks(unittest.TestCase):
             'data/Cultivation_Cards - Root.csv': 'card,cost,effect\n',
             'data/research/resync/resync-current.csv': 'override\n',
             'data/ai/4p/buy-policy-v1.weights': 'weights',
-            'bin/r3b1_effect_isolation': 'launcher',
+            'bin/r3a_plant_screen': 'launcher',
             'bin/tests/test_example.py': 'a test',
             'build.gradle.kts': 'build',
         }
@@ -95,7 +95,7 @@ class A03BoundaryChecks(unittest.TestCase):
         self.assertIn('DecisionContext.kt', txt)
 
     def test_launcher_is_protected(self):
-        self.write('bin/r3b1_effect_isolation', 'run something else')
+        self.write('bin/r3a_plant_screen', 'run something else')
         rc, txt = self.run_cli()
         self.assertEqual(rc, 1, txt)
         self.assertIn('research launchers and tools', txt)

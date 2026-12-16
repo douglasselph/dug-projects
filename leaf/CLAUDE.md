@@ -21,7 +21,7 @@ Inspect the current source before claiming a mechanic or effect is implemented. 
 - Card data is the four CSVs in `data/`. The catalog digest and hashes are in the migration record.
 - `CardEffectReadiness` (`src/main/kotlin/dugsolutions/leaf/v35/effect/`) is a permanent guard with no bypass. It currently blocks nothing. A newly recognized effect goes into `pending` or a family set until its focused tests pass.
 - The Kotlin package `v35` is still the active package. Do not rename it. Extend the existing `ThreeEngagementBattle` path. Do not create a parallel engine.
-- `bin/` is gitignored (untracked), so edits there are invisible to git.
+- `bin/` is tracked through a `!bin/` negation in `leaf/.gitignore`; the parent repository still ignores `bin/` elsewhere. Obsolete v38 and pre-v39 scripts were removed on 16 Dec 2026 and remain recoverable from commit `6f7c430b`.
 - Next after review: the plan's "After acceptance" Human Baseline work. Do not start personality tuning, policy calibration, training or balance research unless asked.
 
 ## Build and verify (run from `leaf/`; the git root is the parent `dug-projects/`)
@@ -31,7 +31,7 @@ Inspect the current source before claiming a mechanic or effect is implemented. 
 - v39 acceptance replay: `./gradlew simulationTest --tests '*V39AcceptanceGameReplayTest'`.
 - Focused tests: `./gradlew test --tests '*V39RootsTest'`. Each migration entry lists the exact focused command for its task.
 - Catalog audit: `python3 bin/audit_authoritative_cards.py --out <file>`. Compare the output with `doc/rules/V39_01_CATALOG.json`.
-- Python: the v39-relevant suites are `test_authoritative_card_inventory`, `test_current_card_research_readiness` and `test_b08_sunlight_parity` (`python3 -m unittest discover -s bin/tests -p '<name>.py'`). Full discovery has 35 known v38-era research-tool failures, listed in the migration record. Research inventory: `python3 bin/audit_v39_research.py`.
+- Python: the v39-relevant suites are `test_authoritative_card_inventory` and `test_b08_sunlight_parity` (`python3 -m unittest discover -s bin/tests -p '<name>.py'`). Full discovery has 35 known v38-era research-tool failures, listed in the migration record. Research inventory: `python3 bin/audit_v39_research.py`.
 - `bin/verify_*` gates, training and multi-game experiments are long. Ask before launching them.
 
 ## Working rules

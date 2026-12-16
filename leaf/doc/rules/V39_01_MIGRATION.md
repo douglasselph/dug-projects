@@ -73,7 +73,7 @@ Tests that asserted the old blocked state were updated in the same change as eac
 - **Packaged gates not run:** `bin/verify_current_card_mechanics` (packaged archive) and the v38 `bin/verify_*` gates.
 - **Historical inputs:** frozen weights, markets and overlays still need review before reuse.
 - **Python tooling:** the 35 v38-era Python research-tool failures remain.
-- **Version control:** `bin/` is excluded by `.gitignore`, so the research tooling (including the catalog audit) is not version-controlled.
+- **Version control:** `bin/` is excluded by `.gitignore`, so the research tooling (including the catalog audit) is not version-controlled. *Resolved 16 Dec: `leaf/.gitignore` re-includes `bin/`; the tooling was committed as `6f7c430b` before obsolete scripts were removed.*
 
 **Questions for the designer.** Both were answered on 16 Dec and are recorded in the decisions table above. (1) A no-effect activation is allowed; the engine was updated. (2) Late-Flower pacing is intended; no change. Rerun afterwards: `./gradlew test integrationTest simulationTest --rerun-tasks` BUILD SUCCESSFUL (2m22s): unit 2,068, integration 89, simulation 298 passed, 1 opt-in skip, 0 failures.
 

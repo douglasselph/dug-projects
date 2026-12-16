@@ -12,7 +12,6 @@
 - Open:
   - dice-inventory audit;
   - 35 v38-era Python research-tool failures;
-  - `bin/` is not version-controlled.
 - **Next, after review:** the "After acceptance" Human Baseline work (fresh Build snapshot, Compost versus Draw, acquisition preferences), then current-card pilot and A2 revalidation under v39. Stop before tuning until it is scheduled.
 
 **December 15, 2026 | v39-01 Task 16** — [Policy and research compatibility](doc/rules/V39_01_MIGRATION.md). Task 15 passed locally per Doug. Run Task 16 Kotlin checks before Task 17. Keep full-game guards in place. Use python3 bin/audit_v39_research.py for the file inventory.
