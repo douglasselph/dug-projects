@@ -157,8 +157,13 @@ class GameConfig(
     val humanScoring: HumanScoringConfiguration = HumanScoringConfiguration.empty(),
     /** Zero-based seats whose Cultivation Main policy is subject to decisionExperiment. Null = all seats (legacy behavior). */
     val decisionExperimentSeats: Set<Int>? = null,
-    val gameMode: GameMode = GameMode.FULL
+    val gameMode: GameMode = GameMode.FULL,
+    /** Research only (R-06): explicit feature switches. Null follows [gameMode]. */
+    researchFeatures: GameFeatures? = null
 ) {
+    /** Effective feature switches for this game. */
+    val features: GameFeatures = researchFeatures ?: GameFeatures.of(gameMode)
+
     val selectedPlantCards: List<PlantCard> =
         selectedPlantCards.toList()
 

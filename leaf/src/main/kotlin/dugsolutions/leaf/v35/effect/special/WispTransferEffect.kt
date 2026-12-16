@@ -17,7 +17,7 @@ import dugsolutions.leaf.v35.player.decision.effect.EffectWispChoice
 class WispTransferEffect : EffectHandler {
     override fun canExecute(request: GameEffectRequest): Boolean {
         val source = request.source as? GameEffectSource.Wisp ?: return false
-        if (!request.game.config.gameMode.wispsEnabled || source.card.effect != request.effect) return false
+        if (!request.game.config.features.wisps || source.card.effect != request.effect) return false
         return when (request.effect) {
             GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP -> donors(request).isNotEmpty()
             GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR -> true

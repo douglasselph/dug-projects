@@ -173,7 +173,7 @@ class BattleActionCoordinator(
     fun researchLegalSupports(game: Game, player: Player, card: RoundCard, state: BattleState): List<BattleSupportAction> =
         buildList<BattleSupportAction> {
             addAll(supportActions(game, player, card, state))
-            if (state.isThreeEngagements && game.config.gameMode.growthPopsEnabled && player.growthPops.available.isNotEmpty()) {
+            if (state.isThreeEngagements && game.config.features.growthPops && player.growthPops.available.isNotEmpty()) {
                 val plants = mainActions(game, player, card, state).filterIsInstance<BattleMainAction.ActivatePlant>()
                 for (milestone in player.growthPops.available) {
                     for (plant in plants) add(BattleSupportAction.Shared(SupportAction.UseGrowthPop(milestone, plant.card)))
@@ -815,7 +815,7 @@ class BattleActionCoordinator(
     ): List<BattleSupportAction> =
         buildList {
             player.wisps.cards.cards
-                .filter { game.config.gameMode.wispsEnabled }
+                .filter { game.config.features.wisps }
                 .filterNot { it.playImmediately }
                 .filter { card ->
                     effectExecutor.canExecute(
@@ -879,7 +879,7 @@ class BattleActionCoordinator(
             }
 
             player.butterflies.all
-                .filter { game.config.gameMode.butterfliesEnabled && player.butterflies.isFaceUp(it) }
+                .filter { game.config.features.butterflies && player.butterflies.isFaceUp(it) }
                 .forEach { butterfly ->
                     handDice.forEach { die ->
                         add(

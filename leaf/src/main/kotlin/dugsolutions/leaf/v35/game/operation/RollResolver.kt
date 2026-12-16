@@ -240,7 +240,7 @@ class RollResolver(
     ): RollRewardResult =
         when (die.value) {
             1 -> resolveCritterReward(player)
-            2 -> if (grove.gameMode.wispsEnabled) resolveWispReward(player) else RollRewardResult.None
+            2 -> if (grove.features.wisps) resolveWispReward(player) else RollRewardResult.None
             else -> RollRewardResult.None
         }
 

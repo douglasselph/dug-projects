@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.common
 
+import dugsolutions.leaf.v35.game.GameFeatures
 import dugsolutions.leaf.v35.game.GameMode
 import java.nio.file.Files
 import java.nio.file.Path
@@ -23,7 +24,11 @@ object ResearchIdentity {
         actual
     }
 
-    fun key(mode: GameMode) = "rules=$EDITION mode=$mode catalog=$catalogDigest"
+    /** Feature switches appear only when they differ from [mode]'s defaults, so default identities are unchanged. */
+    fun key(mode: GameMode, features: GameFeatures = GameFeatures.of(mode)): String {
+        val changed = features.differencesFrom(mode)
+        return "rules=$EDITION mode=$mode catalog=$catalogDigest" + if (changed.isEmpty()) "" else " features=$changed"
+    }
 
     // File-based learned policies and interventions currently target Full games only.
     fun header(kind: String) = "# leaf-$kind-v1 " + key(GameMode.FULL)

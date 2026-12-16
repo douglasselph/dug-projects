@@ -144,7 +144,7 @@ internal object DecisionContextFactory {
                 MulchView(index, token.sides, pending = true)
             },
             butterflies = Butterfly.entries
-                .filter { game.config.gameMode.butterfliesEnabled && it in player.butterflies.all }
+                .filter { game.config.features.butterflies && it in player.butterflies.all }
                 .map { butterfly ->
                     ButterflyView(
                         butterfly = butterfly,

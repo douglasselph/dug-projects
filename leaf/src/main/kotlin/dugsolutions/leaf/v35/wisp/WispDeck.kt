@@ -17,7 +17,9 @@ class WispDeck(
     private val wispCardManager: WispCardManager,
     private val randomizer: Randomizer,
     private val exactResetCards: List<WispCard>? = null,
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+    /** R-06 research switch: whether the last Wisp gain fires the Wispquake event. */
+    val quakeEnabled: Boolean = enabled
 ) {
 
     private var eventOwner: PlayerId? = null
@@ -73,7 +75,7 @@ class WispDeck(
     fun draw(): WispCard? {
         val card = drawPile.getOrNull(0) ?: return null
         drawPile = WispCards(drawPile.cards.drop(1))
-        if (isEmpty && enabled) finalDraw = card
+        if (isEmpty && enabled && quakeEnabled) finalDraw = card
         return card
     }
 
@@ -93,7 +95,7 @@ class WispDeck(
     }
 
     internal fun canResolveQuake(owner: PlayerId): Boolean =
-        enabled && isEmpty && eventOwner == owner
+        enabled && quakeEnabled && isEmpty && eventOwner == owner
 
     internal fun beginQuake(owner: PlayerId) {
         check(canResolveQuake(owner)) { "Wispquake requires the last Wisp gain" }

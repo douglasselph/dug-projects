@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.grove.di
 
+import dugsolutions.leaf.v35.game.GameFeatures
 import dugsolutions.leaf.v35.game.GameMode
 import dugsolutions.leaf.v35.grove.Grove
 import dugsolutions.leaf.v35.plant.domain.PlantCard
@@ -25,7 +26,8 @@ class GroveFactory(
         randomizer: Randomizer,
         exactWispCards: List<WispCard>? = null,
         sharedTokenStartingSupply: SharedTokenStartingSupply = SharedTokenStartingSupply.CANONICAL,
-        gameMode: GameMode = GameMode.FULL
+        gameMode: GameMode = GameMode.FULL,
+        features: GameFeatures = GameFeatures.of(gameMode)
     ): Grove =
         Grove(
             selectedPlantCards = selectedPlantCards,
@@ -33,9 +35,11 @@ class GroveFactory(
                 wispCardManager = wispCardManager,
                 randomizer = randomizer,
                 exactResetCards = exactWispCards,
-                enabled = gameMode.wispsEnabled
+                enabled = features.wisps,
+                quakeEnabled = features.wispquake
             ),
             sharedTokenStartingSupply = sharedTokenStartingSupply,
-            gameMode = gameMode
+            gameMode = gameMode,
+            features = features
         )
 }

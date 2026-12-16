@@ -136,7 +136,7 @@ class SupportActionExecutor(
         battleState: BattleState?,
         buildTarget: Die? = null
     ) {
-        decisionCheck(game.config.gameMode.wispsEnabled) { "Training excludes Wisps" }
+        decisionCheck(game.config.features.wisps) { "Wisps are not in this game" }
         val card = player.wisps.cards.cards.firstOrNull { it == action.card }
         decisionCheck(card != null) {
             "Wisp is not in player hand: ${action.card.name}"
@@ -355,7 +355,7 @@ class SupportActionExecutor(
         battleState: BattleState?,
         action: SupportAction.UseButterfly
     ) {
-        decisionCheck(game.config.gameMode.butterfliesEnabled) { "Training excludes Butterflies" }
+        decisionCheck(game.config.features.butterflies) { "Butterflies are not in this game" }
         decisionCheck(action.butterfly in player.butterflies.all) {
             "Butterfly is not owned by player: ${action.butterfly}"
         }

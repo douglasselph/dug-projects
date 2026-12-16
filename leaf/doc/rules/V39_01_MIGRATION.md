@@ -22,7 +22,46 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Double Down | Raise stands when the Draw cannot occur (dice or Battle capacity). | Already compliant. The capacity case is newly tested. | `shortagesAndCaps`, `doubleDownKeepsItsRaiseWithoutBattleCapacityToDraw` |
 | Root & Scoot | **Correction.** May withdraw from a Strike Square with no dice. Critters there return to the Grove. No rejoining. | **Corrected.** `withdrawalRows` now offers every open Strike the actor still participates in. In Battle, the optional discard alone also makes the card executable when no Strike remains to leave (general principle). | `scootWithdrawsFromAnEmptyStrikeSquareAndReturnsItsCritters`, `scootResolvesTheDiscardWhenNoStrikeRemainsToLeave` |
 | Any Ready Plant | **Answered after acceptance.** A Ready Plant may be activated when no part of its effect can be performed, simply to spend it. | **Implemented.** Build and Battle accept the activation, spend the Plant and log a `No-effect activation` marker without an `EffectResolved`. Legal-choice generation offers it only to directors that set `DecisionDirector.considersNoEffectActivations`. All current policies leave it `false`, so their choice sets and traces are unchanged. Letting Human Baseline consider it is later policy work. | `V39FlowersTest.noEffectActivationSpendsTheReadyPlantInBuildAndBattle` |
+| Research feature switches | **Answered 16 Dec (R-06).** Switches only for Wisps, Butterflies, Growth Pops and the Wispquake event. Mulch is never switched off, and Wisp of Honor and Berry Patient always steal and give a Wisp as printed; those candidates were an abandoned idea. | `GameFeatures` | `GameFeaturesTest`, `V39FeatureSwitchTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
+
+## R-06 · Research switches for Wisps, Butterflies, Growth Pops and Wispquake
+
+16 Dec 2026. **Designer decision:** the switches are Wisps, Butterflies, Growth Pops and the Wispquake event. Mulch is never switched off, and Wisp of Honor and Berry Patient always steal and give a Wisp as printed. My candidate list wrongly included both (see Decisions).
+
+**Engine.**
+- New `GameFeatures(wisps, butterflies, growthPops, wispquake)`. `GameFeatures.of(mode)` turns all four on in Full and off in Training. Wispquake requires Wisps.
+- `GameConfig(researchFeatures = …)` overrides the switches; `config.features` holds the effective set, and null follows `gameMode`.
+- `Grove` takes `features`. `Game` requires it to match the config, as it already does for the mode.
+- Every gameplay check that read `gameMode.wispsEnabled`, `butterfliesEnabled` or `growthPopsEnabled` now reads the switch. That covers Grove setup and Growth Pop stock, the Wisp deck, the Wisp roll reward, Support Actions, the Build and Battle offers, Wisp transfers, final scoring, the decision context and the game summary.
+- `WispDeck(quakeEnabled)`: with Wispquake off, the last Wisp gain does not fire the event.
+- Effects that need a feature that is off are already cannot-be-performed through supply (an empty Wisp deck, no Butterfly available), so they are skipped by the general principle. No per-card special cases.
+- The Training prescribed Grove is still chosen by mode, not by switch.
+
+**Run identity.** `ResearchIdentity.key(mode, features)` appends `features=<name>=off,…` only when a switch differs from the mode's default. Default keys and the frozen-weights header are byte-identical to R-05, so existing weights and run folders stay valid.
+
+**Tests.**
+- **`GameFeaturesTest` (unit, 4 cases):** mode defaults; a single override; Wispquake needs Wisps; identity is unchanged for defaults and names any switch that differs.
+- **`V39FeatureSwitchTest` (simulation).**
+  - **Explicit default switches change nothing:** event-for-event identical games in Full and Training, with both policies.
+  - **Each switch off alone:** 12 Full games per condition (2 and 4 players × both policies × 3 seeds). The feature never appears, and its components are absent from the Grove.
+
+    | Off | Wisps gained | Butterflies held | Growth Pops | Wispquakes |
+    |---|---|---|---|---|
+    | none (default) | 35 | 48 | 104 | 4 |
+    | Wisps | 0 | 0 | 146 | 0 |
+    | Butterflies | 41 | 0 | 138 | 5 |
+    | Growth Pops | 33 | 47 | 0 | 4 |
+    | Wispquake | 35 | 48 | 112 | 0 |
+
+  - The other features stay in play in every case.
+  - **Finding (rules dependency, not a bug):** Butterflies are gained only from Pollinating Wisps and Alluring Nectar. With Wisps off they stay in the Grove, and the test checks that all four are still there, but none were gained. Feature studies in R-19 should account for this.
+- **Open:** the study runner does not yet take switches; left for R-19's feature studies.
+
+**Verification.**
+- `./gradlew test integrationTest simulationTest --rerun-tasks --continue`: 2072 unit, 89 integration, 326 simulation passed, 1 opt-in skip.
+- After the summary fix, `./gradlew simulationTest`: 326 passed, 1 skip.
+- `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
 
 ## R-05 · Research controls detected on a Root, a Vine and a Flower
 

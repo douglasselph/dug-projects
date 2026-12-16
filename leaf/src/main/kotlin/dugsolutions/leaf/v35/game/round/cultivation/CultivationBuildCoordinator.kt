@@ -624,7 +624,7 @@ class CultivationBuildCoordinator(
         mainActionsRemaining: Int
     ): List<CultivationAction> =
         buildList {
-            val pops = if (game.config.gameMode.growthPopsEnabled) player.growthPops.available else emptyList()
+            val pops = if (game.config.features.growthPops) player.growthPops.available else emptyList()
             if (mainActionsRemaining > 0 || pops.isNotEmpty()) {
                 val mains = mainActions(game, player, roundCard)
                 if (mainActionsRemaining > 0) mains.mapTo(this) { CultivationAction.Main(it) }
@@ -686,7 +686,7 @@ class CultivationBuildCoordinator(
     ): List<SupportAction> =
         buildList {
             player.wisps.cards.cards
-                .filter { game.config.gameMode.wispsEnabled }
+                .filter { game.config.features.wisps }
                 .filterNot { it.playImmediately || it.battleOnly }
                 .filter { card ->
                     effectExecutor.canExecute(
@@ -727,7 +727,7 @@ class CultivationBuildCoordinator(
             }
 
             player.butterflies.all
-                .filter { game.config.gameMode.butterfliesEnabled && player.butterflies.isFaceUp(it) }
+                .filter { game.config.features.butterflies && player.butterflies.isFaceUp(it) }
                 .forEach { butterfly ->
                     handDice.forEach { die ->
                         add(

@@ -51,6 +51,7 @@ class Game(
 
     init {
         require(config.gameMode == grove.gameMode) { "Game and Grove modes disagree" }
+        require(config.features == grove.features) { "Game and Grove features disagree" }
         require(!config.sharedPercentileDieRolls || config.eventBasedDieRolls) {
             "sharedPercentileDieRolls requires eventBasedDieRolls=true"
         }
@@ -70,7 +71,7 @@ class Game(
         players.toList()
 
     init {
-        if (config.gameMode.growthPopsEnabled) {
+        if (config.features.growthPops) {
             for (owner in this.players) {
                 fun observe(before: Int, after: Int) {
                     owner.growthPops.observe(before, after) { milestone ->

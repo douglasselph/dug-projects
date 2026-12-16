@@ -33,7 +33,7 @@ data class FinalScoringResult(
 
 /** Only physical cards still held in Full contribute printed Wisp VP. */
 fun Game.unplayedScoringWisps(player: Player): List<WispCard> =
-    if (config.gameMode.wispsEnabled) player.wisps.filter {
+    if (config.features.wisps) player.wisps.filter {
         it.effect != GameEffect.LAST_WISP_QUAKE_KEEP_TWO_OR_ONE
     } else emptyList()
 
@@ -43,7 +43,7 @@ fun Game.finalPlantVp(player: Player, card: PlantCard): Int =
         is PlantScoringRule.Fixed -> rule.points
         PlantScoringRule.PerGraftedVine -> player.creature.vines.size
         PlantScoringRule.PerGraftedFlower -> player.creature.flowers.size
-        PlantScoringRule.PerButterfly -> if (config.gameMode.butterfliesEnabled) player.butterflies.size else 0
+        PlantScoringRule.PerButterfly -> if (config.features.butterflies) player.butterflies.size else 0
         PlantScoringRule.PerOwnedD4 ->
             (player.dice.supply + player.dice.hand + player.dice.discard).count { it.sides == 4 } +
                 player.tokens.mulchTokens.count { it.sides?.value == 4 } +

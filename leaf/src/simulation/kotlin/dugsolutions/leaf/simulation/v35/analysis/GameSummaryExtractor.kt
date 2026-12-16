@@ -45,7 +45,7 @@ object GameSummaryExtractor {
                 rollRewardWispsGained = rollRewardWispsGained(entries, player.id),
                 wispsPlayed = wispsPlayed(entries, player.id),
                 finalWispCount = game.unplayedScoringWisps(player).size,
-                finalButterflyCount = if (game.config.gameMode.butterfliesEnabled) player.butterflies.size else 0,
+                finalButterflyCount = if (game.config.features.butterflies) player.butterflies.size else 0,
                 sunlightGained = sunlightChanges(entries, player.id, SunlightTokenChange.GAINED),
                 sunlightSpent = sunlightChanges(entries, player.id, SunlightTokenChange.SPENT),
                 finalSunlightCount = player.tokens.sunlightCount,

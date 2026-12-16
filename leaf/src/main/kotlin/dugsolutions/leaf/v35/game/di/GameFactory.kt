@@ -109,7 +109,8 @@ class GameFactory(
                     exactWispCards,
                 sharedTokenStartingSupply =
                     config.sharedTokenStartingSupply,
-                gameMode = config.gameMode
+                gameMode = config.gameMode,
+                features = config.features
             )
 
         val roundDeck =

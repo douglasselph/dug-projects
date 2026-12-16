@@ -52,10 +52,9 @@ That is goal A (and B, D) in [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`
     - the effect's real output is measured;
     - the untreated matched games stay identical.
   - **Representative cards:** one Root, one Vine and one Flower. A control that is not detected means *Investigate*, never a pass.
-- [ ] **R-06 · Add a switch for each new feature.**
-  - **Problem:** Wisps, Butterflies and Growth Pops can only be switched off together, by choosing Training mode (`GameMode` derives all three).
-  - **Change:** add separate research switches, recorded in run identity, so a single feature can be compared on and off with everything else matched. The defaults keep today's Full and Training behavior.
-  - **Feature list:** confirm it with the designer first. Candidates are Wisps, Butterflies, Growth Pops, Mulch, Wisp transfers and Wispquake.
+- [x] **R-06 · Add a switch for each new feature.** ✅ 16 Dec 2026. `GameFeatures` switches for Wisps, Butterflies, Growth Pops and Wispquake (designer's list; Mulch and the Wisp transfer cards are never switched off). Defaults follow the mode; run identity names any switch that differs.
+  - **Open for R-19:** the study runner (`R3APlantScreenMain` / `bin/r3a_plant_screen`) does not yet take switches; add them when the feature studies are planned.
+  - **Design note for R-19:** Butterflies are gained only from Pollinating Wisps and Alluring Nectar, so a Wisps-off game nearly removes Butterflies too.
 
 ### Phase 2 · Simulated players use every card well
 
