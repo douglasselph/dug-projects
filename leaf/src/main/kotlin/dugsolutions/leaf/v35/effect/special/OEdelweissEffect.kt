@@ -115,7 +115,7 @@ class OEdelweissEffect : EffectHandler {
                 }
                 .forEach { card ->
                     // Only face-up, executable Plants can be played.
-                    if (card.isFaceUp) {
+                    if (card.isFaceUp && canPlay(request, card)) {
                         val nested =
                             nestedRequest(
                                 request = request,
@@ -180,6 +180,10 @@ class OEdelweissEffect : EffectHandler {
         }
     }
 
+    private fun canPlay(request: GameEffectRequest, card: CreatureCard): Boolean =
+        card.card.name != "Flower_17_03" && !accepts(card.card.effect) &&
+            !accepts(request.game.effectFor(request.actor, card.card))
+
     private fun executePlay(
         request: GameEffectRequest,
         executor: GameEffectExecutor,
@@ -200,7 +204,7 @@ class OEdelweissEffect : EffectHandler {
                 current.card.name ==
                     choice.card.cardName &&
                 current.isFaceUp == choice.card.isFaceUp &&
-                current.isFaceUp &&
+                current.isFaceUp && canPlay(request, current) &&
                 current.id !in activePath
         ) {
             "O Edelweiss Play target is stale or not eligible: ${choice.card}"
@@ -225,7 +229,7 @@ class OEdelweissEffect : EffectHandler {
         // nested handler did not change its facing. Do not flip: force down.
         request.actor.creature.faceDown(current.id)
         executor.execute(nested)
-        stateCheck(request.actor.creature.faceDown(current.id)) {
+        stateCheck(request.actor.creature.get(current.id) == null || request.actor.creature.faceDown(current.id)) {
             "O Edelweiss could not spend played Plant: ${choice.card}"
         }
 
@@ -272,7 +276,7 @@ class OEdelweissEffect : EffectHandler {
         GameEffectRequest(
             game = request.game,
             actor = request.actor,
-            effect = request.game.config.plantValues.effectFor(card.card),
+            effect = request.game.effectFor(request.actor, card.card),
             source =
                 GameEffectSource.Plant(
                     card

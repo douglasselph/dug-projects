@@ -114,6 +114,7 @@ class DrawEffectHandler(
                         battleHandChoices(request).isNotEmpty()
                 }
 
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO ->
                 mutableBattleHandChoices(request).isNotEmpty()
 
@@ -121,6 +122,7 @@ class DrawEffectHandler(
                 burstingBlossomChoices(request).isNotEmpty()
 
             GameEffect.ROLL_DIE_FROM_DISCARD_INTO_HAND,
+            GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE,
             GameEffect.USE_DIE_FROM_DISCARD_NOW ->
                 request.actor.dice.discard.isNotEmpty() &&
                     hasBattlePlacementCapacity(
@@ -269,6 +271,7 @@ class DrawEffectHandler(
                         )
                 }
 
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO -> {
                 if (request.phase == GameEffectPhase.BATTLE) {
                     discardBattleDie(
@@ -276,10 +279,9 @@ class DrawEffectHandler(
                         context = "ReapWhatYouRoll"
                     )
                     repeat(2) {
-                        drawAndPlaceIfBattle(
-                            request = request,
-                            rollResolver = rollResolver
-                        )
+                        if (request.effect == GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT &&
+                            !hasBattlePlacementCapacity(request, 1)) return
+                        drawAndPlaceIfBattle(request, rollResolver)
                     }
                 } else {
                     discardChosenHandDie(request)
@@ -307,6 +309,7 @@ class DrawEffectHandler(
             }
 
             GameEffect.ROLL_DIE_FROM_DISCARD_INTO_HAND,
+            GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE,
             GameEffect.USE_DIE_FROM_DISCARD_NOW -> {
                 val die = chooseRequiredDiscardDie(
                     request,
@@ -322,7 +325,7 @@ class DrawEffectHandler(
                 placeIfBattle(
                     request = request,
                     resolution = rolled,
-                    required = request.effect == GameEffect.USE_DIE_FROM_DISCARD_NOW
+                    required = request.effect != GameEffect.ROLL_DIE_FROM_DISCARD_INTO_HAND
                 )
             }
 
@@ -794,7 +797,7 @@ class DrawEffectHandler(
         request.actor.dice.addToDiscard(die)
     }
 
-    private fun drawAndPlaceIfBattle(
+    internal fun drawAndPlaceIfBattle(
         request: GameEffectRequest,
         rollResolver: RollResolver
     ) {
@@ -928,7 +931,7 @@ class DrawEffectHandler(
         if (request.phase == GameEffectPhase.BATTLE) battleHandChoices(request)
         else handChoices(request.actor)
 
-    private fun hasBattlePlacementCapacity(
+    internal fun hasBattlePlacementCapacity(
         request: GameEffectRequest,
         diceToAdd: Int
     ): Boolean {
@@ -957,7 +960,7 @@ class DrawEffectHandler(
     ): Boolean =
         drawableDieCount(request) > 0
 
-    private fun rollResolver(
+    internal fun rollResolver(
         request: GameEffectRequest,
         executor: GameEffectExecutor
     ): RollResolver =

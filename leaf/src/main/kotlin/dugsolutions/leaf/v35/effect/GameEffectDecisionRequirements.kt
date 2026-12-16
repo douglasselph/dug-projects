@@ -43,7 +43,8 @@ enum class EffectDecisionMechanism {
     EFFECT_DRAW_OR_VINE,
     EFFECT_WISP_TO_STEAL,
     EFFECT_WISP_TO_GIVE,
-    EFFECT_TRANSPLANT_PAIR
+    EFFECT_TRANSPLANT_PAIR,
+    EFFECT_SHIFT_TARGET
 }
 
 /** Phase-aware decision surface for one [GameEffect]. */
@@ -117,7 +118,7 @@ object GameEffectDecisionRequirements {
                 same(EffectDecisionMechanism.EFFECT_DIE)
 
             GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE ->
-                same(EffectDecisionMechanism.EFFECT_PLANT_EFFECT)
+                same(EffectDecisionMechanism.EFFECT_SHIFT_TARGET)
 
             GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS ->
                 same()
@@ -180,7 +181,6 @@ object GameEffectDecisionRequirements {
                         EffectDecisionMechanism.REWARD_CRITTER
                     ),
                     battle = setOf(
-                        EffectDecisionMechanism.EFFECT_DIE,
                         EffectDecisionMechanism.EFFECT_BATTLE_DIE,
                         EffectDecisionMechanism.REWARD_CRITTER
                     )
@@ -395,8 +395,9 @@ object GameEffectDecisionRequirements {
 
             GameEffect.GAIN_D4_USE_NOW_THEN_CYCLE_D4S ->
                 phased(
-                    cultivation = setOf(EffectDecisionMechanism.EFFECT_DICE_SET),
+                    cultivation = setOf(EffectDecisionMechanism.EFFECT_DICE_SET, EffectDecisionMechanism.REWARD_CRITTER),
                     battle = setOf(
+                        EffectDecisionMechanism.REWARD_CRITTER,
                         EffectDecisionMechanism.BATTLE_DIE_PLACEMENT,
                         EffectDecisionMechanism.EFFECT_DICE_SET
                     )

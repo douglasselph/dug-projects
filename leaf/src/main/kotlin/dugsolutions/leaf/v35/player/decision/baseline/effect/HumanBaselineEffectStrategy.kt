@@ -227,8 +227,8 @@ class HumanBaselineEffectStrategy(
                             )
 
                     request.context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE &&
-                        request.effect == GameEffect.ROLL_DIE_FROM_DISCARD_INTO_HAND ||
-                        request.effect == GameEffect.USE_DIE_FROM_DISCARD_NOW ->
+                        request.effect in setOf(GameEffect.ROLL_DIE_FROM_DISCARD_INTO_HAND,
+                            GameEffect.USE_DIE_FROM_DISCARD_NOW, GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE) ->
                         battleRollDiscardIntoBattleTargetScore(request.context, choice)
                             ?: CardScoringHelpers.scoreDieTarget(
                                 effect = request.effect,
@@ -283,7 +283,13 @@ class HumanBaselineEffectStrategy(
             request.context,
             request.legalChoices.map { choice ->
                 val own = choice.ownerId == request.context.self.id
-                val swing = if (request.effect == GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE) {
+                val swing = if (request.effect == GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE) {
+                    val amount = 2 * request.context.self.board.creature.count {
+                        it.type == dugsolutions.leaf.v35.plant.domain.PlantType.VINE
+                    }
+                    minOf(amount, choice.die.value - 1) * (if (own) -1.0 else 1.0)
+                } else if (request.effect == GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE ||
+                    request.effect == GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE) {
                     -DieValueHeuristics.flipGain(choice.die.sides, choice.die.value).toDouble()
                 } else if (own) {
                     DieValueHeuristics.expectedRerollGain(choice.die.sides, choice.die.value)
@@ -411,7 +417,7 @@ class HumanBaselineEffectStrategy(
                 }
                 val baseScore = if (
                     request.context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE &&
-                    request.effect == GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5
+                    request.effect in setOf(GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5, GameEffect.SPEND_CRITTER_TO_RAISE_FIVE)
                 ) {
                     val row = rowFor(request.context, choice.die.index)
                     val analysis = row?.let {
@@ -436,7 +442,7 @@ class HumanBaselineEffectStrategy(
                     ),
                     tags = buildSet {
                         add(if (choice.critter == Critter.BEE) DecisionTag.SPEND_BEE else DecisionTag.SPEND_WORM)
-                        if (request.effect == GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5) {
+                        if (request.effect in setOf(GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5, GameEffect.SPEND_CRITTER_TO_RAISE_FIVE)) {
                             add(DecisionTag.SPEND_CRITTER_FOR_VINE_AND_DINE)
                         }
                     }
@@ -556,8 +562,27 @@ class HumanBaselineEffectStrategy(
         )
     }
 
+    override fun chooseShiftTarget(request: ChooseShiftTargetRequest): ShiftTarget {
+        val context = request.context
+        if (context == DecisionContext.EMPTY) return delegate.chooseShiftTarget(request)
+        return choose(context, request.legalChoices.map { choice ->
+            val own = choice.ownerId == context.self.id
+            val board = if (own) context.self.board else context.opponents.first { it.id == choice.ownerId }.board
+            val card = board.creature.firstOrNull { it.id == choice.plant.cardId }
+            val value = card?.let { PlantResourceProjection.facingValue(context, it, cardScorers) } ?: 0
+            DecisionCandidate(choice, PriorityScore(if (own == choice.plant.isFaceUp) -value else value))
+        })
+    }
+
     override fun choosePlantEffect(request: ChooseEffectPlantRequest): EffectPlantChoice {
         if (request.context == DecisionContext.EMPTY) return delegate.choosePlantEffect(request)
+        val reuseOrActivate = request.effect in setOf(
+            GameEffect.ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA, GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE,
+            GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE,
+            GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT, GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,
+            GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT, GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT,
+            GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT
+        )
         return choose(
             request.context,
             request.legalChoices.map { choice ->
@@ -566,11 +591,11 @@ class HumanBaselineEffectStrategy(
                 }
                 val score = if (
                     request.context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE &&
-                    request.effect == GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT &&
+                    reuseOrActivate &&
                     view != null
                 ) {
                     enabledPlantAnalyzer(request.context, view).priority
-                } else if (view != null && request.effect == GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT) {
+                } else if (view != null && reuseOrActivate) {
                     PriorityScore(PlantResourceProjection.facingValue(request.context, view, cardScorers))
                 } else if (view != null && choice.isFaceUp) {
                     PriorityScore(-plantPreservationEvaluator(request.context, view))
@@ -944,6 +969,7 @@ class HumanBaselineEffectStrategy(
         val DISCARD_DRAW_SOURCE_BATTLE_EFFECTS = setOf(
             GameEffect.DISCARD_ONE_DIE_DRAW_ONE_AND_SWAP_TWO_OWN_DICE_IN_BATTLE,
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO_AND_PLACE_DRAWN_DIE_IN_STRIKE_SQUARE,
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO
         )
 
@@ -969,6 +995,7 @@ class HumanBaselineEffectStrategy(
             GameEffect.RAISE_DIE_PLUS_4,
             GameEffect.RESEARCH_RAISE_DIE_PLUS_20,
             GameEffect.SET_DIE_SHOWING_2_PLUS_TO_1_AND_GAIN_VP_PER_ONE,
+            GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT,
             GameEffect.SET_DIE_UP_TO_D12_TO_MAX,
             GameEffect.SET_LOWEST_VALUE_DIE_TO_MAX
         )
@@ -1190,6 +1217,7 @@ class HumanBaselineEffectStrategy(
         val drawCount = when (effect) {
             GameEffect.DISCARD_ONE_DIE_DRAW_ONE_AND_SWAP_TWO_OWN_DICE_IN_BATTLE -> 1
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO_AND_PLACE_DRAWN_DIE_IN_STRIKE_SQUARE,
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO -> 2
             else -> return null
         }
@@ -1201,6 +1229,7 @@ class HumanBaselineEffectStrategy(
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO_AND_PLACE_DRAWN_DIE_IN_STRIKE_SQUARE ->
                 expectedDraws.takeIf { it.isNotEmpty() }?.average() ?: 0.0
 
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO -> 0.0
             else -> return null
         }
@@ -1341,6 +1370,7 @@ class HumanBaselineEffectStrategy(
             // is identical across targets. The target decision therefore compares only
             // the target-dependent Battle cost of reducing this die to 1.
             GameEffect.SET_DIE_SHOWING_2_PLUS_TO_1_AND_GAIN_VP_PER_ONE -> 1 - choice.value
+            GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT,
             GameEffect.SET_DIE_UP_TO_D12_TO_MAX,
             GameEffect.SET_LOWEST_VALUE_DIE_TO_MAX ->
                 DieValueHeuristics.setToMaximumGain(choice.sides, choice.value)

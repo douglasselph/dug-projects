@@ -40,7 +40,7 @@ class BattleOEdelweissAnalyzer(
 
             is OEdelweissChoice.Play -> {
                 val card = currentCard(context, choice.card) ?: return null
-                if (card.isFaceUp != choice.card.isFaceUp || !card.isFaceUp) return null
+                if (card.isFaceUp != choice.card.isFaceUp || !playable(card)) return null
 
                 plantValue(context, card).adjusted(
                     0,
@@ -263,6 +263,9 @@ class BattleOEdelweissAnalyzer(
         }
     }
 
+    private fun playable(card: CreatureCardView): Boolean =
+        card.isFaceUp && card.name != "Flower_17_03" && card.effect != GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE
+
     private fun choices(
         context: DecisionContext,
         sourceCardId: CreatureCardId? = null,
@@ -270,7 +273,7 @@ class BattleOEdelweissAnalyzer(
     ): List<OEdelweissChoice> = buildList {
         context.self.board.creature.filter { it.id != sourceCardId && it.id !in excluded }
             .forEach { card ->
-                if (card.isFaceUp) {
+                if (playable(card)) {
                     add(OEdelweissChoice.Play(card.toChoice()))
                 }
                 add(OEdelweissChoice.Flip(card.toChoice()))

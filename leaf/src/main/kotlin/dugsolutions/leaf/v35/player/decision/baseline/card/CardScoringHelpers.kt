@@ -146,6 +146,11 @@ object CardScoringHelpers {
             GameEffect.GAIN_WORM_AND_BOOST_WORMS_PLUS_1_THIS_ROUND -> {
                 score = score.adjusted(context.self.board.worms * 5, "Existing Worms benefit from the +1 round boost")
             }
+            GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS -> {
+                val limit = if (context.self.board.creature.any { it.type == PlantType.FLOWER }) 2 else 1
+                val vp = minOf(limit, revisedRaiseDice.count { it.value == 1 })
+                score = score.adjusted(vp * 8, "Vine Yield VP from showing 1s")
+            }
             GameEffect.GAIN_VP_PER_ONE_SHOWING -> {
                 val ones = dice.count { it.value == 1 }
                 score = score.adjusted(ones * 8, "VP from dice already showing 1")
@@ -212,6 +217,14 @@ object CardScoringHelpers {
                     score = score.adjusted(10, "Below desired Mulch reserve")
                 }
             }
+            GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE -> {
+                val registry = HumanBaselineCardScorerRegistry()
+                val own = PlantResourceProjection.bestRefresh(context, registry)
+                val opposing = if (phase == CardPhase.BATTLE) {
+                    PlantResourceProjection.bestOpponentDenial(context, registry, rootsAndVinesOnly = true)
+                } else 0
+                score = score.adjusted(maxOf(own, opposing), "Best eligible Shift Happens flip")
+            }
             GameEffect.WOUND_OPPONENT_PLANT_OF_YOUR_CHOICE,
             GameEffect.FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE -> {
                 val registry = HumanBaselineCardScorerRegistry()
@@ -227,7 +240,7 @@ object CardScoringHelpers {
                 )
             }
             GameEffect.SET_LOWEST_VALUE_DIE_TO_MAX -> addBestGain(
-                SharedDieEffectOutcome.bestProjectedPips(effect, dice) ?: 0,
+                SharedDieEffectOutcome.bestProjectedPips(effect, revisedRaiseDice) ?: 0,
                 "Best lowest-value die can be set to maximum"
             )
             GameEffect.FLIP_OWN_PLANT_OR_WOUND_EACH_OPPONENT_IN_BATTLE -> {
@@ -260,28 +273,57 @@ object CardScoringHelpers {
                     "Up to two available Sunlight tokens for future Battle Main Actions"
                 )
             }
+            GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE,
             GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE -> {
                 val own = revisedRaiseDice.filter { it.sides > 4 && it.value in 1..it.sides }
                     .maxOfOrNull { DieValueHeuristics.flipGain(it.sides, it.value) } ?: 0
                 addBestGain(own.coerceAtLeast(0), "Best own opposite-face Flip")
                 if (phase == CardPhase.BATTLE) {
-                    score = score.adjusted(
-                        bestBattleRowNeed(context) / 2,
-                        "One opponent die may also be flipped in an unresolved Strike"
-                    )
+                    val need = if (effect == GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE) {
+                        context.battle?.rows.orEmpty().filterNot { it.closed }.drop(1)
+                            .filter { row -> row.players.any { player ->
+                                !player.withdrawn && player.playerId != context.self.id &&
+                                    player.dice.any { it.sides > 4 && it.value in 1..it.sides }
+                            } }
+                            .maxOfOrNull { RowNeedHeuristics.calculate(context, it.row).needScore } ?: 0
+                    } else bestBattleRowNeed(context)
+                    score = score.adjusted(need / 2, "Opponent flip in an eligible Strike")
                 }
             }
+            GameEffect.RAISE_ALL_TWO_PER_FLOWER -> {
+                val amount = 2 * context.self.board.creature.count { it.type == PlantType.FLOWER }
+                addBestGain(revisedRaiseDice.sumOf { DieValueHeuristics.actualRaiseGain(it, amount) },
+                    "Twice the grafted Flower count on each die")
+            }
+            GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE -> {
+                val amount = 2 * context.self.board.creature.count { it.type == PlantType.VINE }
+                addBestGain(bestRaise(revisedRaiseDice, amount), "Twice the grafted Vine count on one die")
+            }
+            GameEffect.REROLL_PER_DISTINCT_SIZE -> {
+                val best = revisedRaiseDice.maxOfOrNull { DieValueHeuristics.expectedRerollGain(it) } ?: 0.0
+                addBestGain(best.roundToInt(), "First Gust reroll before seeing new results")
+            }
+            GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT -> addBestGain(
+                revisedRaiseDice.filter { it.sides == 8 }.sumOf { DieValueHeuristics.actualRaiseGain(it, 4) },
+                "Capped D8 gain before Root activation"
+            )
+            GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT -> addBestGain(
+                revisedRaiseDice.sumOf { DieValueHeuristics.actualRaiseGain(it, 2) },
+                "Capped +2 gain before Root activation"
+            )
             GameEffect.RAISE_ALL_DICE_PLUS_2 -> addBestGain(
                 dice.sumOf { DieValueHeuristics.actualRaiseGain(it, 2) },
                 "Total +2 gain across all dice"
             )
+            GameEffect.SPEND_CRITTER_TO_RAISE_FIVE,
             GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5 -> {
-                addBestGain(bestRaise(dice, 5), "Best +5 target")
+                addBestGain(bestRaise((if (effect == GameEffect.SPEND_CRITTER_TO_RAISE_FIVE) revisedRaiseDice else dice), 5), "Best +5 target")
                 if (context.self.board.bees <= 2 && context.self.board.worms <= 2) score = score.adjusted(-20, "Critters are at reserve levels")
             }
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO_AND_PLACE_DRAWN_DIE_IN_STRIKE_SQUARE,
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO -> {
-                val candidates = dice.map { die ->
+                val candidates = (if (effect == GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT) revisedRaiseDice else dice).map { die ->
                     ExpectedDrawProjection.forecast(context, count = 2, removeHandDieIndex = die.index)
                 }
                 val best = candidates.maxOfOrNull {
@@ -341,8 +383,9 @@ object CardScoringHelpers {
                     score = score.adjusted(bestBattleRowNeed(context) / 2, "Can pressure a needy Battle row")
                 }
             }
+            GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT,
             GameEffect.SET_DIE_UP_TO_D12_TO_MAX -> addBestGain(
-                dice.filter { it.sides <= 12 }.maxOfOrNull { DieValueHeuristics.setToMaximumGain(it) } ?: 0,
+                (if (effect == GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT) revisedRaiseDice else dice).filter { it.sides <= 12 }.maxOfOrNull { DieValueHeuristics.setToMaximumGain(it) } ?: 0,
                 "Best eligible die-to-maximum gain"
             )
             GameEffect.RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW -> {
@@ -354,6 +397,7 @@ object CardScoringHelpers {
                 if (phase == CardPhase.BATTLE) score = score.adjusted(bestBattleRowNeed(context) / 2 + 8, "Independent anchor die makes the row drain more flexible")
             }
             GameEffect.STEAL_BUTTERFLY_AND_REFRESH_ALL_BUTTERFLIES,
+            GameEffect.GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT,
             GameEffect.GAIN_OR_STEAL_BUTTERFLY_AND_REFRESH_ALL_BUTTERFLIES -> {
                 score = score.adjusted(
                     PlantResourceProjection.butterflySequence(context, effect),
@@ -414,6 +458,7 @@ object CardScoringHelpers {
                 if (phase == CardPhase.BATTLE) score = score.adjusted(16, "Mandatory swap also raises one swapped die +2")
             }
             GameEffect.GAIN_OR_STEAL_BEE_AND_BOOST_BEES_THIS_ROUND,
+            GameEffect.GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT,
             GameEffect.GAIN_OR_STEAL_BEE_AND_BOOST_BEES_PLUS_2_THIS_ROUND -> {
                 score = score.adjusted(
                     PlantResourceProjection.beeSequence(context, effect),
@@ -448,6 +493,7 @@ object CardScoringHelpers {
                 if (best != null) score = score.adjusted(best, "Projected capped Raise and resulting Draws")
             }
             GameEffect.ROLL_DIE_FROM_DISCARD_INTO_HAND,
+            GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE,
             GameEffect.USE_DIE_FROM_DISCARD_NOW -> {
                 val candidates = context.self.board.discard.map { die ->
                     val availability = FutureDiceAvailability.forDiscardDie(context, die)
@@ -709,16 +755,22 @@ object CardScoringHelpers {
             GameEffect.RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW,
             GameEffect.RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_AROUND_ANOTHER_DIE_IN_STRIKE_ROW -> DieValueHeuristics.actualRaiseGain(die.sides, die.value, 2)
             GameEffect.REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS -> if (die.value <= 2) max(1, die.sides / 2) else -8
+            GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE -> DieValueHeuristics.actualRaiseGain(
+                die.sides, die.value, 2 * context.self.board.creature.count { it.type == PlantType.VINE }
+            )
             GameEffect.DISCARD_ANY_NUMBER_OF_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
             GameEffect.DISCARD_UP_TO_2_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
             GameEffect.DISCARD_UP_TO_3_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
+            GameEffect.REROLL_PER_DISTINCT_SIZE,
             GameEffect.REROLL_ONE_DIE_AND_REROLL_HIGHER_OPPOSING_DICE_IN_STRIKE_ROW,
             GameEffect.REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3,
             GameEffect.REROLL_DIE_ON_3_DRAW_ONE_AND_REDUCE_OPPOSING_STRIKE_ROW_BY_3 -> DieValueHeuristics.expectedRerollGain(die.sides, die.value).roundToInt()
             GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE,
+            GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE,
             GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE -> DieValueHeuristics.flipGain(die.sides, die.value)
             GameEffect.SET_DIE_SHOWING_2_PLUS_TO_1_AND_GAIN_VP_PER_ONE -> -(die.value - 1)
             GameEffect.SET_LOWEST_VALUE_DIE_TO_MAX,
+            GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT,
             GameEffect.SET_DIE_UP_TO_D12_TO_MAX -> DieValueHeuristics.setToMaximumGain(die.sides, die.value)
             GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 -> 3 - die.value
             GameEffect.UPGRADE_DIE_AND_USE_NOW,
@@ -731,7 +783,7 @@ object CardScoringHelpers {
         }
         var score = PriorityScore(50).adjusted(gain * 4, "Target value swing")
         if (effect == GameEffect.ROLL_DIE_FROM_DISCARD_INTO_HAND ||
-            effect == GameEffect.USE_DIE_FROM_DISCARD_NOW) {
+            effect == GameEffect.USE_DIE_FROM_DISCARD_NOW || effect == GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE) {
             val discardDie = context.self.board.discard.firstOrNull { it.index == die.index }
             if (discardDie != null) {
                 val availability = FutureDiceAvailability.forDiscardDie(context, discardDie)

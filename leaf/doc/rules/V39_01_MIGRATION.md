@@ -1,7 +1,39 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**15 December 2026 · Task 12 · Roots · Kotlin verification pending · full games blocked**
+**15 December 2026 · Task 14 · Flowers · Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+### Task 14 · Flowers
+
+**Bloom Backbone test follow-up.** The reported failure at BloomBackboneBaselineTest.kt line 22 expected a Vine acquisition bonus from the earlier rule. The v39-01 Almanac and zFlower_11_02 count grafted Flowers only. The test now checks the existing policy adjustment of +10 for a Flower and zero for both Vine and Root. Production scoring is unchanged. CSV and scorer checked. The focused Gradle run was blocked before compilation by the unavailable Gradle 8.13 distribution. Rerun the focused test and full suite before Task 15.
+
+Based on leaf(20261216-035119).tgz, v39-01 Flower Almanac pp. 20–21 and the approved VF export. This entry and the [current ledger](V39_01_CATALOG_CHANGES.md) supersede the original inventory status. The original comparison remains intact.
+
+V39FlowersTest takes actual stack copies, grafts a supporting Vine before each Flower and checks catalog identity, cost, six copies, scoring rule and scorer. It includes a separate Cultivation Build case for every ID, plus legal Battle Main selections and targeted effect cases. These are authored scenarios awaiting Kotlin execution.
+
+- **Flower_11_01–04**. AlluringNectarEffect refreshes existing and acquired Butterflies. Verify free use and cleanup. FlowerEffectHandler raises all live dice by twice the Flower count including Spent cards. Snapdragon raises one, rebuilds Battle targets, then reduces one remaining die of either owner by twice the Vine count. Test the floor, same-die selection and absence of Roll Rewards. ResourceEffectHandler supplies up to two Sunlight and the Battle test spends one immediately.
+- **Flower_14_01–04**. BeeLovedBloomEffect stacks through two activations, with owner-only free placement until cleanup. Backflip excludes D4s, closed rows and the current opposing row. Gust freezes the distinct size count, rebuilds choices and credits rerolls to the die owner. PetalToDie4Effect requires D4 stock and immediate placement capacity. Test cycling the existing and gained D4 together and drawing replacements.
+- **Flower_17_01–04**. ReadyPlantFollowUp shares Vine and Root targeting, active-path exclusion, seat-specific effects and surviving-card spending. Bursting counts maxima after activation, capped at two. Forget rolls and rewards the selected physical die before Vine selection. OEdelweissEffect and its Battle preview allow flipping another copy but exclude it from Play. Test stopping, repeats, forged choices and nested spending. Queen resolves its first draw before chooseDrawOrVine, with a separate target selection. The default strategy takes the first legal branch, drawing when both are available.
+- **Provisional missing-step handling**. Bursting can draw from existing maxima without a usable Vine. Forget and Queen can activate a legal Vine when the initial die is unavailable. Resolve available steps only. Reject the activation when no step can run. Backflip likewise permits an eligible single half. Confirm these interpretations before full-game approval.
+
+**Checks**. VF SHA-256 46b9ebfedd142705808135b9d394216a26dfdbdbc9c4cc6097508218b1587957 matched Sources. The authoritative audit reproduced V39_01_CATALOG.json exactly. Python inventory, current-card readiness and B08 parity suites passed 10 + 5 + 2 tests. Sunlight parity passed. Static checks matched all 12 CSV identities to converter, executor, decision contracts, scenarios and named scorers.
+
+**Blocker**. The offline wrapper attempted to download Gradle 8.13 and failed before compilation with Network is unreachable. No Kotlin pass is claimed. Run ./gradlew test integrationTest compileSimulationKotlin. All catalog identities now have routes, with seven Flowers, seven Vines and seven Roots still guarded at full-game entry. No training, weight changes, catalog edits or historical result changes. Next after verification is Task 15, final scoring.
+
+### Task 13 · Vines
+
+**Fixture follow-up, 00:02:26 archive.** The supplied unit report recorded 2,007 passes and 23 failures out of 2,030 before this fix. All failures were in V39VinesTest, including all 16 cost-11 combinations. Dice sorts constructor input by sides. The fixture now appends both hands in script order via PlayerDice.addToHand before row placement. This preserves first-choice targets, tied-size order and all original assertions. No production changes.
+
+The report and source checks passed. The focused Gradle run stopped before compilation because the wrapper could not download Gradle 8.13. Rerun ./gradlew test --tests '*V39VinesTest' and then ./gradlew test integrationTest compileSimulationKotlin. Keep the existing gates pending verification. Task 14 remains next.
+
+Based on the December 15 archive ending 234557, v39-01 pp. 19–20 and the approved VF export. See [catalog ledger](V39_01_CATALOG_CHANGES.md) for each ID, effect and VP change. V39VinesTest checks the twelve catalog and policy identities. Keep previous experiments and weights tied to their original catalogs.
+
+- **Vine_07_01–04**. ShiftHappensEffect offers own cards in either phase and opposing Roots and Vines in Battle through chooseShiftTarget. Check spent reuse and ancestor exclusion for Vine and Again, the roll and row branches of Punishment, and Yield with zero through two ones. A Flower raises the cap to two. One 1 always scores one VP.
+- **Vine_09_01–04**. Check tied minima for Low & Behold, optional own flip and actor-directed wound for Parting Thorn, repeated distinct-die pairs for Saplink and payment before the capped Raise for Vine and Dine. Return the spent Critter to stock.
+- **Vine_11_01–04**. VineRootEffect resolves discard and draws, D8 raises, all-dice raises or a maximum through D12 before recomputing executable Ready Roots. Spend the activated Root if still present. No extra Main or Support. Cases cover both phases, blocked Roots, changed legality, invalid selection, reward timing and Growth Pop cost.
+- **Provisional**. Reap requires a discard. Berry Tasty and Vine's the Limit may proceed with only a valid Root if there is no primary die. A missing legal Root leaves the first step intact.
+- **Verification**. VF SHA-256 matches Sources. The authoritative audit reproduced V39_01_CATALOG.json byte for byte. The inventory, research readiness and B08 Sunlight Python suites passed 10 + 5 + 2 tests. Sunlight parity passed. Static checks found all twelve IDs, titles, costs, six-copy counts and executor and decision references.
+- **Blocked**. The offline wrapper still attempted to fetch Gradle 8.13 and failed before compilation with Network is unreachable. Run ./gradlew test integrationTest compileSimulationKotlin locally. Seven new Vine routes remain guarded alongside seven Roots and seven pending Flower effects. No training. Review the guards after successful verification. Next is Task 14, Flowers.
 
 ### Task 12 · Roots
 

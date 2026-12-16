@@ -1,5 +1,9 @@
 # Leaf & Let Die - Active Research and Engineering Tasks
 
+**December 15, 2026 | v39-01 Task 14** — [Flowers](doc/rules/V39_01_MIGRATION.md). All twelve definitions have routes. Run the Kotlin checks and confirm partial cost-17 resolutions before reviewing full-game readiness. Next is Task 15, final scoring.
+
+**December 15, 2026 | v39-01 Task 13** — [Vines](doc/rules/V39_01_MIGRATION.md). Verify the seven newly routed Vine effects in Kotlin before lifting their full-game guard. Confirm the empty-target cases. Task 14 covers Flowers.
+
 **December 15, 2026 | v39-01 Task 12** — [Root audit](doc/rules/V39_01_MIGRATION.md). All twelve identities mapped. Run the Kotlin checks and review the seven guarded routes before clearing their full-game gate. Task 13 covers Vines.
 
 **December 15, 2026 | v39-01 Task 11** — [Wisp and Butterfly audit](doc/rules/V39_01_MIGRATION.md). Added executable cases for every physical definition and a separate deck event. Fixed Overgrowth's one-step fallback and direct Build claims. Kotlin verification awaits Gradle 8.13. After verification, Task 12 covers Roots. The 21 Plant gates remain.

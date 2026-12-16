@@ -42,7 +42,8 @@ object PlantResourceProjection {
 
     fun butterflySequence(context: DecisionContext, effect: GameEffect): Int {
         val eligible = buildList {
-            if (effect == GameEffect.GAIN_OR_STEAL_BUTTERFLY_AND_REFRESH_ALL_BUTTERFLIES) {
+            if (effect == GameEffect.GAIN_OR_STEAL_BUTTERFLY_AND_REFRESH_ALL_BUTTERFLIES ||
+                effect == GameEffect.GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT) {
                 context.grove.butterflies.forEach { add(butterflySource(context, null, it) ?: 0) }
             }
             context.opponents.forEach { opponent ->

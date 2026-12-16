@@ -5,7 +5,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.ConfiguredCardScorer
 
 object AlluringNectarBaseline : ConfiguredCardScorer(
     cardNames = setOf("Flower_11_01"),
-    effect = GameEffect.GAIN_OR_STEAL_BUTTERFLY_AND_REFRESH_ALL_BUTTERFLIES,
+    effect = GameEffect.GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT,
     cultivationPlayBase = 60,
     battlePlayBase = 60
 )

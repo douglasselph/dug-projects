@@ -29,18 +29,12 @@ class CurrentUseNowEffectsTest {
         for ((id, effect) in expected) {
             val card = assertNotNull(registry.getCard(id))
             assertEquals(effect, card.effect, id)
-            if (id == "Flower_17_02") {
-                assertTrue(card.effect in CardEffectReadiness.pending, id)
-                assertFalse(executor.supports(card.effect), id)
-                kotlin.test.assertFailsWith<IllegalArgumentException> { scorer.forPlant(card) }
-            } else {
-                assertEquals(effect, scorer.forPlant(card).effect, id)
-                assertTrue(executor.supports(effect), id)
-                assertFalse(effect in CardEffectReadiness.pending, id)
-            }
+            assertEquals(effect, scorer.forPlant(card).effect, id)
+            assertTrue(executor.supports(effect), id)
+            assertFalse(effect in CardEffectReadiness.pending, id)
             assertNotNull(GameEffectDecisionRequirements.forEffect(effect), id)
         }
-        assertEquals(setOf(EffectDecisionMechanism.EFFECT_DICE_SET),
+        assertEquals(setOf(EffectDecisionMechanism.EFFECT_DICE_SET, EffectDecisionMechanism.REWARD_CRITTER),
             GameEffectDecisionRequirements.forEffect(GameEffect.GAIN_D4_USE_NOW_THEN_CYCLE_D4S)?.cultivation)
         assertEquals(setOf(EffectDecisionMechanism.EFFECT_DIE, EffectDecisionMechanism.REWARD_CRITTER,
             EffectDecisionMechanism.EFFECT_PLANT_EFFECT),

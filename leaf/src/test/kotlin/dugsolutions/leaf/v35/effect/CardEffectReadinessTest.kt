@@ -51,35 +51,18 @@ class CardEffectReadinessTest {
     }
 
     @Test
-    fun everyPendingEffectRejectsBothQueriesAndExecutionByName() {
-        val actor = EffectTestFixture.player(1)
-        val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
+    fun routedPlantsStillNeedFullGameVerification() {
         val executor = DefaultGameEffectExecutor()
-        assertEquals(14, CardEffectReadiness.pending.size)
-        assertEquals(7, CardEffectReadiness.awaitingRootVerification.size)
-        for (effect in CardEffectReadiness.pending) {
-            val request = EffectTestFixture.request(game, actor, effect)
-            assertFalse(executor.supports(effect))
-            assertTrue(GameEffectDecisionRequirements.forEffect(effect) != null)
-            val query = assertFailsWith<IllegalArgumentException> { executor.canExecute(request) }
-            val execution = assertFailsWith<IllegalArgumentException> { executor.execute(request) }
-            assertTrue(query.message.orEmpty().contains(effect.name))
-            assertTrue(execution.message.orEmpty().contains(effect.name))
+        assertTrue(CardEffectReadiness.pending.isEmpty())
+        val groups = listOf(CardEffectReadiness.awaitingRootVerification,
+            CardEffectReadiness.awaitingVineVerification, CardEffectReadiness.awaitingFlowerVerification)
+        for (group in groups) {
+            assertEquals(7, group.size)
+            for (effect in group) {
+                assertTrue(executor.supports(effect), effect.name)
+                assertTrue(GameEffectDecisionRequirements.forEffect(effect) != null)
+            }
         }
-    }
-
-    @Test
-    fun pendingSourceCannotMasqueradeAsAnImplementedRequest() {
-        val actor = EffectTestFixture.player(1)
-        val game = EffectTestFixture.game(actor, EffectTestFixture.player(2))
-        val card = EffectTestFixture.roundCard(GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS)
-        val request = EffectTestFixture.request(
-            game, actor, GameEffect.GAIN_ONE_VP,
-            GameEffectSource.Round(card, RoundEffectSlot.FIRST)
-        )
-        val executor = DefaultGameEffectExecutor()
-        assertFailsWith<IllegalArgumentException> { executor.canExecute(request) }
-        assertFailsWith<IllegalArgumentException> { executor.execute(request) }
     }
 
     @Test

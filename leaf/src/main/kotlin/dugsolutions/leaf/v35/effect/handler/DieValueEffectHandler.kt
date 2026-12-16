@@ -49,6 +49,7 @@ class DieValueEffectHandler : EffectHandler {
         request: GameEffectRequest
     ): Boolean =
         when (request.effect) {
+            GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS -> true
             GameEffect.DISTRIBUTE_FOUR_RAISES ->
                 raiseTargets(request).isNotEmpty()
 
@@ -170,6 +171,12 @@ class DieValueEffectHandler : EffectHandler {
         }
 
         when (request.effect) {
+            GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS -> {
+                val ones = modifiableDice(request).count { it.value == 1 }
+                val limit = if (request.actor.creature.flowers.isEmpty()) 1 else 2
+                if (ones > 0) request.actor.addVp(minOf(ones, limit))
+            }
+
             GameEffect.DISTRIBUTE_FOUR_RAISES -> {
                 repeat(4) {
                     val choices = raiseTargets(request)

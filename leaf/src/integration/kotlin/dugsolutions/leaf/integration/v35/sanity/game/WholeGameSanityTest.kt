@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 
 class WholeGameSanityTest {
     @Test
-    fun `official first game remains guarded while required Vine chains are pending`() {
+    fun `official first game remains guarded while required Vine chains await verification`() {
         IntegrationGameHarness(GameScenario()).use { harness ->
             assertEquals(IntegrationCatalog.FIRST_GAME_PLANT_NAMES.toSet(),
                 harness.snapshot().grove.plantStacks.map { it.name }.toSet())

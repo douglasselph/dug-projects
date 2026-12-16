@@ -30,9 +30,8 @@ class RevisedRaiseCatalogIntegrationTest {
             assertEquals(spec.first, card.title, id)
             assertEquals(spec.second, card.cost, id)
             assertEquals(spec.third, card.effect, id)
-            assertTrue(card.effect in CardEffectReadiness.pending, id)
-            assertFalse(executor.supports(card.effect), id)
-            kotlin.test.assertFailsWith<IllegalArgumentException> { scorers.forPlant(card) }
+            assertEquals(card.effect, scorers.forPlant(card).effect)
+            assertTrue(executor.supports(card.effect), id)
             assertNotNull(GameEffectDecisionRequirements.forEffect(card.effect), id)
         }
         assertEquals(PlantScoringRule.Fixed(1), plants.getCard("Vine_07_04")?.scoringRule)

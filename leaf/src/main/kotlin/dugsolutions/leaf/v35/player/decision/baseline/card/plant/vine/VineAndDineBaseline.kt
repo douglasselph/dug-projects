@@ -10,7 +10,7 @@ import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 
 object VineAndDineBaseline : ConfiguredCardScorer(
     cardNames = setOf("Vine_09_04"),
-    effect = GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5,
+    effect = GameEffect.SPEND_CRITTER_TO_RAISE_FIVE,
     cultivationPlayBase = 45,
     battlePlayBase = 45
 ), BaselineInfluencer {

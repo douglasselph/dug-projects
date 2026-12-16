@@ -5,7 +5,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.ConfiguredCardScorer
 
 object VineYieldBaseline : ConfiguredCardScorer(
     cardNames = setOf("Vine_07_04"),
-    effect = GameEffect.RAISE_ONE_DIE_PLUS_1_PER_GRAFTED_FLOWER,
+    effect = GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS,
     cultivationPlayBase = 30,
     battlePlayBase = 30
 )

@@ -26,15 +26,9 @@ class NextPlantCatalogIntegrationTest {
             val card = assertNotNull(plants.getCard(id))
             assertEquals(spec.first, card.title, id)
             assertEquals(spec.second, card.effect, id)
-            if (id == "Flower_14_02") {
-                assertTrue(card.effect in CardEffectReadiness.pending, id)
-                assertFalse(executor.supports(card.effect), id)
-                kotlin.test.assertFailsWith<IllegalArgumentException> { scorer.forPlant(card) }
-            } else {
-                assertEquals(card.effect, scorer.forPlant(card).effect, id)
-                assertTrue(executor.supports(card.effect), id)
-                assertFalse(card.effect in CardEffectReadiness.pending, id)
-            }
+            assertEquals(card.effect, scorer.forPlant(card).effect, id)
+            assertTrue(executor.supports(card.effect), id)
+            assertFalse(card.effect in CardEffectReadiness.pending, id)
             assertNotNull(GameEffectDecisionRequirements.forEffect(card.effect), id)
         }
         assertEquals(

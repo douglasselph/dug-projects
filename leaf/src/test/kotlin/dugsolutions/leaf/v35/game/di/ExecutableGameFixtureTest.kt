@@ -25,10 +25,10 @@ class ExecutableGameFixtureTest {
             loadFromCsv(CardDataFiles.dataPath(CardDataFiles.WISP_LIST))
         }
         // All cost-11 Vines chain into a Ready Root. A nine-stack fixture
-        // cannot be assembled honestly until at least one chain is implemented.
+        // still needs an isolated Grove until the chains are verified.
         val tier = plants.getAllCards().filter { it.type.name == "VINE" && it.cost == 11 }
         assertEquals(4, tier.size)
-        assertTrue(tier.all { it.effect in CardEffectReadiness.pending })
+        assertTrue(tier.all { it.effect in CardEffectReadiness.awaitingVineVerification })
         kotlin.test.assertFailsWith<IllegalStateException> { ExecutableGameFixture.plants(plants) }
 
         val isolated = ExecutableGameFixture.lifecyclePlants(plants)

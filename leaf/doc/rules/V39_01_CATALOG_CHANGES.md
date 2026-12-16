@@ -4,7 +4,7 @@ The comparison starts from the November catalog in the December 14 source archiv
 
 ## Card identities
 
-Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show old → new scoring, independently of effect text. Cards with unchanged routes and scoring are included to distinguish formatting changes. All Round slots are routed as of Task 09. Task 10 routes the two transfers and the last-draw event. Task 12 routes seven Roots for isolated verification. Full games still exclude those seven and the 14 pending Vine and Flower effects. Vine Yield awards 1 VP for at least one 1. Only a second 1 plus a grafted Flower earns the additional VP (maximum 2). All Wisp event routing is separate from printed quantity.
+Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show old → new scoring, independently of effect text. Cards with unchanged routes and scoring are included to distinguish formatting changes. All Round slots are routed as of Task 09. Task 10 routes the two transfers and the last-draw event. Task 12 routes seven Roots for isolated verification. Task 13 routes seven Vine effects for isolated verification. Task 14 routes the remaining seven Flower effects. All three groups of seven remain gated for full games pending Kotlin verification. Vine Yield awards 1 VP for at least one 1. Only a second 1 plus a grafted Flower earns the additional VP (maximum 2). All Wisp event routing is separate from printed quantity.
 
 | CSV ID | November → December title | Old GameEffect | Incoming GameEffect and status | VP |
 |---|---|---|---|---|
@@ -20,30 +20,30 @@ Raw CSV IDs retain the Flower sorting prefix. Kotlin strips it. VP columns show 
 | `Root_09_02` | Root Cause | FLIP_OWN_DIE_TO_OPPOSITE_FACE | FLIP_OWN_DIE_TO_OPPOSITE_FACE (routed) | 1 → 2 |
 | `Root_09_03` | Root Kindred → Root Loot | SET_DIE_TO_MATCH_ANOTHER | DRAW_CHOSEN_SUPPLY_DIE (routed, awaiting verification) | 1 → 2 |
 | `Root_09_04` | Root Recall | DISCARD_UP_TO_2_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE | MULCH_CHOSEN_DISCARD_DIE (routed, awaiting verification) | 1 → 2 |
-| `Vine_07_01` | Shift Happens | FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE | FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE (pending) | 1 → 2 |
+| `Vine_07_01` | Shift Happens | FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE | FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE (routed, awaiting verification) | 1 → 2 |
 | `Vine_07_02` | Vine and Again | REUSE_SPENT_ROOT_OR_VINE_EFFECT | REUSE_SPENT_ROOT_OR_VINE_EFFECT (routed) | 1 → 2 |
 | `Vine_07_03` | Vine and Punishment | REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 | REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 (routed) | 1 → 2 |
-| `Vine_07_04` | Vine Yield | RAISE_ONE_DIE_PLUS_1_PER_GRAFTED_FLOWER | GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS (pending) | 1/flower → 1 |
+| `Vine_07_04` | Vine Yield | RAISE_ONE_DIE_PLUS_1_PER_GRAFTED_FLOWER | GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS (routed, awaiting verification) | 1/flower → 1 |
 | `Vine_09_01` | Low & Behold | SET_LOWEST_VALUE_DIE_TO_MAX | SET_LOWEST_VALUE_DIE_TO_MAX (routed) | 1 → 2 |
 | `Vine_09_02` | Parting Thorn | FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE | FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE (routed) | 1 → 2 |
 | `Vine_09_03` | Saplink Trellis | RAISE_TWO_DICE_PLUS_1_PER_ROOT_OR_VINE | RAISE_TWO_DICE_PLUS_1_PER_ROOT_OR_VINE (routed) | 1 → 2 |
-| `Vine_09_04` | Vine and Dine | TRASH_CRITTER_TO_RAISE_DIE_PLUS_5 | SPEND_CRITTER_TO_RAISE_FIVE (pending) | 1 → 2 |
-| `Vine_11_01` | Reap What You Roll | DISCARD_ONE_DIE_DRAW_TWO | DISCARD_DRAW_TWO_ACTIVATE_ROOT (pending) | 1 → 2 |
-| `Vine_11_02` | Berry Tasty | RAISE_ALL_D8S_PLUS_2 | RAISE_D8S_FOUR_ACTIVATE_ROOT (pending) | 3 |
-| `Vine_11_03` | Rise and Vine | RAISE_ALL_DICE_PLUS_2 | RAISE_ALL_TWO_ACTIVATE_ROOT (pending) | 2 |
-| `Vine_11_04` | Vine's the Limit | SET_DIE_UP_TO_D12_TO_MAX | MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT (pending) | 1 → 2 |
+| `Vine_09_04` | Vine and Dine | TRASH_CRITTER_TO_RAISE_DIE_PLUS_5 | SPEND_CRITTER_TO_RAISE_FIVE (routed, awaiting verification) | 1 → 2 |
+| `Vine_11_01` | Reap What You Roll | DISCARD_ONE_DIE_DRAW_TWO | DISCARD_DRAW_TWO_ACTIVATE_ROOT (routed, awaiting verification) | 1 → 2 |
+| `Vine_11_02` | Berry Tasty | RAISE_ALL_D8S_PLUS_2 | RAISE_D8S_FOUR_ACTIVATE_ROOT (routed, awaiting verification) | 3 |
+| `Vine_11_03` | Rise and Vine | RAISE_ALL_DICE_PLUS_2 | RAISE_ALL_TWO_ACTIVATE_ROOT (routed, awaiting verification) | 2 |
+| `Vine_11_04` | Vine's the Limit | SET_DIE_UP_TO_D12_TO_MAX | MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT (routed, awaiting verification) | 1 → 2 |
 | `zFlower_11_01` | Alluring Nectar | GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT | GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT (routed) | 1/butterfly |
-| `zFlower_11_02` | Bloom Backbone | RAISE_ALL_DICE_PLUS_1_PER_GRAFTED_VINE_OR_FLOWER | RAISE_ALL_TWO_PER_FLOWER (pending) | 1 → 1/flower |
-| `zFlower_11_03` | Sapping Snapdragon | RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW | RAISE_AND_REDUCE_TWO_PER_VINE (pending) | 1 → 1/vine |
+| `zFlower_11_02` | Bloom Backbone | RAISE_ALL_DICE_PLUS_1_PER_GRAFTED_VINE_OR_FLOWER | RAISE_ALL_TWO_PER_FLOWER (routed, awaiting verification) | 1 → 1/flower |
+| `zFlower_11_03` | Sapping Snapdragon | RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW | RAISE_AND_REDUCE_TWO_PER_VINE (routed, awaiting verification) | 1 → 1/vine |
 | `zFlower_11_04` | Someday Sunflower | GAIN_TWO_SUNLIGHT_TOKENS | GAIN_TWO_SUNLIGHT_TOKENS (routed) | 1 → 2 |
 | `zFlower_14_01` | Bee-loved Bloom | GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT | GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT (routed) | 1 → 2 |
-| `zFlower_14_02` | Bloom Backflip | FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE | FLIP_OWN_AND_LATER_OPPONENT_DIE (pending) | 1 → 2 |
-| `zFlower_14_03` | Gust of Petals | REROLL_ONE_DIE_AND_REROLL_HIGHER_OPPOSING_DICE_IN_STRIKE_ROW | REROLL_PER_DISTINCT_SIZE (pending) | 1 → 2 |
+| `zFlower_14_02` | Bloom Backflip | FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE | FLIP_OWN_AND_LATER_OPPONENT_DIE (routed, awaiting verification) | 1 → 2 |
+| `zFlower_14_03` | Gust of Petals | REROLL_ONE_DIE_AND_REROLL_HIGHER_OPPOSING_DICE_IN_STRIKE_ROW | REROLL_PER_DISTINCT_SIZE (routed, awaiting verification) | 1 → 2 |
 | `zFlower_14_04` | Petal To Die 4 | GAIN_D4_USE_NOW_THEN_CYCLE_D4S | GAIN_D4_USE_NOW_THEN_CYCLE_D4S (routed) | 1/D4 |
-| `zFlower_17_01` | Bursting Blossom | RAISE_DIE_PLUS_1_AND_DRAW_ONE_PER_MAX_DIE | ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA (pending) | 1 → 2 |
-| `zFlower_17_02` | Forget-Me-Not | USE_DIE_FROM_DISCARD_NOW | USE_DISCARD_NOW_ACTIVATE_VINE (pending) | 1 → 2 |
+| `zFlower_17_01` | Bursting Blossom | RAISE_DIE_PLUS_1_AND_DRAW_ONE_PER_MAX_DIE | ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA (routed, awaiting verification) | 1 → 2 |
+| `zFlower_17_02` | Forget-Me-Not | USE_DIE_FROM_DISCARD_NOW | USE_DISCARD_NOW_ACTIVATE_VINE (routed, awaiting verification) | 1 → 2 |
 | `zFlower_17_03` | O Edelweiss | PLAY_OR_FLIP_ANOTHER_CARD_TWICE | PLAY_OR_FLIP_ANOTHER_CARD_TWICE (routed) | 1 → 2 |
-| `zFlower_17_04` | Queen’s Blossom → Queen's Blossom | DRAW_TWO_DICE | DRAW_THEN_DRAW_OR_ACTIVATE_VINE (pending) | 1 → 2 |
+| `zFlower_17_04` | Queen’s Blossom → Queen's Blossom | DRAW_TWO_DICE | DRAW_THEN_DRAW_OR_ACTIVATE_VINE (routed, awaiting verification) | 1 → 2 |
 | `Battle_Barkskin_Swish` | Barkskin + Swish | new pair | BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS (routed) / IGNORE_SUPPORT_LIMIT_THIS_ROUND (routed) | — |
 | `Battle_Bubble_Burrow` | Bubble + Burrow | new pair | UPGRADE_DISCARD_IN_PLACE (routed) / GAIN_TWO_WORMS (routed) | — |
 | `Battle_Surge_Bath` | Surge + Bath | new pair | GAIN_UP_TO_D12_TO_DISCARD (routed) / GAIN_WATER_TOKEN (routed) | — |

@@ -381,6 +381,14 @@ class ChooseTransplantRequest(choices: List<TransplantChoice>, val context: Deci
     init { require(legalChoices.isNotEmpty()) }
 }
 
+/** IDs are local to a Creature, so a flip must also identify its owner. */
+data class ShiftTarget(val ownerId: PlayerId, val plant: EffectPlantChoice)
+
+class ChooseShiftTargetRequest(choices: List<ShiftTarget>, val context: DecisionContext) {
+    val legalChoices = choices.toList()
+    init { require(legalChoices.isNotEmpty()) }
+}
+
 class ChooseOptionalEffectPlantRequest(
     val effect: GameEffect,
     legalChoices: List<EffectPlantChoice>,
@@ -607,14 +615,20 @@ class ChooseEffectStrikeRowRequest(
     }
 }
 
-/**
- * Focused decision seam for effect-specific targeting.
- *
- * Each request exposes immutable legal choices only. Combined effects return a
- * combined choice object so the strategy explicitly names every target/cost in
- * one decision rather than relying on hidden follow-up choices.
- */
+/** Queen's Blossom branches offered after the first draw has resolved. */
+enum class DrawOrVine { DRAW, VINE }
+
+class ChooseDrawOrVineRequest(
+    legalChoices: List<DrawOrVine>,
+    val context: DecisionContext
+) {
+    val legalChoices = legalChoices.toList()
+}
+
+/** Select from the supplied legal choices. Sequential effects rebuild them after each step. */
 interface EffectStrategy {
+    fun chooseDrawOrVine(request: ChooseDrawOrVineRequest): DrawOrVine = request.legalChoices.first()
+
     fun chooseDie(request: ChooseEffectDieRequest): EffectDieChoice
 
     /** Choose one exact live Battle die, including its current owner and row. */
@@ -691,7 +705,7 @@ interface EffectStrategy {
         request: ChooseEffectOpponentPlantWoundRequest
     ): EffectOpponentPlantWoundChoice = request.legalChoices.first()
 
-    /** Choose the exact spent Plant whose effect Vine and Again will reuse. */
+    /** Choose a spent reuse target or an executable Ready follow-up from the supplied list. */
     fun choosePlantEffect(
         request: ChooseEffectPlantRequest
     ): EffectPlantChoice = request.legalChoices.first()
@@ -700,6 +714,8 @@ interface EffectStrategy {
     fun chooseOEdelweiss(
         request: ChooseOEdelweissRequest
     ): OEdelweissChoice = request.legalChoices.first()
+
+    fun chooseShiftTarget(request: ChooseShiftTargetRequest): ShiftTarget = request.legalChoices.first()
 
     fun chooseTransplant(request: ChooseTransplantRequest): TransplantChoice = request.legalChoices.first()
 

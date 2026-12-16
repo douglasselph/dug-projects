@@ -69,6 +69,8 @@ class DefaultGameEffectExecutor(
         override fun execute(request: GameEffectRequest, executor: GameEffectExecutor) = Unit
     }
 ) : GameEffectExecutor {
+    private val flowers = dugsolutions.leaf.v35.effect.handler.FlowerEffectHandler(this)
+    private val vineChain = dugsolutions.leaf.v35.effect.handler.VineRootEffect(this, drawEffects)
     private val transplant = dugsolutions.leaf.v35.effect.handler.TransplantEffect()
     private val transfers = WispTransferEffect()
     private val lastDraw = LastDrawWispquakeEffect()
@@ -171,8 +173,22 @@ class DefaultGameEffectExecutor(
         effect: GameEffect
     ): EffectHandler? =
         when (effect) {
+            GameEffect.RAISE_ALL_TWO_PER_FLOWER,
+            GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE,
+            GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE,
+            GameEffect.REROLL_PER_DISTINCT_SIZE,
+            GameEffect.ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA,
+            GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE,
+            GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE -> flowers
+
             GameEffect.TRANSPLANT_GRAFT_PLUS_TWO_READY -> transplant
 
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,
+            GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT,
+            GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT,
+            GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT -> vineChain
+
+            GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS,
             GameEffect.DISTRIBUTE_FOUR_RAISES,
             GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW,
             GameEffect.DOUBLE_ONE_DIE,
@@ -267,6 +283,7 @@ class DefaultGameEffectExecutor(
             GameEffect.UPGRADE_DIE_FROM_HAND ->
                 upgradeEffects
 
+            GameEffect.SPEND_CRITTER_TO_RAISE_FIVE,
             GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5 ->
                 vineAndDineEffect
 
@@ -300,6 +317,7 @@ class DefaultGameEffectExecutor(
             GameEffect.WOUND_OPPONENT_PLANT_OF_YOUR_CHOICE ->
                 snipHappensEffect
 
+            GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE,
             GameEffect.FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE ->
                 shiftHappensEffect
 

@@ -21,7 +21,7 @@ object CardEffectReadiness {
         GameEffect.MULCH_CHOSEN_DISCARD_DIE,
     )
 
-    val pending: Set<GameEffect> = setOf(
+    internal val awaitingVineVerification = setOf(
         GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE,
         GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS,
         GameEffect.SPEND_CRITTER_TO_RAISE_FIVE,
@@ -29,6 +29,11 @@ object CardEffectReadiness {
         GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT,
         GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT,
         GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT,
+    )
+
+    val pending: Set<GameEffect> = emptySet()
+
+    internal val awaitingFlowerVerification = setOf(
         GameEffect.RAISE_ALL_TWO_PER_FLOWER,
         GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE,
         GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE,
@@ -37,6 +42,9 @@ object CardEffectReadiness {
         GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE,
         GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE,
     )
+
+    internal val blockedForFullGames: Set<GameEffect>
+        get() = pending + awaitingRootVerification + awaitingVineVerification + awaitingFlowerVerification
 
     fun requireImplemented(effect: GameEffect) {
         require(effect !in pending) {
@@ -50,7 +58,7 @@ object CardEffectReadiness {
      * research scenarios), rather than silently omitting unsupported options.
      */
     fun requireExecutableGame(game: Game) {
-        val blocked = pending + awaitingRootVerification
+        val blocked = blockedForFullGames
         val missing = buildList {
             game.grove.plantMarket.stacks.forEach { stack ->
                 val card = stack.card

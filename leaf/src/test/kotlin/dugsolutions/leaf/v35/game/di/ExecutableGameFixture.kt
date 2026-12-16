@@ -21,7 +21,7 @@ import dugsolutions.leaf.v35.wisp.domain.WispCard
  * The full official deck is intentionally not executable until NC-05..NC-22.
  */
 internal object ExecutableGameFixture {
-    // Isolated lifecycle runs only. Every official cost-11 Vine needs a pending
+    // Isolated lifecycle runs only. Every official cost-11 Vine needs an unverified
     // Root chain, so move a routed cost-9 Vine without changing its identity.
     val lifecycleValues = object : PlantValueResolver {
         override fun costFor(card: PlantCard): Int = if (card.name == "Vine_09_03") 11 else card.cost
@@ -56,7 +56,7 @@ internal object ExecutableGameFixture {
             check(cards.size == 9 && cards.map { it.type to it.cost }.toSet().size == 9) {
                 "Executable fixture must fill all nine distinct Grove slots"
             }
-            check(cards.none { it.effect in CardEffectReadiness.pending }) {
+            check(cards.none { it.effect in CardEffectReadiness.blockedForFullGames }) {
                 "Executable fixture has a Plant with unfinished mechanics"
             }
         }

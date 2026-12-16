@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.effect.special
 
+import dugsolutions.leaf.v35.player.decision.effect.ShiftTarget
+import dugsolutions.leaf.v35.player.decision.effect.ChooseShiftTargetRequest
 import dugsolutions.leaf.v35.effect.handler.effectDecisionStrategy
 import dugsolutions.leaf.v35.error.decisionCheck
 import dugsolutions.leaf.v35.error.effectCheck
@@ -16,11 +18,12 @@ import dugsolutions.leaf.v35.player.decision.effect.ChooseEffectPlantRequest
 import dugsolutions.leaf.v35.player.decision.effect.EffectOpponentPlantWoundChoice
 import dugsolutions.leaf.v35.player.decision.effect.EffectPlantChoice
 
-/** Current Shift Happens rule. */
+/** The earlier phase-exclusive version remains available to historical fixtures. */
 class ShiftHappensEffect : EffectHandler {
 
     override fun canExecute(request: GameEffectRequest): Boolean =
-        request.effect == GameEffect.FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE &&
+        if (request.effect == GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE) targets(request).isNotEmpty()
+        else request.effect == GameEffect.FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE &&
             when (request.phase) {
                 GameEffectPhase.CULTIVATION -> request.actor.creature.cards.isNotEmpty()
                 GameEffectPhase.BATTLE -> legalOpponentChoices(request).isNotEmpty()
@@ -34,11 +37,31 @@ class ShiftHappensEffect : EffectHandler {
             "Shift Happens cannot execute in the current state"
         }
 
+        if (request.effect == GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE) {
+            val legal = targets(request)
+            val selected = request.effectDecisionStrategy().chooseShiftTarget(
+                ChooseShiftTargetRequest(legal, request.decisionContext())
+            )
+            decisionCheck(selected in legal && selected in targets(request)) { "Illegal Shift target: $selected" }
+            val owner = request.game.players.single { it.id == selected.ownerId }
+            stateCheck(owner.creature.flip(selected.plant.cardId)) { "Shift target vanished" }
+            return
+        }
         when (request.phase) {
             GameEffectPhase.CULTIVATION -> flipOwnPlant(request)
             GameEffectPhase.BATTLE -> flipOpponentRootOrVine(request)
         }
     }
+
+    private fun targets(request: GameEffectRequest): List<ShiftTarget> =
+        request.game.players.flatMap { owner ->
+            owner.creature.cards.filter { graft ->
+                owner === request.actor || (request.phase == GameEffectPhase.BATTLE &&
+                    (graft.card.type == PlantType.ROOT || graft.card.type == PlantType.VINE))
+            }.map { graft ->
+                ShiftTarget(owner.id, EffectPlantChoice(graft.id, graft.card.name, graft.isFaceUp))
+            }
+        }
 
     private fun flipOwnPlant(request: GameEffectRequest) {
         val legalChoices = request.actor.creature.cards.map {

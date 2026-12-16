@@ -91,7 +91,7 @@ data class GameScenario(
 }
 
 /**
- * Mirrors the unit lifecycle fixture. All official cost-11 Vines require pending
+ * Mirrors the unit lifecycle fixture. All official cost-11 Vines require unverified
  * chains. Only these explicit integration scenarios move Saplink into that slot.
  */
 internal object LifecycleGrove : PlantValueResolver {

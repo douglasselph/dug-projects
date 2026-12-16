@@ -5,7 +5,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.ConfiguredCardScorer
 
 object RiseAndVineBaseline : ConfiguredCardScorer(
     cardNames = setOf("Vine_11_03"),
-    effect = GameEffect.RAISE_ALL_DICE_PLUS_2,
+    effect = GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT,
     cultivationPlayBase = 72,
     battlePlayBase = 72
 )

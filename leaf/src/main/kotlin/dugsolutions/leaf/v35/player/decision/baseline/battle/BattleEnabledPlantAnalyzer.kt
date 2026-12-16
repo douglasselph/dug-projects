@@ -145,6 +145,7 @@ class BattleEnabledPlantAnalyzer(
                     }
                 )
 
+            GameEffect.SPEND_CRITTER_TO_RAISE_FIVE,
             GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5 ->
                 if (context.self.board.bees + context.self.board.worms > 0) {
                     raiseCandidates(context, card, dice, 5)
@@ -166,6 +167,7 @@ class BattleEnabledPlantAnalyzer(
                 ) { die -> die.sides - die.value }
             }
 
+            GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT,
             GameEffect.SET_DIE_UP_TO_D12_TO_MAX ->
                 singleDieCandidates(
                     context,
@@ -176,6 +178,7 @@ class BattleEnabledPlantAnalyzer(
             GameEffect.SET_DIE_TO_MATCH_ANOTHER ->
                 setDieToMatchCandidates(context, card, dice)
 
+            GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT,
             GameEffect.RAISE_ALL_DICE_PLUS_2 ->
                 listOfNotNull(
                     analyzeGroupedChanges(
@@ -188,6 +191,15 @@ class BattleEnabledPlantAnalyzer(
                     }
                 )
 
+            GameEffect.RAISE_ALL_TWO_PER_FLOWER -> {
+                val amount = 2 * context.self.board.creature.count { it.type == PlantType.FLOWER }
+                listOfNotNull(
+                    analyzeGroupedChanges(context, card, dice, BattleAnalysisMode.DETERMINISTIC) { die ->
+                        DieValueHeuristics.actualRaiseGain(die.sides, die.value, amount).toDouble()
+                    }
+                )
+            }
+
             GameEffect.RAISE_ALL_DICE_PLUS_1_PER_GRAFTED_VINE_OR_FLOWER -> {
                 val count = context.self.board.creature.count {
                     it.type == PlantType.VINE || it.type == PlantType.FLOWER
@@ -199,6 +211,7 @@ class BattleEnabledPlantAnalyzer(
                 )
             }
 
+            GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT,
             GameEffect.RAISE_ALL_D8S_PLUS_1,
             GameEffect.RAISE_ALL_D8S_PLUS_2 ->
                 listOfNotNull(
@@ -210,7 +223,11 @@ class BattleEnabledPlantAnalyzer(
                     ) { die ->
                         DieValueHeuristics.actualRaiseGain(
                             die.sides, die.value,
-                            if (card.effect == GameEffect.RAISE_ALL_D8S_PLUS_2) 2 else 1
+                            when (card.effect) {
+                                GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT -> 4
+                                GameEffect.RAISE_ALL_D8S_PLUS_2 -> 2
+                                else -> 1
+                            }
                         ).toDouble()
                     }
                 )

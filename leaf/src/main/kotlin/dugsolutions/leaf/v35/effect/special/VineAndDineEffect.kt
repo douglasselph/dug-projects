@@ -18,17 +18,18 @@ import dugsolutions.leaf.v35.player.decision.effect.EffectCritterDieChoice
 import dugsolutions.leaf.v35.tokens.Critter
 
 /**
- * Vine and Dine: Trash 1 owned Worm/Bee and Raise a chosen die +5.
+ * Vine and Dine spends an owned Worm or Bee to Raise a die by 5.
  *
  * The decision is deliberately atomic: the strategy chooses both the Critter
- * to Trash and the die to Raise in one immutable choice.
+ * to spend and the die to Raise in one immutable choice.
  */
 class VineAndDineEffect : EffectHandler {
 
     override fun canExecute(
         request: GameEffectRequest
     ): Boolean =
-        request.effect == GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5 &&
+        (request.effect == GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5 ||
+            request.effect == GameEffect.SPEND_CRITTER_TO_RAISE_FIVE) &&
             legalChoices(request).isNotEmpty()
 
     override fun execute(
@@ -58,9 +59,12 @@ class VineAndDineEffect : EffectHandler {
             "Chosen Vine and Dine Critter is no longer owned: ${chosen.critter}"
         }
 
-        /* Trash means remove from the game: do NOT return this Critter to Grove. */
+        // The historical Trash variant removed the token permanently.
         stateCheck(request.actor.critters.remove(chosen.critter)) {
-            "Validated Vine and Dine Critter could not be Trashed: ${chosen.critter}"
+            "Validated Vine and Dine Critter could not be spent: ${chosen.critter}"
+        }
+        if (request.effect == GameEffect.SPEND_CRITTER_TO_RAISE_FIVE) {
+            request.game.grove.critters.add(chosen.critter)
         }
         die.adjustBy(5)
     }
