@@ -10,9 +10,12 @@ class LearnedBuyCardCatalogTest {
         r.loadFromCsv(CardDataFiles.dataPath(CardDataFiles.ROOT_CARD_LIST), CardDataFiles.dataPath(CardDataFiles.VF_CARD_LIST))
     }.getAllCards()
 
-    @Test fun `checked in AI card feature schema matches current CardDataFiles`() {
-        val weights=LearnedBuyWeights.load(Path.of("data/ai/4p/buy-policy-v1.weights"))
-        LearnedBuyCardCatalog.validateCurrentSchema(weights,cards())
+    @Test fun `historical frozen Buy cannot execute even when IDs persist`() {
+        val error = assertFailsWith<IllegalArgumentException> {
+            LearnedBuyWeights.load(Path.of("data/ai/4p/buy-policy-v1.weights"))
+        }
+        assertTrue(error.message.orEmpty().contains("Unsupported frozen weights"))
+        LearnedBuyCardCatalog.validateCurrentSchema(LearnedBuyCardCatalog.prepare(LearnedBuyWeights.zeros(), cards()), cards())
     }
 
     @Test fun `manifest is deterministic and changes when strategic card definition changes`() {

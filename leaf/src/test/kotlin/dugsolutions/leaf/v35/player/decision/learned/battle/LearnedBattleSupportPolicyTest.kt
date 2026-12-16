@@ -11,6 +11,7 @@ import dugsolutions.leaf.v35.player.creature.CreatureCardId
 import dugsolutions.leaf.v35.player.creature.CreaturePosition
 import dugsolutions.leaf.v35.player.creature.CreatureSide
 import dugsolutions.leaf.v35.player.decision.battle.*
+import dugsolutions.leaf.v35.player.decision.support.SupportAction
 import dugsolutions.leaf.v35.player.decision.context.*
 import dugsolutions.leaf.v35.round.domain.RoundCardType
 import org.junit.jupiter.api.Test
@@ -78,6 +79,12 @@ class LearnedBattleSupportPolicyTest {
         val fv = BattleSupportFeatureExtractor.extract(request, action)
         assertEquals(1.0, fv.namedValues()[LearnedBattleSupportWeights.plantFeature("Vine_07_01")])
         assertEquals(1.0, fv.namedValues()[LearnedBattleSupportWeights.effectFeature(GameEffect.RAISE_D8_PLUS_1)])
+
+        val pop = BattleTurnAction.Support(BattleSupportAction.Shared(SupportAction.UseGrowthPop(5, card)))
+        val popFeatures = BattleSupportFeatureExtractor.extract(request.copyFor(pop), pop)
+        assertEquals(1.0, popFeatures[BattleSupportFeature.ACTION_GROWTH_POP])
+        assertEquals(0.0, popFeatures[BattleSupportFeature.ACTION_SUNLIGHT])
+        assertEquals(1.0, popFeatures.namedValues()[LearnedBattleSupportWeights.plantFeature(card.card.name)])
 
         val round = BattleTurnAction.Support(BattleSupportAction.UseSunlight(BattleMainAction.RoundEffect1))
         val rr = request.copyFor(round)

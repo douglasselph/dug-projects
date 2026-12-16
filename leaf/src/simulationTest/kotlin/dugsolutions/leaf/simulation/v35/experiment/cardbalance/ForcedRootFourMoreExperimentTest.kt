@@ -14,6 +14,8 @@ class ForcedRootFourMoreExperimentTest {
     fun `forced target is D20 despite size-sorted player Hand`() {
         // PlayerDice sorts the supplied [D20, D6, D4] to [D4, D6, D20].
         // A wrong index-0 choice would affect the D4 in the Low Strike instead.
+        assertTrue(rows.all { it.preState.startsWith("v39-01|Root_05_02|") })
+        assertTrue(rows.all { "P2roots=[Root_07_01]" in it.preState })
         assertTrue(rows.all { it.ownStrikeTotal == it.after })
         assertTrue(rows.all { it.before == ForcedRootFourMoreExperiment.scenarios.single { s -> s.id == it.scenario }.ownFace })
     }
@@ -29,7 +31,7 @@ class ForcedRootFourMoreExperimentTest {
             assertTrue(matched.all { it.before == scenario.ownFace })
             assertTrue(matched.all { it.opposingStrikeTotal == scenario.opposingFace })
             assertEquals(setOf(
-                GameEffect.RAISE_DIE_PLUS_4,
+                GameEffect.DISTRIBUTE_FOUR_RAISES,
                 GameEffect.RESEARCH_NO_EFFECT,
                 GameEffect.RESEARCH_RAISE_DIE_PLUS_20
             ), matched.map { it.effectiveEffect }.toSet())
@@ -64,9 +66,9 @@ class ForcedRootFourMoreExperimentTest {
         assertFalse(tied.getValue(ForcedRootFourMoreExperiment.Condition.RAISE_20).winner)
         assertEquals(0, tied.getValue(ForcedRootFourMoreExperiment.Condition.RAISE_20).strikeVp)
 
-        val capped = case("capped_raises_no_value")
-        assertTrue(capped.values.all { it.actualPips == 0 })
-        assertEquals(1, capped.values.map { it.strikeVp }.distinct().size)
+        val capped = case("four_raises_reach_cap")
+        assertEquals(20, capped.getValue(ForcedRootFourMoreExperiment.Condition.OFFICIAL).after)
+        assertEquals(16, capped.getValue(ForcedRootFourMoreExperiment.Condition.SUPPRESSED).after)
     }
 
     @Test

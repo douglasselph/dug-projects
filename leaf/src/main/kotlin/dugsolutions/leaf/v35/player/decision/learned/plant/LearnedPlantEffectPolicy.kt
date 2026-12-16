@@ -14,6 +14,15 @@ class LearnedPlantEffectPolicy(
     override fun strategyFor(source: PlantEffectSource, fallback: EffectStrategy): EffectStrategy = Bound(source, fallback)
 
     private inner class Bound(private val source: PlantEffectSource, private val reference: EffectStrategy) : EffectStrategy by reference {
+        override fun chooseDrawOrVine(request: ChooseDrawOrVineRequest) =
+            choose("DRAW_OR_VINE", request.context, request.legalChoices, reference.chooseDrawOrVine(request))
+
+        override fun chooseShiftTarget(request: ChooseShiftTargetRequest) =
+            choose("SHIFT", request.context, request.legalChoices, reference.chooseShiftTarget(request))
+
+        override fun chooseTransplant(request: ChooseTransplantRequest) =
+            choose("TRANSPLANT", request.context, request.legalChoices, reference.chooseTransplant(request))
+
         override fun chooseDie(request: ChooseEffectDieRequest) = choose("DIE", request.context, request.legalChoices, reference.chooseDie(request))
         override fun chooseBattleDie(request: ChooseEffectBattleDieRequest) = choose("BATTLE_DIE", request.context, request.legalChoices, reference.chooseBattleDie(request))
         override fun chooseRootWellBattle(request: ChooseRootWellBattleRequest) = choose("ROOT_WELL", request.context, request.legalChoices, reference.chooseRootWellBattle(request))
@@ -98,6 +107,11 @@ class LearnedPlantEffectPolicy(
                 is PetalToDie4Choice.TrashD4AndRaiseAll -> dice+=candidate.die
                 is EffectBeeSourceChoice.Opponent -> opponent=true
                 is EffectButterflyTargetChoice -> opponent=candidate.ownerId!=null
+                is TransplantChoice -> faceUp = candidate.target.isFaceUp
+                is ShiftTarget -> {
+                    opponent = candidate.ownerId != context.self.id
+                    faceUp = candidate.plant.isFaceUp
+                }
                 is EffectPlantChoice -> faceUp=candidate.isFaceUp
                 is EffectOpponentPlantWoundChoice -> opponent=true
                 is OEdelweissChoice.Play -> faceUp=candidate.card.isFaceUp
@@ -136,6 +150,7 @@ class LearnedPlantEffectPolicy(
         }
 
         private fun stableId(v:Any?):String = when(v){
+            is DrawOrVine, is ShiftTarget, is TransplantChoice -> plantEffectChoiceId(v)
             null -> "NONE"
             is EffectDieChoice -> "DIE:${v.index}:D${v.sides}@${v.value}"
             is EffectBattleDieChoice -> "BDIE:P${v.ownerId.value}:${v.row}:${stableId(v.die)}"

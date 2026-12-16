@@ -1,7 +1,38 @@
 # Leaf & Let Die · v39-01 migration inventory
 
-**15 December 2026 · Task 15 · Final scoring · Kotlin verification pending · full games blocked**
+**15 December 2026 · Task 16 · Policy compatibility · Kotlin verification pending · full games blocked**
 [Backlog](../../TASKS.md) · [v38 reference](Leaf_and_Let_Die_v38-01.pdf) · [Research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md)
+
+### Task 16 follow-up · Simulation tests
+
+The supplied IntelliJ report for leaf(20261216-044348).tgz recorded 245 passes, 1 ignored and 23 failures. Four forced Four More tests requested Root_07_04 outside the selected Grove. The fixture now takes the unique cost-7 Root (Root_07_01), checks the opponent graft and records v39-01. The overlay report now expects Vine Yield to start at FIXED:1. The Build snapshot now requires all 36 canonical effects to match and route. These six cases need a Kotlin rerun.
+
+The other 17 failures reached CardEffectReadiness.requireExecutableGame. The full-game gate remains active. No policy tuning, training or readiness changes. The research inventory mapped 48 IDs and all ten Python inventory tests passed. The Gradle 8.13 distribution was unreachable before compilation. Rerun the two affected experiment classes and the inventory method in BuildBehaviorSnapshotTest. Review full-game readiness separately in Task 17.
+
+### Task 16 · Policy and research compatibility
+
+Input leaf(20261216-042527).tgz includes Task 15, reported passing locally. No personality tuning, training, changes to official mechanics, evidence, CSVs or frozen policies. The Task 15 entry below records the earlier sandbox result.
+
+**Current inputs**. Run `python3 bin/audit_v39_research.py` to list the inputs individually. All 36 Plant and 12 Wisp IDs map to registered scorer objects. Wisps_Resolve is a historical alias. RootDownPaymentBaseline.kt and TransplantTulipBaseline.kt contain the current Transplant and Someday Sunflower objects. OfficialCardSourceTest checks actual scorer effects, shared Butterfly aliases, decision contracts for all 24 Round slots, Plant feature keys, and 11 playable Wisp keys. Wisp_Quake remains an event.
+
+| Choice or route | Evidence and scope |
+|---|---|
+| Root_07_03, Vine_07_01, Flower_17_04 | Human and learned adapters receive the same offered replacements, owner-qualified targets and branches. V39ResearchContractTest checks repeated selection, exactly one record, distinct legal IDs and the returned selection. These are request-level tests. V39RootsTest, V39VinesTest and V39FlowersTest cover the game effects. |
+| Other Root, Vine and Flower choices | Existing EffectStrategy defaults use offered order. Existing Human Baseline selection, seeded tie handling and policy values remain in place. The learned Plant catalog adds three zero-valued decision keys and uses the shared IDs. |
+| Growth Pop, Sunlight, Wisp and Round | Preserve milestone and card identity. Add Cultivation action/effect keys and a separate Battle Pop indicator. LearnedBattleSupportPolicyTest distinguishes Sunlight from Pop. V39GrowthPopTest and V39EngagementAccountingTest exercise payment. Private Wisp transfers remain with the acting strategy, outside learned Plant traces. V39WispTransferTest and V39LastDrawWispquakeTest exercise transfers and keeps. Buy telemetry distinguishes bounded gains from guaranteed large dice and counts in-place upgrades. |
+| Forced Root_05_02 | ForcedRootFourMoreExperimentTest checks four successive D20 selections in official executions and matched suppressed/amplified conditions. The cap case starts at 16 because 20 cannot be raised. This isolated scenario uses an explicitly selected Grove. The previous v38 verifier is historical. |
+
+**Provenance**. The catalog digest is SHA-256 over the binary SHA-256 hashes of Root, VF, Wisp and Round exports in that order. Approved value 298089369cc0e0b9f6f8235ac770a1f96f0016d2c40bea1960a094bbcf2ffa74. Batch summaries and reports retain edition, digest and mode. The baseline launcher uses GAME_MODE (FULL by default), keeps one persistent JVM and incorporates identity into its manifest and run directory. Checkpoint v4 also binds source, seeds and intervention hashes. Missing historical directory identity, differing identity or incompatible marker stops resume before replacement. Use a fresh directory.
+
+**Unsupported research paths**. All ten checked-in weight files lack current provenance. The eight learned file loaders require the current Full weights identity. Keep the originals. The 15 markets, 16 Plant interventions, 2 Round interventions and 3 historical resync files require review. Only the two empty current resync CSVs need no intervention identity. After reviewing each reused ID and rebuilding the intended intervention, use this first line on a new Full overlay file.
+
+```
+# leaf-overlay-v1 rules=v39-01 mode=FULL catalog=298089369cc0e0b9f6f8235ac770a1f96f0016d2c40bea1960a094bbcf2ffa74
+```
+
+The header declares compatibility. It cannot establish that a hand-edited treatment has the intended meaning. Training baseline resync accepts empty interventions only. Legacy single-die counterfactual attribution for Root Four More and Forget-Me-Not is rejected because it cannot describe split raises or nested activation. Historical launchers and previous reports are not v39 evidence.
+
+**Engine and verification**. The separate Root, Vine and Flower full-game readiness guard remains active. No full game or training ran. The catalog audit matched V39_01_CATALOG.json. Python inventory, readiness, historical forced-evidence reader and B08 checks passed 10 + 5 + 6 + 2. The v39 input audit and bash syntax check passed. Gradle 8.13 bootstrap was unreachable before compilation. No Kotlin pass or live scenario success is claimed. Run `./gradlew test integrationTest compileSimulationKotlin simulationTest --tests '*V39ScoreExportTest' --tests '*ForcedRootFourMoreExperimentTest' --tests '*BaselineChunkCheckpointTest' --tests '*ExperimentConfigLoaderTest' --tests '*B02SunlightRoundRuntimeTest' --tests '*PlantExperimentEffectiveValuesTest'`. Next is Task 17 after review of the Kotlin results and outstanding readiness decisions.
 
 ### Task 15 · Final scoring
 

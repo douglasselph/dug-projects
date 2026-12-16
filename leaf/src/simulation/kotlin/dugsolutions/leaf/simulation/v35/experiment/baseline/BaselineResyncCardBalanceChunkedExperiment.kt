@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.baseline
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.simulation.v35.experiment.orchestration.*
 import java.io.File
 import java.nio.channels.FileChannel
@@ -41,6 +42,18 @@ class BaselineResyncCardBalanceChunkedExperiment {
             val lock = try { channel.tryLock() } catch (_: java.nio.channels.OverlappingFileLockException) { null }
             requireNotNull(lock) { "Another experiment holds the output directory lock: $outputDir" }
             lock.use {
+        val identity = File(outputDir, "checkpoint-identity.txt")
+        val expected = ResearchIdentity.key(options.gameMode) + "\nfingerprint=$fingerprint"
+        if (identity.exists()) {
+            require(identity.readText() == expected) {
+                "Incompatible checkpoint in $outputDir. Expected $expected. Choose a fresh directory."
+            }
+        } else {
+            require(outputDir.listFiles().orEmpty().none { it.name.startsWith("sample-") }) {
+                "Unversioned historical checkpoint in $outputDir. Choose a fresh directory for $expected."
+            }
+            identity.writeText(expected)
+        }
         BaselineResyncCardBalanceSession(options).use { session ->
             val checkpoint = BaselineChunkCheckpoint(outputDir, fingerprint, session.plantCount)
             // A single bounded stream; never retain measurements or game graphs in memory.
@@ -62,6 +75,7 @@ class BaselineResyncCardBalanceChunkedExperiment {
             try {
                 val summary = ExperimentRunner(config).run(
                     isComplete = { chunk ->
+                        checkpoint.requireCompatibleMarker(chunk)
                         val skip = checkpoint.isComplete(chunk)
                         if (skip) checkpoint.logLine(chunk, "SKIP validated complete checkpoint")
                         skip

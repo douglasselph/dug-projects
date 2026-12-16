@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.learned.battle
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.learned.buy.PlantCardManifest
 import dugsolutions.leaf.v35.player.decision.learned.buy.PlantCardManifestEntry
@@ -34,7 +35,7 @@ class LearnedBattleSupportWeights private constructor(
 
     fun save(path: Path) {
         path.parent?.let(Files::createDirectories)
-        Files.writeString(path, buildString {
+        Files.writeString(path, ResearchIdentity.header("weights") + "\n" + buildString {
             appendLine("formatVersion=1")
             appendLine("policy=battle-support-v1")
             appendLine("trainingStatus=${provenance.trainingStatus}")
@@ -78,6 +79,7 @@ class LearnedBattleSupportWeights private constructor(
         }
 
         fun load(path: Path): LearnedBattleSupportWeights {
+            ResearchIdentity.requireWeights(path)
             val lines = Files.readAllLines(path).filter { it.isNotBlank() && !it.trimStart().startsWith("#") }
             val entries = linkedMapOf<String,String>()
             for (line in lines) {

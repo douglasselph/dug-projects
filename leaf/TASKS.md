@@ -1,5 +1,7 @@
 # Leaf & Let Die - Active Research and Engineering Tasks
 
+**December 15, 2026 | v39-01 Task 16** — [Policy and research compatibility](doc/rules/V39_01_MIGRATION.md). Task 15 passed locally per Doug. Run Task 16 Kotlin checks before Task 17. Keep full-game guards in place. Use python3 bin/audit_v39_research.py for the file inventory.
+
 **December 15, 2026 | v39-01 Task 15** — [Final scoring](doc/rules/V39_01_MIGRATION.md). Verified all 48 printed identities against the exports. Run the Kotlin scoring and export checks before Task 16, policy compatibility. Full-game gates remain in place.
 
 **December 15, 2026 | v39-01 Task 14** — [Flowers](doc/rules/V39_01_MIGRATION.md). All twelve definitions have routes. Run the Kotlin checks and confirm partial cost-17 resolutions before reviewing full-game readiness. Next is Task 15, final scoring.

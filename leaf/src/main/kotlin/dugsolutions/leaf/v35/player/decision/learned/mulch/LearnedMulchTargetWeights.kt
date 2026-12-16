@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.learned.mulch
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -40,7 +41,7 @@ class LearnedMulchTargetWeights private constructor(
             provenance.fitness?.let { appendLine("trainingFitness=$it") }
             MulchTargetFeature.entries.forEach { appendLine("${it.name}=${this@LearnedMulchTargetWeights[it]}") }
         }
-        Files.writeString(path, s)
+        Files.writeString(path, ResearchIdentity.header("weights") + "\n" + s)
     }
     companion object {
         fun zeros(p: LearnedMulchTargetProvenance = LearnedMulchTargetProvenance()) = LearnedMulchTargetWeights(DoubleArray(MulchTargetFeature.entries.size), p)
@@ -50,6 +51,7 @@ class LearnedMulchTargetWeights private constructor(
             return LearnedMulchTargetWeights(v.copyOf(), p)
         }
         fun load(path: Path): LearnedMulchTargetWeights {
+            ResearchIdentity.requireWeights(path)
             val e = Files.readAllLines(path).filter { it.isNotBlank() && !it.trimStart().startsWith("#") }.associate { line ->
                 val x=line.split('=',limit=2); require(x.size==2); x[0].trim() to x[1].trim()
             }

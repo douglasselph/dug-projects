@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.analysis
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.game.scoring.unplayedScoringWisps
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.chronicle.domain.RollRewardKind
@@ -86,6 +87,8 @@ object GameSummaryExtractor {
         require(runResult.gameMode == game.config.gameMode) { "Run and game modes disagree" }
         return GameSummary(
             gameMode = game.config.gameMode,
+            rulesEdition = ResearchIdentity.EDITION,
+            catalogDigest = ResearchIdentity.catalogDigest,
             strikeScoringVersion = runResult.strikeScoringVersion,
             mechanicalSeed = game.config.seed,
             strategySeed = game.config.strategySeed,

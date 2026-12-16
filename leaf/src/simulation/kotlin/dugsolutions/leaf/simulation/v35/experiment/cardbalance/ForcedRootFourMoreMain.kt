@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.cardbalance
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.battle.BattleState
 import dugsolutions.leaf.v35.battle.StrikeResolver
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
@@ -40,10 +41,10 @@ import java.nio.file.Path
 
 /**
  * A2 mechanical intervention: force the SAME legal Root Four More activation in
- * separate fresh v38 Battle states under three seat-0-only effect definitions.
+ * separate fresh v39-01 Battle states under three seat-0-only effect definitions.
  *
  * Deliberately NOT a player policy, complete-game replay, or balance verdict.
- * The exact target die is selected from legal choices by its initial Hand index.
+ * The exact target die is selected from legal choices by its unique D20 size at each decision.
  */
 object ForcedRootFourMoreExperiment {
     const val CARD_ID = "Root_05_02"
@@ -65,7 +66,7 @@ object ForcedRootFourMoreExperiment {
         Scenario("raise4_turns_loss_to_win", 2, 5),
         Scenario("only_raise20_turns_loss_to_win", 2, 9),
         Scenario("raise20_forces_tie", 2, 20),
-        Scenario("capped_raises_no_value", 20, 19)
+        Scenario("four_raises_reach_cap", 16, 19)
     )
 
     data class Observation(
@@ -105,11 +106,11 @@ object ForcedRootFourMoreExperiment {
      * Target the actual D20, not a Hand index. PlayerDice sorts Hand by die size,
      * so the D20 is not necessarily at index 0 even when supplied first.
      */
-    private val targetD20: EffectStrategy = object : EffectStrategy by DecisionDirector.mechanicalControl().effect {
+    private fun targetD20(selected: MutableList<Int>): EffectStrategy = object : EffectStrategy by DecisionDirector.mechanicalControl().effect {
         override fun chooseDie(request: ChooseEffectDieRequest): EffectDieChoice =
             requireNotNull(request.legalChoices.singleOrNull { it.sides == 20 }) {
                 "Forced Root Four More D20 is not uniquely legal: ${request.legalChoices}"
-            }
+            }.also { selected.add(it.value) }
     }
 
     fun run(): List<Observation> {
@@ -126,7 +127,7 @@ object ForcedRootFourMoreExperiment {
             requireNotNull(registry.getCard(name)) { "Unknown current Grove card $name" }
         }
         val root = requireNotNull(registry.getCard(CARD_ID))
-        check(root.title == "Root Four More" && root.effect == GameEffect.RAISE_DIE_PLUS_4) {
+        check(root.title == "Root Four More" && root.effect == GameEffect.DISTRIBUTE_FOUR_RAISES) {
             "Root Four More official CSV identity/effect changed: $root"
         }
         check(market.any { it.name == CARD_ID }) { "Current nine-slot Grove does not contain Root Four More" }
@@ -148,8 +149,9 @@ object ForcedRootFourMoreExperiment {
         market: List<dugsolutions.leaf.v35.plant.domain.PlantCard>
     ): Observation {
         val random = Randomizer.create(SEED)
+        val selected = mutableListOf<Int>()
         fun player(id: Int, highFace: Int): Player {
-            val effectPolicy = DecisionDirector.mechanicalControl().copy(effect = targetD20)
+            val effectPolicy = DecisionDirector.mechanicalControl().copy(effect = targetD20(selected))
             return Player(
                 id = PlayerId(id),
                 decisions = effectPolicy,
@@ -195,7 +197,9 @@ object ForcedRootFourMoreExperiment {
         val source = GameEffectSource.Plant(requireNotNull(actor.creature.get(grafted.id)))
         // Give the opponent a legitimate Wound target, so a 5+ Strike loss
         // exercises Flip-or-Snip rather than the no-Plant fallback.
-        val opponentRoot = requireNotNull(market.singleOrNull { it.name == "Root_07_04" })
+        val opponentRoot = market.single {
+            it.type == dugsolutions.leaf.v35.plant.domain.PlantType.ROOT && it.cost == 7
+        }
         val opponentGraft = requireNotNull(game.grove.plantMarket.take(opponentRoot))
         val opponentCard = opponent.creature.graft(
             opponentGraft, opponent.creature.legalPlacements(opponentGraft).first()
@@ -209,11 +213,11 @@ object ForcedRootFourMoreExperiment {
             "Expected the forced D20 at TOP; actual Hand order=${actor.dice.hand.map { "D${it.sides}:${it.value}" }}"
         }
         val preState = listOf(
-            "v38", CARD_ID, "P1=${actor.dice.hand.map { "D${it.sides}:${it.value}" }}",
+            ResearchIdentity.EDITION, CARD_ID, "P1=${actor.dice.hand.map { "D${it.sides}:${it.value}" }}",
             "P2=${opponent.dice.hand.map { "D${it.sides}:${it.value}" }}",
             "P1roots=${actor.creature.cards.map { it.card.name }}",
             "P2roots=${opponent.creature.cards.map { it.card.name }}", "seat=0", "row=TOP",
-            "rounds=3/2/2", "seed=$SEED"
+            ResearchIdentity.key(config.gameMode), "rounds=3/2/2", "seed=$SEED"
         ).joinToString("|")
         val before = ownDie.value
         val request = GameEffectRequest(
@@ -227,6 +231,11 @@ object ForcedRootFourMoreExperiment {
         val executor = DefaultGameEffectExecutor()
         check(executor.canExecute(request)) { "Forced legal Root Four More activation is not executable" }
         executor.execute(request)
+        if (condition == Condition.OFFICIAL) {
+            check(selected == (before until before + 4).toList()) {
+                "Four More must select the changing D20 four times. Saw $selected"
+            }
+        }
         val actualResolutions = game.chronicle.entries.filterIsInstance<GameEntry.EffectResolved>()
         check(actualResolutions.size == 1 &&
             actualResolutions.single().effect == game.effectFor(actor, canonicalRoot)) {
@@ -234,7 +243,7 @@ object ForcedRootFourMoreExperiment {
         }
         // The forced activation still spends the physical face-up card, as one Main Action would.
         check(actor.creature.faceDown(grafted.id))
-        check(game.effectFor(opponent, canonicalRoot) == GameEffect.RAISE_DIE_PLUS_4) {
+        check(game.effectFor(opponent, canonicalRoot) == GameEffect.DISTRIBUTE_FOUR_RAISES) {
             "Research control affected the opposing seat"
         }
         val outputs = game.researchEffectOutputs

@@ -58,6 +58,19 @@ class B02SunlightRoundRuntimeTest {
         "Resource_Sunlight_Compost", "Resource_Sunlight_Mulch", "Resource_Sunlight_Water"
     )
 
+    // Re-exercise the historical slot interventions as isolated parser fixtures only.
+    private fun fixture(path: String?): RoundExperimentResearchConfig {
+        if (path == null || path.endsWith("round-resync-current.csv")) {
+            return RoundExperimentResearchConfig.resolve(path?.let { Paths.get(it) }, cards)
+        }
+        val source = Paths.get(path)
+        val rejected = kotlin.test.assertFailsWith<IllegalArgumentException> {
+            RoundExperimentResearchConfig.resolve(source, cards)
+        }
+        assertTrue(rejected.message.orEmpty().contains("Unsupported research overlay"))
+        return RoundExperimentResearchConfig(source, RoundExperimentConfigLoader(cards).parse(java.nio.file.Files.readString(source), path))
+    }
+
     private val cards: List<RoundCard> by lazy {
         RoundCardRegistry(GameEffectConverter()).apply {
             loadFromCsv(CardDataFiles.dataPath(CardDataFiles.ROUND_CARD_LIST))
@@ -79,7 +92,7 @@ class B02SunlightRoundRuntimeTest {
             "data/research/resync/round-resync-pre-official-20261023.csv"
         )
         sources.forEach { source ->
-            val research = RoundExperimentResearchConfig.resolve(source?.let { Paths.get(it) }, cards)
+            val research = fixture(source)
             if (source?.endsWith("round-resync-current.csv") == true) {
                 assertTrue(research.values.overrides.isEmpty(), "Current resync file should be header-only")
             }
@@ -121,12 +134,8 @@ class B02SunlightRoundRuntimeTest {
 
     @Test
     fun resyncOverridesAreScopedToNamedSlotAndDoNotChangeCanonicalSunlight() {
-        val historical = RoundExperimentResearchConfig.resolve(
-            Paths.get("data/research/resync/round-resync-pre-official-20261023.csv"), cards
-        )
-        val token = RoundExperimentResearchConfig.resolve(
-            Paths.get("data/research/round-overrides/sunlight-token.csv"), cards
-        )
+        val historical = fixture("data/research/resync/round-resync-pre-official-20261023.csv")
+        val token = fixture("data/research/round-overrides/sunlight-token.csv")
         assertEquals(sunlightNames, token.values.overrides.map { it.roundCardName }.toSet())
         assertTrue(token.values.overrides.all {
             it.slot == RoundEffectSlot.FIRST && it.effect == GameEffect.GAIN_SUNLIGHT_TOKEN

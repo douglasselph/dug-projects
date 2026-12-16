@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.learned.buy
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -55,7 +56,7 @@ class LearnedBuyWeights private constructor(
             BuyFeature.entries.forEach { appendLine("${it.name}=${this@LearnedBuyWeights[it]}") }
             namedValues.toSortedMap().forEach { (key, value) -> appendLine("$key=$value") }
         }
-        Files.writeString(path, text)
+        Files.writeString(path, ResearchIdentity.header("weights") + "\n" + text)
     }
 
     companion object {
@@ -75,6 +76,7 @@ class LearnedBuyWeights private constructor(
         }
 
         fun load(path: Path): LearnedBuyWeights {
+            ResearchIdentity.requireWeights(path)
             val entries = Files.readAllLines(path).filter { it.isNotBlank() && !it.trimStart().startsWith("#") }.associate { line ->
                 val parts=line.split('=',limit=2); require(parts.size==2) { "Invalid learned Buy weight line: $line" }; parts[0].trim() to parts[1].trim()
             }

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.round
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.effect.RoundEffectSlot
 import dugsolutions.leaf.v35.round.domain.RoundCard
@@ -24,7 +25,7 @@ class RoundExperimentConfigLoader(
     fun load(filePath: String): RoundExperimentConfig {
         val file = File(filePath)
         require(file.isFile) { "Round experiment override file not found: $filePath" }
-        return parse(file.readText(), filePath)
+        return parse(ResearchIdentity.overlay(file.readText(), filePath), filePath)
     }
 
     internal fun parse(

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.round
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.effect.RoundEffectSlot
 import dugsolutions.leaf.v35.round.domain.RoundCard
@@ -120,7 +121,7 @@ Resource_Sunlight_Compost,1,GAIN_WATER_TOKEN
     fun load_readsHumanReadableCsvFromPath() {
         val path = Files.createTempFile("round-overrides", ".csv")
         try {
-            Files.writeString(path, "round_card,effect_slot,effect\nResource_Sunlight_Compost,1,GAIN_SUNLIGHT_TOKEN\n")
+            Files.writeString(path, ResearchIdentity.header("overlay") + "\nround_card,effect_slot,effect\nResource_Sunlight_Compost,1,GAIN_SUNLIGHT_TOKEN\n")
             val config = loader.load(path.toString())
             assertEquals(GameEffect.GAIN_SUNLIGHT_TOKEN, config.effectFor(sunlightCompost, RoundEffectSlot.FIRST))
         } finally {

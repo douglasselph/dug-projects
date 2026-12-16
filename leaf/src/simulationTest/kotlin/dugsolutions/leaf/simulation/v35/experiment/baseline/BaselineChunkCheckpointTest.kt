@@ -21,6 +21,26 @@ class BaselineChunkCheckpointTest {
         }
     }
 
+    @Test fun historicalOutputCannotBeSilentlyRecomputed() {
+        val dir = Files.createTempDirectory("old-checkpoint").toFile()
+        try {
+            val options = BaselineResyncCardBalanceOptions.parse(emptyArray())
+            val old = dir.resolve("sample-000000-000099.tsv").apply { writeText("prior evidence") }
+            fun reject() {
+                val error = assertThrows(IllegalArgumentException::class.java) {
+                    BaselineResyncCardBalanceChunkedExperiment().execute(options, 100, dir, "fixed-source")
+                }
+                assertTrue(error.message.orEmpty().contains("checkpoint"))
+                assertEquals("prior evidence", old.readText())
+            }
+            reject()
+            dir.resolve("checkpoint-identity.txt").writeText("rules=v38")
+            reject()
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     private val header = "sample\tplayers\tcard"
 
     @Test fun `only fully validated chunks may be skipped`() {
@@ -33,7 +53,10 @@ class BaselineChunkCheckpointTest {
             assertFalse(state.isComplete(chunk))
             state.commit(chunk)
             assertTrue(state.isComplete(chunk))
-            assertFalse(BaselineChunkCheckpoint(dir, "other-inputs", 2, header).isComplete(chunk))
+            val different = BaselineChunkCheckpoint(dir, "other-inputs", 2, header)
+            assertFalse(different.isComplete(chunk))
+            assertThrows(IllegalArgumentException::class.java) { different.requireCompatibleMarker(chunk) }
+            state.requireCompatibleMarker(chunk)
             state.tsv(chunk).appendText("corrupted\n")
             assertFalse(state.isComplete(chunk))
         } finally { dir.deleteRecursively() }

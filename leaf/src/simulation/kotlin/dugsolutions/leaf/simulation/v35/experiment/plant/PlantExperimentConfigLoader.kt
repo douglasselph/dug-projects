@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.plant
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.plant.domain.PlantType
@@ -49,7 +50,7 @@ class PlantExperimentConfigLoader(
         require(file.isFile) {
             "Plant experiment override file not found: $filePath"
         }
-        return parse(file.readText(), filePath)
+        return parse(ResearchIdentity.overlay(file.readText(), filePath), filePath)
     }
 
     internal fun parse(content: String, sourceName: String = "<memory>"): PlantExperimentConfig {

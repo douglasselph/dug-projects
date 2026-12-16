@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.learned.cultivation.support
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.learned.buy.PlantCardManifest
 import dugsolutions.leaf.v35.player.decision.learned.buy.PlantCardManifestEntry
@@ -44,7 +45,7 @@ class LearnedCultivationSupportWeights private constructor(
 
     fun save(path: Path) {
         path.parent?.let(Files::createDirectories)
-        Files.writeString(path, buildString {
+        Files.writeString(path, ResearchIdentity.header("weights") + "\n" + buildString {
             appendLine("formatVersion=1")
             appendLine("policy=cultivation-support-v1")
             appendLine("trainingStatus=${provenance.trainingStatus}")
@@ -98,6 +99,7 @@ class LearnedCultivationSupportWeights private constructor(
         }
 
         fun load(path: Path): LearnedCultivationSupportWeights {
+            ResearchIdentity.requireWeights(path)
             val entries = linkedMapOf<String,String>()
             Files.readAllLines(path).filter { it.isNotBlank() && !it.trimStart().startsWith("#") }.forEach { line ->
                 val idx=line.indexOf('='); require(idx>0) { "Invalid Cultivation Support weight line: $line" }

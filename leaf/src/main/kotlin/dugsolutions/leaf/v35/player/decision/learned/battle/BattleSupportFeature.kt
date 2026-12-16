@@ -27,6 +27,7 @@ enum class BattleSupportFeature {
     ACTION_WISP,
     ACTION_WATER,
     ACTION_MULCH,
+    ACTION_GROWTH_POP,
     ACTION_WORM_FLIP,
     ACTION_BUTTERFLY,
     ACTION_BEE,

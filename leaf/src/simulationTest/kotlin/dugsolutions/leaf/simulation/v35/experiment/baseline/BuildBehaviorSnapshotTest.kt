@@ -35,11 +35,11 @@ class BuildBehaviorSnapshotTest {
             assertEquals(36, rows.size)
             assertTrue(rows.all { it.split('\t').size == 7 })
             assertTrue(rows.any { it.startsWith("Root_05_02\t") })
-            // Existing aliases missing from the effect-based scorer lookup:
-            // document them; do not mutate scorer behavior in a baseline freeze.
-            val unmapped = rows.filter { "\tNO\t" in it }
-                .map { it.substringBefore('\t') }.toSet()
-            assertEquals(setOf("Root_07_02", "Flower_11_01", "Flower_14_01"), unmapped)
+            rows.forEach { row ->
+                val columns = row.split('\t')
+                assertEquals(columns[2], columns[3], columns.first())
+                assertEquals("YES", columns[4], columns.first())
+            }
         } finally {
             app.close()
         }

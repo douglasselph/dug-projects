@@ -153,6 +153,9 @@ fun main(args: Array<String>) {
             plants[slot] = requestedPlant
         }
         if (options.counterfactual) {
+            require(options.target.lowercase() !in setOf("root-four-more", "root_05_02", "forget-me-not", "flower_17_02")) {
+                "Unsupported v39-01 counterfactual telemetry for ${options.target}. Historical single-die lineage cannot represent four allocations or a nested Vine."
+            }
             require(options.roundOverridesPath == null) {
                 "--round-overrides is not supported with targeted counterfactual mode"
             }

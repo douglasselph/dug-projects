@@ -44,6 +44,10 @@ class BaselineResyncCardBalanceSession(
             allPlants = plantManager.getAllCards().cards
             researchPlant = PlantExperimentResearchConfig.resolve(config.plantFile, allPlants)
             researchRound = RoundExperimentResearchConfig.resolve(config.roundFile, roundManager.getAllCards().cards)
+            require(config.gameMode == GameMode.FULL ||
+                (researchPlant.values.isEmpty && researchRound.values.overrides.isEmpty())) {
+                "Unsupported research overlay for Training. Use empty resync files."
+            }
             defaults = FirstGameDefault.PLANT_NAMES.map { requireNotNull(plantManager.getCard(it)) }
             factory = k.get()
             runner = k.get()

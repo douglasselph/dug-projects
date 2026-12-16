@@ -21,7 +21,9 @@ data class GameSummary(
     val players: List<PlayerGameSummary>,
     val sharedTokenEconomy: List<SharedTokenEconomySummary> = emptyList(),
     val gameMode: GameMode = GameMode.FULL,
-    val strikeScoringVersion: String = "unversioned"
+    val strikeScoringVersion: String = "unversioned",
+    val rulesEdition: String = "unversioned",
+    val catalogDigest: String = "unversioned"
 ) {
     init {
         require(roundsCompleted >= 0) { "Completed round count cannot be negative" }

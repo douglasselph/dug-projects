@@ -12,6 +12,9 @@ data class BatchRunResult(
         require(summaries.all { it.strikeScoringVersion == summaries.first().strikeScoringVersion }) {
             "Cannot pool different Strike scoring versions"
         }
+        require(summaries.all {
+            it.rulesEdition == summaries.first().rulesEdition && it.catalogDigest == summaries.first().catalogDigest
+        }) { "Cannot mix rules editions or catalog digests in a batch" }
         require(summaries.all { it.gameMode == summaries.first().gameMode }) {
             "Cannot pool Training and Full results in one batch"
         }

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.learned.plant
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.learned.buy.PlantCardManifest
 import dugsolutions.leaf.v35.player.decision.learned.buy.PlantCardManifestEntry
@@ -35,7 +36,7 @@ class LearnedPlantEffectWeights private constructor(
 
     fun save(path: Path) {
         path.parent?.let(Files::createDirectories)
-        Files.writeString(path, buildString {
+        Files.writeString(path, ResearchIdentity.header("weights") + "\n" + buildString {
             appendLine("formatVersion=1")
             appendLine("policy=plant-effect-v1")
             appendLine("trainingStatus=${provenance.trainingStatus}")
@@ -80,6 +81,7 @@ class LearnedPlantEffectWeights private constructor(
         }
 
         fun load(path: Path): LearnedPlantEffectWeights {
+            ResearchIdentity.requireWeights(path)
             val e=linkedMapOf<String,String>()
             Files.readAllLines(path).filter { it.isNotBlank() && !it.trimStart().startsWith("#") }.forEach { line ->
                 val i=line.indexOf('='); require(i>0) { "Invalid Plant Effect weight line: $line" }; e[line.substring(0,i).trim()]=line.substring(i+1).trim()

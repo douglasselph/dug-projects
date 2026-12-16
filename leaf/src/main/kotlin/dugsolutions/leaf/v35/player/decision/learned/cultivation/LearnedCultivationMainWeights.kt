@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.learned.cultivation
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.learned.buy.PlantCardManifest
 import dugsolutions.leaf.v35.player.decision.learned.buy.PlantCardManifestEntry
@@ -73,7 +74,7 @@ class LearnedCultivationMainWeights private constructor(
             CultivationMainFeature.entries.forEach { appendLine("${it.name}=${this@LearnedCultivationMainWeights[it]}") }
             namedValues.toSortedMap().forEach { (key, value) -> appendLine("$key=$value") }
         }
-        Files.writeString(path, text)
+        Files.writeString(path, ResearchIdentity.header("weights") + "\n" + text)
     }
 
     companion object {
@@ -127,6 +128,7 @@ class LearnedCultivationMainWeights private constructor(
         }
 
         fun load(path: Path): LearnedCultivationMainWeights {
+            ResearchIdentity.requireWeights(path)
             val entries = Files.readAllLines(path)
                 .filter { it.isNotBlank() && !it.trimStart().startsWith("#") }
                 .associate { line ->

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.plant
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.plant.domain.PlantScoringRule
@@ -367,7 +368,7 @@ class PlantExperimentConfigLoaderTest {
         val file = Files.createTempFile("plant-overrides-", ".csv")
         Files.writeString(
             file,
-            "card_id,cost,available,scoring\nVine_09_03,10,,\n"
+            ResearchIdentity.header("overlay") + "\ncard_id,cost,available,scoring\nVine_09_03,10,,\n"
         )
 
         try {
@@ -380,7 +381,7 @@ class PlantExperimentConfigLoaderTest {
 
     private fun loadCsv(content: String): PlantExperimentConfig {
         val file = Files.createTempFile("plant-overrides-", ".csv")
-        Files.writeString(file, content)
+        Files.writeString(file, ResearchIdentity.header("overlay") + "\n" + content)
         return try {
             loader.load(file.toString())
         } finally {

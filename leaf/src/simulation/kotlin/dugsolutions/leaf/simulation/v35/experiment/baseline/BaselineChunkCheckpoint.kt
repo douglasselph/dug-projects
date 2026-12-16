@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.baseline
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.simulation.v35.experiment.orchestration.ExperimentChunk
 import java.io.File
@@ -28,6 +29,15 @@ class BaselineChunkCheckpoint(
     fun temporary(chunk: ExperimentChunk) = File(directory, "${stem(chunk)}.tsv.tmp")
     fun marker(chunk: ExperimentChunk) = File(directory, "${stem(chunk)}.complete")
     fun log(chunk: ExperimentChunk) = File(directory, "${stem(chunk)}.log")
+
+    fun requireCompatibleMarker(chunk: ExperimentChunk) {
+        val file = marker(chunk)
+        if (!file.exists()) return
+        val props = Properties().apply { file.inputStream().use(::load) }
+        require(props.getProperty("version") == "1" && props.getProperty("fingerprint") == fingerprint) {
+            "Incompatible checkpoint marker $file. Expected fingerprint $fingerprint. Use a fresh directory."
+        }
+    }
 
     fun isComplete(chunk: ExperimentChunk): Boolean {
         val data = tsv(chunk)
@@ -113,7 +123,7 @@ class BaselineChunkCheckpoint(
 
         fun fingerprint(options: BaselineResyncCardBalanceOptions, chunkSize: Int, sourceIdentity: String): String {
             val signature = listOf(
-                "checkpoint-v3", StrikeScoring.VERSION, options.gameMode.name, if (sourceIdentity == "unversioned") localSourceHash() else sourceIdentity, options.start, options.games, chunkSize,
+                "checkpoint-v4", StrikeScoring.VERSION, ResearchIdentity.key(options.gameMode), if (sourceIdentity == "unversioned") localSourceHash() else sourceIdentity, options.start, options.games, chunkSize,
                 options.players, options.baseSeed, options.strategySeed, options.groveSeed,
                 sha256(options.plantFile.toFile()), sha256(options.roundFile.toFile())
             ).joinToString("\n")

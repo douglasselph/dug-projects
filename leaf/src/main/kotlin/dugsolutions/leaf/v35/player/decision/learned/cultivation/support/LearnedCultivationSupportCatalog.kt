@@ -10,7 +10,7 @@ object LearnedCultivationSupportCatalog {
         cards.forEach { add(LearnedCultivationSupportWeights.plantFeature(it.name)) }
         GameEffect.entries.filter { it != GameEffect.UNKNOWN }.forEach { effect ->
             add(LearnedCultivationSupportWeights.effectFeature(effect))
-            listOf("PASS","WISP","WATER_REROLL","WATER_REFRESH","MULCH","WORM_FLIP","BUTTERFLY").forEach { kind ->
+            listOf("GROWTH_POP","PASS","WISP","WATER_REROLL","WATER_REFRESH","MULCH","WORM_FLIP","BUTTERFLY").forEach { kind ->
                 add(LearnedCultivationSupportWeights.actionEffectFeature(kind, effect))
             }
         }

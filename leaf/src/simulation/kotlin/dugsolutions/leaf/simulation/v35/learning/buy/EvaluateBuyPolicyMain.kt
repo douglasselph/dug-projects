@@ -950,6 +950,8 @@ internal class EffectResourceAccumulator {
         when (effect) {
             GameEffect.UPGRADE_DIE_AND_USE_NOW, GameEffect.UPGRADE_DIE_AND_USE_NOW_NO_REWARDS, GameEffect.UPGRADE_DIE_FROM_HAND,
             GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW -> add("Die upgrade")
+            GameEffect.GAIN_UP_TO_D10_TO_DISCARD, GameEffect.GAIN_UP_TO_D12_TO_DISCARD -> add("Direct die gain")
+            GameEffect.UPGRADE_DISCARD_IN_PLACE -> add("Die upgrade")
             GameEffect.GAIN_ANY_DIE_TO_DISCARD, GameEffect.GAIN_D10_TO_DISCARD,
             GameEffect.GAIN_D12_TO_DISCARD, GameEffect.GAIN_D20_TO_DISCARD -> {
                 add("Direct die gain")
@@ -1533,6 +1535,8 @@ private val DIE_DEVELOPMENT_EFFECTS = setOf(
     GameEffect.UPGRADE_DIE_AND_USE_NOW, GameEffect.UPGRADE_DIE_AND_USE_NOW_NO_REWARDS,
     GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW,
     GameEffect.GAIN_ANY_DIE_TO_DISCARD,
+    GameEffect.GAIN_UP_TO_D10_TO_DISCARD, GameEffect.GAIN_UP_TO_D12_TO_DISCARD,
+    GameEffect.UPGRADE_DISCARD_IN_PLACE,
     GameEffect.GAIN_D10_TO_DISCARD,
     GameEffect.GAIN_D12_TO_DISCARD,
     GameEffect.GAIN_D20_TO_DISCARD,

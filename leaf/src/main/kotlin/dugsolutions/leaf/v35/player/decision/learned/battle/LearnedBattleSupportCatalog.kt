@@ -6,6 +6,9 @@ import dugsolutions.leaf.v35.player.decision.learned.buy.PlantCardManifest
 
 object LearnedBattleSupportCatalog {
     fun prepare(seed: LearnedBattleSupportWeights, cards: Collection<PlantCard>): LearnedBattleSupportWeights {
+        if (seed.provenance.cardManifest != null || seed.provenance.trainingStatus == "trained") {
+            validateCurrentSchema(seed, cards)
+        }
         val manifest = PlantCardManifest.from(cards)
         val keys = buildSet {
             cards.forEach { add(LearnedBattleSupportWeights.plantFeature(it.name)) }

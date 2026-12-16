@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.experiment.plant
 
+import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.simulation.v35.learning.buy.EvalOptions
 import dugsolutions.leaf.simulation.v35.learning.buy.TrainOptions
 import dugsolutions.leaf.simulation.v35.learning.buy.evaluationGameConfig
@@ -49,7 +50,7 @@ class PlantExperimentEffectiveValuesTest {
         val path = Files.createTempFile("plant-overrides-shared", ".csv")
         Files.writeString(
             path,
-            "card_id,cost,available,scoring,effect\n" +
+            ResearchIdentity.header("overlay") + "\ncard_id,cost,available,scoring,effect\n" +
                 "Vine_07_01,11,true,,RAISE_LOWEST_DIE_PLUS_1\n" +
                 "Vine_07_04,,false,\n"
         )
@@ -60,10 +61,10 @@ class PlantExperimentEffectiveValuesTest {
             val trainResolved = PlantExperimentResearchConfig.resolve(train.plantOverridesPath, cards)
 
             assertEquals(evalResolved.values, trainResolved.values)
-            val berry = cards.single { it.name == "Vine_07_01" }
+            val shift = cards.single { it.name == "Vine_07_01" }
             val yield = cards.single { it.name == "Vine_07_04" }
-            assertEquals(11, evalResolved.values.costFor(berry))
-            assertEquals(GameEffect.RAISE_LOWEST_DIE_PLUS_1, evalResolved.values.effectFor(berry))
+            assertEquals(11, evalResolved.values.costFor(shift))
+            assertEquals(GameEffect.RAISE_LOWEST_DIE_PLUS_1, evalResolved.values.effectFor(shift))
             assertEquals(false, evalResolved.values.isAvailable(yield))
         } finally {
             Files.deleteIfExists(path)
@@ -93,10 +94,10 @@ class PlantExperimentEffectiveValuesTest {
 
     @Test
     fun reportUsesCanonicalValuesForResolvedInterventions() {
-        val berry = cards.single { it.name == "Vine_07_01" }
+        val shift = cards.single { it.name == "Vine_07_01" }
         val yield = cards.single { it.name == "Vine_07_04" }
         val values = PlantExperimentConfig.of(
-            berry.name to PlantExperimentOverride(cost = 11, effect = GameEffect.RAISE_LOWEST_DIE_PLUS_1),
+            shift.name to PlantExperimentOverride(cost = 11, effect = GameEffect.RAISE_LOWEST_DIE_PLUS_1),
             yield.name to PlantExperimentOverride(
                 available = false,
                 scoringRule = PlantScoringRule.PerGraftedVine
@@ -108,19 +109,19 @@ class PlantExperimentEffectiveValuesTest {
         ).render(cards)
 
         assertTrue(rendered.contains("Vine_07_01"))
-        assertTrue(rendered.contains("cost: ${berry.cost} -> 11"))
-        assertTrue(rendered.contains("effect: ${berry.effect} -> RAISE_LOWEST_DIE_PLUS_1"))
+        assertTrue(rendered.contains("cost: ${shift.cost} -> 11"))
+        assertTrue(rendered.contains("effect: ${shift.effect} -> RAISE_LOWEST_DIE_PLUS_1"))
         assertTrue(rendered.contains("Vine_07_04"))
         assertTrue(rendered.contains("available: true -> false"))
-        assertTrue(rendered.contains("scoring: PER_GRAFTED_FLOWER -> PER_GRAFTED_VINE"))
+        assertTrue(rendered.contains("scoring: FIXED:1 -> PER_GRAFTED_VINE"))
         assertTrue(rendered.contains("All unspecified Plant properties canonical."))
     }
 
     @Test
     fun learnedBuyCatalogIncludesExperimentalExactCostFeaturesWithoutChangingCanonicalManifest() {
-        val berry = cards.single { it.name == "Vine_07_01" }
+        val shift = cards.single { it.name == "Vine_07_01" }
         val values = PlantExperimentConfig.of(
-            berry.name to PlantExperimentOverride(cost = 8)
+            shift.name to PlantExperimentOverride(cost = 8)
         )
         val prepared = LearnedBuyCardCatalog.prepare(
             LearnedBuyWeights.zeros(),

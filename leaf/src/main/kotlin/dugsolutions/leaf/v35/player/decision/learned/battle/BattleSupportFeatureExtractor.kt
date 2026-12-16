@@ -69,7 +69,10 @@ object BattleSupportFeatureExtractor {
                         is SupportAction.PlayWisp -> { this[BattleSupportFeature.ACTION_WISP] = 1; putNamed(LearnedBattleSupportWeights.wispFeature(shared.card.name), 1.0); putNamed(LearnedBattleSupportWeights.effectFeature(shared.card.effect), 1.0) }
                         is SupportAction.UseWaterReroll, SupportAction.UseWaterRefresh -> this[BattleSupportFeature.ACTION_WATER] = 1
                         is SupportAction.UseMulch -> this[BattleSupportFeature.ACTION_MULCH] = 1
-                        is SupportAction.UseGrowthPop -> addMainNamed(BattleMainAction.ActivatePlant(shared.card), request)
+                        is SupportAction.UseGrowthPop -> {
+                            this[BattleSupportFeature.ACTION_GROWTH_POP] = 1
+                            addMainNamed(BattleMainAction.ActivatePlant(shared.card), request)
+                        }
                         is SupportAction.UseWormFlip -> this[BattleSupportFeature.ACTION_WORM_FLIP] = 1
                         is SupportAction.UseButterfly -> this[BattleSupportFeature.ACTION_BUTTERFLY] = 1
                     }
