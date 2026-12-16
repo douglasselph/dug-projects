@@ -52,7 +52,7 @@ if ((failed == 0)); then
 else
   printf 'SKIP full-game smoke (regressions failed)\n' | tee -a "$REPORT"
 fi
-run_step protected-boundaries python3 bin/a03_verify_boundaries.py || true
+# The A03 protected-boundary step was retired on 16 Dec 2026 (R-04); see doc/legacy/protected-baseline/RETIRED.md.
 if [[ "$MODE" == extremes ]]; then
   if ((failed == 0)); then
     # This script itself is responsible for its own unique, versioned output.

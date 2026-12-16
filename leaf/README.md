@@ -340,7 +340,7 @@ When changing source or research tooling:
 
 - inspect the **current source first**;
 - preserve canonical mechanics unless a rule change is explicitly requested;
-- respect A03 protected boundaries and existing research/provenance contracts;
+- respect existing research/provenance contracts (catalog digest, run identity, `CardEffectReadiness`); the A03 boundary guard was retired on 16 Dec 2026;
 - prefer focused legal-state tests and the smallest credible experiment;
 - keep strategy RNG separate from mechanical RNG;
 - do not silently replace frozen policies, canonical data, or approved effects;
@@ -401,7 +401,7 @@ python3 -m unittest discover -s bin/tests -p 'test_b08_sunlight_parity.py'
 python3 bin/audit_v39_research.py
 ```
 
-Full `bin/tests` discovery passes with no failures (81 tests as of R-02, 16 Dec 2026). Keep it that way: a failing research-tool test is an open defect, not background noise.
+Full `bin/tests` discovery passes with no failures (65 tests as of R-04, 16 Dec 2026). Keep it that way: a failing research-tool test is an open defect, not background noise.
 
 `bash bin/verify_current_card_mechanics` packages the catalog audit and the three Gradle suites into an upload-ready `.tgz`. It is catalog-agnostic, despite its historical "NC-25/26" labels. The `bin/verify_v38_*` gates and `doc/SIMULATION_OPERATIONAL_READINESS.sh` predate v39. Do not treat their output as v39 evidence without review. None of these proves balance, statistical power, policy optimality or human pacing.
 

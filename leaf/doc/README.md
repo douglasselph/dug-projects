@@ -33,7 +33,7 @@ The repository [README](../README.md) explains the purpose and working agreement
 - [Historical v38 Battle status](battle/V38_01_CURRENT_STATUS.md), [Battle rules configuration](battle/BATTLE_STRUCTURE_CONFIGURATION.md), and [historical v37 pacing A/B status](battle/BATTLE_PACING_RESEARCH_STATUS.md)
 - [Human Baseline](policies/human-baseline/HUMAN_BASELINE.md) and [Battle baseline](policies/human-baseline/HUMAN_BASELINE_BATTLE.md)
 - [Effect sanity gate](research/experiments/card-balance/EFFECT_SANITY_GATE.md) and [effect-aware decisions](research/experiments/card-balance/EFFECT_AWARE_DECISIONS.md)
-- [Protected baseline](research/provenance/protected-baseline/PROTECTED_BASELINE.json) — deliberately remains at its established path because verification tools consume it
+- [Protected baseline (retired A03 guard)](legacy/protected-baseline/RETIRED.md) — the guard was retired on 16 Dec 2026; its baseline files are kept as history
 
 Old implementation IDs within file names are retained to preserve provenance. **The subject folder, not the ID, defines the navigation hierarchy.** New documents should use descriptive names without milestone prefixes.
 

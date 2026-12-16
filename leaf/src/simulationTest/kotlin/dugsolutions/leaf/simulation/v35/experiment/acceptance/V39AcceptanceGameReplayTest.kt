@@ -5,6 +5,7 @@ import dugsolutions.leaf.simulation.v35.analysis.GameSummaryExtractor
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.chronicle.domain.EffectSourceKind
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
+import dugsolutions.leaf.v35.chronicle.domain.TrashDestination
 import dugsolutions.leaf.v35.common.CardDataFiles
 import dugsolutions.leaf.v35.di.appModules
 import dugsolutions.leaf.v35.game.BattleStructure
@@ -20,6 +21,7 @@ import dugsolutions.leaf.v35.plant.PlantCardManager
 import dugsolutions.leaf.v35.plant.PlantCardRegistry
 import dugsolutions.leaf.v35.plant.domain.PlantScoringRule
 import dugsolutions.leaf.v35.plant.domain.PlantType
+import dugsolutions.leaf.v35.random.die.DieSides
 import dugsolutions.leaf.v35.player.Player
 import dugsolutions.leaf.v35.round.RoundCardManager
 import dugsolutions.leaf.v35.round.RoundCardRegistry
@@ -171,6 +173,7 @@ class V39AcceptanceGameReplayTest {
         val game = factory(config)
         val grove = game.grove.plantMarket.stacks.map { it.card.name }
         val wispTotal = game.grove.wispDeck.remaining + game.players.sumOf { it.wisps.cards.cards.size }
+        val diceAtStart = diceBySides(game)
         val result = runner.run(game)
 
         assertEquals(mode, result.gameMode)
@@ -184,6 +187,7 @@ class V39AcceptanceGameReplayTest {
         checkStrikesResolveOnce(chronicle)
         checkModeComponents(mode, chronicle, game, wispTotal)
         checkSharedInventory(game)
+        checkDiceConservation(diceAtStart, game, chronicle)
         checkPlantStock(game)
         checkScoring(game, result.finalScoring.scores, mode)
 
@@ -258,6 +262,44 @@ class V39AcceptanceGameReplayTest {
         assertEquals(Grove.TOKENS_PER_TYPE,
             game.grove.tokens.count(Token.MULCH()) +
                 game.players.sumOf { it.tokens.mulchCount + it.tokens.pendingMulchCount }, "Mulch leaked")
+    }
+
+    /**
+     * Dice by size in the Graft Bed, every player's Supply, Hand and Discard (Battle grid dice
+     * are logically in Hand), and every Mulch token holding a die, in the Grove or a player area.
+     */
+    private fun diceBySides(game: Game): Map<DieSides, Int> {
+        val counts = DieSides.entries.associateWith { 0 }.toMutableMap()
+        fun add(sides: DieSides) { counts[sides] = counts.getValue(sides) + 1 }
+        game.grove.graftBed.counts.forEach { (sides, n) -> counts[sides] = counts.getValue(sides) + n }
+        game.players.forEach { player ->
+            (player.dice.supply + player.dice.hand + player.dice.discard).forEach { add(DieSides.from(it.sides)) }
+            player.tokens.mulchTokens.mapNotNull { it.sides }.forEach(::add)
+            player.tokens.pendingMulchTokens.mapNotNull { it.sides }.forEach(::add)
+        }
+        game.grove.tokens.mulchTokens.mapNotNull { it.sides }.forEach(::add)
+        return counts
+    }
+
+    /**
+     * No die is created or lost. Per size: start = end + dice that left the game. Only a larger
+     * Trashed die (a Trashed D4 returns to the Graft Bed) and the replaced die of a non-D4
+     * Upgrade leave the game; every gain takes from the Graft Bed or a stored Mulch die.
+     */
+    private fun checkDiceConservation(start: Map<DieSides, Int>, game: Game, chronicle: List<GameEntry>) {
+        val end = diceBySides(game)
+        val left = DieSides.entries.associateWith { sides ->
+            chronicle.count { it is GameEntry.TrashDie && it.sides == sides && it.destination == TrashDestination.OUT_OF_GAME } +
+                chronicle.count { it is GameEntry.Upgrade && it.from == sides && sides != DieSides.D4 }
+        }
+        val mulched = chronicle.count { it is GameEntry.MulchStored }
+        println("V39_ACCEPTANCE_DICE,start=${start.values.sum()},end=${end.values.sum()}," +
+            "leftGame=${left.values.sum()},upgrades=${chronicle.count { it is GameEntry.Upgrade }}," +
+            "trashed=${chronicle.count { it is GameEntry.TrashDie }},mulched=$mulched")
+        for (sides in DieSides.entries) {
+            assertEquals(start.getValue(sides), end.getValue(sides) + left.getValue(sides),
+                "Dice $sides leaked: start ${start[sides]}, end ${end[sides]}, left the game ${left[sides]}")
+        }
     }
 
     /** Each of the nine stacks holds six physical copies: stock plus grafted copies (Snip/Transplant return stock). */

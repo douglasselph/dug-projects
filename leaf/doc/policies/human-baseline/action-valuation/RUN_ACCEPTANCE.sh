@@ -10,6 +10,5 @@ echo 'C04 ACCEPTANCE: focused Battle selection and funded Worm behavior'
   --tests '*BattleActionCoordinatorTest'
 echo 'C04 ACCEPTANCE: full Kotlin and simulation regressions'
 ./gradlew test simulationTest
-echo 'C04 ACCEPTANCE: strict research change boundaries'
-python3 bin/a03_verify_boundaries.py
+# The A03 boundary step was retired on 16 Dec 2026 (R-04); see doc/legacy/protected-baseline/RETIRED.md.
 echo 'C04 ACCEPTANCE: regression pipeline PASS (human preference calibration remains unverified)'

@@ -38,7 +38,7 @@ That is goal A (and B, D) in [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`
   - **Defaults:** `R3APlantScreenMain` (and the `bin/r3a_plant_screen` launcher) default to the pre-v38 battle structure. Make Three Engagements, `GameMode.FULL` and v39 identity the defaults. A current question must not run the old structure.
   - **Tests:** add Kotlin and Python tests for the defaults and for the identity written into results.
   - **Smoke:** one tiny run (a few games), with its result recorded. Ask before running anything longer.
-- [ ] **R-04 · Close the acceptance gaps.**
+- [x] **R-04 · Close the acceptance gaps.** ✅ 16 Dec 2026. Dice conservation added and shown to catch a planted leak; packaged gate PASS; A03 guard retired (designer decision).
   - **Dice count:** add a dice-conservation check to `V39AcceptanceGameReplayTest`. No die may be created or lost across Supply, Hand, Discard, Mulch, Strike squares and the Graft Bed. Critters, tokens, Plants and Wisps are already checked.
   - **Packaged gate:** run `bin/verify_current_card_mechanics` once (ask first; it is long).
   - **Decision for the designer:** the `bin/a03_verify_boundaries.py` guard fails against its pre-v39 protected baseline. Either rebaseline it after review, or retire it.

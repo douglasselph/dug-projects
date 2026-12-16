@@ -45,7 +45,7 @@ had sufficient opportunities to be *detectable* by outcome metrics.
 
 Default gate runs `test integrationTest simulationTest`, one full Mechanical
 Control smoke game, one full four-player Human Baseline game using the project
-3/2/2 research settings, then A03 boundary verification. The Gradle commands
+3/2/2 research settings. (The A03 boundary step was retired on 16 Dec 2026; see `doc/legacy/protected-baseline/RETIRED.md`.) The Gradle commands
 use the actual engine and existing test suite. The smoke runs write chronicles
 under `output/smoke/`. No training or decision coefficients are changed.
 

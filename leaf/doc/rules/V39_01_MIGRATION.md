@@ -24,6 +24,28 @@ These are approved rules interpretations, not experimental variants. They supers
 | Any Ready Plant | **Answered after acceptance.** A Ready Plant may be activated when no part of its effect can be performed, simply to spend it. | **Implemented.** Build and Battle accept the activation, spend the Plant and log a `No-effect activation` marker without an `EffectResolved`. Legal-choice generation offers it only to directors that set `DecisionDirector.considersNoEffectActivations`. All current policies leave it `false`, so their choice sets and traces are unchanged. Letting Human Baseline consider it is later policy work. | `V39FlowersTest.noEffectActivationSpendsTheReadyPlantInBuildAndBattle` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-04 · Acceptance gaps closed; A03 guard retired
+
+16 Dec 2026.
+
+**Dice conservation.** `V39AcceptanceGameReplayTest` now counts dice by size after setup and at game end, across the Graft Bed, every player's Supply, Hand and Discard, and every Mulch token holding a die (in the Grove or a player area). Battle grid dice are logically in Hand, and the final Battle clears Hands. For each size, start = end + dice that left the game. Only two things remove a die from the game: a larger Trashed die (`TrashDie` to `OUT_OF_GAME`; a Trashed D4 returns to the Graft Bed), and the replaced die of a non-D4 Upgrade. Every gain takes a die from the Graft Bed or a stored Mulch die, so no other term is needed.
+- Across all 30 cases (60 games): 3,780 dice at start, 3,248 at end, 532 left the game. Along the way there were 228 Upgrades, 826 Trashes and 360 Mulch stores, and no size leaked. Each game prints a `V39_ACCEPTANCE_DICE` line.
+- **Mutation check.** I disabled the D4 return in `TrashResolver`, ran the test, then restored the file; `git diff` was clean afterwards. All 30 cases failed with `Dice D4 leaked: start 6, end 1, left the game 0`. The check catches a real leak.
+
+**Packaged gate.** `bin/verify_current_card_mechanics`: CATALOG AUDIT PASS, one Gradle build, `NC-25/26 FULL MECHANICAL GATE: PASS`, archive `~/Downloads/leaf-current-card-mechanics-20261216-144728.tgz`. `integrationTest` and `simulationTest` ran fresh. `test` was up to date (main and test sources unchanged since R-01), so it was rerun separately with `--rerun-tasks`.
+
+**A03 guard retired (designer decision).** The guard's protected baseline predates v39, so it flagged every engine change.
+- Removed `bin/a03_verify_boundaries.py`, `bin/tests/test_a03_boundaries.py` (19 tests) and `doc/tools/a03_accept_reviewed.py`.
+- Moved the baseline files from `doc/research/provenance/protected-baseline/` to `doc/legacy/protected-baseline/`, and added `RETIRED.md` saying what now guards those surfaces.
+- Removed the A03 step from `doc/SIMULATION_OPERATIONAL_READINESS.sh` and the C04 `RUN_ACCEPTANCE.sh`, with a comment pointing to `RETIRED.md`. Updated README, `doc/README.md` and the readiness doc. Dated history under `doc/legacy/` and `doc/battle/` is unchanged.
+- Nothing in `src/`, `bin/` or the Gradle build references A03.
+
+**Verification.**
+- `./gradlew simulationTest --tests '*V39AcceptanceGameReplayTest'`: 30 passed.
+- `bin/verify_current_card_mechanics`: PASS, with 2068 unit, 89 integration, 300 simulation passed and 1 opt-in skip.
+- `./gradlew test --rerun-tasks`: 2068 passed.
+- `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 65 OK. That is 84 minus the 19 retired A03 tests.
+
 ## R-03 · Card-question runner on v39
 
 16 Dec 2026. The R3A study runner (`R3APlantScreenMain`, launched by `bin/r3a_plant_screen` and used by the plant-question tools) now runs current rules by default and records the identity it ran under.
