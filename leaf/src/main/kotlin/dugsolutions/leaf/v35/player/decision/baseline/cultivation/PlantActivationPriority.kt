@@ -64,11 +64,11 @@ object PlantActivationPriority {
                 score = score.adjusted(refreshAdjustment, "Shared Creature Refresh Value")
             }
 
-            val preservationValue = PhasePreservationValue(cardScorers, refreshValue)
+            val preservationValue = PhasePreservationValue(cardScorers, refreshValue, policy)
             val preservation = preservationValue.observe(context, selectedView)
-            val preservationAdjustment = preservationValue.priorityAdjustment(preservation)
+            val preservationAdjustment = preservationValue.priorityAdjustment(preservation, context)
             if (preservationAdjustment != 0) {
-                score = score.adjusted(preservationAdjustment, "Shared Phase-Preservation Value")
+                score = score.adjusted(preservationAdjustment, "Hold for Battle")
             }
         }
 

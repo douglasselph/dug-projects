@@ -106,6 +106,23 @@ class PurchasePriorityTest {
         assertTrue(thirdBerry > firstRecall, "Strong end-game VP value should make repeat Berry buys plausible")
     }
 
+    @Test
+    fun `a graft reaching 5 or 8 Plant cards reaches a Growth Pop only when Pops are on and not yet earned`() {
+        fun owning(count: Int, earned: List<Int> = emptyList(), enabled: Boolean = true): DecisionContext {
+            val base = context(owned = List(count) { rootRecall() }, battleRoundsRemaining = 1)
+            return base.copy(
+                grove = base.grove.copy(growthPopsEnabled = enabled),
+                self = base.self.copy(board = base.self.board.copy(earnedGrowthPops = earned))
+            )
+        }
+        assertEquals(5, PurchasePriority.reachedGrowthPop(owning(4)))
+        assertEquals(8, PurchasePriority.reachedGrowthPop(owning(7, earned = listOf(5))))
+        assertEquals(null, PurchasePriority.reachedGrowthPop(owning(3)))
+        assertEquals(null, PurchasePriority.reachedGrowthPop(owning(5, earned = listOf(5))))
+        assertEquals(null, PurchasePriority.reachedGrowthPop(owning(4, earned = listOf(5))))
+        assertEquals(null, PurchasePriority.reachedGrowthPop(owning(4, enabled = false)))
+    }
+
     private fun berryImportant() = plant(
         name = "Vine_11_02",
         effect = GameEffect.RAISE_ALL_D8S_PLUS_1,

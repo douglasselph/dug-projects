@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.baseline.context
 
+import dugsolutions.leaf.v35.effect.GameEffect
+import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.common.PurchaseThresholdChange
 import dugsolutions.leaf.v35.player.decision.baseline.common.PurchaseThresholdHeuristics
@@ -84,42 +86,87 @@ class CreatureRefreshValue(
 
 data class PhasePreservationObservation(
     val battleIsNext: Boolean,
+    val roundsUntilBattle: Int?,
     val cultivationBase: Int,
     val battleBase: Int,
     val battleValuePremium: Int,
     val immediateRefresh: Boolean,
     val twoActionRefreshOpportunity: Boolean,
+    /** Ready Plants the coming Battle can activate: Main Actions, Sunlight, Growth Pops and chain links. */
+    val battleActivationCapacity: Int,
+    /** Other Ready Plants worth at least as much in Battle as this one. */
+    val strongerOrEqualReadyPlants: Int,
+    val holdsWater: Boolean,
     val preservationRelevant: Boolean
-)
+) {
+    /** True when enough better Ready Plants would fill every Battle activation anyway. */
+    val surplusForBattle: Boolean get() = strongerOrEqualReadyPlants >= battleActivationCapacity
+}
 
-/** Describes, but does not yet score, the cost of spending a Plant before Battle. */
+/**
+ * Hold or use a Ready Plant in Cultivation. A Plant spent now stays spent through the
+ * coming Battle unless the Creature Refreshes first, so a sensible human keeps the
+ * Plants that Battle will actually use. The cost applies when Battle is next (in full)
+ * or two rounds away (reduced), never when this activation itself Refreshes the
+ * Creature, and never for a surplus Plant that better Ready Plants would displace from
+ * Battle's limited activations. Holding Water, or a two-action Refresh opportunity,
+ * reduces it. Detailed planning of a particular Battle sequence is left to trained players.
+ * All numbers come from [HumanBaselinePolicy].
+ */
 class PhasePreservationValue(
     private val scorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
-    private val refreshValue: CreatureRefreshValue = CreatureRefreshValue(scorers)
+    private val refreshValue: CreatureRefreshValue = CreatureRefreshValue(scorers),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy()
 ) {
-    /** Negative means preserve the Plant for the imminent Battle. */
-    fun priorityAdjustment(observation: PhasePreservationObservation): Int {
-        if (!observation.preservationRelevant) return 0
-        val premium = observation.battleValuePremium.coerceAtLeast(0)
-        // Even equal-base cards have some option value in Battle; cards calibrated
-        // with a larger Battle premium are preserved more strongly.
-        var penalty = 8 + premium / 2
+    companion object {
+        /** Rulebook: normally two Main Action tokens per round. */
+        private const val BATTLE_MAIN_ACTIONS = 2
+
+        /** Effects that activate another Ready Plant, and how many. */
+        private val CHAIN_LINKS = mapOf(
+            GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE to 2,
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT to 1,
+            GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT to 1,
+            GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT to 1,
+            GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT to 1,
+            GameEffect.ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA to 1,
+            GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE to 1,
+            GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE to 1
+        )
+    }
+
+    /** Negative means preserve the Plant for the coming Battle. */
+    fun priorityAdjustment(observation: PhasePreservationObservation, context: DecisionContext = DecisionContext.EMPTY): Int {
+        if (!observation.preservationRelevant || observation.surplusForBattle) return 0
+        var penalty = (observation.battleBase.coerceAtLeast(0) * policy.holdForBattlePercentOfBattleValue(context)) / 100
+        penalty = penalty.coerceAtMost(policy.holdForBattleMaxPenalty(context))
+        if (observation.roundsUntilBattle == 2) penalty = penalty * policy.holdForBattleTwoRoundsAwayPercent(context) / 100
+        if (observation.holdsWater) penalty = penalty * policy.holdForBattleWithWaterPercent(context) / 100
         if (observation.twoActionRefreshOpportunity) penalty /= 2
-        return -penalty.coerceAtMost(30)
+        return -penalty
     }
 
     fun observe(context: DecisionContext, card: CreatureCardView): PhasePreservationObservation {
         val scorer = scorers.forPlant(card)
         val refresh = refreshValue.observe(context, card)
-        val battleNext = PhaseProximity.battleIsNext(context)
+        val roundsUntilBattle = PhaseProximity.roundsUntilBattle(context)
+        val board = context.self.board
+        val otherReady = board.creature.filter { it.isFaceUp && it.id != card.id }
+        val capacity = BATTLE_MAIN_ACTIONS + board.sunlight + board.earnedGrowthPops.size +
+            otherReady.sumOf { CHAIN_LINKS[it.effect] ?: 0 }
+        val battleBase = scorer.battlePlayBase
         return PhasePreservationObservation(
-            battleIsNext = battleNext,
+            battleIsNext = roundsUntilBattle == 1,
+            roundsUntilBattle = roundsUntilBattle,
             cultivationBase = scorer.cultivationPlayBase,
-            battleBase = scorer.battlePlayBase,
-            battleValuePremium = scorer.battlePlayBase - scorer.cultivationPlayBase,
+            battleBase = battleBase,
+            battleValuePremium = battleBase - scorer.cultivationPlayBase,
             immediateRefresh = refresh.immediateRefresh,
             twoActionRefreshOpportunity = refresh.twoActionRefreshOpportunity,
-            preservationRelevant = battleNext && !refresh.immediateRefresh
+            battleActivationCapacity = capacity,
+            strongerOrEqualReadyPlants = otherReady.count { scorers.forPlant(it).battlePlayBase >= battleBase },
+            holdsWater = board.water > 0,
+            preservationRelevant = roundsUntilBattle != null && roundsUntilBattle <= 2 && !refresh.immediateRefresh
         )
     }
 }

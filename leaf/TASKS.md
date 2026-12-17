@@ -76,7 +76,7 @@ The simulated players must use each card the way a sensible human would, or the 
   - **Test pattern:** establish a shared per-card unit-test helper and a forced-Grove integration helper, reusing the `V39AcceptanceGameReplayTest` machinery.
   - **History:** `doc/rules/CARD_EFFECT_SCENARIOS.md` and `CARD_EFFECT_INTERPRETATIONS.md` are v38-era; reuse their still-valid scenarios.
 - [x] **R-08 · Roots A:** Root Transplant (replacement choice), Root Loot, Root Recall, Root & Scoot. ✅ 16 Dec 2026. Agreed play in the guide; Human Baseline follows it; Vine and Again + Transplant ruling and engine fix.
-- [ ] **R-09 · Shared Human Baseline settings: hold or use a Ready Plant, and Growth Pop buys.**
+- [x] **R-09 · Shared Human Baseline settings: hold or use a Ready Plant, and Growth Pop buys.** ✅ 17 Dec 2026. Extended the existing hold-for-Battle value (Battle capacity, two rounds out, Water) and added the Growth Pop Plant preference, all as `HumanBaselinePolicy` settings. Defaults are best guesses for the designer to review.
   - **Why:** found while agreeing Root Four More. A spent Plant stays spent until the all-Spent Refresh or Water readies it again, so using a Root in Cultivation gives up its use in the next Battle, and a sensible human plans so that a run of good cards is Ready for Battle. Nothing in the Human Baseline weighs this. Separately, the buy logic gives no credit for a purchase that reaches a Growth Pop threshold (5 and 8); it only uses a Pop once earned.
   - **Hold or use:** a holding value on activating a Ready Plant in Cultivation. It rises as Battle nears and with the number of Ready cards that could chain there. Using the Plant now must beat it: a clearly better buy this turn, or a step toward a Refresh that can actually be reached (all-Spent, Water). Each card's own score then states only how good this particular use is. Detailed planning of a particular Battle sequence across turns is left to the trained players.
   - **Growth Pops:** a strong buy adjustment for a purchase that brings the Plant to 5 or 8 cards, stronger while that Pop is still in the Grove supply. Confirm from the rulebook exactly what counts toward the threshold.
@@ -84,9 +84,11 @@ The simulated players must use each card the way a sensible human would, or the 
   - **Tests:** unit tests for each setting in set-up positions; existing suites still pass. Human Baseline behavior changes, so record an evidence note as in R-08.
 - [ ] **R-10 · Roots B:** Root Double Down, Root Four More, Root Well, Root Kindred.
   - **Started 17 Dec:** Root Double Down's human use is agreed in the guide. Four More's activation waits on R-09.
+  - **Clean-up:** delete the temporary probe `src/test/kotlin/dugsolutions/leaf/v35/cardplay/R09ExploreTest.kt` (committed by accident) when this batch finishes.
 - [ ] **R-11 · Roots C:** Root on a Roll, Root Awakening, Root Appreciation, Root Cause.
 - [ ] **R-12 · Vines A:** Shift Happens, Vine and Again, Vine and Punishment, Vine Yield.
   - **From R-05:** Human Baseline never bought Vine Yield at official strength (0 of 6 games, offered every time). `V39ResearchControlTest.KNOWN_UNBOUGHT` pins this and fails once it is bought; then remove the entry.
+  - **From R-09:** the treated seat no longer resolves Vine Yield's +20 raise control (it buys it in 1 of 3 games and leaves it Ready). `V39ResearchControlTest.KNOWN_UNDETECTED` pins this and fails once it is detected; then remove the entry.
 - [ ] **R-13 · Vines B:** Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine.
 - [ ] **R-14 · Vines C:** Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit.
 - [ ] **R-15 · Flowers A:** Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower.

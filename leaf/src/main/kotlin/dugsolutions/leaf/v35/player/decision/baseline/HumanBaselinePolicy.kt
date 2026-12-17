@@ -121,6 +121,15 @@ open class HumanBaselinePolicy(
         DEFAULT_BATTLE_IMMEDIATE_RESOLVE_MIN_LEAD,
     private val battleImmediateResolveMinOpponentSupportValue: Int =
         DEFAULT_BATTLE_IMMEDIATE_RESOLVE_MIN_OPPONENT_SUPPORT,
+    private val holdForBattlePercentOfBattleValueValue: Int =
+        DEFAULT_HOLD_FOR_BATTLE_PERCENT_OF_BATTLE_VALUE,
+    private val holdForBattleMaxPenaltyValue: Int = DEFAULT_HOLD_FOR_BATTLE_MAX_PENALTY,
+    private val holdForBattleTwoRoundsAwayPercentValue: Int =
+        DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT,
+    private val holdForBattleWithWaterPercentValue: Int =
+        DEFAULT_HOLD_FOR_BATTLE_WITH_WATER_PERCENT,
+    private val growthPopPlantPriorityPercentageValue: Int =
+        DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE,
     private val developmentTargetConfig: DevelopmentTargetConfig = DevelopmentTargetConfig(),
     /** Fixed per-player tendencies used by Cultivation Round resource acquisition. */
     val resourcePersonality: ResourcePersonality = ResourcePersonality.NEUTRAL
@@ -168,7 +177,11 @@ open class HumanBaselinePolicy(
             pocketedSparkBattleD10UsePercentageValue,
             pocketedSparkBattleD12UsePercentageValue,
             pocketedSparkBattleD20UsePercentageValue,
-            lowPlantPriorityPercentageValue
+            lowPlantPriorityPercentageValue,
+            holdForBattlePercentOfBattleValueValue,
+            holdForBattleTwoRoundsAwayPercentValue,
+            holdForBattleWithWaterPercentValue,
+            growthPopPlantPriorityPercentageValue
         ).forEach { percentage ->
             require(percentage in 0..100) { "Human Baseline percentage must be 0..100: $percentage" }
         }
@@ -231,9 +244,33 @@ open class HumanBaselinePolicy(
         require(battleImmediateResolveMinOpponentSupportValue >= 0) {
             "Battle immediate-resolve opponent Support threshold cannot be negative"
         }
+        require(holdForBattleMaxPenaltyValue >= 0) { "Hold-for-Battle max penalty cannot be negative" }
     }
 
     companion object {
+        /**
+         * Hold or use a Ready Plant in Cultivation (designer-agreed direction, 17 Dec 2026).
+         * A Plant spent now stays spent through the coming Battle unless the Creature
+         * Refreshes first. The holding cost is this percentage of the Plant's Battle
+         * value, capped, and applies only when the Plant is among the Ready Plants the
+         * coming Battle can actually activate (see PhasePreservationValue).
+         */
+        const val DEFAULT_HOLD_FOR_BATTLE_PERCENT_OF_BATTLE_VALUE: Int = 30
+        const val DEFAULT_HOLD_FOR_BATTLE_MAX_PENALTY: Int = 30
+
+        /** Share of the holding cost kept when Battle is two rounds away (a Refresh may come first). */
+        const val DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT: Int = 50
+
+        /** Share of the holding cost kept while holding Water, which can Refresh before or in Battle. */
+        const val DEFAULT_HOLD_FOR_BATTLE_WITH_WATER_PERCENT: Int = 50
+
+        /**
+         * Chance to buy a Plant rather than dice when a Plant purchase would reach a
+         * Growth Pop threshold (5 or 8 grafted Plant cards). A Pop is a permanent extra
+         * activation every round, so a human strongly prefers reaching it.
+         */
+        const val DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE: Int = 90
+
         /** Normal Critter reserve Human Baseline tries to carry toward Battle. */
         const val DEFAULT_PROTECTED_BEE_RESERVE: Int = 2
         const val DEFAULT_PROTECTED_WORM_RESERVE: Int = 1
@@ -816,5 +853,25 @@ open class HumanBaselinePolicy(
     open fun battleImmediateResolveMinOpponentSupport(context: DecisionContext): Int =
         battleImmediateResolveMinOpponentSupportValue
 
+
+    /** Holding cost of spending a Ready Plant before Battle, as a percentage of its Battle value. */
+    open fun holdForBattlePercentOfBattleValue(context: DecisionContext): Int =
+        holdForBattlePercentOfBattleValueValue
+
+    /** Largest holding cost for spending one Ready Plant before Battle. */
+    open fun holdForBattleMaxPenalty(context: DecisionContext): Int =
+        holdForBattleMaxPenaltyValue
+
+    /** Share of the holding cost kept when Battle is two rounds away. */
+    open fun holdForBattleTwoRoundsAwayPercent(context: DecisionContext): Int =
+        holdForBattleTwoRoundsAwayPercentValue
+
+    /** Share of the holding cost kept while the player holds Water. */
+    open fun holdForBattleWithWaterPercent(context: DecisionContext): Int =
+        holdForBattleWithWaterPercentValue
+
+    /** Chance to buy a Plant rather than dice when the Plant would reach a Growth Pop threshold. */
+    open fun growthPopPlantPriorityPercentage(context: DecisionContext): Int =
+        growthPopPlantPriorityPercentageValue
 }
 

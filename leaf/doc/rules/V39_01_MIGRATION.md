@@ -26,6 +26,32 @@ These are approved rules interpretations, not experimental variants. They supers
 | Vine and Again reusing Root Transplant | **Answered 16 Dec (R-08).** A Transplant reached through Vine and Again may swap a card in the current chain, including the card being reused. The swap happens and the new card is face up; "the reused card stays spent" is skipped because that card is gone (general principle). | `VineAndAgainEffect` skips the restore when the reused card is no longer grafted. | `R08RootsCardPlayTest` Vine and Again chain |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-09 · Shared Human Baseline settings: hold or use a Ready Plant, and Growth Pop buys
+
+17 Dec 2026. Raised by the designer while agreeing Root Four More. The backlog was renumbered the same day: this task was inserted as R-09 and the former R-09–R-19 became R-10–R-20, with R-21 (Tuned Baseline) added as a later idea. Entries below keep the numbers they were written with.
+
+**Designer direction.** A human weighs using a Ready Plant now against having it Ready, with other good cards, for the coming Battle; a strong enough use now still wins. Reaching a Growth Pop (5 and 8 grafted Plant cards, rulebook p. 17) deserves a strong pull toward buying a Plant. The Human Baseline stays a simple best guess; careful multi-turn planning belongs to trained players. The defaults below are mine and await the designer's review.
+
+**Found in the code.** A hold-for-Battle value already existed (`PhasePreservationValue`) but applied only when Battle was next, used fixed numbers, and ignored how many Plants Battle can activate. Nothing valued Growth Pop thresholds when buying.
+
+**Human Baseline.**
+- Hold for Battle, now in `HumanBaselinePolicy`: 30% of the Plant's Battle base score, capped at 30; full when Battle is next, half two rounds out, none beyond; half while holding Water; halved again on a two-action Refresh opportunity; none when the activation itself Refreshes. A surplus Plant costs nothing: Battle capacity is 2 Main Actions plus held Sunlight, earned Growth Pops and chain links among the other Ready Plants. The old base of 8 + half the Battle premium is gone.
+- Growth Pops: both Buy paths choose a Plant 90% of the time when a Plant purchase would reach an unearned threshold. The decision context gains `GroveView.growthPopsEnabled` so this follows the R-06 switch. Uses the same category roll, so the strategy RNG stream is unchanged in the planner.
+- Documented in `HUMAN_BASELINE_POLICY.md` §3 and §3b.
+
+**Tests.**
+- `FirstPlantCalibrationSharedValuesTest`, 6 cases: surplus Plant costs nothing; Sunlight, a Growth Pop or a chain link raises capacity; two rounds out and Water halve; none three rounds out; the policy setting controls it. The old "Queen over Four More" case now uses two Ready Plants, since with three Four More is surplus.
+- `PurchasePriorityTest`: threshold reached at 5 and 8 only when on and unearned. `HumanBaselineBuyStrategyTest`: the Plant is bought over dice at a threshold even when policy otherwise buys dice; dice without Pops or below the threshold.
+- `CARD_PLAY_INVENTORY.md` regenerated: the chain effects' Logic column now also names `HumanBaselineContextValues`. No status changed.
+
+**Finding.** `V39ResearchControlTest`: Vine Yield's +20 raise control is no longer detected. Before, detection rested on one activation in 3 games; now the treated seat buys Vine Yield in 1 game and leaves it (flat score 30) Ready and unused until Wounds flip it. Six games did not help. Pinned as `KNOWN_UNDETECTED` for R-12 (Vines A), like `KNOWN_UNBOUGHT`; it fails once the control is detected.
+
+**Evidence note.** Human Baseline Cultivation activations and Buy choices changed, so games run before this change are not reproducible with this code.
+
+**Verification.**
+- `./gradlew test integrationTest simulationTest --continue`: 2096 unit, 95 integration, 330 simulation passed, 1 opt-in skip.
+- `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-08 · Roots A: Root Transplant, Root Loot, Root Recall, Root & Scoot
 
 16 Dec 2026. The first card-play batch. Human use was agreed with the designer and recorded in `CARD_PLAY_GUIDE.md`; the Human Baseline now follows it. One engine fix.

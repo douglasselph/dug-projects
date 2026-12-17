@@ -218,6 +218,13 @@ class HumanBaselineBuyStrategy(
         plants: List<BuyItem.Plant>,
         dice: List<BuyItem.Die>
     ): List<BuyItem> {
+        if (plants.isNotEmpty() && PurchasePriority.reachedGrowthPop(context) != null) {
+            return if (strategyRandomizer.nextInt(100) < policy.growthPopPlantPriorityPercentage(context)) {
+                plants
+            } else {
+                dice
+            }
+        }
         val lowPlantPercentage = policy.lowPlantPriorityPercentage(context)
         if (lowPlantPercentage > 0) {
             return if (strategyRandomizer.nextInt(100) < lowPlantPercentage) {

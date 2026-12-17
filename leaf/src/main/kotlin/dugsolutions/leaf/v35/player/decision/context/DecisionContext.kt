@@ -242,7 +242,9 @@ data class GroveView(
     val sunlight: Int,
     val mulch: Int,
     val butterflies: List<Butterfly>,
-    val wispDeckRemaining: Int
+    val wispDeckRemaining: Int,
+    /** Research switch: Growth Pops are earned at 5 and 8 grafted Plant cards only when on. */
+    val growthPopsEnabled: Boolean = false
 ) {
     companion object {
         val EMPTY = GroveView(

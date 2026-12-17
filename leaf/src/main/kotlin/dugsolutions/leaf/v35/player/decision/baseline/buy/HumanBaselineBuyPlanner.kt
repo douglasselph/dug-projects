@@ -206,6 +206,9 @@ internal class HumanBaselineBuyPlanner(
         if (dice.isEmpty()) return Category.PLANT
 
         val roll = categoryRoll(depth)
+        if (PurchasePriority.reachedGrowthPop(state.context) != null) {
+            return if (roll < policy.growthPopPlantPriorityPercentage(state.context)) Category.PLANT else Category.DIE
+        }
         val lowPlantPercentage = policy.lowPlantPriorityPercentage(state.context)
         if (lowPlantPercentage > 0) {
             return if (roll < lowPlantPercentage) Category.PLANT else Category.DIE

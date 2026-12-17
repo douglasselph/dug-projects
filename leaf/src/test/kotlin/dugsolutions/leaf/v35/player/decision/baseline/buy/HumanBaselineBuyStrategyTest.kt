@@ -190,6 +190,33 @@ class HumanBaselineBuyStrategyTest {
         }
 
         @Test
+        fun `a Plant that reaches a Growth Pop is bought over dice even when policy otherwise buys dice`() {
+            val existing = (1..4).map { index ->
+                view(plant("Root_05_0$index", PlantType.ROOT, 5, GameEffect.DOUBLE_ONE_DIE)).copy(
+                    id = CreatureCardId(index),
+                    position = CreaturePosition(-index, 0)
+                )
+            }
+            val newPlant = plant("Root_07_02", PlantType.ROOT, 7, GameEffect.RAISE_DIE_PLUS_4)
+            val diceOnly = object : HumanBaselinePolicy() {
+                override fun buyPlantPriorityPercentage(context: DecisionContext): Int = 0
+                override fun lowPlantPriorityPercentage(context: DecisionContext): Int = 0
+            }
+            fun request(cards: List<CreatureCardView>, pops: Boolean) = ChoosePurchaseRequest(
+                options = listOf(BuyItem.Plant(newPlant), BuyItem.Die(DieSides.D12)),
+                context = context(plantCards = cards, dice = listOf(DieView(0, 20, 20), DieView(1, 20, 20)), battleRoundsCompleted = 1)
+                    .let { it.copy(grove = it.grove.copy(growthPopsEnabled = pops)) }
+            )
+
+            fun chosen(cards: List<CreatureCardView>, pops: Boolean) =
+                assertIs<BuyChoice.Purchase>(strategy(QueueRandomizer(0), diceOnly).choosePurchase(request(cards, pops))).item
+
+            assertEquals(BuyItem.Plant(newPlant), chosen(existing, pops = true))
+            assertEquals(BuyItem.Die(DieSides.D12), chosen(existing, pops = false))
+            assertEquals(BuyItem.Die(DieSides.D12), chosen(existing.take(3), pops = true))
+        }
+
+        @Test
         fun `ninety percent low Plant branch applies even after prior Battles`() {
             val existing = view(plant("Root_05_01", PlantType.ROOT, 5, GameEffect.DOUBLE_ONE_DIE))
             val newPlant = plant("Vine_09_01", PlantType.VINE, 9, GameEffect.SET_LOWEST_VALUE_DIE_TO_MAX)

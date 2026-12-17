@@ -113,6 +113,11 @@ The current shared defaults are:
 | `DEFAULT_BATTLE_WATER_REFRESH_MIN_IMPROVEMENT_STEPS` | 2 | minimum improvement steps for Battle Water Refresh |
 | `DEFAULT_BATTLE_IMMEDIATE_RESOLVE_MIN_LEAD` | 5 | minimum lead for the immediate-Strike-resolution Wisp |
 | `DEFAULT_BATTLE_IMMEDIATE_RESOLVE_MIN_OPPONENT_SUPPORT` | 3 | minimum live-contender Support capacity for that Wisp |
+| `DEFAULT_HOLD_FOR_BATTLE_PERCENT_OF_BATTLE_VALUE` | 30 | holding cost of spending a Ready Plant in Cultivation before Battle, as a share of its Battle base score (see §3b) |
+| `DEFAULT_HOLD_FOR_BATTLE_MAX_PENALTY` | 30 | cap on that holding cost |
+| `DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT` | 50 | share of the holding cost kept when Battle is two rounds away; none beyond that |
+| `DEFAULT_HOLD_FOR_BATTLE_WITH_WATER_PERCENT` | 50 | share kept while holding Water, which can Refresh |
+| `DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE` | 90 | when a Plant purchase would reach 5 or 8 grafted Plant cards (a Growth Pop), buy a Plant rather than dice 90% of the time |
 
 The approved Critter Reward contract adds one additional shared tuning knob during R1-C:
 
@@ -125,6 +130,19 @@ R1-C must expose this as a companion-object default plus overridable `HumanBasel
 These values are strategy defaults, not game rules.
 
 Card-specific and action-specific values do **not** belong here. For example, the base score of Queen's Blossom or the low-roll bonus inside `MulchPriority` should remain beside those scorers. `HumanBaselinePolicy` is intentionally limited to assumptions that several decision areas may need to share.
+
+## 3b. Hold or use a Ready Plant; Growth Pop buys (17 Dec 2026)
+
+Designer direction: a spent Plant stays spent until the all-Spent Refresh or Water, so a sensible human keeps the Plants the coming Battle will use, unless spending one now is clearly worth it. Detailed planning of a particular Battle sequence across turns is left to trained players.
+
+- **Where:** `PhasePreservationValue` (`baseline/context/HumanBaselineContextValues.kt`), applied by `PlantActivationPriority` to Cultivation activations as the adjustment "Hold for Battle".
+- **When it applies:** Battle is next (full cost) or two rounds away (reduced), and this activation does not itself Refresh the Creature.
+- **Surplus Plants cost nothing:** Battle can activate only so many Plants: 2 Main Actions, plus held Sunlight, earned Growth Pops and chain links (other Ready Plants whose effect activates a Root or Vine; O Edelweiss counts 2). A Plant is surplus when at least that many other Ready Plants are worth as much or more in Battle.
+- **Reductions:** holding Water halves it; a two-action Refresh opportunity halves it again.
+- **Using it anyway:** the card's own score already includes what this use gains now (for example a better Buy tier), so a strong use still wins.
+- **Growth Pops:** both Buy paths (`HumanBaselineBuyStrategy` and the look-ahead `HumanBaselineBuyPlanner`) choose the Plant category at `DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE` when a Plant purchase would reach a threshold not yet earned (`PurchasePriority.reachedGrowthPop`), and only when the Growth Pop switch is on (`GroveView.growthPopsEnabled`).
+
+These are best guesses; they are the settings a later Tuned Baseline would search (`TASKS.md`, R-21).
 
 ## 3a. Graft Placement topology threshold
 

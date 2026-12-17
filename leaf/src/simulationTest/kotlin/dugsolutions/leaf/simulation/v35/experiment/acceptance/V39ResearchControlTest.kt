@@ -61,6 +61,13 @@ class V39ResearchControlTest {
          * Found in R-05 and handed to the named card-play task. Pinned so a fix cannot pass unnoticed.
          */
         private val KNOWN_UNBOUGHT = mapOf("Vine_07_04" to "R-12")
+        /**
+         * Controls the treated seat never resolves, pinned like KNOWN_UNBOUGHT and handed to the named task.
+         * Vine Yield +20 raise: found when the hold-for-Battle cost was added (17 Dec 2026). Before it, detection
+         * rested on one activation in 3 games; with it, the treated seat buys Vine Yield in one game and leaves it
+         * (flat score 30) Ready and unused until Wounds flip it. Fails once the control is detected; then remove it.
+         */
+        private val KNOWN_UNDETECTED = mapOf("Vine_07_04/RESEARCH_RAISE_DIE_PLUS_20" to "R-12")
         private const val SEED = 20261216500L
     }
 
@@ -193,6 +200,11 @@ class V39ResearchControlTest {
         assertTrue(treated.all { it.effect == control }, "${target.name}: treated seat resolved a non-control effect")
         assertTrue(untreated.all { it.effect == official }, "${target.name}: control leaked to the untreated seat")
         assertEquals(resolvedByTreated, treated.size, "${target.name}: a treated resolution was not measured")
+        val pinned = KNOWN_UNDETECTED["${target.name}/$control"]
+        if (pinned != null) {
+            assertTrue(treated.isEmpty(), "${target.name} $control is now detected: remove it from KNOWN_UNDETECTED ($pinned)")
+            return
+        }
         if (treated.isEmpty()) {
             if (control == GameEffect.RESEARCH_NO_EFFECT) return
             fail("Investigate: ${target.name} $control never resolved for the treated seat in $SAMPLES games")

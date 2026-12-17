@@ -37,10 +37,10 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 | R-13 | `Vine_09_02` | Parting Thorn | `FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE` | 45 / 80 | opponent_plant_wound, optional_plant | card-specific | BattleOpponentPlantTargetAnalyzer, CardScoringHelpers |
 | R-13 | `Vine_09_03` | Saplink Trellis | `RAISE_TWO_DICE_PLUS_1_PER_ROOT_OR_VINE` | 65 / 65 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 | R-13 | `Vine_09_04` | Vine and Dine | `SPEND_CRITTER_TO_RAISE_FIVE` | 45 / 45 | critter_and_die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-14 | `Vine_11_01` | Reap What You Roll | `DISCARD_DRAW_TWO_ACTIVATE_ROOT` | 70 / 70 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-14 | `Vine_11_02` | Berry Tasty | `RAISE_D8S_FOUR_ACTIVATE_ROOT` | 30 / 30 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-14 | `Vine_11_03` | Rise and Vine | `RAISE_ALL_TWO_ACTIVATE_ROOT` | 72 / 72 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-14 | `Vine_11_04` | Vine's the Limit | `MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT` | 70 / 70 | die, plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-14 | `Vine_11_01` | Reap What You Roll | `DISCARD_DRAW_TWO_ACTIVATE_ROOT` | 70 / 70 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-14 | `Vine_11_02` | Berry Tasty | `RAISE_D8S_FOUR_ACTIVATE_ROOT` | 30 / 30 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-14 | `Vine_11_03` | Rise and Vine | `RAISE_ALL_TWO_ACTIVATE_ROOT` | 72 / 72 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-14 | `Vine_11_04` | Vine's the Limit | `MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT` | 70 / 70 | die, plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
 
 ## Flowers
 
@@ -54,10 +54,10 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 | R-16 | `Flower_14_02` | Bloom Backflip | `FLIP_OWN_AND_LATER_OPPONENT_DIE` | 35 / 78 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 | R-16 | `Flower_14_03` | Gust of Petals | `REROLL_PER_DISTINCT_SIZE` | 48 / 72 | battle_die, die, reward_critter | card-specific | CardScoringHelpers |
 | R-16 | `Flower_14_04` | Petal To Die 4 | `GAIN_D4_USE_NOW_THEN_CYCLE_D4S` | 65 / 65 | battle_die_placement, dice_set, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-17 | `Flower_17_01` | Bursting Blossom | `ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA` | 82 / 82 | battle_die_placement, plant_effect, reward_critter | card-specific | HumanBaselineEffectStrategy |
-| R-17 | `Flower_17_02` | Forget-Me-Not | `USE_DISCARD_NOW_ACTIVATE_VINE` | 72 / 82 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-17 | `Flower_17_03` | O Edelweiss | `PLAY_OR_FLIP_ANOTHER_CARD_TWICE` | 85 / 85 | o_edelweiss | card-specific | BattleMainPriority, BattleOEdelweissAnalyzer, CardScoringHelpers, PlantActivationPriority |
-| R-17 | `Flower_17_04` | Queen's Blossom | `DRAW_THEN_DRAW_OR_ACTIVATE_VINE` | 82 / 104 | battle_die_placement, draw_or_vine **(first legal)**, plant_effect, reward_critter | first legal | HumanBaselineEffectStrategy |
+| R-17 | `Flower_17_01` | Bursting Blossom | `ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA` | 82 / 82 | battle_die_placement, plant_effect, reward_critter | card-specific | HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-17 | `Flower_17_02` | Forget-Me-Not | `USE_DISCARD_NOW_ACTIVATE_VINE` | 72 / 82 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-17 | `Flower_17_03` | O Edelweiss | `PLAY_OR_FLIP_ANOTHER_CARD_TWICE` | 85 / 85 | o_edelweiss | card-specific | BattleMainPriority, BattleOEdelweissAnalyzer, CardScoringHelpers, HumanBaselineContextValues, PlantActivationPriority |
+| R-17 | `Flower_17_04` | Queen's Blossom | `DRAW_THEN_DRAW_OR_ACTIVATE_VINE` | 82 / 104 | battle_die_placement, draw_or_vine **(first legal)**, plant_effect, reward_critter | first legal | HumanBaselineContextValues, HumanBaselineEffectStrategy |
 
 ## Wisps
 

@@ -7,6 +7,7 @@ import dugsolutions.leaf.v35.player.creature.CreatureCard
 import dugsolutions.leaf.v35.player.creature.CreatureCardId
 import dugsolutions.leaf.v35.player.creature.CreaturePosition
 import dugsolutions.leaf.v35.player.creature.CreatureSide
+import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.context.CreatureCardView
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import dugsolutions.leaf.v35.round.domain.RoundCardType
@@ -33,14 +34,96 @@ class FirstPlantCalibrationSharedValuesTest {
     fun `Queen has stronger Battle preservation pressure than Root Four More`() {
         val root = card(1, "Root_05_02", GameEffect.RAISE_DIE_PLUS_4, CreatureCard.Facing.FACE_UP)
         val queen = card(2, "Flower_17_04", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP)
-        val third = card(3, "Root_09_02", GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE, CreatureCard.Facing.FACE_UP)
-        val context = context(root, queen, third)
+        val spent = card(3, "Root_09_02", GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE, CreatureCard.Facing.FACE_DOWN)
+        val context = context(root, queen, spent)
         val preservation = PhasePreservationValue()
 
         val rootPenalty = preservation.priorityAdjustment(preservation.observe(context, root))
         val queenPenalty = preservation.priorityAdjustment(preservation.observe(context, queen))
         assertTrue(rootPenalty < 0)
         assertTrue(queenPenalty < rootPenalty)
+    }
+
+    @Test
+    fun `a surplus Ready Plant that Battle's two Main Actions would not reach costs nothing to spend`() {
+        val (weak, cards) = threeReadyWithWeakest()
+        val preservation = PhasePreservationValue()
+        val observation = preservation.observe(context(*cards), weak)
+
+        assertEquals(2, observation.battleActivationCapacity)
+        assertTrue(observation.surplusForBattle)
+        assertEquals(0, preservation.priorityAdjustment(observation))
+    }
+
+    @Test
+    fun `Sunlight, Growth Pops and chain links raise Battle capacity so the same Plant is held`() {
+        val (weak, cards) = threeReadyWithWeakest()
+        val preservation = PhasePreservationValue()
+        val sunlit = context(*cards).let { it.copy(self = it.self.copy(board = it.self.board.copy(sunlight = 1))) }
+        val popped = context(*cards).let { it.copy(self = it.self.copy(board = it.self.board.copy(earnedGrowthPops = listOf(5)))) }
+        val chain = card(4, "Vine_09_03", GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT, CreatureCard.Facing.FACE_UP)
+        val chained = context(*(cards + chain))
+
+        for (context in listOf(sunlit, popped)) {
+            assertEquals(3, preservation.observe(context, weak).battleActivationCapacity)
+            assertTrue(preservation.priorityAdjustment(preservation.observe(context, weak), context) < 0)
+        }
+        assertEquals(3, preservation.observe(chained, weak).battleActivationCapacity)
+    }
+
+    @Test
+    fun `holding cost halves two rounds before Battle and with Water, and ends beyond that`() {
+        val root = card(1, "Root_05_02", GameEffect.RAISE_DIE_PLUS_4, CreatureCard.Facing.FACE_UP)
+        val spent = card(2, "Root_09_02", GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE, CreatureCard.Facing.FACE_DOWN)
+        val spent2 = card(3, "Root_07_01", GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE, CreatureCard.Facing.FACE_DOWN)
+        val preservation = PhasePreservationValue()
+        fun penalty(context: DecisionContext) = preservation.priorityAdjustment(preservation.observe(context, root), context)
+        // Root is the only Ready card: spending it Refreshes the Creature, so no holding cost.
+        assertEquals(0, penalty(context(root, spent, spent2)))
+
+        val other = card(4, "Flower_17_04", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_DOWN)
+        val ready2 = card(5, "Root_05_01", GameEffect.DOUBLE_DIE_DRAW_IF_MAX, CreatureCard.Facing.FACE_UP)
+        val ready3 = card(6, "Root_05_04", GameEffect.DOUBLE_DIE_DRAW_IF_MAX, CreatureCard.Facing.FACE_UP)
+        val next = context(root, ready2, ready3, other).let {
+            it.copy(self = it.self.copy(board = it.self.board.copy(sunlight = 2)))
+        }
+        val full = penalty(next)
+        assertTrue(full < 0)
+
+        val twoAway = next.copy(progress = next.progress.copy(upcomingRoundTypes = listOf(RoundCardType.CULTIVATION, RoundCardType.BATTLE)))
+        assertEquals(full / 2, penalty(twoAway))
+        val threeAway = next.copy(progress = next.progress.copy(
+            upcomingRoundTypes = listOf(RoundCardType.CULTIVATION, RoundCardType.CULTIVATION, RoundCardType.BATTLE)))
+        assertEquals(0, penalty(threeAway))
+        val watered = next.copy(self = next.self.copy(board = next.self.board.copy(water = 1)))
+        assertEquals(full / 2, penalty(watered))
+    }
+
+    @Test
+    fun `holding cost follows the policy settings`() {
+        val (weak, cards) = threeReadyWithWeakest()
+        val context = context(*cards).let { it.copy(self = it.self.copy(board = it.self.board.copy(sunlight = 1))) }
+        val none = object : HumanBaselinePolicy() {
+            override fun holdForBattlePercentOfBattleValue(context: DecisionContext): Int = 0
+        }
+        val preservation = PhasePreservationValue(policy = none)
+        assertEquals(0, preservation.priorityAdjustment(preservation.observe(context, weak), context))
+    }
+
+    /** Three Ready Plants and one spent; the first returned is the weakest in Battle. */
+    private fun threeReadyWithWeakest(): Pair<CreatureCardView, Array<CreatureCardView>> {
+        val scorers = dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry()
+        val ready = listOf(
+            card(1, "Root_05_02", GameEffect.RAISE_DIE_PLUS_4, CreatureCard.Facing.FACE_UP),
+            card(2, "Flower_17_04", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP),
+            card(3, "Root_05_01", GameEffect.DOUBLE_DIE_DRAW_IF_MAX, CreatureCard.Facing.FACE_UP)
+        )
+        val weak = ready.minBy { scorers.forPlant(it).battlePlayBase }
+        check(ready.count { scorers.forPlant(it).battlePlayBase == scorers.forPlant(weak).battlePlayBase } == 1) {
+            "Test needs a unique weakest Battle card"
+        }
+        val spent = card(9, "Root_09_02", GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE, CreatureCard.Facing.FACE_DOWN)
+        return weak to (ready + spent).toTypedArray()
     }
 
     private fun context(vararg cards: CreatureCardView): DecisionContext {
@@ -54,8 +137,8 @@ class FirstPlantCalibrationSharedValuesTest {
 
     private fun card(id: Int, name: String, effect: GameEffect, facing: CreatureCard.Facing) = CreatureCardView(
         id = CreatureCardId(id), name = name, title = name,
-        type = if (name.startsWith("Flower")) PlantType.FLOWER else PlantType.ROOT,
-        cost = if (name.startsWith("Flower")) 17 else if (name.startsWith("Root_09")) 9 else 5,
+        type = if (name.startsWith("Flower")) PlantType.FLOWER else if (name.startsWith("Vine")) PlantType.VINE else PlantType.ROOT,
+        cost = name.split("_")[1].toInt(),
         effect = effect, scoringRule = PlantScoringRule.Fixed(1), side = CreatureSide.LEFT,
         position = CreaturePosition(-id, 0), facing = facing, isSnippable = true
     )
