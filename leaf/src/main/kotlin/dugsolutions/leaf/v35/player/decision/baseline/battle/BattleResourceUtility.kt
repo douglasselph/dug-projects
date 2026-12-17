@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
  */
 internal object BattleResourceUtility {
     const val ORIGIN = BattleUtilityPolicy.ORIGIN
-    const val NON_STRIKE_VP = BattleUtilityPolicy.IMMEDIATE_NON_STRIKE_VP
+    val NON_STRIKE_VP: Int get() = BattleUtilityPolicy.IMMEDIATE_NON_STRIKE_VP
     private const val WISP_CAP = 5
 
     fun immediateVp(vp: Int): Int = vp.coerceAtLeast(0) * NON_STRIKE_VP

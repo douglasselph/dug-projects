@@ -6,7 +6,7 @@ Analysis-only Kotlin rules engine and research tooling for the board game *Leaf 
 
 1. `AGENTS.md`: Kotlin member ordering (`companion object` near the top) and the patch-ZIP convention.
 2. `README.md`: purpose, evidence discipline, workflow requirements, sources of truth.
-3. `TASKS.md`: *Road to research* (R-01 to R-21, plus the later idea R-22) at the top is the active, ordered backlog. The dated v39-01 entries below it are migration history, and the November material is v38 history.
+3. `TASKS.md`: *Road to research* (R-01 to R-21, plus the later ideas R-22 and R-23) at the top is the active, ordered backlog. The dated v39-01 entries below it are migration history, and the November material is v38 history.
 4. `doc/rules/V39_01_MIGRATION.md`: current migration record, newest entry first. Also read the *Designer decisions · 14 December* table, the rule matrix and the card ledger.
 5. `doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`: evidence standards.
 6. Read `doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md` before touching launchers, runners or checkpoints.

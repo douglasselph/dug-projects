@@ -401,7 +401,8 @@ class HumanBaselineCultivationStrategy(
                         context = request.context,
                         card = action.card,
                         cardScorers = cardScorers,
-                        policy = policy
+                        policy = policy,
+                        mainActionsRemaining = request.mainActionsRemaining
                     )
                 CultivationMainAction.RoundEffect1 -> scoreRoundEffect(
                     effect = request.roundCard.firstEffect.effect,

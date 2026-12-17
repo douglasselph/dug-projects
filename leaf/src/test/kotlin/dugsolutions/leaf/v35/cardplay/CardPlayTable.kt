@@ -58,7 +58,9 @@ class CardPlayTable(
     /** Cultivation rounds after this one; 0 makes this the last Cultivation round. */
     laterCultivationRounds: Int = 0,
     /** Research switches; null follows the Full game. */
-    features: dugsolutions.leaf.v35.game.GameFeatures? = null
+    features: dugsolutions.leaf.v35.game.GameFeatures? = null,
+    /** Plants grafted for the opponent, after the actor's; each needs its own Grove slot too. */
+    opponentGrafts: List<Graft> = emptyList()
 ) {
     companion object {
         val REGISTRY: PlantCardRegistry by lazy {
@@ -98,7 +100,7 @@ class CardPlayTable(
         battleStructure = BattleStructure.THREE_ENGAGEMENTS,
         players = listOf(actor, opponent),
         // First match per type/cost slot wins: grafts, then market, then the official first-game Grove.
-        rootCards = (grafts.map { it.id } + market + FirstGameDefault.PLANT_NAMES)
+        rootCards = (grafts.map { it.id } + opponentGrafts.map { it.id } + market + FirstGameDefault.PLANT_NAMES)
             .map { checkNotNull(REGISTRY.getCard(it)) { "Unknown Plant $it" } },
         researchFeatures = features
     )
@@ -112,6 +114,15 @@ class CardPlayTable(
         val placed = actor.creature.graft(card, placement)
         if (graft.ready) actor.creature.faceUp(placed.id)
         graft.id to checkNotNull(actor.creature.get(placed.id))
+    }
+
+    /** The opponent's grafted Plants by card ID. */
+    val opponentPlants: Map<String, CreatureCard> = opponentGrafts.associate { graft ->
+        val card = checkNotNull(game.grove.plantMarket.stackFor(graft.id)?.take()) { "${graft.id} is not in the Grove" }
+        val placement = checkNotNull(opponent.creature.legalPlacements(card).firstOrNull()) { "No legal placement for ${graft.id}" }
+        val placed = opponent.creature.graft(card, placement)
+        if (graft.ready) opponent.creature.faceUp(placed.id)
+        graft.id to checkNotNull(opponent.creature.get(placed.id))
     }
 
     val state: BattleState? = if (battle) BattleState(game.players).apply {

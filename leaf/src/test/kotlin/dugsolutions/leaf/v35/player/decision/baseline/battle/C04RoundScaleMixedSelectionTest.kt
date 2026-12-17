@@ -30,13 +30,13 @@ class C04RoundScaleMixedSelectionTest {
         backImage = ""
     )
 
-    @Test fun `immediate non Strike VP uses three point marginal value rather than fixed 60`() {
+    @Test fun `immediate non Strike VP uses the weights file VP worth rather than fixed 60`() {
         val card = round(GameEffect.GAIN_ONE_VP)
         val vp = BattleMainPriority.score(context, card, BattleMainAction.RoundEffect1)
         val draw = BattleMainPriority.score(context, card, BattleMainAction.Draw)
-        assertEquals(38, vp.total)
+        assertEquals(40, vp.total) // 35 + vp (5 pips)
         assertEquals(38, draw.total)
-        assertEquals(draw.total, vp.total)
+        assertTrue(vp.total > draw.total)
         assertTrue(vp.adjustments.any { "non-Strike" in it.reason })
     }
 

@@ -8,7 +8,9 @@ package dugsolutions.leaf.v35.player.decision.baseline.battle
  */
 internal object BattleUtilityPolicy {
     const val ORIGIN = 35
-    const val IMMEDIATE_NON_STRIKE_VP = 3
+    /** A VP gained outside a Strike: the weights file's `vp`, at 1 point per pip of Strike margin (R-13). */
+    val IMMEDIATE_NON_STRIKE_VP: Int
+        get() = kotlin.math.round(dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents.current.vp).toInt()
     const val WISP_OPTION = 5
     const val OPPONENT_WISP_DENIAL = 2
     const val FUTURE_DIE_ACCESS_ONE_BATTLE = 0.5

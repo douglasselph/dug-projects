@@ -37,7 +37,8 @@ class PipEquivalents private constructor(private val values: Map<String, Double>
             "hold_for_battle.max",
             "upgrade.per_power_behind", "upgrade.behind_max", "upgrade.per_later_round", "upgrade.later_rounds_max",
             "worm.flip_cost", "reserve.per_unit",
-            "transplant.spent_swap", "transplant.itself_last"
+            "transplant.spent_swap", "transplant.itself_last",
+            "shift.ready_later_share"
         )
 
         /** The weights the Human Baseline plays with, read once from [FILE]. */

@@ -1,5 +1,8 @@
 package dugsolutions.leaf.v35.player.decision.baseline.effect
 
+import dugsolutions.leaf.v35.player.decision.baseline.card.VinesACardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleUtilityPolicy
+import dugsolutions.leaf.v35.player.decision.baseline.battle.VinesABattlePriority
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.effect.SimpleEffectMagnitude
@@ -620,12 +623,27 @@ class HumanBaselineEffectStrategy(
     override fun chooseShiftTarget(request: ChooseShiftTargetRequest): ShiftTarget {
         val context = request.context
         if (context == DecisionContext.EMPTY) return delegate.chooseShiftTarget(request)
+        // Vines A (17 Dec), the same measures as Shift Happens's activation score: ready your Spent Plant
+        // with the most gain; flip down your last other Ready Plant to complete the Refresh; in Battle flip
+        // down the opponent's Root or Vine whose effect would do the most.
+        val shiftId = context.self.board.creature.firstOrNull { it.effect in SHIFT_EFFECTS }?.id
+        val battle = context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE
+        val vinesA = VinesABattlePriority(cardScorers)
         return choose(context, request.legalChoices.map { choice ->
             val own = choice.ownerId == context.self.id
-            val board = if (own) context.self.board else context.opponents.first { it.id == choice.ownerId }.board
-            val card = board.creature.firstOrNull { it.id == choice.plant.cardId }
-            val value = card?.let { PlantResourceProjection.facingValue(context, it, cardScorers) } ?: 0
-            DecisionCandidate(choice, PriorityScore(if (own == choice.plant.isFaceUp) -value else value))
+            val owner = context.opponents.firstOrNull { it.id == choice.ownerId }
+            val board = if (own) context.self.board else owner?.board
+            val card = board?.creature?.firstOrNull { it.id == choice.plant.cardId }
+            val value = when {
+                card == null || card.id == shiftId -> -1_000
+                own && !choice.plant.isFaceUp -> if (battle) {
+                    vinesA.effectScore(context, card)?.let { it.total - BattleUtilityPolicy.ORIGIN } ?: 0
+                } else VinesACardPlay.measuredGain(context, card, cardScorers)
+                own -> if (!battle) VinesACardPlay.shiftFlipDownGain(context, shiftId, cardScorers) - 1 else -1_000
+                choice.plant.isFaceUp && owner != null -> vinesA.denial(context, owner, card)
+                else -> -1_000
+            }
+            DecisionCandidate(choice, PriorityScore(value))
         })
     }
 
@@ -649,7 +667,12 @@ class HumanBaselineEffectStrategy(
                     reuseOrActivate &&
                     view != null
                 ) {
-                    enabledPlantAnalyzer(request.context, view).priority
+                    if (request.effect == GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT) {
+                        VinesABattlePriority(cardScorers).effectScore(request.context, view) ?: PriorityScore(0)
+                    } else enabledPlantAnalyzer(request.context, view).priority
+                } else if (view != null && request.effect == GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT) {
+                    // Vines A (17 Dec): what the reused effect gains now.
+                    PriorityScore(VinesACardPlay.measuredGain(request.context, view, cardScorers))
                 } else if (view != null && reuseOrActivate) {
                     PriorityScore(PlantResourceProjection.facingValue(request.context, view, cardScorers))
                 } else if (view != null && choice.isFaceUp) {
@@ -798,7 +821,8 @@ class HumanBaselineEffectStrategy(
             }
             if (analyzed.isEmpty()) delegate.chooseStrikeRow(request)
             else choose(request.context, analyzed)
-        } else if (request.effect == GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 &&
+        } else if ((request.effect == GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 ||
+                request.effect == GameEffect.REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3) &&
             request.context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE
         ) {
             // C04: activation and downstream legal row selection share the exact
@@ -1458,3 +1482,8 @@ class HumanBaselineEffectStrategy(
         influenceRegistry = influenceRegistry
     )
 }
+
+private val SHIFT_EFFECTS = setOf(
+    GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE,
+    GameEffect.FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE
+)

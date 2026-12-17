@@ -27,6 +27,25 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-13 · Vines A: Shift Happens, Vine and Again, Vine and Punishment, Vine Yield
+
+17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md); all four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`).
+
+- **Vine and Again.** Worth what the best Spent Root or Vine effect gains if used now: Cultivation pips (`VinesACardPlay`), or in Battle that card's own score through the shared `BattleMainPriority.plantScore`. It replaced a proxy from the reused card's base and cost.
+- **Vine and Punishment.** Cultivation: the reroll's expected change plus the 1-in-sides chance of a 3 times the next Draw's expected roll. Battle: the Strike-row projection of −3 on each opposing die. **Finding:** the projection existed but was wired to the pre-v39 effect, so the v39 card fell back to "row need ÷ 2" (action, row choice and analyzer now all take the v39 effect).
+- **Shift Happens.** Cultivation: ready the best Spent Plant, or flip down the last other Ready Plant so all Refresh (Refresh weights). Battle: flip down the opponent's Root or Vine whose Battle effect would do the most, scored from their side (`VinesABattlePriority.asSeenBy`); or ready your own with Sunlight held.
+  - New weight `shift.ready_later_share` = 0.85. A Plant readied for a later round is worth 0.85 of its gain measured now, without this round's Buy-cost credit. Scenarios: Root Four More (+4) for Battle next is a toss-up with a D6 Draw; Root on a Roll loses; strong cards win. Burning the last Ready Plant: yes.
+- **Vine Yield.** Cultivation: VP × `vp`. Battle: `IMMEDIATE_NON_STRIKE_VP` is now the weights file's `vp` (5), not 3, so VP Round effects in Battle change too. Scenarios: +1 VP beats a +4 Raise that changes no outcome, and loses to a Raise that secures or ties a Strike. With no 1 in an open Strike it scores below the origin.
+  - Research pins removed. Official Vine Yield resolves 3 times in 30 untreated games, and its three controls are detected (30 control games). Sapping Snapdragon went unresolved in 3 control games after this change, so it gets 12. It arrives Spent and is often Transplanted before it is Ready. No game in seeds 1–60 uses it in Battle.
+- **Designer idea (not scheduled).** R-23: a random choice between close options.
+- **Tests.**
+  - New: `R13VinesCardPlayTest` (10), `R13VinesCardPlayGameTest` (Shift 23, Again 1, Punishment 13, Yield 1), and 8 more `DesignerScenarioTest` scenarios (`ShiftReadyLater` 5, `BattleVp` 3).
+  - `CardPlayTable` takes opponent grafts.
+  - Four C04 Battle tests pinned VP at 3 points and were updated to 5. `VineCardScorersTest` now checks Vine and Punishment's base of 35.
+- **Calibration.** 16 of 47 cards are on the scale.
+- **Evidence note.** Battle VP worth changes Human Baseline Battle choices for every VP Round effect. Earlier Human Baseline Battle results are not comparable with later ones.
+- **Verification.** `./gradlew runCardPlayInventory`, then `./gradlew test integrationTest simulationTest --continue`: 2158 unit, 107 integration and 331 simulation tests passed, 1 skipped. `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-12 · One value scale: expected pips, measured against Draw
 
 17 Dec 2026. **Designer scope:** the shared scale now. Each later batch moves its own cards. **Designer mandate:** a weight's value comes from the designer's answers to concrete choices, and each answer becomes a test named "designer scenario: ..." (going forward, not retroactive; recorded in CLAUDE.md and AGENTS.md).

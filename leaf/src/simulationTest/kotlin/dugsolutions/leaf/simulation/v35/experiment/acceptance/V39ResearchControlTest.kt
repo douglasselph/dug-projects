@@ -59,24 +59,25 @@ class V39ResearchControlTest {
          * Cards bought too rarely for 6 games. Sapping Snapdragon (cost 11) is bought about once in three games:
          * 9 purchases in 30 before the Roots B card play and 11 after (17 Dec 2026), but none in some 6-game windows.
          */
-        private val UNTREATED_SAMPLES_FOR = mapOf("Flower_11_03" to 30)
+        private val UNTREATED_SAMPLES_FOR = mapOf("Flower_11_03" to 30, "Vine_07_04" to 30)
+        /**
+         * Control games for the same rarely-bought cards; the treated seat must graft and use the card.
+         * Sapping Snapdragon went unresolved in 3 control games after the R-13 change; Vine Yield is used in about 1 game in 10.
+         */
+        private val SAMPLES_FOR = mapOf("Flower_11_03" to 12, "Vine_07_04" to 30)
         /**
          * Official effects the Human Baseline never resolves in the untreated games, so the full-game official
          * comparison is empty; their official effect is covered by forced-state unit tests. Handed to the named
-         * card-play task and pinned so a fix cannot pass unnoticed. Vine Yield (R-05: never bought) has been
-         * bought since R-12 (2 of 6 games) but is still never activated.
+         * card-play task and pinned so a fix cannot pass unnoticed. None at present: Vine Yield, pinned from R-05
+         * to R-13, now resolves (3 times in 30 games; it arrives Spent and is often Transplanted before it is Ready).
          */
-        private val KNOWN_UNRESOLVED = mapOf("Vine_07_04" to "R-13")
+        private val KNOWN_UNRESOLVED = mapOf<String, String>()
         /**
          * Controls the treated seat never resolves, pinned like KNOWN_UNRESOLVED and handed to the named task.
-         * Fails once the control is detected; then remove it. Vine Yield's three positive controls: after the
-         * one-value-scale change (R-12) the treated seat no longer grafts Vine Yield in the 3 control games.
+         * Fails once the control is detected; then remove it. None at present (Vine Yield's three, pinned at
+         * R-12, are detected in 30 control games since R-13).
          */
-        private val KNOWN_UNDETECTED = mapOf(
-            "Vine_07_04/RESEARCH_GAIN_TWENTY_VP" to "R-13",
-            "Vine_07_04/RESEARCH_RAISE_DIE_PLUS_20" to "R-13",
-            "Vine_07_04/RESEARCH_DRAW_FOUR_DICE" to "R-13"
-        )
+        private val KNOWN_UNDETECTED = mapOf<String, String>()
         private const val SEED = 20261216500L
     }
 
@@ -184,7 +185,8 @@ class V39ResearchControlTest {
         val untreated = mutableListOf<ResearchEffectOutput>()
         var resolvedByTreated = 0
         var bought = 0
-        repeat(SAMPLES) { sample ->
+        val samples = SAMPLES_FOR[target.name] ?: SAMPLES
+        repeat(samples) { sample ->
             val seat = sample % 2
             val (game, _) = play(config(target, sample, mapOf(seat to mapOf(target.name to control))))
             val outputs = game.researchEffectOutputs.filter { it.plantId == target.name }
@@ -217,7 +219,7 @@ class V39ResearchControlTest {
         }
         if (treated.isEmpty()) {
             if (control == GameEffect.RESEARCH_NO_EFFECT) return
-            fail("Investigate: ${target.name} $control never resolved for the treated seat in $SAMPLES games")
+            fail("Investigate: ${target.name} $control never resolved for the treated seat in $samples games")
         }
         when (control) {
             GameEffect.RESEARCH_NO_EFFECT -> assertTrue(treated.all {

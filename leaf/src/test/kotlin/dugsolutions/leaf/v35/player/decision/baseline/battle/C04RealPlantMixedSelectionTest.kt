@@ -108,7 +108,7 @@ class C04RealPlantMixedSelectionTest {
         val cappedScore = BattleMainPriority.score(capped, round, activate).total
         val contestedDraw = BattleMainPriority.score(contested, round, BattleMainAction.Draw).total
         val contestedVp = BattleMainPriority.score(contested, round, BattleMainAction.RoundEffect1).total
-        assertEquals(38, contestedVp)
+        assertEquals(40, contestedVp)
         assertTrue(contestedDraw > 0)
         assertTrue(contestedScore > 0)
         // A capped Raise cannot generate the same improvement as a legal winning Raise.

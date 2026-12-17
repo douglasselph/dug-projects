@@ -34,6 +34,11 @@ import kotlin.math.roundToInt
 
 /** Shared context math used by individual Plant/Wisp scorers. */
 object CardScoringHelpers {
+    /** Reasons of the this-round Buy-cost credits; a Plant used in a later round does not earn them. */
+    const val BUY_TIER_REASON = "Improves an available Buy tier"
+    const val NEW_COST_REASON = "Chance the drawn die reaches a new Buy cost"
+    val BUY_COST_REASONS = setOf(BUY_TIER_REASON, NEW_COST_REASON)
+
     /** R-12: every pip is worth the same points as a pip of a Cultivation Draw. */
     private const val POINTS_PER_VALUE = PipScale.POINTS_PER_PIP
 
@@ -91,7 +96,7 @@ object CardScoringHelpers {
             score = score.adjusted(RootsCCardPlay.points(pips), reason)
             if (phase == CardPhase.CULTIVATION && pips > 0.0) {
                 val threshold = PurchaseThresholdHeuristics.newCostBonus(buyPower, buyPower + pips.toInt(), tiers, tierPoints)
-                if (threshold != 0) score = score.adjusted(threshold, "Improves an available Buy tier")
+                if (threshold != 0) score = score.adjusted(threshold, BUY_TIER_REASON)
             }
         }
 
@@ -101,7 +106,7 @@ object CardScoringHelpers {
             if (phase == CardPhase.CULTIVATION) {
                 val newCost = PurchaseThresholdHeuristics.expectedThresholdBonus(buyPower, (1..sides).toList(), tiers, tierPoints)
                     .roundToInt()
-                if (newCost != 0) score = score.adjusted(newCost, "Chance the drawn die reaches a new Buy cost")
+                if (newCost != 0) score = score.adjusted(newCost, NEW_COST_REASON)
             }
         }
 
@@ -109,7 +114,7 @@ object CardScoringHelpers {
             if (gain != 0) score = score.adjusted(gain * POINTS_PER_VALUE, reason)
             if (phase == CardPhase.CULTIVATION && gain > 0) {
                 val threshold = PurchaseThresholdHeuristics.newCostBonus(buyPower, buyPower + gain, tiers, tierPoints)
-                if (threshold != 0) score = score.adjusted(threshold, "Improves an available Buy tier")
+                if (threshold != 0) score = score.adjusted(threshold, BUY_TIER_REASON)
             }
         }
 
@@ -293,7 +298,14 @@ object CardScoringHelpers {
                     score = score.adjusted(10, "Below desired Mulch reserve")
                 }
             }
-            GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE -> {
+            GameEffect.FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE -> if (phase == CardPhase.CULTIVATION) {
+                // Vines A (17 Dec): measured; a Main Action still to come is added in PlantActivationPriority.
+                val shiftId = context.self.board.creature.firstOrNull { it.isFaceUp && it.effect == effect }?.id
+                score = score.adjusted(
+                    VinesACardPlay.shiftCultivationGain(context, shiftId, HumanBaselineCardScorerRegistry(), mainActionAfter = false),
+                    "Best Shift Happens flip: a Spent Plant readied for later, or the Refresh completed"
+                )
+            } else {
                 val registry = HumanBaselineCardScorerRegistry()
                 val own = PlantResourceProjection.bestRefresh(context, registry)
                 val opposing = if (phase == CardPhase.BATTLE) {
@@ -309,7 +321,11 @@ object CardScoringHelpers {
                 } else PlantResourceProjection.bestRefresh(context, registry)
                 score = score.adjusted(value, "Best eligible Plant facing consequence")
             }
-            GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT -> {
+            GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT -> if (phase == CardPhase.CULTIVATION) {
+                // Vines A (17 Dec): what the best Spent Root or Vine effect gains if used now.
+                score = score.adjusted(VinesACardPlay.vineAndAgainGain(context, HumanBaselineCardScorerRegistry()),
+                    "Best Spent Root or Vine effect, used now")
+            } else {
                 score = score.adjusted(
                     PlantResourceProjection.bestReuse(context, HumanBaselineCardScorerRegistry()),
                     "Best spent Root or Vine effect available to replay"
@@ -442,7 +458,14 @@ object CardScoringHelpers {
                 }
                 addBestGain(gained, "Up to $gained total pips from per-graft distinct-die pairs")
             }
-            GameEffect.REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3,
+            GameEffect.REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 -> if (phase == CardPhase.CULTIVATION) {
+                // Vines A (17 Dec): the reroll's expected change plus the chance of a 3 drawing a die.
+                addPips(maxOf(0.0, dice.maxOfOrNull { VinesACardPlay.punishmentGain(context, it.sides, it.value) } ?: 0.0),
+                    "Best reroll, counting the chance of a 3 drawing a die")
+            } else {
+                // Battle is the Strike-row projection (BattleCollateralActivationPriority).
+                score = score.adjusted(bestBattleRowNeed(context) / 2, "Can reduce an opposing Strike row by 3")
+            }
             GameEffect.REROLL_DIE_ON_3_DRAW_ONE_AND_REDUCE_OPPOSING_STRIKE_ROW_BY_3 -> {
                 val rerollGain = dice.maxOfOrNull { DieValueHeuristics.expectedRerollGain(it) } ?: 0.0
                 score = score.adjusted((rerollGain * 3).roundToInt(), "Best reroll expectation")

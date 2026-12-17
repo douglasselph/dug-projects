@@ -7,6 +7,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleOEdelweissAna
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
+import dugsolutions.leaf.v35.player.decision.baseline.card.VinesACardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.RootsBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.RootsCCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
@@ -43,7 +44,8 @@ object PlantActivationPriority {
         context: DecisionContext,
         card: CreatureCard,
         cardScorers: HumanBaselineCardScorerRegistry,
-        policy: HumanBaselinePolicy
+        policy: HumanBaselinePolicy,
+        mainActionsRemaining: Int = 1
     ): PriorityScore {
         if ((context.self.board.creature.firstOrNull { it.id == card.id }?.effect ?: card.card.effect) ==
             GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE
@@ -69,7 +71,14 @@ object PlantActivationPriority {
             refreshesItself = plan?.use == RootsBCardPlay.WaterUse.REFRESH &&
                 plan.supportScore > policy.cultivationDoneScore(context)
         }
-        if (selectedView != null && selectedView.isFaceUp && !refreshesItself) {
+        // Vines A (17 Dec): with a Main Action still to come, a Plant Shift Happens readies can be used now.
+        if (selectedView != null && selectedView.effect == VinesACardPlay.SHIFT && mainActionsRemaining >= 2) {
+            val later = VinesACardPlay.shiftCultivationGain(context, selectedView.id, cardScorers, mainActionAfter = false)
+            val now = VinesACardPlay.shiftCultivationGain(context, selectedView.id, cardScorers, mainActionAfter = true)
+            if (now > later) score = score.adjusted(now - later, "The readied Plant can use the Main Action still to come")
+        }
+        // Shift Happens flips a card itself, so its own value already covers the Refresh.
+        if (selectedView != null && selectedView.isFaceUp && !refreshesItself && selectedView.effect != VinesACardPlay.SHIFT) {
             val refreshValue = CreatureRefreshValue(cardScorers)
             val refresh = refreshValue.observe(context, selectedView)
             val refreshAdjustment = refreshValue.priorityAdjustment(refresh)

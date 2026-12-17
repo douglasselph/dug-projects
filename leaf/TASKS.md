@@ -97,7 +97,7 @@ The simulated players must use each card the way a sensible human would, or the 
   - **Re-check:** the R-08 and R-10 cards and the R-09 settings on the new scale.
   - **Tests:** a generated calibration table, like the inventory and with a staleness test, listing each card's score in a reference position next to Draw's; unit tests that an activation gaining nothing never beats Draw. Human Baseline behavior changes, so record an evidence note.
   - **Size:** may split into Cultivation and Battle tasks.
-- [ ] **R-13 · Vines A:** Shift Happens, Vine and Again, Vine and Punishment, Vine Yield.
+- [x] **R-13 · Vines A:** Shift Happens, Vine and Again, Vine and Punishment, Vine Yield. Done 17 Dec: on the one value scale; Vine Yield's research pins removed; new weight `shift.ready_later_share`; Battle VP now the weights file's `vp` ([migration](doc/rules/V39_01_MIGRATION.md)).
   - **From R-05 and R-12:** Human Baseline never bought Vine Yield at official strength in R-05; since R-12 it is bought (2 of 6 games) but never activated. `V39ResearchControlTest.KNOWN_UNRESOLVED` pins this and fails once it resolves; then remove the entry.
   - **From R-12:** the treated seat no longer grafts Vine Yield in the 3 control games, so its +20 VP, +20 raise and draw-four controls are pinned in `KNOWN_UNDETECTED`. Each R-13 to R-19 batch also moves its cards onto the one value scale (`CardCalibration.ON_SCALE`, `CARD_CALIBRATION.md`), with Battle fallbacks replaced by Strike projections.
   - **From R-09:** the treated seat stopped resolving Vine Yield's +20 raise control. Detected again after R-10 and unpinned, but it still rests on few activations; Vine Yield's own play is this batch's job.
@@ -134,6 +134,11 @@ The simulated players must use each card the way a sensible human would, or the 
   - **Needs:** the settings gathered into one readable and writable file (a *Baseline settings file*), with the Human Baseline defaults as its starting point; a Baseline Tuner that varies them, plays games and keeps the best; and Tuned Baseline settings stamped with rules identity, seeds and budget, like Learned weights.
   - **Use:** a second, independently built strong opponent for exploit searches. A card that both trained kinds abuse is stronger evidence than one found by either alone. Comparing tuned with hand-set values also shows which of the designer's guesses matter.
   - **When:** after R-21, once the designer schedules it. Ask before any long run.
+- [ ] **R-23 · Uncertainty: a random choice between close options.**
+  - **Why (designer, 17 Dec):** where a human is genuinely unsure, such as Shift Happens readying a Root Four More versus Drawing a D6, a real player sometimes goes either way. A little randomness between close options makes the Human Baseline more realistic.
+  - **Shape:** when the top options score within a set margin (in pips), choose among them with strategy RNG (never mechanical RNG), weighted by score. The margin goes in the weights file, set by designer scenarios like the other weights. The existing random rule for weak Plant activations folds into it.
+  - **Care:** seeds stay reproducible, and decision traces record that a close call was randomized. Fixed-seed tests that depend on a close call will need new seeds.
+  - **When:** a later idea, not scheduled; the designer decides when.
 
 ---
 

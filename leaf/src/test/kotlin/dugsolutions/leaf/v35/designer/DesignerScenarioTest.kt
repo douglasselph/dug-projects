@@ -10,6 +10,9 @@ import dugsolutions.leaf.v35.player.creature.CreatureCardId
 import dugsolutions.leaf.v35.player.creature.CreaturePosition
 import dugsolutions.leaf.v35.player.creature.CreatureSide
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
+import dugsolutions.leaf.v35.player.decision.battle.BattleMainAction
+import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleMainPriority
+import dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardScoringHelpers
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
@@ -277,5 +280,90 @@ class DesignerScenarioTest {
             hand = listOf(d(4, 2), d(6, 5), d(4, 3)), supply = listOf(d(4, 1)), laterCultivationRounds = 4)
         val context = table.context()
         assertTrue(plant(table, AWAKENING, context) > draw(context), "Awakening ${plant(table, AWAKENING, context)} vs D4 Draw ${draw(context)}")
+    }
+
+    /**
+     * Weight `shift.ready_later_share`. Shift Happens as the last Main Action: the Plant it readies waits
+     * for a later round. Compared with a plain D6 Draw (3.5 pips, no new Buy cost in reach).
+     */
+    @Nested
+    inner class ShiftReadyLater {
+        private val shift = "Vine_07_01"
+        private val onARoll = "Root_05_03"
+        private val d6Draw = CardCalibration.drawScore(6)
+
+        private fun table(target: String, hand: List<FixedEffectDie>, ready: Boolean = false, others: List<CardPlayTable.Graft> = emptyList()) =
+            CardPlayTable(false, others + listOf(CardPlayTable.Graft(target, ready = ready), CardPlayTable.Graft(shift)),
+                hand = hand, laterCultivationRounds = 2)
+
+        @Test
+        fun `designer scenario - Battle next, readying Root Four More for +4 is a toss-up with a D6 Draw`() {
+            val table = table(FOUR_MORE, listOf(d(8, 1), d(6, 2)))
+            val shiftScore = plant(table, shift, battleNext(table.context()))
+            assertTrue(kotlin.math.abs(shiftScore - d6Draw) <= PipScale.POINTS_PER_PIP, "Shift $shiftScore vs D6 Draw $d6Draw")
+        }
+
+        @Test
+        fun `designer scenario - Cultivation next, do not bother readying Root Four More`() {
+            val table = table(FOUR_MORE, listOf(d(8, 1), d(6, 2)))
+            assertTrue(plant(table, shift) <= d6Draw, "Shift ${plant(table, shift)} vs D6 Draw $d6Draw")
+        }
+
+        @Test
+        fun `designer scenario - readying a weak Root on a Roll loses to a D6 Draw`() {
+            val table = table(onARoll, listOf(d(6, 2), d(8, 6)))
+            assertTrue(plant(table, shift) < d6Draw, "Shift ${plant(table, shift)} vs D6 Draw $d6Draw")
+        }
+
+        @Test
+        fun `designer scenario - readying a strong card such as Root Cause beats a D6 Draw`() {
+            val table = table(ROOT_CAUSE, listOf(d(20, 2), d(6, 5)))
+            assertTrue(plant(table, shift) > d6Draw, "Shift ${plant(table, shift)} vs D6 Draw $d6Draw")
+        }
+
+        @Test
+        fun `designer scenario - Shift Happens burns the last other Ready Plant so every Plant Refreshes`() {
+            // Root Cause gains nothing on D8@8 / D6@6; flipping Four More down makes every Plant Spent.
+            val table = table(ROOT_CAUSE, listOf(d(8, 8), d(6, 6)), others = listOf(CardPlayTable.Graft(FOUR_MORE)))
+            table.resolve(shift)
+            assertTrue(!table.plant(FOUR_MORE).isFaceUp && !table.plant(ROOT_CAUSE).isFaceUp)
+        }
+    }
+
+    /**
+     * Weight `vp` in Battle: a VP gained outside a Strike is worth `vp` points, at 1 point per pip of Strike
+     * margin. Vine Yield's +1 VP (Middle shows a 1) against Root Four More's +4 in Raises.
+     * Battle hands are placed Top, Middle, Bottom in order.
+     */
+    @Nested
+    inner class BattleVp {
+        private val vineYield = "Vine_07_04"
+
+        private fun scores(hand: List<FixedEffectDie>, opponent: List<FixedEffectDie>): Pair<Int, Int> {
+            val table = CardPlayTable(true, listOf(CardPlayTable.Graft(vineYield), CardPlayTable.Graft(FOUR_MORE)),
+                hand = hand, opponentHand = opponent)
+            val activations = table.legalBattleMains().filterIsInstance<BattleMainAction.ActivatePlant>()
+            fun score(id: String) = BattleMainPriority.score(table.context(), table.round,
+                activations.first { it.card.card.name == id }).total
+            return score(vineYield) to score(FOUR_MORE)
+        }
+
+        @Test
+        fun `designer scenario - every Strike decided, +1 VP beats a +4 Raise that changes no outcome`() {
+            val (vp, raise) = scores(listOf(d(8, 8), d(6, 1), d(4, 4)), listOf(d(8, 2), d(20, 20), d(20, 19)))
+            assertTrue(vp > raise, "Vine Yield $vp vs Four More $raise")
+        }
+
+        @Test
+        fun `designer scenario - winning a Strike by 2, a Raise that makes the win safe beats +1 VP`() {
+            val (vp, raise) = scores(listOf(d(8, 5), d(6, 1), d(4, 4)), listOf(d(8, 3), d(20, 20), d(20, 19)))
+            assertTrue(raise > vp, "Vine Yield $vp vs Four More $raise")
+        }
+
+        @Test
+        fun `designer scenario - losing a Strike by 3, a Raise that ties it beats +1 VP`() {
+            val (vp, raise) = scores(listOf(d(8, 5), d(6, 1), d(4, 4)), listOf(d(12, 8), d(20, 20), d(20, 19)))
+            assertTrue(raise > vp, "Vine Yield $vp vs Four More $raise")
+        }
     }
 }

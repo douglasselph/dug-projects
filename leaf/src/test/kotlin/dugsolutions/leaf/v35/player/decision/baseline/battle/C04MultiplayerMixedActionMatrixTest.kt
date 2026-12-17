@@ -89,8 +89,8 @@ class C04MultiplayerMixedActionMatrixTest {
         val cappedValue = score(capped, activate)
         assertTrue(usefulValue > cappedValue,
             "The projected Raise should respond to its actual capped face change")
-        assertEquals(38, score(effective, BattleMainAction.RoundEffect2))
-        assertEquals(38, score(capped, BattleMainAction.RoundEffect2))
+        assertEquals(40, score(effective, BattleMainAction.RoundEffect2))
+        assertEquals(40, score(capped, BattleMainAction.RoundEffect2))
     }
 
     @Test fun `First and Final Main compare the same Battle Draw consequence in multirow context`() {

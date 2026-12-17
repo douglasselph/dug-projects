@@ -2,8 +2,10 @@ package dugsolutions.leaf.v35.player.decision.baseline.battle
 
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase
+import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorer
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
+import dugsolutions.leaf.v35.player.creature.CreatureCardId
 import dugsolutions.leaf.v35.player.decision.battle.BattleMainAction
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import dugsolutions.leaf.v35.round.domain.RoundCard
@@ -18,48 +20,65 @@ object BattleMainPriority {
         when (action) {
             BattleMainAction.Draw -> BattleDrawUtility.score(context)
             is BattleMainAction.ActivatePlant -> {
-                val intrinsic = cardScorers.forPlant(action.card.card).playScore(
-                    context = context,
-                    phase = CardPhase.BATTLE,
-                    cardName = action.card.card.name
-                )
                 val effectiveEffect = context.self.board.creature.firstOrNull { it.id == action.card.id }?.effect
                     ?: action.card.card.effect
-                val sapping = BattleSappingActivationPriority()
-                val collateral = BattleCollateralActivationPriority()
-                val directDie = BattleDirectDieActivationPriority()
-                val reroll = BattleRerollActivationPriority()
-                val rootsB = RootsBBattlePriority().score(context, effectiveEffect)
-                    ?: RootsCBattlePriority().score(context, effectiveEffect)
-                if (rootsB != null) {
-                    rootsB
-                } else if (sapping.isSapping(effectiveEffect)) {
-                    // Top-level action and downstream target selection use the
-                    // same complete deterministic projector, not a second
-                    // initial-Raise/row-need bonus from CardScoringHelpers.
-                    sapping.score(context, effectiveEffect, intrinsic.base) ?: BattlePlantFallbackScore.normalize(intrinsic)
-                 } else if (collateral.supports(effectiveEffect)) {
-                    collateral.score(context, effectiveEffect, intrinsic.base) ?: BattlePlantFallbackScore.normalize(intrinsic)
-                } else if (effectiveEffect == GameEffect.REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS) {
-                    reroll.score(context, effectiveEffect, intrinsic) ?: BattlePlantFallbackScore.normalize(intrinsic)
-                } else if (effectiveEffect in BattleDirectDieActivationPriority.DIRECT_EFFECTS) {
-                    directDie.score(context, effectiveEffect, intrinsic) ?: BattlePlantFallbackScore.normalize(intrinsic)
-                } else if (effectiveEffect in BattleWithdrawalActivationPriority.EFFECTS) {
-                    BattleWithdrawalActivationPriority().score(context, effectiveEffect)
-                        ?: BattlePlantFallbackScore.normalize(intrinsic)
-                } else if (effectiveEffect in setOf(
-                        GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE,
-                    )) {
-                    BattleOEdelweissAnalyzer(cardScorers)
-                        .topLevelPriority(context, action.card.id)
-                        ?: BattlePlantFallbackScore.normalize(intrinsic)
-                } else {
-                    BattlePlantFallbackScore.normalize(intrinsic)
-                }
+                plantScore(context, action.card.card.name, effectiveEffect, action.card.id, cardScorers,
+                    cardScorers.forPlant(action.card.card))
             }
             BattleMainAction.RoundEffect1 -> BattleRoundEffectPriority.score(context, roundCard.firstEffect.effect)
             BattleMainAction.RoundEffect2 -> BattleRoundEffectPriority.score(context, roundCard.secondEffect.effect)
         }
+
+    /**
+     * The Battle score of using a Plant's effect now, by effect: a Strike projection where one exists,
+     * otherwise the normalized fallback. Shared by a Plant's own activation, Vine and Again's reuse of a
+     * Spent card's effect, and Shift Happens's denial of an opponent's card (scored from their side).
+     * [cardId] is needed only by O Edelweiss; without it that effect falls back.
+     */
+    fun plantScore(
+        context: DecisionContext,
+        plantName: String,
+        effectiveEffect: GameEffect,
+        cardId: CreatureCardId?,
+        cardScorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
+        scorer: HumanBaselineCardScorer = cardScorers.forName(plantName)
+    ): PriorityScore {
+        val intrinsic = scorer.playScore(
+            context = context,
+            phase = CardPhase.BATTLE,
+            cardName = plantName
+        )
+        val sapping = BattleSappingActivationPriority()
+        val collateral = BattleCollateralActivationPriority()
+        val directDie = BattleDirectDieActivationPriority()
+        val reroll = BattleRerollActivationPriority()
+        val projected = RootsBBattlePriority().score(context, effectiveEffect)
+            ?: RootsCBattlePriority().score(context, effectiveEffect)
+            ?: VinesABattlePriority(cardScorers).score(context, effectiveEffect)
+        return if (projected != null) {
+            projected
+        } else if (sapping.isSapping(effectiveEffect)) {
+            // Top-level action and downstream target selection use the
+            // same complete deterministic projector, not a second
+            // initial-Raise/row-need bonus from CardScoringHelpers.
+            sapping.score(context, effectiveEffect, intrinsic.base) ?: BattlePlantFallbackScore.normalize(intrinsic)
+        } else if (collateral.supports(effectiveEffect)) {
+            collateral.score(context, effectiveEffect, intrinsic.base) ?: BattlePlantFallbackScore.normalize(intrinsic)
+        } else if (effectiveEffect == GameEffect.REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS) {
+            reroll.score(context, effectiveEffect, intrinsic) ?: BattlePlantFallbackScore.normalize(intrinsic)
+        } else if (effectiveEffect in BattleDirectDieActivationPriority.DIRECT_EFFECTS) {
+            directDie.score(context, effectiveEffect, intrinsic) ?: BattlePlantFallbackScore.normalize(intrinsic)
+        } else if (effectiveEffect in BattleWithdrawalActivationPriority.EFFECTS) {
+            BattleWithdrawalActivationPriority().score(context, effectiveEffect)
+                ?: BattlePlantFallbackScore.normalize(intrinsic)
+        } else if (effectiveEffect == GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE && cardId != null) {
+            BattleOEdelweissAnalyzer(cardScorers)
+                .topLevelPriority(context, cardId)
+                ?: BattlePlantFallbackScore.normalize(intrinsic)
+        } else {
+            BattlePlantFallbackScore.normalize(intrinsic)
+        }
+    }
 
     /** Score actual Step-5 Final Main without credit for subsequent Support. */
     fun finalMainScore(

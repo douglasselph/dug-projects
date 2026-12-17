@@ -29,10 +29,10 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 
 | Batch | ID | Card | Effect | Flat C / B | Decisions | Status | Logic |
 |---|---|---|---|---|---|---|---|
-| R-13 | `Vine_07_01` | Shift Happens | `FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE` | 55 / 55 | shift_target | card-specific | CardScoringHelpers |
-| R-13 | `Vine_07_02` | Vine and Again | `REUSE_SPENT_ROOT_OR_VINE_EFFECT` | 60 / 60 | plant_effect | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-13 | `Vine_07_03` | Vine and Punishment | `REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3` | 35 / 75 | die, strike_row | card-specific | CardScoringHelpers |
-| R-13 | `Vine_07_04` | Vine Yield | `GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS` | 30 / 30 | — | card-specific | CardScoringHelpers |
+| R-13 | `Vine_07_01` | Shift Happens | `FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE` | 35 / 35 | shift_target | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, VinesACardPlay |
+| R-13 | `Vine_07_02` | Vine and Again | `REUSE_SPENT_ROOT_OR_VINE_EFFECT` | 35 / 35 | plant_effect | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, VinesACardPlay |
+| R-13 | `Vine_07_03` | Vine and Punishment | `REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3` | 35 / 35 | die, strike_row | card-specific | BattleCollateralActivationPriority, BattleDeterministicStrikeRowTargetAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, VinesACardPlay |
+| R-13 | `Vine_07_04` | Vine Yield | `GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS` | 35 / 35 | — | card-specific | CardScoringHelpers, VinesABattlePriority |
 | R-14 | `Vine_09_01` | Low & Behold | `SET_LOWEST_VALUE_DIE_TO_MAX` | 68 / 68 | die | card-specific | BattleDirectDieActivationPriority, BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, SharedDieEffectOutcome |
 | R-14 | `Vine_09_02` | Parting Thorn | `FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE` | 45 / 80 | opponent_plant_wound, optional_plant | card-specific | BattleOpponentPlantTargetAnalyzer, CardScoringHelpers |
 | R-14 | `Vine_09_03` | Saplink Trellis | `RAISE_TWO_DICE_PLUS_1_PER_ROOT_OR_VINE` | 65 / 65 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
@@ -56,7 +56,7 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 | R-17 | `Flower_14_04` | Petal To Die 4 | `GAIN_D4_USE_NOW_THEN_CYCLE_D4S` | 65 / 65 | battle_die_placement, dice_set, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 | R-18 | `Flower_17_01` | Bursting Blossom | `ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA` | 82 / 82 | battle_die_placement, plant_effect, reward_critter | card-specific | HumanBaselineContextValues, HumanBaselineEffectStrategy |
 | R-18 | `Flower_17_02` | Forget-Me-Not | `USE_DISCARD_NOW_ACTIVATE_VINE` | 72 / 82 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
-| R-18 | `Flower_17_03` | O Edelweiss | `PLAY_OR_FLIP_ANOTHER_CARD_TWICE` | 85 / 85 | o_edelweiss | card-specific | BattleMainPriority, BattleOEdelweissAnalyzer, CardScoringHelpers, HumanBaselineContextValues, PlantActivationPriority |
+| R-18 | `Flower_17_03` | O Edelweiss | `PLAY_OR_FLIP_ANOTHER_CARD_TWICE` | 85 / 85 | o_edelweiss | card-specific | BattleMainPriority, BattleOEdelweissAnalyzer, CardScoringHelpers, HumanBaselineContextValues, PlantActivationPriority, VinesACardPlay |
 | R-18 | `Flower_17_04` | Queen's Blossom | `DRAW_THEN_DRAW_OR_ACTIVATE_VINE` | 82 / 104 | battle_die_placement, draw_or_vine **(first legal)**, plant_effect, reward_critter | first legal | HumanBaselineContextValues, HumanBaselineEffectStrategy |
 
 ## Wisps

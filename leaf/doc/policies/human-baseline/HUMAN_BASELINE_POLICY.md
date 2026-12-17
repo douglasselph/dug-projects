@@ -45,7 +45,7 @@ so simulation experiments can alter Human Baseline assumptions while leaving the
 
 | Weight | Pips | Set by |
 |---|---|---|
-| `vp` / `vp.last_cultivation_round` | 5 / 12 | Scenarios: 1 VP beats a D6 Draw and is about even with a D10; in the last Cultivation round it beats any Draw |
+| `vp` / `vp.last_cultivation_round` | 5 / 12 | Scenarios: 1 VP beats a D6 Draw and is about even with a D10; in the last Cultivation round it beats any Draw ; in Battle (R-13) a VP outside a Strike is 5 points at 1 per pip of margin: above a +4 Raise that changes nothing, below a Raise that secures, ties or flips a Strike |
 | `buy.new_cost_reached` | 3 | Scenarios at 12 and 15 with a wanted Flower in reach; counted once per choice; Draw gets it weighted by its chance |
 | `water` / `water.last` | 7 / 8 | Scenarios: D8@2 not rerolled; D20@3 rerolled with 2 Water; last Water needs D20@2 |
 | `mulch.battle_premium` | 3 | Scenario: a stored D8 is kept after the Main Actions |
@@ -56,6 +56,7 @@ so simulation experiments can alter Human Baseline assumptions while leaving the
 | `upgrade.*` | 0.25 per power behind (max 2.25); 0.75 per later round (max 5) | Scenario: a lasting upgrade gaining 1.5 now beats a D4 Draw; applies to Root Awakening too |
 | `worm.flip_cost`, `reserve.per_unit` | 6.25, 3.75 | Converted from the old numbers; the designer was unsure (keeping the Worms is fine) |
 | `transplant.spent_swap`, `transplant.itself_last` | 7.5, 3.75 | Converted from the old numbers (R-08 agreed play) |
+| `shift.ready_later_share` | 0.85 (a share) | R-13 scenarios: Shift Happens readying Root Four More for later is a toss-up with a D6 Draw; Root on a Roll loses; strong cards win |
 
 **Calibration table.** [CARD_CALIBRATION.md](CARD_CALIBRATION.md), generated with the inventory, lists each card's Cultivation base, whether it is on the scale, and the pips it must gain to beat a D6 Draw. The twelve Roots are on the scale. Each later batch (R-13 to R-19) moves its own cards. Until then, Wisps and off-scale Plants used as Growth Pops keep their old comparison with Done (the 20-point gap from 55 to 35 is subtracted).
 

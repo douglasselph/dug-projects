@@ -58,7 +58,8 @@ class BattleCollateralActivationPriority(
                     gust(context, EffectDieChoice(die.handIndex, die.sides, die.value), die.handIndex)
                         ?.tacticalValue?.let { TargetProjection(die.handIndex, it) }
                 }
-            GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 ->
+            GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3,
+            GameEffect.REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 ->
                 battle.rows.filterNot { it.closed }.mapNotNull { row ->
                     strikeRow(context, effect, row.row)?.tacticalValue
                         ?.let { TargetProjection(null, it, row.row) }
@@ -85,7 +86,9 @@ class BattleCollateralActivationPriority(
         val EFFECTS = setOf(
             GameEffect.RAISE_DIE_PLUS_1_AND_FLIP_HIGHER_OPPOSING_DICE_IN_STRIKE_ROW,
             GameEffect.REROLL_ONE_DIE_AND_REROLL_HIGHER_OPPOSING_DICE_IN_STRIKE_ROW,
-            GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3
+            GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3,
+            // Vine and Punishment (v39): the same -3 to every opposing die in one Strike row (R-13).
+            GameEffect.REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3
         )
     }
 }

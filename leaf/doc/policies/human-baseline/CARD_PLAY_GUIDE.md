@@ -226,61 +226,70 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Flip one of your cards, [battle] or, flip 1 opponent's Root or Vine card. (cost 7)
 
-**Human use.** *To agree in R-13.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** Scored by a rough proxy (card base ÷ 4 + cost ÷ 2) on a base of 55, above a D6 Draw with nothing to flip.
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-13), on the one value scale.*
+- Buy: like any 7-cost Vine.
+- Activate (Cultivation): the better of two flips. Ready your best Spent Plant: as the last Main Action it waits for a later round and is worth `shift.ready_later_share` (0.85) of what it gains when used, measured now without this round's Buy-cost credit; with a Main Action still to come, the better of that and its gain now less a Draw. Or flip down your last other Ready Plant so every Plant is Spent and all Refresh at Cleanup (the Refresh weights).
+- Activate (Battle): flip down the opponent's Ready Root or Vine whose Battle effect would do the most to the Strikes, scored from their side with the same Strike projection; or, with Sunlight held for another Main Action, ready your best Spent Plant by its Strike projection.
+- Target: as scored above; never Shift Happens itself.
+- Avoid: readying a weak card (Root Four More is a toss-up with a D6 Draw; Root on a Roll loses). Randomness between close options is R-23.
 
-**Status.** Not started.
+**Tests.** `R13VinesCardPlayTest` (readies Root Cause over Four More; flips down the last other Ready Plant; flips down the opponent's Four More in Battle); `DesignerScenarioTest.ShiftReadyLater` (5 scenarios); `R13VinesCardPlayGameTest` (seed 23).
+
+**Status.** Done.
 
 ### Vine and Again · `Vine_07_02` · R-13
 
 **Text.** Use the effect of another spent Root or Vine (cost 7)
 
-**Human use.** *To agree in R-13.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** Scored by the reused card's base and cost (base 60), not by what its effect would do now.
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-13), on the one value scale.*
+- Buy: like any 7-cost Vine.
+- Activate: worth exactly what the best Spent Root or Vine effect gains if used now: Cultivation pips, or its Strike projection in Battle. Held with no Spent Root or Vine.
+- Target: that card. Shift Happens, Vine and Again and O Edelweiss count as zero inside each other.
+- Avoid: reusing a card that gains nothing.
 
-**Status.** Not started.
+**Tests.** `R13VinesCardPlayTest` (reuses Root Cause on D20@2 over Four More; held with none Spent); `R13VinesCardPlayGameTest` (seed 1).
+
+**Status.** Done.
 
 ### Vine and Punishment · `Vine_07_03` · R-13
 
 **Text.** [cultivation] Reroll 1 die. On a 3, draw a die. [battle] Choose 1 Strike row. Reduce all opponent dice there by 3. (cost 7)
 
-**Human use.** *To agree in R-13.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** Battle used a rough "row need ÷ 2": the Strike-row projection existed but was wired to an older effect name.
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-13), on the one value scale.*
+- Buy: like any 7-cost Vine.
+- Activate (Cultivation): the reroll's expected change plus the 1-in-sides chance of a 3 times the next Draw's expected roll. Held when no reroll gains.
+- Activate (Battle): the Strike-row projection of −3 on every opposing die in the row (never below 1).
+- Target: the die with the most expected gain; in Battle, the row where the reduction does the most to the Strike.
+- Avoid: rerolling a die at or above its average.
 
-**Status.** Not started.
+**Tests.** `R13VinesCardPlayTest` (rerolls D20@2 over D6@1; held on high dice; reduces the row where −3 turns a loss into a win); `R13VinesCardPlayGameTest` (seed 13).
+
+**Status.** Done.
 
 ### Vine Yield · `Vine_07_04` · R-13
 
 **Text.** Gain 1 VP if you have a die showing a 1. With a Flower, gain 1 more VP for a second 1. (cost 7)
 
-**Known gap.** Human Baseline never bought it at official strength in R-05 (0 of 6 games). Since R-12 it is bought (2 of 6 games) but never activated, and the treated seat no longer grafts it in the 3 research-control games; pinned in `V39ResearchControlTest.KNOWN_UNRESOLVED` and `KNOWN_UNDETECTED`.
+**Known gap.** Never bought at official strength in R-05 (0 of 6 games). After R-12 it was bought but never activated, and Battle counted a VP gained outside a Strike as only 3 points. Pinned in `V39ResearchControlTest` until R-13.
 
 **v38 notes.** Stale: `raise-vine-yield-single` is the v38 raise; v39 gains VP for 1s.
 
-**Human use.** *To agree in R-13.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-13), on the one value scale.*
+- Buy: like any 7-cost Vine.
+- Activate (Cultivation): VP × `vp` (5 pips; 12 in the last Cultivation round). The 1 is not used up, so with a 1 showing it beats a D6 Draw.
+- Activate (Battle): each VP worth `vp` at 1 point per pip of Strike margin, the same 5 as Cultivation (designer scenarios): above a +4 Raise that changes no outcome, below a Raise that secures, ties or flips a Strike. The same weight now values VP Round effects in Battle.
+- Target: none.
+- Avoid: none; it arrives Spent and is often Transplanted before it is Ready.
 
-**Tests.** None yet.
+**Tests.** `R13VinesCardPlayTest` (beats a D6 Draw with a 1, held without; 2 VP from two 1s with a Flower); `DesignerScenarioTest.BattleVp` (3 scenarios); `R13VinesCardPlayGameTest` (seed 1, Cultivation; every use gains VP; no game in seeds 1–60 uses it in Battle, and with no 1 in a Strike it scores below the origin). Official Vine Yield now resolves in `V39ResearchControlTest` (3 times in 30 games) and its three controls are detected; the pins are removed.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Low & Behold · `Vine_09_01` · R-14
 

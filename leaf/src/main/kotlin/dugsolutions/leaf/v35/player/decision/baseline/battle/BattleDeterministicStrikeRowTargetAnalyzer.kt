@@ -38,7 +38,8 @@ class BattleDeterministicStrikeRowTargetAnalyzer(
             GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW ->
                 afterActorWithdrawal(context, before)
 
-            GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 ->
+            GameEffect.SET_ANY_DIE_TO_3_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3,
+            GameEffect.REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 ->
                 afterOpposingDiceReducedByThree(context, before)
 
             else -> return null
