@@ -27,6 +27,39 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-12 · One value scale: expected pips, measured against Draw
+
+17 Dec 2026. **Designer scope:** the shared scale now. Each later batch moves its own cards. **Designer mandate:** a weight's value comes from the designer's answers to concrete choices, and each answer becomes a test named "designer scenario: ..." (going forward, not retroactive; recorded in CLAUDE.md and AGENTS.md).
+
+- **Scale.** `PipScale`: 35 + 4 points per expected pip, Draw's rate. `CardScoringHelpers` adds 4 points per pip where it added 3.
+- **Weights file.** `data/ai/human-baseline-pip-equivalents.properties`, read once by `PipEquivalents.current`. Every key is required; an unknown key is an error. Each weight names the scenarios that set it. Policy defaults for the dice-development nudge, hold-for-Battle cap and reserve penalty now read it.
+- **Designer answers → weights.**
+  - 1 VP = 5 pips (beats a D6 Draw, about even with a D10); 12 in the last Cultivation round (beats any Draw).
+  - New Buy cost = 3 pips. **Finding:** counting each cost passed made every pip worth about 16 points below 12, where nearly every number is a cost. It is now counted once per choice, and Draw gets it too, weighted by its chance. 2.5 tied the D4 scenario after rounding.
+  - Water 7, last Water 8 (D8@2 kept; D20@3 rerolled with 2 Water; the last Water needs D20@2).
+  - Mulch = its die's average + 3 (a stored D8 is kept).
+  - Butterfly 3, or 0 when the Creature Refreshes at this Cleanup.
+  - Sunlight 4, −0.25 per token held (a second token still beats a D6 Draw).
+  - Refresh credit and hold-for-Battle unchanged in size.
+  - Lasting-upgrade credit kept, and now also given to Root Awakening (designer; this replaces the R-11 ruling).
+  - Worm flip and reserve penalty converted unchanged (designer unsure).
+- **Supports and Done.** A Support scores 35 + pips gained − worth of what it spends. Done drops from 55 to 35. Wisps and off-scale Growth Pop Plants keep their old comparison with Done (−20 after the Main Actions) until their batches.
+- **Roots on the scale.** All twelve Roots start from 35 (`CardCalibration.ON_SCALE`):
+  - Loot is scored as a Draw of the biggest Supply die, with Draw's new-cost bonus.
+  - Scoot is scored by the rise in the next Draw's expected roll.
+  - Recall is scored by the Mulch token's worth.
+  - Transplant amounts are in the weights file (converted).
+  - Double Down and Kindred are pips only; the fixed penalties are removed.
+- **Finding, Refresh credit.** Activating your only Plant got the credit, though only the card just spent came back. The credit now needs another Spent Plant.
+- **Calibration table.** `CARD_CALIBRATION.md` (generated with the inventory; staleness test in `CardPlayInventoryTest`). 12 of 47 cards are on the scale. Of the 35 on a hand-set base, 24 beat a D6 Draw while gaining nothing.
+- **Tests.**
+  - New: `DesignerScenarioTest` (18 scenarios), `PipEquivalentsTest` (3), `CardCalibrationTest` (on-scale cards start from 35; a Root gaining nothing scores below a D4 Draw).
+  - Updated to the scale: Root card tests, Support, Cultivation-strategy, trace and research-alignment tests that pinned the old numbers.
+  - Seeds moved because the games changed: Scoot 30 → 15, Loot 14 → 15, Recall 14 → 18, Cause 1 → 4. Each was found with the same acceptance checks.
+- **Finding, Vine Yield.** It is now bought (2 of 6 untreated games) but never activated. In the 3 control games the treated seat no longer grafts it. `KNOWN_UNBOUGHT` is now `KNOWN_UNRESOLVED`, and its three positive controls are pinned in `KNOWN_UNDETECTED`, all handed to R-13.
+- **Evidence note.** Human Baseline Cultivation behavior changes for every card through the pip rate, Draw's new-cost bonus and the Supports. Earlier Human Baseline results are not comparable with later ones.
+- **Verification.** `./gradlew runCardPlayInventory`, then `./gradlew test integrationTest simulationTest --continue`: 2140 unit, 103 integration and 331 simulation tests passed, 1 skipped. `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-11 · Roots C: Root on a Roll, Root Awakening, Root Appreciation, Root Cause
 
 17 Dec 2026. Third card-play batch and the first on the one value scale. Human use agreed with the designer and recorded in `CARD_PLAY_GUIDE.md`.

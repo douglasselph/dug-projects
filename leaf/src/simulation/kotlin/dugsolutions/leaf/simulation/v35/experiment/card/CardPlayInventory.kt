@@ -94,6 +94,9 @@ object CardPlayInventory {
         val out = File(args.firstOrNull() ?: OUTPUT)
         out.writeText(markdown(build()))
         println("CARD_PLAY_INVENTORY ${out.path}")
+        val calibration = File(args.getOrNull(1) ?: CardCalibrationTable.OUTPUT)
+        calibration.writeText(CardCalibrationTable.markdown(CardCalibrationTable.build()))
+        println("CARD_CALIBRATION ${calibration.path}")
     }
 
     fun build(sourceRoot: File = File(BASELINE_SOURCE)): List<Row> {

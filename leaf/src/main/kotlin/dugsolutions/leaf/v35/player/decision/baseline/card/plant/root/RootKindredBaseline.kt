@@ -6,6 +6,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.ConfiguredCardScorer
 object RootKindredBaseline : ConfiguredCardScorer(
     cardNames = setOf("Root_07_04"),
     effect = GameEffect.SET_DIE_TO_MATCH_ANOTHER,
-    cultivationPlayBase = 55,
+    // R-12: on the one value scale (Draw origin plus measured pips and weights-file equivalents).
+    cultivationPlayBase = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale.ORIGIN,
     battlePlayBase = 55
 )

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.cardplay
 
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.effect.FixedEffectDie
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.effect.SequenceEffectDie
@@ -78,12 +79,14 @@ class R11RootsCardPlayTest {
     }
 
     @Test
-    fun `Awakening counts only the pips gained now, so a high small die is not upgraded`() {
-        // D4@4 to D6 expects 3.5: a loss now. Keeping the bigger die is trained-player play.
+    fun `Awakening sets a loss now against the lasting upgrade`() {
+        // Designer, 17 Dec (R-12): the upgraded die is kept, so Awakening gets the lasting-upgrade credit like
+        // any upgrade. D4@4 to D6 expects 3.5, a loss of half a pip now, set against that credit.
         val table = cultivation(AWAKENING, listOf(d(8, 7), d(6, 5), d(4, 4)))
         val score = table.score(AWAKENING)
-        assertTrue(score.total < table.draw(), "$score")
-        assertTrue(score.adjustments.none { it.reason == "Behind permanent dice-development target" }, "$score")
+        assertEquals(PipScale.points(-0.5), score.adjustments.first { it.reason.startsWith("Best upgraded die") }.amount)
+        assertTrue(score.adjustments.any { it.reason == "Upgrade remains useful in later rounds" }, "$score")
+        assertTrue(score.adjustments.any { it.reason == "Behind permanent dice-development target" }, "$score")
     }
 
     // Root Cause

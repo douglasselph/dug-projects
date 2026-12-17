@@ -58,10 +58,11 @@ class ResearchEffectDecisionAlignmentTest {
         fun hand(a: Int, b: Int) = listOf(DieView(0, 6, a), DieView(1, 8, b))
         // All hands already exceed the only available Buy tier.
         val capped = score(name, current, hand(6, 8))
-        assertEquals(capped + 6, score(name, current, hand(5, 7)))
-        assertEquals(capped + 12, score(name, current, hand(4, 6)))
-        assertEquals(capped + 12, score(name, current, hand(3, 5)))
-        assertEquals(capped + 6, score(name, GameEffect.RAISE_DIE_PLUS_4, hand(4, 6)))
+        // R-12: 4 points per pip.
+        assertEquals(capped + 8, score(name, current, hand(5, 7)))
+        assertEquals(capped + 16, score(name, current, hand(4, 6)))
+        assertEquals(capped + 16, score(name, current, hand(3, 5)))
+        assertEquals(capped + 8, score(name, GameEffect.RAISE_DIE_PLUS_4, hand(4, 6)))
     }
 
     @Test fun `Root Four More reacts to stronger and disabled effective effect`() {
@@ -89,7 +90,8 @@ class ResearchEffectDecisionAlignmentTest {
         for (name in listOf("Root_05_02", "Flower_17_04")) {
             val hand = listOf(DieView(0, 4, 4))
             val score = score(name, GameEffect.RESEARCH_GAIN_TWENTY_VP, hand)
-            assertTrue(score > 500, "$name must recognize twenty immediate VP: $score")
+            // R-12: 20 VP at the weights file's 5 pips each, 4 points per pip.
+            assertTrue(score > 400, "$name must recognize twenty immediate VP: $score")
             assertEquals(20, SimpleEffectMagnitude.immediateVp(GameEffect.RESEARCH_GAIN_TWENTY_VP))
         }
     }
@@ -148,7 +150,7 @@ class ResearchEffectDecisionAlignmentTest {
                 BattleMainAction.ActivatePlant(card)).total
         }
         assertTrue(priority(GameEffect.RESEARCH_NO_EFFECT) < 0)
-        assertTrue(priority(GameEffect.RESEARCH_GAIN_TWENTY_VP) > 500)
+        assertTrue(priority(GameEffect.RESEARCH_GAIN_TWENTY_VP) > 400)
     }
 
     private fun roundCard() = RoundCard(

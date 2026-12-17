@@ -10,6 +10,7 @@ import dugsolutions.leaf.v35.player.creature.CreaturePosition
 import dugsolutions.leaf.v35.player.creature.CreatureSide
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardScoringHelpers
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.ScoredChoice
 import dugsolutions.leaf.v35.player.decision.context.CreatureCardView
@@ -53,7 +54,7 @@ class SuppressedPlantAlternativeTraceTest {
         phase = RoundCardType.CULTIVATION,
         self = DecisionContext.EMPTY.self.copy(
             board = DecisionContext.EMPTY.self.board.copy(
-                supply = listOf(DieView(0, 8, 1)),
+                supply = listOf(DieView(0, 6, 1)),
                 hand = listOf(DieView(0, 12, 2)),
                 creature = listOf(CreatureCardView(
                     root.id, rootCard.name, rootCard.title, rootCard.type, rootCard.cost, effect,
@@ -64,14 +65,15 @@ class SuppressedPlantAlternativeTraceTest {
     )
 
     @Test
-    fun `Root Four More score exceeds D8 draw even before Raise value is counted`() {
+    fun `Root Four More beats a D6 Draw only through its Raise value`() {
+        // R-12: the base is the Draw origin, so the +4 (4 pips) is what beats a D6 Draw (3.5 pips).
         val view = context(GameEffect.RAISE_DIE_PLUS_4)
         val drawScore = DrawPriority.score(view)
-        val baseOnly = CardScoringHelpers.playScore(view, CardPhase.CULTIVATION,
-            GameEffect.RAISE_DIE_PLUS_4, rootCard.name, base = 58)
-        assertEquals(53, drawScore.total)
-        assertEquals(70, baseOnly.total)
-        assertTrue(58 > drawScore.total) // Base priority alone already wins.
+        val score = CardScoringHelpers.playScore(view, CardPhase.CULTIVATION,
+            GameEffect.RAISE_DIE_PLUS_4, rootCard.name, base = PipScale.ORIGIN)
+        assertEquals(49, drawScore.total)
+        assertEquals(PipScale.ORIGIN + 4 * 4, score.total)
+        assertTrue(PipScale.ORIGIN < drawScore.total)
     }
 
     @Test
@@ -95,8 +97,8 @@ class SuppressedPlantAlternativeTraceTest {
         assertTrue("selected=DRAW" in row)
         assertTrue("suppressedScore=-10000" in row)
         assertTrue("drawScore=53" in row)
-        assertTrue("nextDie=D8" in row)
-        assertTrue("expectedDrawPips=4.5" in row)
+        assertTrue("nextDie=D6" in row)
+        assertTrue("expectedDrawPips=3.5" in row)
         assertTrue("possibleOfficialRaisePips=4" in row)
         assertTrue("allMainScores=DRAW:53|PLANT:Root_05_02:-10000" in row)
     }

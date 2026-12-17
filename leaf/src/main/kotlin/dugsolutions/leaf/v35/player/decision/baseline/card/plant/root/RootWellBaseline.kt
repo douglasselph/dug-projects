@@ -11,7 +11,8 @@ import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 object RootWellBaseline : ConfiguredCardScorer(
     cardNames = setOf("Root_05_04"),
     effect = GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT,
-    cultivationPlayBase = 40,
+    // R-12: on the one value scale (Draw origin plus measured pips and weights-file equivalents).
+    cultivationPlayBase = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale.ORIGIN,
     battlePlayBase = 65
 ), BaselineInfluencer {
     private const val USEFUL_WATER_RESERVE = 2

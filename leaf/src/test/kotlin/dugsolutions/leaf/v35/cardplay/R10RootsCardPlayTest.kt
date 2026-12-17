@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.cardplay
 
+import dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.chronicle.domain.SupportActionKind
 import dugsolutions.leaf.v35.effect.FixedEffectDie
@@ -61,15 +63,16 @@ class R10RootsCardPlayTest {
     @Test
     fun `Double Down is held for a gain of one with no draw`() {
         val table = CardPlayTable(false, listOf(CardPlayTable.Graft(DOUBLE_DOWN)), hand = listOf(d(20, 1), d(12, 1)))
+        // R-12: Draw origin plus one pip, below the smallest Draw; no other Spent Plant, so no Refresh credit.
         val score = table.cultivationScore(DOUBLE_DOWN)
-        assertTrue(score.adjustments.any { it.reason == "Too little to double" }, "$score")
+        assertTrue(score.total < CardCalibration.drawScore(4), "$score")
     }
 
     @Test
     fun `Double Down is held when every die is at its max and there is nothing to draw`() {
         val table = CardPlayTable(false, listOf(CardPlayTable.Graft(DOUBLE_DOWN)), hand = listOf(d(6, 6), d(12, 12)))
         val score = table.cultivationScore(DOUBLE_DOWN)
-        assertTrue(score.adjustments.any { it.reason == "Nothing to double or draw" }, "$score")
+        assertEquals(PipScale.ORIGIN, score.total, "$score")
     }
 
     @Test

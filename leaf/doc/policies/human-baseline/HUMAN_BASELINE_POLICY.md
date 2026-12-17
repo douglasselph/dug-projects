@@ -37,6 +37,28 @@ so simulation experiments can alter Human Baseline assumptions while leaving the
 
 `HumanBaselinePolicy` now optionally accepts an immutable `resourcePersonality` setting. Each player may use a distinct named or custom Water/Sunlight/Mulch profile through `DecisionDirector.humanBaseline(policy = ...)`. It is **not** an expert weight or a replacement for any existing reserve/priority calculation in the current changeset. For configuration, examples and future behavioral acceptance, see [Resource Personalities — Configuration and Wiring](RESOURCE_PERSONALITIES_CONFIGURATION.md).
 
+## 0. One value scale and the weights file (R-12, 17 Dec 2026)
+
+**Principle (designer).** Every Human Baseline choice is driven by its measured expected gain, on the scale of drawing a die (worth its average roll). In Cultivation a choice scores **35 + 4 points per expected pip**: a D4 Draw 45, a D6 49, a D10 57. Done, after both Main Actions, is 35. A Support scores 35 plus the pips it gains, less what it spends. In Battle the measure is each Strike Square's total and what it does to the Strike.
+
+**Weights.** An effect with no direct pip value gets a weight in pips, kept in one editable file: [`data/ai/human-baseline-pip-equivalents.properties`](../../../data/ai/human-baseline-pip-equivalents.properties). The Human Baseline reads it at start-up. Every key is required and an unknown key is an error (`PipEquivalentsTest`). The file names, for each weight, the designer scenarios that set it. Each scenario is a test named "designer scenario: ..." in `DesignerScenarioTest`.
+
+| Weight | Pips | Set by |
+|---|---|---|
+| `vp` / `vp.last_cultivation_round` | 5 / 12 | Scenarios: 1 VP beats a D6 Draw and is about even with a D10; in the last Cultivation round it beats any Draw |
+| `buy.new_cost_reached` | 3 | Scenarios at 12 and 15 with a wanted Flower in reach; counted once per choice; Draw gets it weighted by its chance |
+| `water` / `water.last` | 7 / 8 | Scenarios: D8@2 not rerolled; D20@3 rerolled with 2 Water; last Water needs D20@2 |
+| `mulch.battle_premium` | 3 | Scenario: a stored D8 is kept after the Main Actions |
+| `butterfly` / `butterfly.refresh_due` | 3 / 0 | Scenarios: D10@3 not rerolled mid-cycle; rerolled when a Refresh is due |
+| `sunlight` (+ `battle_next`, `per_held`, `surplus`) | 4 (+0.5, −0.25, floor 1) | Scenarios: first and second token beat a D6 Draw |
+| `refresh.last_ready` (+ restored share, max) | 3 (+1 per 100, max 5) | Scenario: a +1 Kindred as the last Ready Plant beats a D6 Draw; only *other* Spent Plants count |
+| `hold_for_battle.max` | 7.5 | Scenario: with Battle next, Draw a D6 rather than spend Four More for +4 |
+| `upgrade.*` | 0.25 per power behind (max 2.25); 0.75 per later round (max 5) | Scenario: a lasting upgrade gaining 1.5 now beats a D4 Draw; applies to Root Awakening too |
+| `worm.flip_cost`, `reserve.per_unit` | 6.25, 3.75 | Converted from the old numbers; the designer was unsure (keeping the Worms is fine) |
+| `transplant.spent_swap`, `transplant.itself_last` | 7.5, 3.75 | Converted from the old numbers (R-08 agreed play) |
+
+**Calibration table.** [CARD_CALIBRATION.md](CARD_CALIBRATION.md), generated with the inventory, lists each card's Cultivation base, whether it is on the scale, and the pips it must gain to beat a D6 Draw. The twelve Roots are on the scale. Each later batch (R-13 to R-19) moves its own cards. Until then, Wisps and off-scale Plants used as Growth Pops keep their old comparison with Done (the 20-point gap from 55 to 35 is subtracted).
+
 ## 1. Why this layer exists
 
 Milestone-2 review found that several cross-cutting Human Baseline assumptions were starting to live in different places. The clearest example was Critter reserve behavior:
@@ -86,10 +108,10 @@ The current shared defaults are:
 | `DEFAULT_PROTECTED_WATER_RESERVE` | 1 | soft Cultivation reserve for Water |
 | `DEFAULT_PROTECTED_MULCH_RESERVE` | 1 | soft Cultivation reserve for stored Mulch |
 | `DEFAULT_GRAFT_ADEQUATE_GROWTH_SLOTS` | 3 | 3+ future Vine-growth slots count as ADEQUATE rather than accumulating value per raw slot |
-| `DEFAULT_CULTIVATION_DICE_DEFICIT_POINTS_PER_POWER` | 1 | one score point per missing dice-power point |
-| `DEFAULT_CULTIVATION_DICE_DEFICIT_MAX_BONUS` | 9 | cap development need at a modest nudge |
-| `DEFAULT_CULTIVATION_DONE_SCORE` | 55 | benchmark remaining Support opportunities must beat |
-| `DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT` | 15 | meaningful but non-absolute penalty for spending protected Support resources |
+| `DEFAULT_CULTIVATION_DICE_DEFICIT_POINTS_PER_POWER` | 1 | one score point per missing dice-power point (weights file `upgrade.per_power_behind`, 0.25 pips) |
+| `DEFAULT_CULTIVATION_DICE_DEFICIT_MAX_BONUS` | 9 | cap development need at a modest nudge (weights file `upgrade.behind_max`, 2.25 pips) |
+| `DEFAULT_CULTIVATION_DONE_SCORE` | 35 | benchmark remaining Support opportunities must beat: the Draw origin (55 before R-12) |
+| `DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT` | 15 | penalty for spending a protected Worm (weights file `reserve.per_unit`, 3.75 pips); Water and Mulch carry their worth instead |
 | `DEFAULT_LOW_PLANT_PRIORITY_PERCENTAGE` | 90 | when below the low-Plant floor, prefer the Plant category 90% of the time |
 | `DEFAULT_LOW_PLANT_FLOOR` | 2 | state-based Plant-count safety floor; applies regardless of round/Battle history |
 | `DEFAULT_BUY_PLANT_EQUIVALENT_DICE_POWER_PER_CARD` | 15 | Buy balance treats one grafted Plant as 15 die-side development points |
@@ -114,7 +136,7 @@ The current shared defaults are:
 | `DEFAULT_BATTLE_IMMEDIATE_RESOLVE_MIN_LEAD` | 5 | minimum lead for the immediate-Strike-resolution Wisp |
 | `DEFAULT_BATTLE_IMMEDIATE_RESOLVE_MIN_OPPONENT_SUPPORT` | 3 | minimum live-contender Support capacity for that Wisp |
 | `DEFAULT_HOLD_FOR_BATTLE_PERCENT_OF_BATTLE_VALUE` | 30 | holding cost of spending a Ready Plant in Cultivation before Battle, as a share of its Battle base score (see §3b) |
-| `DEFAULT_HOLD_FOR_BATTLE_MAX_PENALTY` | 30 | cap on that holding cost |
+| `DEFAULT_HOLD_FOR_BATTLE_MAX_PENALTY` | 30 | cap on that holding cost (weights file `hold_for_battle.max`, 7.5 pips) |
 | `DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT` | 50 | share of the holding cost kept when Battle is two rounds away; none beyond that |
 | `DEFAULT_HOLD_FOR_BATTLE_WITH_WATER_PERCENT` | 50 | share kept while holding Water, which can Refresh |
 | `DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE` | 90 | when a Plant purchase would reach 5 or 8 grafted Plant cards (a Growth Pop), buy a Plant rather than dice 90% of the time |
@@ -226,7 +248,7 @@ The canonical method is:
 policy.cultivationDiceDevelopmentBonus(context)
 ```
 
-The default behavior is:
+The default behavior (weights file `upgrade.per_power_behind` = 0.25 pips, `upgrade.behind_max` = 2.25 pips, since R-12) is:
 
 ```text
 1 missing dice-power point  → +1
@@ -234,6 +256,8 @@ The default behavior is:
 6 missing                   → +6
 9 or more missing           → +9 maximum
 ```
+
+Since R-12 it also applies to Root Awakening, whose upgraded die is kept (designer, 17 Dec).
 
 Because `+9` is the top of the documented **modest nudge** range, development need can break close decisions without making a mediocre Draw or Compost beat an obviously better immediate action.
 
@@ -254,10 +278,10 @@ policy.cultivationDoneScore(context)
 The default is:
 
 ```text
-55
+35   (the Draw origin, since R-12; it was 55)
 ```
 
-`HumanBaselineCultivationStrategy` now obtains the `Done` score through this method. The default behavior is unchanged from the previous hard-coded value.
+A Support now scores the origin plus the pips it gains, less the worth of what it spends (see section 0), so it beats Done only when it gains more than it costs.
 
 Once Support actions receive real action-specific scores, this becomes an intuitive master tuning knob:
 

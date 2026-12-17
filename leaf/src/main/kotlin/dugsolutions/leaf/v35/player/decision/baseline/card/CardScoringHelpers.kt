@@ -19,6 +19,8 @@ import dugsolutions.leaf.v35.player.decision.baseline.projection.ExpectedDrawPro
 import dugsolutions.leaf.v35.player.decision.baseline.projection.PlantResourceProjection
 import dugsolutions.leaf.v35.player.decision.baseline.projection.SharedDieEffectOutcome
 import dugsolutions.leaf.v35.player.decision.baseline.projection.CultivationPipOutcome
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
 import dugsolutions.leaf.v35.player.decision.context.CreatureCardView
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
@@ -32,7 +34,18 @@ import kotlin.math.roundToInt
 
 /** Shared context math used by individual Plant/Wisp scorers. */
 object CardScoringHelpers {
-    private const val POINTS_PER_VALUE = 3
+    /** R-12: every pip is worth the same points as a pip of a Cultivation Draw. */
+    private const val POINTS_PER_VALUE = PipScale.POINTS_PER_PIP
+
+    /** 1 VP in pips (weights file): more in the last Cultivation round, when dice bought are never played. */
+    fun vpPips(context: DecisionContext, weights: PipEquivalents = PipEquivalents.current): Double =
+        if (RootCardPlay.noLaterCultivation(context)) weights.vpLastCultivationRound else weights.vp
+
+    /** Lasting-upgrade credit for later Cultivation rounds (weights file), in points. */
+    fun laterRoundsUpgradeCredit(context: DecisionContext, weights: PipEquivalents = PipEquivalents.current): Int {
+        val rounds = context.progress.cultivationRoundsRemaining ?: 0
+        return PipScale.points(minOf(weights["upgrade.later_rounds_max"], rounds * weights["upgrade.per_later_round"]))
+    }
 
     fun playScore(
         context: DecisionContext,
@@ -51,9 +64,14 @@ object CardScoringHelpers {
         val directVp = SimpleEffectMagnitude.immediateVp(effect)
         if (effect == GameEffect.RESEARCH_GAIN_TWENTY_VP && directVp != null) {
             return PriorityScore(base).adjusted(
-                directVp * 30, "${directVp} immediate VP from the effective experimental effect"
+                PipScale.points(directVp * vpPips(context)), "${directVp} immediate VP from the effective experimental effect"
             )
         }
+        val weights = PipEquivalents.current
+        val tierPoints = weights.points("buy.new_cost_reached")
+        // VP in Cultivation is on the one value scale (weights file); Battle keeps its own numbers.
+        fun vpPoints(vp: Int, legacyPerVp: Int): Int =
+            if (phase == CardPhase.CULTIVATION) PipScale.points(vp * vpPips(context, weights)) else vp * legacyPerVp
         var score = PriorityScore(base)
         val dice = context.self.board.hand
         // Revised grouped Raises only affect dice in unresolved Battle rows.
@@ -72,25 +90,25 @@ object CardScoringHelpers {
         fun addPips(pips: Double, reason: String) {
             score = score.adjusted(RootsCCardPlay.points(pips), reason)
             if (phase == CardPhase.CULTIVATION && pips > 0.0) {
-                val threshold = PurchaseThresholdHeuristics.thresholdBonus(
-                    beforePower = buyPower,
-                    afterPower = buyPower + pips.toInt(),
-                    costs = tiers,
-                    pointsPerTier = 10
-                )
+                val threshold = PurchaseThresholdHeuristics.newCostBonus(buyPower, buyPower + pips.toInt(), tiers, tierPoints)
                 if (threshold != 0) score = score.adjusted(threshold, "Improves an available Buy tier")
+            }
+        }
+
+        // A die drawn now: its average, plus the chance each face reaches a new Buy cost, as Draw is scored.
+        fun addDraw(sides: Int, reason: String) {
+            score = score.adjusted(PipScale.points(DieValueHeuristics.expectedRoll(sides)), reason)
+            if (phase == CardPhase.CULTIVATION) {
+                val newCost = PurchaseThresholdHeuristics.expectedThresholdBonus(buyPower, (1..sides).toList(), tiers, tierPoints)
+                    .roundToInt()
+                if (newCost != 0) score = score.adjusted(newCost, "Chance the drawn die reaches a new Buy cost")
             }
         }
 
         fun addBestGain(gain: Int, reason: String) {
             if (gain != 0) score = score.adjusted(gain * POINTS_PER_VALUE, reason)
             if (phase == CardPhase.CULTIVATION && gain > 0) {
-                val threshold = PurchaseThresholdHeuristics.thresholdBonus(
-                    beforePower = buyPower,
-                    afterPower = buyPower + gain,
-                    costs = tiers,
-                    pointsPerTier = 10
-                )
+                val threshold = PurchaseThresholdHeuristics.newCostBonus(buyPower, buyPower + gain, tiers, tierPoints)
                 if (threshold != 0) score = score.adjusted(threshold, "Improves an available Buy tier")
             }
         }
@@ -103,12 +121,8 @@ object CardScoringHelpers {
             GameEffect.DOUBLE_DIE_DRAW_IF_MAX -> {
                 // Roots B (17 Dec): pips doubled plus the bonus draw when the die lands on its max.
                 val best = revisedRaiseDice.maxOfOrNull { RootsBCardPlay.doubleDownPips(context, it.sides, it.value) } ?: 0.0
-                addBestGain(best.roundToInt(), "Best Double Down die (bonus draw at a max counts one expected draw)")
-                if (best <= 0.0) {
-                    score = score.adjusted(RootsBCardPlay.DOUBLE_DOWN_NOTHING, "Nothing to double or draw")
-                } else if (best < RootsBCardPlay.DOUBLE_DOWN_MIN_PIPS) {
-                    score = score.adjusted(RootsBCardPlay.DOUBLE_DOWN_TOO_SMALL, "Too little to double")
-                }
+                // R-12: on the Draw origin, a die gaining little scores below a Draw and is held.
+                addPips(maxOf(0.0, best), "Best Double Down die (bonus draw at a max counts one expected draw)")
             }
             GameEffect.DOUBLE_ONE_DIE -> addBestGain(
                 SharedDieEffectOutcome.bestProjectedPips(effect, dice) ?: 0,
@@ -142,28 +156,34 @@ object CardScoringHelpers {
             }
             GameEffect.DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW -> {
                 // Battle activation is BattleWithdrawalActivationPriority.
-                val cycled = RootCardPlay.scootDiscard(context.self.board.supply).size
-                score = if (cycled == 0) score.adjusted(-30, "No small Supply dice ahead of bigger ones")
-                else score.adjusted(cycled * 8, "Cycles $cycled small Supply dice so bigger ones come up")
+                // R-12: the gain in the next Draw's expected roll once the small dice are cycled away.
+                addPips(RootCardPlay.scootGain(context.self.board.supply),
+                    "Next Draw's expected roll once small Supply dice are cycled away")
             }
             GameEffect.DRAW_CHOSEN_SUPPLY_DIE -> {
+                // R-12: Loot is a Draw of the biggest Supply die; no better than a plain Draw, it is held.
                 val gain = RootCardPlay.lootGain(context.self.board.supply)
-                score = when {
-                    gain == null -> score.adjusted(-30, "Empty Supply")
-                    gain <= 0.0 -> score.adjusted(-15, "No better than a plain Draw")
-                    else -> score.adjusted((gain * POINTS_PER_VALUE).roundToInt(), "Draws the biggest Supply die instead of the smallest")
+                val biggest = context.self.board.supply.maxOfOrNull { it.sides }
+                if (gain != null && biggest != null && gain > 0.0) {
+                    addDraw(biggest, "Draws the biggest Supply die instead of the smallest")
                 }
             }
             GameEffect.MULCH_CHOSEN_DISCARD_DIE -> {
+                // R-12: a Mulch token is worth its die's average plus the Battle premium (weights file).
                 val target = RootCardPlay.recallTarget(context.self.board.discard)
-                score = if (target == null) score.adjusted(-25, "Only small dice in the Discard")
-                else score.adjusted(target, "Mulch a D$target from the Discard")
+                if (target != null) score = score.adjusted(
+                    PipScale.points(DieValueHeuristics.expectedRoll(target) + weights.mulchBattlePremium),
+                    "Mulch a D$target from the Discard (its average plus the Battle premium)"
+                )
             }
             GameEffect.TRANSPLANT_GRAFT_PLUS_TWO_READY -> {
+                // R-12 weights file: transplant.spent_swap, transplant.itself_last; otherwise held.
                 score = when {
-                    RootCardPlay.transplantHasSpentSwap(context) -> score.adjusted(20, "A spent card comes back Ready as a +2 card")
-                    RootCardPlay.noLaterCultivation(context) -> score.adjusted(5, "Last Cultivation: swap Transplant itself")
-                    else -> score.adjusted(-15, "Only Transplant itself or a Ready card to swap")
+                    RootCardPlay.transplantHasSpentSwap(context) ->
+                        score.adjusted(weights.points("transplant.spent_swap"), "A spent card comes back Ready as a +2 card")
+                    RootCardPlay.noLaterCultivation(context) ->
+                        score.adjusted(weights.points("transplant.itself_last"), "Last Cultivation: swap Transplant itself")
+                    else -> score.adjusted(0, "Only Transplant itself or a Ready card to swap")
                 }
             }
             GameEffect.RAISE_DIE_PLUS_1_AND_WITHDRAW_FROM_STRIKE_SQUARE -> {
@@ -202,16 +222,16 @@ object CardScoringHelpers {
             GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS -> {
                 val limit = if (context.self.board.creature.any { it.type == PlantType.FLOWER }) 2 else 1
                 val vp = minOf(limit, revisedRaiseDice.count { it.value == 1 })
-                score = score.adjusted(vp * 8, "Vine Yield VP from showing 1s")
+                score = score.adjusted(vpPoints(vp, 8), "Vine Yield VP from showing 1s")
             }
             GameEffect.GAIN_VP_PER_ONE_SHOWING -> {
                 val ones = dice.count { it.value == 1 }
-                score = score.adjusted(ones * 8, "VP from dice already showing 1")
+                score = score.adjusted(vpPoints(ones, 8), "VP from dice already showing 1")
             }
             GameEffect.SET_DIE_SHOWING_2_PLUS_TO_1_AND_GAIN_VP_PER_ONE -> {
                 val ones = dice.count { it.value == 1 }
                 val sacrifice = dice.filter { it.value >= 2 }.minOfOrNull { it.value - 1 } ?: 10
-                score = score.adjusted(ones * 8 - sacrifice * 3, "VP from existing 1s versus sacrificed die value")
+                score = score.adjusted(vpPoints(ones, 8) - sacrifice * POINTS_PER_VALUE, "VP from existing 1s versus sacrificed die value")
             }
             GameEffect.DISCARD_ANY_NUMBER_OF_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
             GameEffect.DISCARD_UP_TO_2_DICE_AND_REDRAW_OR_REROLL_ONE_IN_BATTLE,
@@ -230,7 +250,12 @@ object CardScoringHelpers {
             }
             GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW -> {
                 val best = revisedRaiseDice.mapNotNull { RootsCCardPlay.awakeningGain(context, it.sides, it.value) }.maxOrNull()
-                addPips(maxOf(0.0, best ?: 0.0), "Best upgraded die's average minus its current face")
+                // Designer, 17 Dec (R-12): the upgraded die is kept, so Awakening gets the lasting-upgrade
+                // credit, and its change now counts as it is (a loss now is set against the lasting gain).
+                addPips(best ?: 0.0, "Best upgraded die's average minus its current face")
+                if (best != null && phase == CardPhase.CULTIVATION) {
+                    score = score.adjusted(laterRoundsUpgradeCredit(context, weights), "Upgrade remains useful in later rounds")
+                }
             }
             GameEffect.UPGRADE_DIE_AND_USE_NOW,
             GameEffect.UPGRADE_DIE_AND_USE_NOW_NO_REWARDS -> {
@@ -247,11 +272,10 @@ object CardScoringHelpers {
                     if (phase == CardPhase.CULTIVATION && bestUpgrade > 0) {
                         val crossing = PurchaseThresholdHeuristics.availableCostTiers(context.grove)
                             .count { it > buyPower && it <= buyPower + bestUpgrade }
-                        score = score.adjusted(crossing * 10, "Projected upgrade Buy tiers")
+                        score = score.adjusted(minOf(1, crossing) * tierPoints, "Projected upgrade Buy tiers")
                     }
                 }
-                val rounds = context.progress.cultivationRoundsRemaining ?: 0
-                score = score.adjusted(minOf(20, rounds * 3), "Upgrade remains useful in later rounds")
+                score = score.adjusted(laterRoundsUpgradeCredit(context, weights), "Upgrade remains useful in later rounds")
             }
             GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE -> addPips(
                 maxOf(0.0, revisedRaiseDice.mapNotNull { RootsCCardPlay.causeGain(it.sides, it.value) }.maxOrNull() ?: 0.0),
@@ -260,8 +284,7 @@ object CardScoringHelpers {
             GameEffect.SET_DIE_TO_MATCH_ANOTHER -> {
                 // Roots B (17 Dec): copy upward only; with no raising copy a human holds the card.
                 val gain = RootsBCardPlay.bestKindredGain(dice.map { it.sides to it.value }) ?: 0
-                if (gain > 0) addBestGain(gain, "Best upward copy")
-                else score = score.adjusted(RootsBCardPlay.KINDRED_NO_RAISE, "No copy raises a die")
+                addPips(maxOf(0, gain).toDouble(), if (gain > 0) "Best upward copy" else "No copy raises a die")
             }
             GameEffect.MULCH_DIE_FROM_DISCARD -> {
                 val best = context.self.board.discard.maxOfOrNull { it.sides } ?: 0

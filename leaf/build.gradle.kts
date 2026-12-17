@@ -302,7 +302,7 @@ tasks.register<JavaExec>("runHumanBaselineSmoke") {
 
 // Add custom task to run SimpleTestRunner
 tasks.register<JavaExec>("runCardPlayInventory") {
-    description = "Regenerates doc/policies/human-baseline/CARD_PLAY_INVENTORY.md (R-07)."
+    description = "Regenerates doc/policies/human-baseline/CARD_PLAY_INVENTORY.md (R-07) and CARD_CALIBRATION.md (R-12)."
     group = "documentation"
 
     dependsOn("simulationClasses")

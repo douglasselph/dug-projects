@@ -61,7 +61,7 @@ class R11RootsCardPlayGameTest {
 
     @Test
     fun `Root Cause flips the die with the most to gain`() {
-        val game = CardPlayGame.play("Root_09_02", seed = 1)
+        val game = CardPlayGame.play("Root_09_02", seed = 4) // seed 1 until R-12 changed that game
         game.assertPlayed()
         game.assertBestPositiveTargets { s, v -> RootsCCardPlay.causeGain(s, v) ?: Double.NEGATIVE_INFINITY }
     }

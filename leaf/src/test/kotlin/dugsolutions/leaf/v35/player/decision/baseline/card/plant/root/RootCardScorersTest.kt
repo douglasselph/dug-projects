@@ -7,8 +7,8 @@ import kotlin.test.assertTrue
 class RootCardScorersTest {
     @Test
     fun `root base priorities match Human Baseline calibration`() {
-        assertEquals(55, RootDoubleDownBaseline.cultivationPlayBase)
-        // Roots C (17 Dec): scored on the Draw scale, so the base is the Draw origin.
+        // R-12: every Root is scored on the one value scale, so its base is the Draw origin.
+        assertEquals(dugsolutions.leaf.v35.player.decision.baseline.card.RootsCCardPlay.ORIGIN, RootDoubleDownBaseline.cultivationPlayBase)
         assertEquals(dugsolutions.leaf.v35.player.decision.baseline.card.RootsCCardPlay.ORIGIN, RootAwakeningBaseline.cultivationPlayBase)
         assertTrue(RootWellBaseline.battlePlayBase > RootWellBaseline.cultivationPlayBase)
     }

@@ -61,17 +61,22 @@ class V39ResearchControlTest {
          */
         private val UNTREATED_SAMPLES_FOR = mapOf("Flower_11_03" to 30)
         /**
-         * Human Baseline never buys these at official strength in the untreated games, so the full-game
-         * official comparison is empty; their official effect is covered by forced-state unit tests.
-         * Found in R-05 and handed to the named card-play task. Pinned so a fix cannot pass unnoticed.
+         * Official effects the Human Baseline never resolves in the untreated games, so the full-game official
+         * comparison is empty; their official effect is covered by forced-state unit tests. Handed to the named
+         * card-play task and pinned so a fix cannot pass unnoticed. Vine Yield (R-05: never bought) has been
+         * bought since R-12 (2 of 6 games) but is still never activated.
          */
-        private val KNOWN_UNBOUGHT = mapOf("Vine_07_04" to "R-13")
+        private val KNOWN_UNRESOLVED = mapOf("Vine_07_04" to "R-13")
         /**
-         * Controls the treated seat never resolves, pinned like KNOWN_UNBOUGHT and handed to the named task.
-         * Fails once the control is detected; then remove it. Empty since 17 Dec 2026: the Vine Yield +20 raise,
-         * pinned when the hold-for-Battle cost was added, is detected again after the Roots B card play.
+         * Controls the treated seat never resolves, pinned like KNOWN_UNRESOLVED and handed to the named task.
+         * Fails once the control is detected; then remove it. Vine Yield's three positive controls: after the
+         * one-value-scale change (R-12) the treated seat no longer grafts Vine Yield in the 3 control games.
          */
-        private val KNOWN_UNDETECTED = emptyMap<String, String>()
+        private val KNOWN_UNDETECTED = mapOf(
+            "Vine_07_04/RESEARCH_GAIN_TWENTY_VP" to "R-13",
+            "Vine_07_04/RESEARCH_RAISE_DIE_PLUS_20" to "R-13",
+            "Vine_07_04/RESEARCH_DRAW_FOUR_DICE" to "R-13"
+        )
         private const val SEED = 20261216500L
     }
 
@@ -163,9 +168,9 @@ class V39ResearchControlTest {
                 "vp=${outputs.sumOf { it.immediateVpDelta }},raise=${outputs.sumOf { it.existingHandDieValueDelta }}," +
                 "drawn=${outputs.sumOf { it.newHandDice }}")
             assertTrue(outputs.all { it.effect == target.effect }, "${target.name}: untreated game resolved a research effect")
-            KNOWN_UNBOUGHT[id]?.let { task ->
-                assertEquals(0, bought, "${target.name} is now bought at official strength: remove it from " +
-                    "KNOWN_UNBOUGHT and restore the official comparison ($task)")
+            KNOWN_UNRESOLVED[id]?.let { task ->
+                assertTrue(outputs.isEmpty(), "${target.name} now resolves at official strength: remove it from " +
+                    "KNOWN_UNRESOLVED and restore the official comparison ($task)")
                 return@dynamicTest
             }
             assertTrue(outputs.isNotEmpty(),

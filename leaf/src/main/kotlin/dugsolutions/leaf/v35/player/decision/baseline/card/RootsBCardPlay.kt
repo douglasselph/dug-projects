@@ -18,13 +18,8 @@ import kotlin.math.min
  * projections live in `RootsBBattlePriority`.
  */
 object RootsBCardPlay {
-    /** Double Down: below this many pips, and with no draw, a human keeps the card. */
-    const val DOUBLE_DOWN_MIN_PIPS = 3.0
-    const val DOUBLE_DOWN_TOO_SMALL = -15
-    /** Nothing to raise and nothing to draw: a human keeps the card Ready. */
-    const val DOUBLE_DOWN_NOTHING = -40
-    const val KINDRED_NO_RAISE = -30
-    const val ROOT_WELL_NO_WATER = -25
+    // R-12: Double Down, Four More and Kindred start from the Draw origin and add measured pips, so a
+    // card gaining nothing (or little) scores below a Draw and is held; no fixed penalties are needed.
 
     /**
      * The die a Draw takes next: the smallest Supply die, or the smallest Discard die once

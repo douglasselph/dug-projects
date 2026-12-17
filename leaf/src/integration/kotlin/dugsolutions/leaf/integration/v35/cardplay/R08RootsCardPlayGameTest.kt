@@ -48,7 +48,7 @@ class R08RootsCardPlayGameTest {
 
     @Test
     fun `Root & Scoot cycles only small Supply dice ahead of big ones`() {
-        val game = CardPlayGame.play("Root_09_01", seed = 30) // seed 14 until 17 Dec: Roots C play changed that game
+        val game = CardPlayGame.play("Root_09_01", seed = 15) // seed 14, then 30 (R-11), then 15 (R-12): card-play changes moved the game
         game.assertPlayed()
         val decisions = game.decisions("DICE")
         assertTrue(decisions.isNotEmpty())
@@ -62,7 +62,7 @@ class R08RootsCardPlayGameTest {
 
     @Test
     fun `Root Loot always draws the biggest Supply die`() {
-        val game = CardPlayGame.play("Root_09_03", seed = 14)
+        val game = CardPlayGame.play("Root_09_03", seed = 15) // seed 14 until R-12 changed that game
         game.assertPlayed()
         val decisions = game.decisions("DIE_SIZE")
         assertEquals(game.resolutions.size, decisions.size)
@@ -75,7 +75,7 @@ class R08RootsCardPlayGameTest {
 
     @Test
     fun `Root Recall always Mulches the biggest Discard die`() {
-        val game = CardPlayGame.play("Root_09_04", seed = 14)
+        val game = CardPlayGame.play("Root_09_04", seed = 18) // seed 14 until R-12 changed that game
         game.assertPlayed()
         val decisions = game.decisions("DIE")
         assertTrue(decisions.isNotEmpty())

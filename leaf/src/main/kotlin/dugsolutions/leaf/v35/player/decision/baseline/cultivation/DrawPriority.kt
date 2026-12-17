@@ -6,12 +6,15 @@ import dugsolutions.leaf.v35.player.decision.baseline.common.PurchaseThresholdHe
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.LegacyPreferenceBridge
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
+import kotlin.math.roundToInt
 
 /**
  * Stable opportunity-cost reference for drawing the next die.
  *
- * The scored utility deliberately remains simple: Draw is worth a fixed action
- * baseline plus the expected value of the next publicly knowable die.  The
+ * The scored utility deliberately remains simple: Draw is worth the one-value-scale
+ * origin plus the expected value of the next publicly knowable die, plus the same
+ * new-Buy-cost bonus a card gets, weighted by the chance each face reaches it.  The
  * accompanying [DrawReferenceObservation] audits other visible state that may
  * matter to later calibration without silently turning those observations into
  * speculative priority bonuses.
@@ -19,12 +22,28 @@ import dugsolutions.leaf.v35.player.decision.baseline.scoring.LegacyPreferenceBr
 object DrawPriority {
     private const val NO_DIE_SCORE = 20
 
-    fun score(context: DecisionContext): PriorityScore {
+    /**
+     * [buyPower] is the power a card's Buy-tier bonus is measured from (the policy's normal
+     * purchasing power); by default the board's full power.
+     */
+    fun score(
+        context: DecisionContext,
+        buyPower: Int? = null,
+        weights: PipEquivalents = PipEquivalents.current
+    ): PriorityScore {
         val observation = observe(context)
         val nextSides = observation.nextDieSides ?: return PriorityScore(NO_DIE_SCORE)
             .adjusted(0, "No die is available to draw")
-        return LegacyPreferenceBridge.cultivationDraw(observation.expectedRoll!!, nextSides)
+        val score = LegacyPreferenceBridge.cultivationDraw(observation.expectedRoll!!, nextSides)
             .adjusted(0, "Draw reference: ${observation.summary()}")
+        // R-12: the same new-cost bonus a card gets, weighted by the chance each face reaches it.
+        val newCost = PurchaseThresholdHeuristics.expectedThresholdBonus(
+            beforePower = buyPower ?: observation.currentPurchasingPower,
+            deltas = (1..nextSides).toList(),
+            costs = observation.availableBuyTiers,
+            pointsPerTier = weights.points("buy.new_cost_reached")
+        ).roundToInt()
+        return if (newCost == 0) score else score.adjusted(newCost, "Chance the drawn die reaches a new Buy cost")
     }
 
     /** Typed, side-effect-free audit of player-visible state relevant to Draw. */

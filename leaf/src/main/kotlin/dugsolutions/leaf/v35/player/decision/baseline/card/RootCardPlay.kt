@@ -32,6 +32,19 @@ object RootCardPlay {
             .take(3)
     }
 
+    /**
+     * Root & Scoot in Cultivation (R-12): how much the next Draw's expected roll rises once
+     * [scootDiscard] cycles the small dice away. Zero when nothing is cycled.
+     */
+    fun scootGain(supply: List<DieView>): Double {
+        val cycled = scootDiscard(supply)
+        if (cycled.isEmpty()) return 0.0
+        val remaining = supply - cycled.toSet()
+        val before = supply.minOf { it.sides }
+        val after = remaining.minOfOrNull { it.sides } ?: return 0.0
+        return DieValueHeuristics.expectedRoll(after) - DieValueHeuristics.expectedRoll(before)
+    }
+
     /** Root Loot: expected pips over a plain Draw (which takes the smallest Supply die); null when the Supply is empty. */
     fun lootGain(supply: List<DieView>): Double? {
         val biggest = supply.maxOfOrNull { it.sides } ?: return null

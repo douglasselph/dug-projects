@@ -12,18 +12,18 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 
 | Batch | ID | Card | Effect | Flat C / B | Decisions | Status | Logic |
 |---|---|---|---|---|---|---|---|
-| R-10 | `Root_05_01` | Root Double Down | `DOUBLE_DIE_DRAW_IF_MAX` | 55 / 55 | battle_die_placement, die, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
-| R-10 | `Root_05_02` | Root Four More | `DISTRIBUTE_FOUR_RAISES` | 58 / 68 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
+| R-10 | `Root_05_01` | Root Double Down | `DOUBLE_DIE_DRAW_IF_MAX` | 35 / 55 | battle_die_placement, die, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
+| R-10 | `Root_05_02` | Root Four More | `DISTRIBUTE_FOUR_RAISES` | 35 / 68 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
 | R-11 | `Root_05_03` | Root on a Roll | `REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS` | 35 / 45 | die | card-specific | BattleEnabledPlantAnalyzer, BattleMainPriority, BattleRerollActivationPriority, CardScoringHelpers, HumanBaselineEffectStrategy, RootsCCardPlay |
-| R-10 | `Root_05_04` | Root Well | `GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT` | 40 / 65 | — | card-specific | PlantActivationPriority, RootsBBattlePriority |
-| R-11 | `Root_07_01` | Root Awakening | `UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW` | 35 / 75 | die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsCBattlePriority, RootsCCardPlay |
+| R-10 | `Root_05_04` | Root Well | `GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT` | 35 / 65 | — | card-specific | PlantActivationPriority, RootsBBattlePriority |
+| R-11 | `Root_07_01` | Root Awakening | `UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW` | 35 / 75 | die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, PlantActivationPriority, RootsCBattlePriority, RootsCCardPlay |
 | R-11 | `Root_07_02` | Root Appreciation | `GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT` | 35 / 60 | — | card-specific | CardScoringHelpers, RootsCBattlePriority, RootsCCardPlay |
-| R-08 | `Root_07_03` | Root Transplant | `TRANSPLANT_GRAFT_PLUS_TWO_READY` | 45 / 45 | transplant_pair | card-specific | CardScoringHelpers, RootCardPlay |
-| R-10 | `Root_07_04` | Root Kindred | `SET_DIE_TO_MATCH_ANOTHER` | 55 / 55 | die_pair | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
-| R-08 | `Root_09_01` | Root & Scoot | `DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW` | 40 / 55 | dice_set, strike_row | card-specific | BattleDeterministicStrikeRowTargetAnalyzer, BattleWithdrawalActivationPriority, CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-08 | `Root_07_03` | Root Transplant | `TRANSPLANT_GRAFT_PLUS_TWO_READY` | 35 / 45 | transplant_pair | card-specific | CardScoringHelpers, RootCardPlay |
+| R-10 | `Root_07_04` | Root Kindred | `SET_DIE_TO_MATCH_ANOTHER` | 35 / 55 | die_pair | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
+| R-08 | `Root_09_01` | Root & Scoot | `DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW` | 35 / 55 | dice_set, strike_row | card-specific | BattleDeterministicStrikeRowTargetAnalyzer, BattleWithdrawalActivationPriority, CardScoringHelpers, HumanBaselineEffectStrategy |
 | R-11 | `Root_09_02` | Root Cause | `FLIP_OWN_DIE_TO_OPPOSITE_FACE` | 35 / 75 | die | card-specific | BattleDirectDieActivationPriority, BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsCCardPlay, SharedDieEffectOutcome |
-| R-08 | `Root_09_03` | Root Loot | `DRAW_CHOSEN_SUPPLY_DIE` | 65 / 65 | battle_die_placement, die_size, reward_critter | card-specific | CardScoringHelpers |
-| R-08 | `Root_09_04` | Root Recall | `MULCH_CHOSEN_DISCARD_DIE` | 55 / 55 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-08 | `Root_09_03` | Root Loot | `DRAW_CHOSEN_SUPPLY_DIE` | 35 / 65 | battle_die_placement, die_size, reward_critter | card-specific | CardScoringHelpers |
+| R-08 | `Root_09_04` | Root Recall | `MULCH_CHOSEN_DISCARD_DIE` | 35 / 55 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 
 ## Vines
 

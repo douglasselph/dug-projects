@@ -1,0 +1,32 @@
+package dugsolutions.leaf.v35.player.decision.baseline.card
+
+import dugsolutions.leaf.v35.player.decision.baseline.common.DieValueHeuristics
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
+
+/**
+ * Where each card stands on the one value scale (R-12). A card is *on scale* in Cultivation when
+ * it starts from the Draw origin and adds only measured pips and weights-file pip equivalents, so
+ * gaining nothing scores the origin, below any Draw. A card still on a hand-set base can beat a
+ * Draw while gaining nothing; its batch (R-13 to R-19) moves it onto the scale.
+ */
+object CardCalibration {
+    /**
+     * Cards moved onto the scale, by card ID; each batch adds its cards when their play is agreed.
+     * R-08, R-10 and R-11 (Roots) moved in R-12. A hand-set base that happens to equal the origin
+     * does not count.
+     */
+    val ON_SCALE: Set<String> = setOf(
+        "Root_05_01", "Root_05_02", "Root_05_03", "Root_05_04",
+        "Root_07_01", "Root_07_02", "Root_07_03", "Root_07_04",
+        "Root_09_01", "Root_09_02", "Root_09_03", "Root_09_04"
+    )
+
+    fun onScale(scorer: HumanBaselineCardScorer): Boolean = scorer.cardNames.any { it in ON_SCALE }
+
+    /** Cultivation score of a Draw of a die with [sides], with no new Buy cost in reach. */
+    fun drawScore(sides: Int): Int = PipScale.ORIGIN + PipScale.points(DieValueHeuristics.expectedRoll(sides))
+
+    /** Pips the card must gain to beat a Draw of [sides]; zero or less means it wins while gaining nothing. */
+    fun pipsToBeatDraw(scorer: HumanBaselineCardScorer, sides: Int = 6): Double =
+        (drawScore(sides) - scorer.cultivationPlayBase).toDouble() / PipScale.POINTS_PER_PIP
+}

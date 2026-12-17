@@ -17,6 +17,8 @@ Do not place `companion object` at the bottom unless the existing file strongly 
 
 ## Commit messages
 
+Human Baseline weights (designer, 17 Dec 2026): a weight for an effect with no direct pip value lives in `data/ai/human-baseline-pip-equivalents.properties`, stated in pips. Its value comes from the designer's answers to concrete choice scenarios (the effect against an option of known pip value). From 17 Dec on, every such scenario is codified as a clearly named test ("designer scenario: ...") that sets up the position and confirms the expected choice. Not retroactive.
+
 Commit messages describe only what changed. Never put a task number (such as `R-09`) or a migration task name in a commit message; they mean nothing in git history.
 
 ## Delivering source changes (required across conversations)

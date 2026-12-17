@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource
 
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
 import dugsolutions.leaf.v35.player.decision.baseline.context.PhaseProximity
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
@@ -11,15 +13,13 @@ import kotlin.math.roundToInt
  * obsolete Raise +3. Battle spending is evaluated separately by
  * SunlightBattleSpendingValue using the actual funded Main Action.
  *
- * This temporary legacy-score bridge uses the same 35 + 4*expected-pips
- * conversion as DrawPriority, so Sunlight's provisional 3..5 pip-equivalent
- * resource estimate can compete with Draw before the master recalibration.
+ * On the one value scale (35 + 4 per pip, as DrawPriority); the token's pip
+ * worth comes from the weights file, set by designer scenarios (R-12).
  * Random decision variability is intentionally deferred to the shared DV layer.
  */
 object SunlightTokenPriority {
-    private const val DRAW_COMPARISON_ORIGIN = 35
-    private const val PRIORITY_PER_PIP = 4
-    private const val TOKEN_PIP_ESTIMATE = 4.0
+    private const val DRAW_COMPARISON_ORIGIN = PipScale.ORIGIN
+    private const val PRIORITY_PER_PIP = PipScale.POINTS_PER_PIP
 
     data class Observation(
         val battlesRemaining: Int,
@@ -29,16 +29,17 @@ object SunlightTokenPriority {
         val finalPriority: Int
     )
 
-    fun observe(context: DecisionContext): Observation {
+    /** Weights file: sunlight, sunlight.battle_next, sunlight.per_held, sunlight.surplus (pips). */
+    fun observe(context: DecisionContext, weights: PipEquivalents = PipEquivalents.current): Observation {
         val remaining = context.progress.battleRoundsRemaining
             ?: context.progress.upcomingRoundTypes.count { it == RoundCardType.BATTLE }
         val untilBattle = PhaseProximity.roundsUntilBattle(context)
         val held = context.self.board.sunlight
         val estimate = when {
             remaining <= 0 -> 0.0
-            held >= remaining -> 1.0 // token is surplus relative to remaining Battles
-            else -> (TOKEN_PIP_ESTIMATE + (if (untilBattle == 1) 0.5 else 0.0) - held * 1.0)
-                .coerceIn(1.0, 5.0)
+            held >= remaining -> weights["sunlight.surplus"] // token is surplus relative to remaining Battles
+            else -> (weights["sunlight"] + (if (untilBattle == 1) weights["sunlight.battle_next"] else 0.0) +
+                held * weights["sunlight.per_held"]).coerceAtLeast(weights["sunlight.surplus"])
         }
         return Observation(
             battlesRemaining = remaining,

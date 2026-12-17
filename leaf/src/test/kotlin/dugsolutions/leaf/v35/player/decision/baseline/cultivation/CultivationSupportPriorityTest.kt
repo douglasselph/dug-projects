@@ -47,7 +47,9 @@ class CultivationSupportPriorityTest {
     }
 
     @Test
-    fun `stored high-sided Mulch becomes attractive when another Mulch remains protected`() {
+    fun `stored Mulch is kept for Battle whether or not another Mulch remains`() {
+        // R-12 (designer scenario): a Mulch token is worth its die's average plus a Battle premium, so using
+        // it for the buy loses unless its die reaches new Buy costs. Its reserve is in that worth.
         val action = SupportAction.UseMulch(Token.MULCH(DieSides.D12))
         val protected = context(mulch = listOf(MulchView(0, DieSides.D12, false)))
         val surplus = context(
@@ -58,7 +60,7 @@ class CultivationSupportPriorityTest {
         )
 
         assertTrue(score(protected, action).total < policy.cultivationDoneScore(protected))
-        assertTrue(score(surplus, action).total > policy.cultivationDoneScore(surplus))
+        assertTrue(score(surplus, action).total < policy.cultivationDoneScore(surplus))
     }
 
     @Test

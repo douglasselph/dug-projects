@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.baseline.cultivation
 
+import kotlin.test.assertTrue
+import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.plant.domain.PlantScoringRule
@@ -85,12 +87,13 @@ class HumanBaselineCultivationStrategyTest {
                 CultivationAction.Main(CultivationMainAction.Draw),
                 CultivationAction.Main(CultivationMainAction.ActivatePlant(rootFourMore))
             )
+            // R-12: Four More's +4 (51) beats a D4 Draw (45) but gains nothing on a D8 at its max.
             val weakContext = context(
-                supply = listOf(DieView(0, 12, 1)),
+                supply = listOf(DieView(0, 4, 1)),
                 hand = listOf(DieView(0, 8, 8))
             )
             val usefulContext = context(
-                supply = listOf(DieView(0, 12, 1)),
+                supply = listOf(DieView(0, 4, 1)),
                 hand = listOf(DieView(0, 8, 1))
             )
 
@@ -427,7 +430,8 @@ class HumanBaselineCultivationStrategyTest {
 
         @Test
         fun `protected Support reserve is a soft preference rather than a prohibition`() {
-            val action = SupportAction.UseWaterReroll(HandDieChoice(0, 12, 1))
+            // R-12 designer scenario: a D20 showing 3 (gain 7.5) is rerolled with 2 Water, not with the last one.
+            val action = SupportAction.UseWaterReroll(HandDieChoice(0, 20, 3))
             val choices = listOf(
                 CultivationAction.Support(action),
                 CultivationAction.Done
@@ -467,23 +471,17 @@ class HumanBaselineCultivationStrategyTest {
                 CultivationAction.Main(CultivationMainAction.ActivatePlant(rootFourMore))
             )
 
-            val reserveAware = choose(context = context, choices = choices)
-            val allCrittersSpendable = choose(
-                context = context,
-                choices = choices,
-                strategy = HumanBaselineCultivationStrategy(
-                    policy = object : HumanBaselinePolicy() {
-                        override fun normalPurchasingPower(context: DecisionContext): Int = 10
-                    }
-                )
-            )
+            fun fourMore(policy: HumanBaselinePolicy) =
+                PlantActivationPriority.score(context, rootFourMore, HumanBaselineCardScorerRegistry(), policy)
+            val reserveAware = fourMore(HumanBaselinePolicy())
+            val allCrittersSpendable = fourMore(object : HumanBaselinePolicy() {
+                override fun normalPurchasingPower(context: DecisionContext): Int = 10
+            })
 
-            // Root Four More is worth 70 before threshold effects. With normal power
-            // 5, its visible +4 crosses the available cost-8 tier and reaches 80,
-            // beating the D20 Draw (~77). If protected Critters are counted as cash,
-            // power already starts at 10, the threshold bonus disappears, and Draw wins.
-            assertIs<CultivationMainAction.ActivatePlant>(assertIs<CultivationAction.Main>(reserveAware).action)
-            assertEquals(CultivationMainAction.Draw, assertIs<CultivationAction.Main>(allCrittersSpendable).action)
+            // With normal power 5, Four More's +4 reaches the available cost-8 tier and gets the new-cost
+            // bonus. If protected Critters counted as cash, power would start at 10 and there is no bonus.
+            assertTrue(reserveAware.adjustments.any { it.reason == "Improves an available Buy tier" }, "$reserveAware")
+            assertTrue(allCrittersSpendable.adjustments.none { it.reason == "Improves an available Buy tier" }, "$allCrittersSpendable")
         }
 
         @Test
@@ -505,7 +503,7 @@ class HumanBaselineCultivationStrategyTest {
                 mainActionsRemaining = 0,
                 choices = choices,
                 strategy = HumanBaselineCultivationStrategy(
-                    policy = HumanBaselinePolicy(cultivationDoneScoreValue = 20)
+                    policy = HumanBaselinePolicy(cultivationDoneScoreValue = 0)
                 )
             )
 

@@ -97,15 +97,14 @@ class ResourceSpendingPersonalityIndependenceTest {
     }
 
     @Test
-    fun `Cultivation Mulch use depends on shared reserve and benefit rather than personality`() {
+    fun `Cultivation Mulch is kept for Battle by every personality`() {
+        // R-12 designer scenario: Mulch is worth its die plus a Battle premium, with or without a spare token.
         val stored = SupportAction.UseMulch(Token.MULCH(DieSides.D12))
         val one = listOf(MulchView(0, DieSides.D12, false))
         val two = one + MulchView(1, DieSides.D4, false)
 
         assertCultivationSpend(cultivationContext(mulch = one), stored, CultivationAction.Done)
-        assertCultivationSpend(
-            cultivationContext(mulch = two), stored, CultivationAction.Support(stored)
-        )
+        assertCultivationSpend(cultivationContext(mulch = two), stored, CultivationAction.Done)
     }
 
     @Test

@@ -16,6 +16,12 @@ class CardPlayInventoryTest {
     }
 
     @Test
+    fun `committed calibration table is current`() {
+        assertEquals(CardCalibrationTable.markdown(CardCalibrationTable.build()), File(CardCalibrationTable.OUTPUT).readText(),
+            "Stale ${CardCalibrationTable.OUTPUT}: run ./gradlew runCardPlayInventory and review the diff")
+    }
+
+    @Test
     fun `covers every official card and every Plant has a batch`() {
         assertEquals(36, rows.count { it.kind in setOf("Root", "Vine", "Flower") })
         assertEquals(12, rows.count { it.kind.startsWith("Wisp") })

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource
 
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardScoringHelpers
@@ -149,8 +150,8 @@ class CultivationMainPriorityTest {
         )
 
         // Hand power 5 + a visible +4 crosses D8. Counting the protected
-        // 2 Bees + 1 Worm instead starts at 10 and hides that threshold gain.
-        assertEquals(legacyAllCrittersSpendable.total + 10, reserveAware.total)
+        // 2 Bees + 1 Worm instead starts at 10 and hides that threshold gain (weights file).
+        assertEquals(legacyAllCrittersSpendable.total + PipEquivalents.current.points("buy.new_cost_reached"), reserveAware.total)
     }
 
 

@@ -1,5 +1,8 @@
 package dugsolutions.leaf.v35.cardplay
 
+import dugsolutions.leaf.v35.player.decision.baseline.cultivation.DrawPriority
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.effect.FixedEffectDie
@@ -69,7 +72,7 @@ class R08RootsCardPlayTest {
     fun `Transplant keeps itself for later when only a Ready card could be swapped`() {
         val table = CardPlayTable(false, listOf(CardPlayTable.Graft(TRANSPLANT), CardPlayTable.Graft("Vine_07_04", ready = true)),
             laterCultivationRounds = 1)
-        assertEquals(45 - 15, table.activation(TRANSPLANT))
+        assertEquals(PipScale.ORIGIN, table.activation(TRANSPLANT), "held: the Draw origin, below any Draw")
     }
 
     @Test
@@ -93,12 +96,14 @@ class R08RootsCardPlayTest {
 
     @Test
     fun `Loot is wanted only when it beats a plain Draw`() {
-        fun score(vararg supply: Int) = CardPlayTable(false, listOf(CardPlayTable.Graft(LOOT)), supply = dice(*supply)).activation(LOOT)
-        val big = score(4, 12)
-        val same = score(6, 6)
-        assertTrue(big > same, "D4+D12 $big vs D6+D6 $same")
-        assertEquals(65 + 12, big, "base plus 3 points per expected pip over the D4 a Draw would take")
-        assertEquals(65 - 15, same)
+        fun table(vararg supply: Int) = CardPlayTable(false, listOf(CardPlayTable.Graft(LOOT)), supply = dice(*supply))
+        // R-12: Loot is a Draw of the biggest Supply die, scored as Draw is; no better than a plain Draw, it is held.
+        val big = table(4, 12)
+        assertTrue(big.activation(LOOT) > DrawPriority.score(big.context()).total, "Loot of the D12 beats Drawing the D4")
+        val card = big.plant(LOOT).card
+        val adjustments = SCORERS.forPlant(card).playScore(big.context(), CardPhase.CULTIVATION, card.name).adjustments
+        assertEquals(PipScale.points(6.5), adjustments.single { it.reason.startsWith("Draws the biggest") }.amount)
+        assertEquals(PipScale.ORIGIN, table(6, 6).activation(LOOT))
     }
 
     // Root Recall
@@ -115,9 +120,11 @@ class R08RootsCardPlayTest {
     @Test
     fun `Recall is wanted for a D8 or bigger, not for small dice`() {
         fun score(vararg discard: Int) = CardPlayTable(false, listOf(CardPlayTable.Graft(RECALL)), discard = dice(*discard)).activation(RECALL)
-        assertEquals(55 + 12, score(4, 12))
-        assertEquals(55 + 8, score(8))
-        assertEquals(55 - 25, score(4, 6))
+        // R-12: a Mulch token is worth its die's average plus the Battle premium (weights file).
+        val premium = PipEquivalents.current.mulchBattlePremium
+        assertEquals(PipScale.ORIGIN + PipScale.points(6.5 + premium), score(4, 12))
+        assertEquals(PipScale.ORIGIN + PipScale.points(4.5 + premium), score(8))
+        assertEquals(PipScale.ORIGIN, score(4, 6))
     }
 
     // Root & Scoot: Supply

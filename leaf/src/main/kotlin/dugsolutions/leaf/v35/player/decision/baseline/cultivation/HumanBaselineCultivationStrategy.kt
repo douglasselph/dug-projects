@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.baseline.cultivation
 
+import dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration
 import kotlin.math.roundToInt
 
 import dugsolutions.leaf.v35.effect.GameEffect
@@ -392,9 +393,9 @@ class HumanBaselineCultivationStrategy(
             is CultivationAction.Support -> scoreSupport(
                 context = request.context,
                 action = choice.action
-            )
+            ).let { if (request.mainActionsRemaining == 0) offScaleAgainstDone(it, choice.action) else it }
             is CultivationAction.Main -> when (val action = choice.action) {
-                CultivationMainAction.Draw -> DrawPriority.score(request.context)
+                CultivationMainAction.Draw -> DrawPriority.score(request.context, policy.normalPurchasingPower(request.context))
                 is CultivationMainAction.ActivatePlant ->
                     PlantActivationPriority.score(
                         context = request.context,
@@ -550,6 +551,21 @@ class HumanBaselineCultivationStrategy(
         return common
     }
 
+
+    /**
+     * R-12 moved Done from 55 to the Draw origin (35). Wisps and Plants still on a hand-set
+     * Cultivation base keep their old comparison with Done until their batch puts them on the
+     * one value scale (CARD_CALIBRATION.md lists them).
+     */
+    private fun offScaleAgainstDone(score: PriorityScore, action: SupportAction): PriorityScore {
+        val offScale = when (action) {
+            is SupportAction.PlayWisp -> true
+            is SupportAction.UseGrowthPop -> !CardCalibration.onScale(cardScorers.forPlant(action.card.card))
+            else -> false
+        }
+        return if (!offScale) score
+        else score.adjusted(-CultivationSupportPriority.OFF_SCALE_DONE_GAP, "Not yet on the one value scale: old Done gap")
+    }
 
     private fun scoreSupport(
         context: DecisionContext,

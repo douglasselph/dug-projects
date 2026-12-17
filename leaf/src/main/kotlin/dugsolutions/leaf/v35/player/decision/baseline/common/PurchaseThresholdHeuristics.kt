@@ -124,4 +124,32 @@ object PurchaseThresholdHeuristics {
         }
         return change(beforePower, afterPower, costs).tierSteps * pointsPerTier
     }
+
+    /**
+     * R-12 new-cost bonus: [points] once when the best cost affordable rises, minus [points] when
+     * it falls, however many costs lie between (below 12 nearly every number is a cost, so counting
+     * each one would make every pip worth several). Weights file: `buy.new_cost_reached`.
+     */
+    fun newCostBonus(
+        beforePower: Int,
+        afterPower: Int,
+        costs: Iterable<Int>,
+        points: Int
+    ): Int = Integer.signum(change(beforePower, afterPower, costs).tierSteps) * points
+
+    /**
+     * Average [newCostBonus] over equally likely power changes [deltas], such as each face of a
+     * die drawn (1..sides). Draw and a card reaching a new cost are valued the same way.
+     */
+    fun expectedThresholdBonus(
+        beforePower: Int,
+        deltas: List<Int>,
+        costs: Iterable<Int>,
+        pointsPerTier: Int
+    ): Double {
+        if (deltas.isEmpty()) return 0.0
+        val tiers = tiers(costs)
+        return deltas.map { newCostBonus(beforePower, (beforePower + it).coerceAtLeast(0), tiers, pointsPerTier) }
+            .average()
+    }
 }

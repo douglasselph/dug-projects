@@ -4,6 +4,7 @@ import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.creature.CreatureCard
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleOEdelweissAnalyzer
+import dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.card.RootsBCardPlay
@@ -63,7 +64,7 @@ object PlantActivationPriority {
         var refreshesItself = false
         if (selectedView != null && selectedView.effect == GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT) {
             val plan = RootsBCardPlay.rootWellPlan(context, selectedView, cardScorers, policy, score.base)
-            score = if (plan == null) score.adjusted(RootsBCardPlay.ROOT_WELL_NO_WATER, "No Water to spend this round")
+            score = if (plan == null) score.adjusted(0, "No Water to spend this round")
             else plan.activation.adjustments.fold(score) { acc, adjustment -> acc.adjusted(adjustment) }
             refreshesItself = plan?.use == RootsBCardPlay.WaterUse.REFRESH &&
                 plan.supportScore > policy.cultivationDoneScore(context)
@@ -74,7 +75,8 @@ object PlantActivationPriority {
             val refreshAdjustment = refreshValue.priorityAdjustment(refresh)
             // Roots C (17 Dec): a card that gains no pips is held; spending a Plant only to move toward
             // the all-Spent Refresh is the R-19 no-effect-activation question, not part of its value.
-            val gainsNothing = selectedView.effect in RootsCCardPlay.EFFECTS && score.total <= RootsCCardPlay.ORIGIN
+            // R-12: the same for every card on the one value scale.
+            val gainsNothing = CardCalibration.onScale(cardScorers.forPlant(selectedView)) && score.total <= RootsCCardPlay.ORIGIN
             if (refreshAdjustment != 0 && !gainsNothing) {
                 score = score.adjusted(refreshAdjustment, "Shared Creature Refresh Value")
             }
@@ -105,7 +107,7 @@ object PlantActivationPriority {
      * a later branch choice. Conditional effects stay out unless permanent
      * development is guaranteed by the chosen branch.
      */
-    // Root Awakening is scored on immediate pips only; keeping the bigger die is trained-player play (17 Dec).
+    // Designer, 17 Dec (R-12): Root Awakening's upgraded die is kept, so it gets the same credit.
     private fun permanentlyImprovesDicePool(effect: GameEffect): Boolean =
-        effect == GameEffect.UPGRADE_DIE_AND_USE_NOW
+        effect == GameEffect.UPGRADE_DIE_AND_USE_NOW || effect == GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
 }

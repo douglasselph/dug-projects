@@ -2,21 +2,20 @@ package dugsolutions.leaf.v35.player.decision.baseline.card
 
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.baseline.common.DieValueHeuristics
-import dugsolutions.leaf.v35.player.decision.baseline.scoring.LegacyPreferenceBridge
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import dugsolutions.leaf.v35.random.die.DieSides
-import kotlin.math.roundToInt
 
 /**
  * Roots C (designer-agreed 17 Dec 2026, CARD_PLAY_GUIDE.md), the first cards scored on the one value
  * scale: expected pips gained, with the same points per pip and origin as a Cultivation Draw
  * (35 + 4 per expected pip of the next die). A card gaining nothing scores the Draw origin, below
- * any real Draw and the Done benchmark, so it is held. Long-term value, such as keeping a bigger die
- * after Root Awakening, is left to the trained players (designer, 17 Dec).
+ * any real Draw and the Done benchmark, so it is held. Root Awakening also gets the shared
+ * lasting-upgrade credit (designer, 17 Dec, R-12), applied in `PlantActivationPriority`.
  */
 object RootsCCardPlay {
     /** The Cultivation base every Roots C card starts from: a Draw of a die worth nothing. */
-    const val ORIGIN = LegacyPreferenceBridge.CULTIVATION_DRAW_ORIGIN
+    const val ORIGIN = PipScale.ORIGIN
 
     val EFFECTS: Set<GameEffect> = setOf(
         GameEffect.REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS,
@@ -25,7 +24,7 @@ object RootsCCardPlay {
         GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE
     )
 
-    fun points(pips: Double): Int = (pips * LegacyPreferenceBridge.POINTS_PER_EXPECTED_PIP).roundToInt()
+    fun points(pips: Double): Int = PipScale.points(pips)
 
     /** Root on a Roll keeps the first result of 3 or more, which averages (3 + max) / 2. */
     fun onARollGain(sides: Int, value: Int): Double =

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.baseline.context
 
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
@@ -46,16 +47,21 @@ class CreatureRefreshValue(
      * Provisional shared priority adjustment.  This is deliberately shallow:
      * it values cards restored by the refresh rather than predicting their future targets.
      */
-    fun priorityAdjustment(observation: CreatureRefreshObservation): Int = when {
+    fun priorityAdjustment(
+        observation: CreatureRefreshObservation,
+        weights: PipEquivalents = PipEquivalents.current
+    ): Int = when {
+        observation.faceDownCount == 0 -> 0
         observation.immediateRefresh -> {
             val restored = if (observation.battleIsNext)
                 observation.restoredBattleBaseTotal else observation.restoredCultivationBaseTotal
-            12 + (restored / 25).coerceAtMost(20)
+            // Weights file: refresh.last_ready plus 1 pip (4 points) per 100 restored score, capped.
+            weights.points("refresh.last_ready") + (restored / 25).coerceAtMost(weights.points("refresh.restored_max"))
         }
         observation.twoActionRefreshOpportunity -> {
             val restored = if (observation.battleIsNext)
                 observation.restoredBattleBaseTotal else observation.restoredCultivationBaseTotal
-            4 + (restored / 50).coerceAtMost(10)
+            weights.points("refresh.two_ready") + (restored / 50).coerceAtMost(weights.points("refresh.two_ready_restored_max"))
         }
         else -> 0
     }
@@ -66,11 +72,12 @@ class CreatureRefreshValue(
         require(selected.isFaceUp) { "Refresh observation requires a face-up selected Plant" }
         val faceUp = creature.count { it.isFaceUp }
         val faceDown = creature.filter { it.isFaceDown }
+        // R-12: the credit is for the other Spent Plants coming back. The selected card coming back
+        // only undoes its own spending (a Draw would have kept it Ready), so it is not counted, and
+        // with nothing else Spent there is no credit.
         val immediate = faceUp == 1
         val twoAction = faceUp == 2
-        // An immediate refresh restores the selected card too.  For a two-action
-        // opportunity, both currently face-up cards are potentially restored.
-        val restored = if (immediate || twoAction) creature else faceDown
+        val restored = faceDown
         return CreatureRefreshObservation(
             faceUpCount = faceUp,
             faceDownCount = faceDown.size,

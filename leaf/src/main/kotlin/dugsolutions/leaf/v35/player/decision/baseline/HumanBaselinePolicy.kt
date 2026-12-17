@@ -256,7 +256,8 @@ open class HumanBaselinePolicy(
          * coming Battle can actually activate (see PhasePreservationValue).
          */
         const val DEFAULT_HOLD_FOR_BATTLE_PERCENT_OF_BATTLE_VALUE: Int = 30
-        const val DEFAULT_HOLD_FOR_BATTLE_MAX_PENALTY: Int = 30
+        /** In pips: `hold_for_battle.max` in the weights file. */
+        val DEFAULT_HOLD_FOR_BATTLE_MAX_PENALTY: Int get() = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents.current.points("hold_for_battle.max")
 
         /** Share of the holding cost kept when Battle is two rounds away (a Refresh may come first). */
         const val DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT: Int = 50
@@ -284,21 +285,24 @@ open class HumanBaselinePolicy(
         const val DEFAULT_GRAFT_ADEQUATE_GROWTH_SLOTS: Int = 3
 
         /**
-         * Development need is intentionally only a modest nudge. One missing
-         * die-power point adds one PriorityScore point, capped at +9.
+         * Lasting-upgrade credit for being behind the dice-development target, in the weights
+         * file as `upgrade.per_power_behind` and `upgrade.behind_max` (pips).
          */
-        const val DEFAULT_CULTIVATION_DICE_DEFICIT_POINTS_PER_POWER: Int = 1
-        const val DEFAULT_CULTIVATION_DICE_DEFICIT_MAX_BONUS: Int = 9
+        val DEFAULT_CULTIVATION_DICE_DEFICIT_POINTS_PER_POWER: Int get() = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents.current.points("upgrade.per_power_behind")
+        val DEFAULT_CULTIVATION_DICE_DEFICIT_MAX_BONUS: Int get() = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents.current.points("upgrade.behind_max")
 
-        /** Benchmark that remaining Support choices must beat after Main Actions. */
-        const val DEFAULT_CULTIVATION_DONE_SCORE: Int = 55
+        /**
+         * Benchmark that remaining Support choices must beat after Main Actions: the Draw origin
+         * (R-12). A Support scores the origin plus its pips gained, less what it spends.
+         */
+        const val DEFAULT_CULTIVATION_DONE_SCORE: Int = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale.ORIGIN
 
         /**
          * Initial cost per protected resource unit spent during Cultivation.
          * The support rewrite will apply this knob once action-specific Support
          * scoring and the associated reserve targets are finalized.
          */
-        const val DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT: Int = 15
+        val DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT: Int get() = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents.current.points("reserve.per_unit")
 
         /**
          * Default willingness to spend Overgrowth on the best legal target.

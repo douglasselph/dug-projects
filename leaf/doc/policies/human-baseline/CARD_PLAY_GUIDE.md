@@ -18,6 +18,8 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 ## Roots
 
+**One value scale (R-12, 17 Dec 2026).** All twelve Roots now start from the Draw origin (35) and add 4 points per expected pip gained, plus weights from `data/ai/human-baseline-pip-equivalents.properties` for effects with no direct pip value. A Root gaining nothing scores 35, below any Draw, and is held. The fixed amounts in the R-08 and R-10 entries below were replaced: Loot is scored as a Draw of the biggest Supply die; Scoot by the rise in the next Draw's expected roll; Recall by the Mulch token's worth (its die's average plus the Battle premium); Transplant by its weights-file amounts; Double Down and Kindred by their pips alone, with no fixed penalties. The agreed targets are unchanged. [CARD_CALIBRATION.md](CARD_CALIBRATION.md) shows every card against Draw.
+
 ### Root Double Down · `Root_05_01` · R-10
 
 **Text.** Raise x2 one die. If its max, draw 1 die. (cost 5)
@@ -94,11 +96,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Human use.** *Agreed 17 Dec (R-11), on the one value scale.*
 - Buy: like any 7-cost Root.
-- Activate: for the pips gained now, the upgraded die's average minus the current face (the new die is used now); Battle, by the Strike projection over the new die's faces.
+- Activate: for the pips gained now, the upgraded die's average minus the current face (the new die is used now), plus the shared lasting-upgrade credit, because the bigger die is kept (designer, 17 Dec, R-12; it replaced the R-11 ruling that left this to trained players); Battle, by the Strike projection over the new die's faces.
 - Target: the biggest gain now; a die showing 3 gains two steps.
-- Avoid: an upgrade that loses pips now. Keeping the bigger die for later is advanced play left to the trained players (designer, 17 Dec).
+- Avoid: an upgrade whose loss now outweighs the lasting credit.
 
-**Tests.** `R11RootsCardPlayTest` (D10@3 to a D20; held for a D4@4; no Refresh credit when it gains nothing; Battle projection); `R11RootsCardPlayGameTest` (seed 1).
+**Tests.** `R11RootsCardPlayTest` (D10@3 to a D20; a loss now set against the lasting upgrade; no Refresh credit when it gains nothing; Battle projection); `DesignerScenarioTest` (a lasting upgrade gaining 1.5 now beats a D4 Draw); `R11RootsCardPlayGameTest` (seed 1).
 
 **Status.** Done.
 
@@ -166,7 +168,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Rules check (16 Dec).** Withdrawing does not lock in a win; the designer confirmed the printed rule.
 
-**Tests.** `R08RootsCardPlayTest` (cycles the small front dice; keeps the Supply with nothing big behind; withdraws from a hopeless Strike; not played when narrowly behind); `R08RootsCardPlayGameTest` (seed 30; seed 14 until R-11 changed that game).
+**Tests.** `R08RootsCardPlayTest` (cycles the small front dice; keeps the Supply with nothing big behind; withdraws from a hopeless Strike; not played when narrowly behind); `R08RootsCardPlayGameTest` (seed 15; seed 14, then 30 after R-11, then 15 after R-12).
 
 **Status.** Done.
 
@@ -182,7 +184,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: the die with the biggest gain (D20@4 to 17); D4s cannot be flipped.
 - Avoid: flipping a die down.
 
-**Tests.** `R11RootsCardPlayTest` (D20@4 to 17, above a Draw; held with no gain); `R11RootsCardPlayGameTest` (seed 1).
+**Tests.** `R11RootsCardPlayTest` (D20@4 to 17, above a Draw; held with no gain); `R11RootsCardPlayGameTest` (seed 4; seed 1 until R-12 changed that game).
 
 **Status.** Done.
 
@@ -198,7 +200,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Designer note.** Activating a Plant just so it is spent before a full Plant refresh going into Battle is common; that is a general consideration, not this card's. See the R-19 section.
 
-**Tests.** `R08RootsCardPlayTest` (draws the biggest; wanted only when it beats a Draw); `R08RootsCardPlayGameTest` (seed 14).
+**Tests.** `R08RootsCardPlayTest` (draws the biggest; wanted only when it beats a Draw); `R08RootsCardPlayGameTest` (seed 15; seed 14 until R-12 changed that game).
 
 **Status.** Done.
 
@@ -214,7 +216,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Designer note.** Mulching a small die to thin the dice that cycle is advanced play; the Human Baseline need not do it.
 
-**Tests.** `R08RootsCardPlayTest` (biggest die even when a small die shows low; activation by size); `R08RootsCardPlayGameTest` (seed 14).
+**Tests.** `R08RootsCardPlayTest` (biggest die even when a small die shows low; activation by size); `R08RootsCardPlayGameTest` (seed 18; seed 14 until R-12 changed that game).
 
 **Status.** Done.
 
@@ -266,7 +268,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Gain 1 VP if you have a die showing a 1. With a Flower, gain 1 more VP for a second 1. (cost 7)
 
-**Known gap.** Human Baseline never bought it at official strength in R-05 (0 of 6 games); pinned in `V39ResearchControlTest.KNOWN_UNBOUGHT`.
+**Known gap.** Human Baseline never bought it at official strength in R-05 (0 of 6 games). Since R-12 it is bought (2 of 6 games) but never activated, and the treated seat no longer grafts it in the 3 research-control games; pinned in `V39ResearchControlTest.KNOWN_UNRESOLVED` and `KNOWN_UNDETECTED`.
 
 **v38 notes.** Stale: `raise-vine-yield-single` is the v38 raise; v39 gains VP for 1s.
 
