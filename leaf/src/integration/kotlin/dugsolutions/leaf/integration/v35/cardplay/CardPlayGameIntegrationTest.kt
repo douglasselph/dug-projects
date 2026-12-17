@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 /**
  * R-07: the per-card integration pattern. A fixed-seed Full game with a forced Grove shows the
  * card offered, bought, activated and resolving with real output, with no wasted use.
- * Card-play batches R-08 to R-17 add one such test per card with that card's agreed checks.
+ * Card-play batches R-08 to R-18 add one such test per card with that card's agreed checks.
  */
 class CardPlayGameIntegrationTest {
 

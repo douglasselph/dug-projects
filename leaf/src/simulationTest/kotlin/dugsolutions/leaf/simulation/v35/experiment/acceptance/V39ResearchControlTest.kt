@@ -60,7 +60,7 @@ class V39ResearchControlTest {
          * official comparison is empty; their official effect is covered by forced-state unit tests.
          * Found in R-05 and handed to the named card-play task. Pinned so a fix cannot pass unnoticed.
          */
-        private val KNOWN_UNBOUGHT = mapOf("Vine_07_04" to "R-11")
+        private val KNOWN_UNBOUGHT = mapOf("Vine_07_04" to "R-12")
         private const val SEED = 20261216500L
     }
 

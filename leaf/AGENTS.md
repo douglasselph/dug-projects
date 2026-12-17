@@ -15,6 +15,10 @@ Prefer this order:
 
 Do not place `companion object` at the bottom unless the existing file strongly establishes that style or Kotlin syntax requires a different structure.
 
+## Commit messages
+
+Commit messages describe only what changed. Never put a task number (such as `R-09`) or a migration task name in a commit message; they mean nothing in git history.
+
 ## Delivering source changes (required across conversations)
 
 Since 16 December 2026 the default is to edit the working tree directly and commit only when explicitly requested. The ZIP rules below apply whenever a changed-files ZIP is requested.
