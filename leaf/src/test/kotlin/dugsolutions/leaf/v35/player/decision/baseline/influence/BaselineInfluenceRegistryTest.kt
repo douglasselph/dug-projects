@@ -44,7 +44,7 @@ class BaselineInfluenceRegistryTest {
         val scored = registry.score(context, candidate)
 
         assertEquals(50, candidate.score.total)
-        assertEquals(115, scored.score.total)
+        assertEquals(84, scored.score.total) // +4 (one pip, Root Appreciation) and +30 (Bee-loved Bloom)
         assertEquals(2, scored.score.adjustments.size)
         assertTrue(scored.score.adjustments.any { "Root Appreciation" in it.reason })
         assertTrue(scored.score.adjustments.any { "Bee-loved Bloom" in it.reason })

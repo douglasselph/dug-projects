@@ -1,6 +1,6 @@
 # Card-play guide · how a sensible human uses each card
 
-R-07, 16 Dec 2026. One section per official card: the printed text, how a sensible human buys, activates and targets it, and the status of the Human Baseline and its tests. The batches R-08 to R-18 in `TASKS.md` fill these sections in order. What the Human Baseline does *today* is generated in [CARD_PLAY_INVENTORY.md](CARD_PLAY_INVENTORY.md).
+R-07, 16 Dec 2026. One section per official card: the printed text, how a sensible human buys, activates and targets it, and the status of the Human Baseline and its tests. The batches R-08 to R-19 in `TASKS.md` fill these sections in order. What the Human Baseline does *today* is generated in [CARD_PLAY_INVENTORY.md](CARD_PLAY_INVENTORY.md).
 
 ## How a section is completed
 
@@ -54,15 +54,17 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Reroll a die until it rolls 3+. Ignore Roll Rewards. (cost 5)
 
-**Human use.** *To agree in R-11.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** Only a die showing 1 or 2 was a target (hand D20@5, D6@2: it rerolled the D6@2); otherwise −30.
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-11), on the one value scale.*
+- Buy: like any 5-cost Root (its 1 VP is counted with the card).
+- Activate: for the expected pips gained, the 3+ average ((3 + max) / 2) minus the die's current face, on the Draw scale; Battle, by the Strike projection over every face it could land on.
+- Target: the die with the biggest expected gain, any face: D20@5 (+6.5) over D6@2 (+2.5).
+- Avoid: dice at or above their 3+ average.
 
-**Status.** Not started.
+**Tests.** `R11RootsCardPlayTest` (D20@5 over D6@2; held with every die at or above its average); `R11RootsCardPlayGameTest` (seed 1).
+
+**Status.** Done.
 
 ### Root Well · `Root_05_04` · R-10
 
@@ -88,15 +90,17 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **v38 notes.** Reuse: `upgrade-shows-three`, `upgrade-replace-open-row`. Check against v39 "otherwise, 1 step" before reusing `upgrade-final-unavailable` and `upgrade-beyond-d20`.
 
-**Human use.** *To agree in R-11.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** Fixed base 75 plus a dice-development nudge: it scored 100 for a D4@4 upgraded to a D6 (−0.5 pips now).
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-11), on the one value scale.*
+- Buy: like any 7-cost Root.
+- Activate: for the pips gained now, the upgraded die's average minus the current face (the new die is used now); Battle, by the Strike projection over the new die's faces.
+- Target: the biggest gain now; a die showing 3 gains two steps.
+- Avoid: an upgrade that loses pips now. Keeping the bigger die for later is advanced play left to the trained players (designer, 17 Dec).
 
-**Status.** Not started.
+**Tests.** `R11RootsCardPlayTest` (D10@3 to a D20; held for a D4@4; no Refresh credit when it gains nothing; Battle projection); `R11RootsCardPlayGameTest` (seed 1).
+
+**Status.** Done.
 
 ### Root Appreciation · `Root_07_02` · R-11
 
@@ -104,15 +108,17 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **v38 notes.** Reuse as starting positions: `free-worm-after-two`, `free-worm-both-uses`, `free-multiple-activations`, `free-expires-and-locks`, `free-sunlight-still-paid`.
 
-**Human use.** *To agree in R-11.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** Flat 60 in either round, ignoring Worms held; a fixed +35 for gaining any Worm while grafted.
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-11), on the one value scale.*
+- Buy: like any 7-cost Root.
+- Activate: Cultivation, for the purchase value the Worms add: (Worms + 1) × (Worm value + 1) − Worms × Worm value, on the Draw scale; Battle, by the Strike its boosted Worms can swing, placed free (Worms already in a Strike Square also gain +1).
+- Target: none.
+- Avoid: activating in Battle with every Strike settled. While it is Ready, a Worm is worth one pip more to gain and one pip more to keep; a Bee (2) is still preferred to a Worm.
 
-**Status.** Not started.
+**Tests.** `R11RootsCardPlayTest` (worth more with Worms held; Battle scored by the Strike it swings); `RootAppreciationBaselineTest`; `R11RootsCardPlayGameTest` (seed 1).
+
+**Status.** Done.
 
 ### Root Transplant · `Root_07_03` · R-08
 
@@ -160,7 +166,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Rules check (16 Dec).** Withdrawing does not lock in a win; the designer confirmed the printed rule.
 
-**Tests.** `R08RootsCardPlayTest` (cycles the small front dice; keeps the Supply with nothing big behind; withdraws from a hopeless Strike; not played when narrowly behind); `R08RootsCardPlayGameTest` (seed 14).
+**Tests.** `R08RootsCardPlayTest` (cycles the small front dice; keeps the Supply with nothing big behind; withdraws from a hopeless Strike; not played when narrowly behind); `R08RootsCardPlayGameTest` (seed 30; seed 14 until R-11 changed that game).
 
 **Status.** Done.
 
@@ -168,15 +174,17 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Flip one of your dice to its opposite face (cost 9)
 
-**Human use.** *To agree in R-11.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** A fixed base of 55 kept it above a Draw with no useful flip (scored 69).
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-11), on the one value scale.*
+- Buy: like any 9-cost Root.
+- Activate: for the pips the best flip gains (opposite face minus current), on the Draw scale; Battle, by the Strike projection.
+- Target: the die with the biggest gain (D20@4 to 17); D4s cannot be flipped.
+- Avoid: flipping a die down.
 
-**Status.** Not started.
+**Tests.** `R11RootsCardPlayTest` (D20@4 to 17, above a Draw; held with no gain); `R11RootsCardPlayGameTest` (seed 1).
+
+**Status.** Done.
 
 ### Root Loot · `Root_09_03` · R-08
 
@@ -188,7 +196,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: the biggest Supply die, in both rounds.
 - Avoid: playing it when the Supply holds only one size, where a plain Draw does the same.
 
-**Designer note.** Activating a Plant just so it is spent before a full Plant refresh going into Battle is common; that is a general consideration, not this card's. See the R-18 section.
+**Designer note.** Activating a Plant just so it is spent before a full Plant refresh going into Battle is common; that is a general consideration, not this card's. See the R-19 section.
 
 **Tests.** `R08RootsCardPlayTest` (draws the biggest; wanted only when it beats a Draw); `R08RootsCardPlayGameTest` (seed 14).
 
@@ -212,11 +220,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 ## Vines
 
-### Shift Happens · `Vine_07_01` · R-12
+### Shift Happens · `Vine_07_01` · R-13
 
 **Text.** Flip one of your cards, [battle] or, flip 1 opponent's Root or Vine card. (cost 7)
 
-**Human use.** *To agree in R-12.*
+**Human use.** *To agree in R-13.*
 - Buy:
 - Activate:
 - Target:
@@ -226,11 +234,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Vine and Again · `Vine_07_02` · R-12
+### Vine and Again · `Vine_07_02` · R-13
 
 **Text.** Use the effect of another spent Root or Vine (cost 7)
 
-**Human use.** *To agree in R-12.*
+**Human use.** *To agree in R-13.*
 - Buy:
 - Activate:
 - Target:
@@ -240,11 +248,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Vine and Punishment · `Vine_07_03` · R-12
+### Vine and Punishment · `Vine_07_03` · R-13
 
 **Text.** [cultivation] Reroll 1 die. On a 3, draw a die. [battle] Choose 1 Strike row. Reduce all opponent dice there by 3. (cost 7)
 
-**Human use.** *To agree in R-12.*
+**Human use.** *To agree in R-13.*
 - Buy:
 - Activate:
 - Target:
@@ -254,7 +262,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Vine Yield · `Vine_07_04` · R-12
+### Vine Yield · `Vine_07_04` · R-13
 
 **Text.** Gain 1 VP if you have a die showing a 1. With a Flower, gain 1 more VP for a second 1. (cost 7)
 
@@ -262,7 +270,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **v38 notes.** Stale: `raise-vine-yield-single` is the v38 raise; v39 gains VP for 1s.
 
-**Human use.** *To agree in R-12.*
+**Human use.** *To agree in R-13.*
 - Buy:
 - Activate:
 - Target:
@@ -272,11 +280,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Low & Behold · `Vine_09_01` · R-13
+### Low & Behold · `Vine_09_01` · R-14
 
 **Text.** Set a die showing your lowest value to its maximum (cost 9)
 
-**Human use.** *To agree in R-13.*
+**Human use.** *To agree in R-14.*
 - Buy:
 - Activate:
 - Target:
@@ -286,11 +294,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Parting Thorn · `Vine_09_02` · R-13
+### Parting Thorn · `Vine_09_02` · R-14
 
 **Text.** [cultivation] May flip 1 of your Plant cards. [battle] Choose 1 opponent. They suffer 1 Wound; you choose the card. (cost 9)
 
-**Human use.** *To agree in R-13.*
+**Human use.** *To agree in R-14.*
 - Buy:
 - Activate:
 - Target:
@@ -300,13 +308,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Saplink Trellis · `Vine_09_03` · R-13
+### Saplink Trellis · `Vine_09_03` · R-14
 
 **Text.** For each Root or Vine, Raise 2 dice +1 (cost 9)
 
 **v38 notes.** Reuse: `raise-two-distinct`, `raise-only-one`.
 
-**Human use.** *To agree in R-13.*
+**Human use.** *To agree in R-14.*
 - Buy:
 - Activate:
 - Target:
@@ -316,11 +324,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Vine and Dine · `Vine_09_04` · R-13
+### Vine and Dine · `Vine_09_04` · R-14
 
 **Text.** Spend a worm or bee to Raise any die by 5 (cost 9)
 
-**Human use.** *To agree in R-13.*
+**Human use.** *To agree in R-14.*
 - Buy:
 - Activate:
 - Target:
@@ -330,11 +338,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Reap What You Roll · `Vine_11_01` · R-14
+### Reap What You Roll · `Vine_11_01` · R-15
 
 **Text.** Discard 1 die; draw 2. Activate 1 Ready Root. (cost 11)
 
-**Human use.** *To agree in R-14.*
+**Human use.** *To agree in R-15.*
 - Buy:
 - Activate:
 - Target:
@@ -344,11 +352,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Berry Tasty · `Vine_11_02` · R-14
+### Berry Tasty · `Vine_11_02` · R-15
 
 **Text.** Raise all your D8s +4. Activate 1 Ready Root. (cost 11)
 
-**Human use.** *To agree in R-14.*
+**Human use.** *To agree in R-15.*
 - Buy:
 - Activate:
 - Target:
@@ -358,11 +366,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Rise and Vine · `Vine_11_03` · R-14
+### Rise and Vine · `Vine_11_03` · R-15
 
 **Text.** Raise all your dice +2. Activate 1 Ready Root. (cost 11)
 
-**Human use.** *To agree in R-14.*
+**Human use.** *To agree in R-15.*
 - Buy:
 - Activate:
 - Target:
@@ -372,11 +380,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Vine's the Limit · `Vine_11_04` · R-14
+### Vine's the Limit · `Vine_11_04` · R-15
 
 **Text.** Set a die up to a D12 to its maximum value. Activate 1 Ready Root. (cost 11)
 
-**Human use.** *To agree in R-14.*
+**Human use.** *To agree in R-15.*
 - Buy:
 - Activate:
 - Target:
@@ -388,13 +396,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 ## Flowers
 
-### Alluring Nectar · `Flower_11_01` · R-15
+### Alluring Nectar · `Flower_11_01` · R-16
 
 **Text.** Gain or steal a Butterfly. Turn all your Butterflies face up. [battle] Using a Butterfly costs no Support Action. (cost 11)
 
 **v38 notes.** Reuse: `free-bee-butterfly-resource`, `free-expires-and-locks`.
 
-**Human use.** *To agree in R-15.*
+**Human use.** *To agree in R-16.*
 - Buy:
 - Activate:
 - Target:
@@ -404,13 +412,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Bloom Backbone · `Flower_11_02` · R-15
+### Bloom Backbone · `Flower_11_02` · R-16
 
 **Text.** Raise all your dice by 2 per grafted Flower (cost 11)
 
 **v38 notes.** Stale: `raise-grafted-count` counted Vines and Flowers; v39 raises 2 per grafted Flower.
 
-**Human use.** *To agree in R-15.*
+**Human use.** *To agree in R-16.*
 - Buy:
 - Activate:
 - Target:
@@ -420,11 +428,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Sapping Snapdragon · `Flower_11_03` · R-15
+### Sapping Snapdragon · `Flower_11_03` · R-16
 
 **Text.** Raise one die by 2 per grafted Vine. [battle] Reduce any die by 2 per grafted Vine. (cost 11)
 
-**Human use.** *To agree in R-15.*
+**Human use.** *To agree in R-16.*
 - Buy:
 - Activate:
 - Target:
@@ -434,11 +442,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Someday Sunflower · `Flower_11_04` · R-15
+### Someday Sunflower · `Flower_11_04` · R-16
 
 **Text.** Gain 2 Sunlight (cost 11)
 
-**Human use.** *To agree in R-15.*
+**Human use.** *To agree in R-16.*
 - Buy:
 - Activate:
 - Target:
@@ -448,13 +456,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Bee-loved Bloom · `Flower_14_01` · R-16
+### Bee-loved Bloom · `Flower_14_01` · R-17
 
 **Text.** Gain or Steal a Bee [bee]. Each of your bees is worth 2 more this round. [battle] Using a Bee costs no Support Action. (cost 14)
 
 **v38 notes.** Reuse: `free-bee-butterfly-resource`, `free-expires-and-locks`.
 
-**Human use.** *To agree in R-16.*
+**Human use.** *To agree in R-17.*
 - Buy:
 - Activate:
 - Target:
@@ -464,11 +472,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Bloom Backflip · `Flower_14_02` · R-16
+### Bloom Backflip · `Flower_14_02` · R-17
 
 **Text.** Flip one of your dice. [battle] Flip an opponent's die in a later strike. (cost 14)
 
-**Human use.** *To agree in R-16.*
+**Human use.** *To agree in R-17.*
 - Buy:
 - Activate:
 - Target:
@@ -478,11 +486,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Gust of Petals · `Flower_14_03` · R-16
+### Gust of Petals · `Flower_14_03` · R-17
 
 **Text.** Reroll 1 die per distinct die size in your Dice Hand. [battle] One reroll may instead target an opposing die of your choice. (cost 14)
 
-**Human use.** *To agree in R-16.*
+**Human use.** *To agree in R-17.*
 - Buy:
 - Activate:
 - Target:
@@ -492,26 +500,12 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Petal To Die 4 · `Flower_14_04` · R-16
+### Petal To Die 4 · `Flower_14_04` · R-17
 
 **Text.** Gain a D4. Use it now. Then discard any number of D4's. Draw a die for each D4 discarded. (cost 14)
 
 **v38 notes.** Reuse: `now-petal-in-order`, `now-no-space`.
 
-**Human use.** *To agree in R-16.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
-
-**Tests.** None yet.
-
-**Status.** Not started.
-
-### Bursting Blossom · `Flower_17_01` · R-17
-
-**Text.** Activate 1 Ready Vine. Draw 1 die for each die showing its maximum value, up to 2 dice. (cost 17)
-
 **Human use.** *To agree in R-17.*
 - Buy:
 - Activate:
@@ -522,13 +516,27 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Forget-Me-Not · `Flower_17_02` · R-17
+### Bursting Blossom · `Flower_17_01` · R-18
+
+**Text.** Activate 1 Ready Vine. Draw 1 die for each die showing its maximum value, up to 2 dice. (cost 17)
+
+**Human use.** *To agree in R-18.*
+- Buy:
+- Activate:
+- Target:
+- Avoid:
+
+**Tests.** None yet.
+
+**Status.** Not started.
+
+### Forget-Me-Not · `Flower_17_02` · R-18
 
 **Text.** Choose any 1 die from your Discard. Use it now. Activate 1 Ready Vine. (cost 17)
 
 **v38 notes.** Reuse: `now-forget-me-not`, `now-no-space`, `now-locked-row`.
 
-**Human use.** *To agree in R-17.*
+**Human use.** *To agree in R-18.*
 - Buy:
 - Activate:
 - Target:
@@ -538,11 +546,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### O Edelweiss · `Flower_17_03` · R-17
+### O Edelweiss · `Flower_17_03` · R-18
 
 **Text.** Twice you may play another face-up card or flip another card (cost 17)
 
-**Human use.** *To agree in R-17.*
+**Human use.** *To agree in R-18.*
 - Buy:
 - Activate:
 - Target:
@@ -552,13 +560,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Queen's Blossom · `Flower_17_04` · R-17
+### Queen's Blossom · `Flower_17_04` · R-18
 
 **Text.** Draw 1 die. Draw 1 more die or activate 1 Ready Vine. (cost 17)
 
 **Known gap.** The draw-or-Vine choice takes the first legal option.
 
-**Human use.** *To agree in R-17.*
+**Human use.** *To agree in R-18.*
 - Buy:
 - Activate:
 - Target:
@@ -570,13 +578,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 ## Wisps
 
-### Wisp of Honor · `Wisp_Award_VP` · R-18
+### Wisp of Honor · `Wisp_Award_VP` · R-19
 
 **Text.** Choose 1 player with Wisps. Look at their Wisps, then Steal 1 of your choice. (2 copies, 2 VP)
 
 **v38 notes.** Stale: `wisp-honor-*` describe the v38 trash version; v39 steals a chosen Wisp.
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -585,13 +593,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Berry Patient · `Wisp_Award_VP2` · R-18
+### Berry Patient · `Wisp_Award_VP2` · R-19
 
 **Text.** Each player with Wisps must give you 1 Wisp of their choice. (1 copy, 1 VP)
 
 **v38 notes.** Stale: `wisp-patient-*` describe the v38 trash version; v39 each player gives you a Wisp.
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -600,11 +608,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Whispering Wings · `Wisp_Gain_Critters` · R-18
+### Whispering Wings · `Wisp_Gain_Critters` · R-19
 
 **Text.** Gain any 2 critters (3 copies, 3 VP)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -613,11 +621,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Pollinating Wisp · `Wisp_Gain_Green` · R-18
+### Pollinating Wisp · `Wisp_Gain_Green` · R-19
 
 **Text.** Gain or Refresh Green Butterfly (4 copies, 4 VP)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -626,11 +634,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Pollinating Wisp · `Wisp_Gain_Purple` · R-18
+### Pollinating Wisp · `Wisp_Gain_Purple` · R-19
 
 **Text.** Gain or Refresh Purple Butterfly (2 copies, 2 VP)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -639,11 +647,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Pollinating Wisp · `Wisp_Gain_Red` · R-18
+### Pollinating Wisp · `Wisp_Gain_Red` · R-19
 
 **Text.** Gain or Refresh Red Butterfly (4 copies, 4 VP)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -652,11 +660,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Pollinating Wisp · `Wisp_Gain_Yellow` · R-18
+### Pollinating Wisp · `Wisp_Gain_Yellow` · R-19
 
 **Text.** Gain or Refresh Yellow Butterfly (3 copies, 3 VP)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -665,11 +673,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Pocketed Spark · `Wisp_Mulch_Die` · R-18
+### Pocketed Spark · `Wisp_Mulch_Die` · R-19
 
 **Text.** Gain Mulch; Store 1 die from your discard on it. (4 copies, 4 VP)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -678,11 +686,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Wispquake (event, fires on the last Wisp gain) · `Wisp_Quake` · R-18
+### Wispquake (event, fires on the last Wisp gain) · `Wisp_Quake` · R-19
 
 **Text.** All players reroll their Dice Hand, keeping up to 1 die unchanged (up to 2 for the activating player). (1 copy, 0 VP)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -691,11 +699,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Pollen Theft · `Wisp_Swap_Die` · R-18
+### Pollen Theft · `Wisp_Swap_Die` · R-19
 
 **Text.** Swap one of your dice with an opponent’s same-size die (no re-rolls) (3 copies, 3 VP)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -704,11 +712,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Overgrowth · `Wisp_Upgrade_Die` · R-18
+### Overgrowth · `Wisp_Upgrade_Die` · R-19
 
 **Text.** Upgrade +2 steps — skip missing sizes; use gained die now (4 copies, 4 VP)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -717,11 +725,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Wisp's Last Word · `Wisps_Last_Word` · R-18
+### Wisp's Last Word · `Wisps_Last_Word` · R-19
 
 **Text.** Immediately finish any unresolved Strike: Resolve→Doom→Cleanup (2 copies, 2 VP)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Play:
 - Target:
 - Avoid:
@@ -732,11 +740,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 ## Round cards
 
-### Barkskin / Swish · `Battle_Barkskin_Swish` · R-18
+### Barkskin / Swish · `Battle_Barkskin_Swish` · R-19
 
 **Text.** Barkskin: You suffer a Wound from a Strike only if you lose by 10+ — Swish: For the rest of this Round, ignore the limit of 2 Support Actions per Strike (Battle, 1 copy)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -745,11 +753,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Bubble / Burrow · `Battle_Bubble_Burrow` · R-18
+### Bubble / Burrow · `Battle_Bubble_Burrow` · R-19
 
 **Text.** Bubble: Upgrade any 1 Die in your Dice Discard Bin. Keep the new die there. — Burrow: Gain 2 Worms (Battle, 1 copy)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -758,13 +766,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Surge / Bath · `Battle_Surge_Bath` · R-18
+### Surge / Bath · `Battle_Surge_Bath` · R-19
 
 **Text.** Surge: Gain up to a D12. Place in Discard. — Bath: Gain Water token (Battle, 1 copy)
 
 **v38 notes.** Reuse: `now-surge-discard`.
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -773,13 +781,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Surge / Sunsoak · `Battle_Surge_Sunsoak` · R-18
+### Surge / Sunsoak · `Battle_Surge_Sunsoak` · R-19
 
 **Text.** Surge: Gain up to a D12. Place in Discard. — Sunsoak: Gain Sunlight token (Battle, 1 copy)
 
 **v38 notes.** Reuse: `now-surge-discard`.
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -788,13 +796,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Swell / Bloom · `Battle_Swell_Bloom` · R-18
+### Swell / Bloom · `Battle_Swell_Bloom` · R-19
 
 **Text.** Swell: Gain up to a D10. Place in Discard. — Bloom: Gain 1 VP (Battle, 1 copy)
 
 **v38 notes.** Stale: `now-swell-in-open-row` (v39 Swell goes to the Discard).
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -803,13 +811,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Swell / Endure · `Battle_Swell_Endure` · R-18
+### Swell / Endure · `Battle_Swell_Endure` · R-19
 
 **Text.** Swell: Gain up to a D10. Place in Discard. — Endure: This round, if Doom would trash your die, spare it. Do not select a replacement. (Battle, 1 copy)
 
 **v38 notes.** Stale: `now-swell-in-open-row` (v39 Swell goes to the Discard).
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -818,11 +826,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Compost / Mulch · `Resource_Compost_Mulch` · R-18
+### Compost / Mulch · `Resource_Compost_Mulch` · R-19
 
 **Text.** Compost: Upgrade a die from your hand. — Mulch: Mulch a die from your hand (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -831,11 +839,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Sunlight / Compost · `Resource_Sunlight_Compost` · R-18
+### Sunlight / Compost · `Resource_Sunlight_Compost` · R-19
 
 **Text.** Sunlight: Gain Sunlight token — Compost: Upgrade a die from your hand (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -844,11 +852,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Sunlight / Mulch · `Resource_Sunlight_Mulch` · R-18
+### Sunlight / Mulch · `Resource_Sunlight_Mulch` · R-19
 
 **Text.** Sunlight: Gain Sunlight token — Mulch: Mulch a die from your hand (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -857,11 +865,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Sunlight / Water · `Resource_Sunlight_Water` · R-18
+### Sunlight / Water · `Resource_Sunlight_Water` · R-19
 
 **Text.** Sunlight: Gain Sunlight token — Water: Gain Water token (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -870,11 +878,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Water / Compost · `Resource_Water_Compost` · R-18
+### Water / Compost · `Resource_Water_Compost` · R-19
 
 **Text.** Water: Gain Water token — Compost: Upgrade a die from your hand (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -883,11 +891,11 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-### Water / Mulch · `Resource_Water_Mulch` · R-18
+### Water / Mulch · `Resource_Water_Mulch` · R-19
 
 **Text.** Water: Gain Water token — Mulch: Mulch a die from your hand (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-18.*
+**Human use.** *To agree in R-19.*
 - Choose:
 - Target:
 - Avoid:
@@ -896,9 +904,9 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Status.** Not started.
 
-## Spending a Ready Plant with no effect (R-18)
+## Spending a Ready Plant with no effect (R-19)
 
-The designer allows activating a Ready Plant only to spend it (16 Dec). The engine offers it only to players that opt in (`DecisionDirector.considersNoEffectActivations`); the Human Baseline does not yet. R-18 decides when a sensible human would do it.
+The designer allows activating a Ready Plant only to spend it (16 Dec). The engine offers it only to players that opt in (`DecisionDirector.considersNoEffectActivations`); the Human Baseline does not yet. R-19 decides when a sensible human would do it.
 
 **Designer note (R-08).** A common reason to activate a Plant, with or without a useful effect, is that it is then spent before a full Plant refresh going into Battle.
 

@@ -16,7 +16,7 @@ import java.io.File
 
 /**
  * R-07: how the Human Baseline handles every official card today, generated from the live
- * registries and source so it stays current while the card-play batches (R-08 to R-18) change it.
+ * registries and source so it stays current while the card-play batches (R-08 to R-19) change it.
  *
  * Status per card:
  * - **first legal**: at least one decision the effect asks for falls back to the first legal option;
@@ -38,12 +38,12 @@ object CardPlayInventory {
         "R-08" to "Root Transplant|Root Loot|Root Recall|Root & Scoot",
         "R-10" to "Root Double Down|Root Four More|Root Well|Root Kindred",
         "R-11" to "Root on a Roll|Root Awakening|Root Appreciation|Root Cause",
-        "R-12" to "Shift Happens|Vine and Again|Vine and Punishment|Vine Yield",
-        "R-13" to "Low & Behold|Parting Thorn|Saplink Trellis|Vine and Dine",
-        "R-14" to "Reap What You Roll|Berry Tasty|Rise and Vine|Vine's the Limit",
-        "R-15" to "Alluring Nectar|Bloom Backbone|Sapping Snapdragon|Someday Sunflower",
-        "R-16" to "Bee-loved Bloom|Bloom Backflip|Gust of Petals|Petal To Die 4",
-        "R-17" to "Bursting Blossom|Forget-Me-Not|O Edelweiss|Queen's Blossom"
+        "R-13" to "Shift Happens|Vine and Again|Vine and Punishment|Vine Yield",
+        "R-14" to "Low & Behold|Parting Thorn|Saplink Trellis|Vine and Dine",
+        "R-15" to "Reap What You Roll|Berry Tasty|Rise and Vine|Vine's the Limit",
+        "R-16" to "Alluring Nectar|Bloom Backbone|Sapping Snapdragon|Someday Sunflower",
+        "R-17" to "Bee-loved Bloom|Bloom Backflip|Gust of Petals|Petal To Die 4",
+        "R-18" to "Bursting Blossom|Forget-Me-Not|O Edelweiss|Queen's Blossom"
     )
 
     /** Decision mechanisms answered by an [HumanBaselineEffectStrategy] method, by method name. */
@@ -133,12 +133,12 @@ object CardPlayInventory {
             }
             val wispRows = wisps.getAllCards().sortedBy { it.name }.map { card ->
                 val scorer = scorers.forWisp(card)
-                row(if (card.name == "Wisp_Quake") "Wisp event" else "Wisp", card.name, card.title, "R-18",
+                row(if (card.name == "Wisp_Quake") "Wisp event" else "Wisp", card.name, card.title, "R-19",
                     listOf(card.effect), "${scorer.cultivationPlayBase} / ${scorer.battlePlayBase}", scorer.influencers.isNotEmpty())
             }
             val roundRows = rounds.getAllCards().sortedWith(compareBy({ it.type.ordinal }, { it.name })).map { card ->
                 row("Round ${card.type.name.lowercase()}", card.name,
-                    "${card.firstEffect.title} / ${card.secondEffect.title}", "R-18",
+                    "${card.firstEffect.title} / ${card.secondEffect.title}", "R-19",
                     listOf(card.firstEffect.effect, card.secondEffect.effect), "—", false)
             }
             return plantRows + wispRows + roundRows

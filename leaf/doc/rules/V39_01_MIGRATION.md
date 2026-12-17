@@ -24,8 +24,34 @@ These are approved rules interpretations, not experimental variants. They supers
 | Any Ready Plant | **Answered after acceptance.** A Ready Plant may be activated when no part of its effect can be performed, simply to spend it. | **Implemented.** Build and Battle accept the activation, spend the Plant and log a `No-effect activation` marker without an `EffectResolved`. Legal-choice generation offers it only to directors that set `DecisionDirector.considersNoEffectActivations`. All current policies leave it `false`, so their choice sets and traces are unchanged. Letting Human Baseline consider it is later policy work. | `V39FlowersTest.noEffectActivationSpendsTheReadyPlantInBuildAndBattle` |
 | Research feature switches | **Answered 16 Dec (R-06).** Switches only for Wisps, Butterflies, Growth Pops and the Wispquake event. Mulch is never switched off, and Wisp of Honor and Berry Patient always steal and give a Wisp as printed; those candidates were an abandoned idea. | `GameFeatures` | `GameFeaturesTest`, `V39FeatureSwitchTest` |
 | Vine and Again reusing Root Transplant | **Answered 16 Dec (R-08).** A Transplant reached through Vine and Again may swap a card in the current chain, including the card being reused. The swap happens and the new card is face up; "the reused card stays spent" is skipped because that card is gone (general principle). | `VineAndAgainEffect` skips the restore when the reused card is no longer grafted. | `R08RootsCardPlayTest` Vine and Again chain |
-| Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-20 checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
+| Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
+
+## R-11 · Roots C: Root on a Roll, Root Awakening, Root Appreciation, Root Cause
+
+17 Dec 2026. Third card-play batch and the first on the one value scale. Human use agreed with the designer and recorded in `CARD_PLAY_GUIDE.md`.
+
+**Designer direction.** Every choice is driven by its measured expected gain, on the same scale as drawing a die (worth its average roll); in Battle, by the change in each Strike Square's total and what it does to the Strike. Weights are only for effects with no direct pip value and must state their pip equivalent. Checking the code showed Cultivation does not yet work this way (fixed per-card numbers, 3 points per pip against Draw's 4); the backlog gained R-12 (one value scale) after this task and the later tasks moved down one (the former R-12–R-21 became R-13–R-22). Root Awakening: only the pips gained now; keeping the bigger die is trained-player play. Root on a Roll targets by gain, not just 1s and 2s; Root Cause and Root Appreciation by the value gained.
+
+**Human Baseline.** Shared rules in `RootsCCardPlay` (baseline/card); Battle in the new `RootsCBattlePriority`, dispatched after Roots B in `BattleMainPriority`. The four cards' Cultivation base is now the Draw origin (35) and each adds 4 points per expected pip gained (`LegacyPreferenceBridge` constants made public), plus the shared Buy-tier bonus.
+- Root on a Roll: gain is the 3+ average minus the face, on any die; the Cultivation target uses the same gain. Battle unchanged (already projected).
+- Root Awakening: the upgraded die's average minus the face; the dice-development nudge and "useful in later rounds" bonus no longer apply to it. Battle: new projection averaged over the upgraded die's faces.
+- Root Cause: the best flip gain on the Draw scale. Battle unchanged.
+- Root Appreciation: (Worms + 1) × (value + 1) − Worms × value in Cultivation. Battle: new projection, the new Worm and +1 per held Worm placed free in the best Strike, plus +1 for Worms already in open Strike Squares. Its Worm influencer is now one pip (±4) and only while it is Ready (was +35 / −20 whenever grafted); a Bee is again preferred to a Worm as a reward.
+- A Roots C card that gains nothing gets no "Shared Creature Refresh Value", so it scores the Draw origin and is held. Spending a Plant only to move toward the all-Spent Refresh stays the R-19 question. Seed 1 exposed this: Root Awakening used with D4@4 and D6@6 because Refresh credit lifted it over a D4 Draw.
+
+**Tests.**
+- `R11RootsCardPlayTest`, 10 cases with `CardPlayTable`.
+- `R11RootsCardPlayGameTest`, 4 cases, seed 1 for every card: offered, bought, resolved in both rounds with no wasted spend; every Cultivation target is the best by expected gain and gains something.
+- Updated to the pip scale: `RootAppreciationBaselineTest`, `RootCardScorersTest` (Awakening base 35), `BaselineInfluenceRegistryTest` (115 → 84), `HumanBaselineRewardStrategyTest` (a Ready Appreciation no longer overrides the Bee preference).
+- `R08RootsCardPlayGameTest`: Root & Scoot's game moved from seed 14 to seed 30 (found with `findSeed`); in seed 14 Scoot is no longer used in Cultivation after these changes. Its guide checks are unchanged.
+- Inventory regenerated: the four cards show base 35 in Cultivation; Root Appreciation now names its logic.
+
+**Evidence note.** Human Baseline Cultivation and Battle choices changed, so games run before this change are not reproducible with this code.
+
+**Verification.**
+- `./gradlew test integrationTest simulationTest --continue`: 2117 unit, 103 integration, 330 simulation passed, 1 opt-in skip (integration rerun after the Scoot seed change).
+- `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
 
 ## R-10 · Roots B: Root Double Down, Root Four More, Root Well, Root Kindred
 

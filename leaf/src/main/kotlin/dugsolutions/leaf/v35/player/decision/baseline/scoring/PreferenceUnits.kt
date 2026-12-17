@@ -38,8 +38,8 @@ data class PhasePreference(
  * It must not be interpreted as converting tactical utility into spending pips.
  */
 object LegacyPreferenceBridge {
-    private const val CULTIVATION_DRAW_ORIGIN = 35
-    private const val POINTS_PER_EXPECTED_PIP = 4
+    const val CULTIVATION_DRAW_ORIGIN = 35
+    const val POINTS_PER_EXPECTED_PIP = 4
 
     fun cultivationDraw(expectedPips: Double, dieSides: Int? = null): PriorityScore {
         require(expectedPips.isFinite() && expectedPips >= 0.0)

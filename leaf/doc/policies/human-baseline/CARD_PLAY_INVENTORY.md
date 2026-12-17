@@ -14,14 +14,14 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 |---|---|---|---|---|---|---|---|
 | R-10 | `Root_05_01` | Root Double Down | `DOUBLE_DIE_DRAW_IF_MAX` | 55 / 55 | battle_die_placement, die, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
 | R-10 | `Root_05_02` | Root Four More | `DISTRIBUTE_FOUR_RAISES` | 58 / 68 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
-| R-11 | `Root_05_03` | Root on a Roll | `REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS` | 45 / 45 | die | card-specific | BattleEnabledPlantAnalyzer, BattleMainPriority, BattleRerollActivationPriority, CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-11 | `Root_05_03` | Root on a Roll | `REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS` | 35 / 45 | die | card-specific | BattleEnabledPlantAnalyzer, BattleMainPriority, BattleRerollActivationPriority, CardScoringHelpers, HumanBaselineEffectStrategy, RootsCCardPlay |
 | R-10 | `Root_05_04` | Root Well | `GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT` | 40 / 65 | — | card-specific | PlantActivationPriority, RootsBBattlePriority |
-| R-11 | `Root_07_01` | Root Awakening | `UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW` | 75 / 75 | die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, PlantActivationPriority |
-| R-11 | `Root_07_02` | Root Appreciation | `GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT` | 60 / 60 | — | card-specific | — |
+| R-11 | `Root_07_01` | Root Awakening | `UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW` | 35 / 75 | die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsCBattlePriority, RootsCCardPlay |
+| R-11 | `Root_07_02` | Root Appreciation | `GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT` | 35 / 60 | — | card-specific | CardScoringHelpers, RootsCBattlePriority, RootsCCardPlay |
 | R-08 | `Root_07_03` | Root Transplant | `TRANSPLANT_GRAFT_PLUS_TWO_READY` | 45 / 45 | transplant_pair | card-specific | CardScoringHelpers, RootCardPlay |
 | R-10 | `Root_07_04` | Root Kindred | `SET_DIE_TO_MATCH_ANOTHER` | 55 / 55 | die_pair | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
 | R-08 | `Root_09_01` | Root & Scoot | `DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW` | 40 / 55 | dice_set, strike_row | card-specific | BattleDeterministicStrikeRowTargetAnalyzer, BattleWithdrawalActivationPriority, CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-11 | `Root_09_02` | Root Cause | `FLIP_OWN_DIE_TO_OPPOSITE_FACE` | 55 / 75 | die | card-specific | BattleDirectDieActivationPriority, BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, SharedDieEffectOutcome |
+| R-11 | `Root_09_02` | Root Cause | `FLIP_OWN_DIE_TO_OPPOSITE_FACE` | 35 / 75 | die | card-specific | BattleDirectDieActivationPriority, BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsCCardPlay, SharedDieEffectOutcome |
 | R-08 | `Root_09_03` | Root Loot | `DRAW_CHOSEN_SUPPLY_DIE` | 65 / 65 | battle_die_placement, die_size, reward_critter | card-specific | CardScoringHelpers |
 | R-08 | `Root_09_04` | Root Recall | `MULCH_CHOSEN_DISCARD_DIE` | 55 / 55 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 
@@ -29,67 +29,67 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 
 | Batch | ID | Card | Effect | Flat C / B | Decisions | Status | Logic |
 |---|---|---|---|---|---|---|---|
-| R-12 | `Vine_07_01` | Shift Happens | `FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE` | 55 / 55 | shift_target | card-specific | CardScoringHelpers |
-| R-12 | `Vine_07_02` | Vine and Again | `REUSE_SPENT_ROOT_OR_VINE_EFFECT` | 60 / 60 | plant_effect | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-12 | `Vine_07_03` | Vine and Punishment | `REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3` | 35 / 75 | die, strike_row | card-specific | CardScoringHelpers |
-| R-12 | `Vine_07_04` | Vine Yield | `GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS` | 30 / 30 | — | card-specific | CardScoringHelpers |
-| R-13 | `Vine_09_01` | Low & Behold | `SET_LOWEST_VALUE_DIE_TO_MAX` | 68 / 68 | die | card-specific | BattleDirectDieActivationPriority, BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, SharedDieEffectOutcome |
-| R-13 | `Vine_09_02` | Parting Thorn | `FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE` | 45 / 80 | opponent_plant_wound, optional_plant | card-specific | BattleOpponentPlantTargetAnalyzer, CardScoringHelpers |
-| R-13 | `Vine_09_03` | Saplink Trellis | `RAISE_TWO_DICE_PLUS_1_PER_ROOT_OR_VINE` | 65 / 65 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-13 | `Vine_09_04` | Vine and Dine | `SPEND_CRITTER_TO_RAISE_FIVE` | 45 / 45 | critter_and_die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-14 | `Vine_11_01` | Reap What You Roll | `DISCARD_DRAW_TWO_ACTIVATE_ROOT` | 70 / 70 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
-| R-14 | `Vine_11_02` | Berry Tasty | `RAISE_D8S_FOUR_ACTIVATE_ROOT` | 30 / 30 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
-| R-14 | `Vine_11_03` | Rise and Vine | `RAISE_ALL_TWO_ACTIVATE_ROOT` | 72 / 72 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
-| R-14 | `Vine_11_04` | Vine's the Limit | `MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT` | 70 / 70 | die, plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-13 | `Vine_07_01` | Shift Happens | `FLIP_OWN_OR_OPPOSING_ROOT_OR_VINE` | 55 / 55 | shift_target | card-specific | CardScoringHelpers |
+| R-13 | `Vine_07_02` | Vine and Again | `REUSE_SPENT_ROOT_OR_VINE_EFFECT` | 60 / 60 | plant_effect | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-13 | `Vine_07_03` | Vine and Punishment | `REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3` | 35 / 75 | die, strike_row | card-specific | CardScoringHelpers |
+| R-13 | `Vine_07_04` | Vine Yield | `GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS` | 30 / 30 | — | card-specific | CardScoringHelpers |
+| R-14 | `Vine_09_01` | Low & Behold | `SET_LOWEST_VALUE_DIE_TO_MAX` | 68 / 68 | die | card-specific | BattleDirectDieActivationPriority, BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, SharedDieEffectOutcome |
+| R-14 | `Vine_09_02` | Parting Thorn | `FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE` | 45 / 80 | opponent_plant_wound, optional_plant | card-specific | BattleOpponentPlantTargetAnalyzer, CardScoringHelpers |
+| R-14 | `Vine_09_03` | Saplink Trellis | `RAISE_TWO_DICE_PLUS_1_PER_ROOT_OR_VINE` | 65 / 65 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-14 | `Vine_09_04` | Vine and Dine | `SPEND_CRITTER_TO_RAISE_FIVE` | 45 / 45 | critter_and_die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-15 | `Vine_11_01` | Reap What You Roll | `DISCARD_DRAW_TWO_ACTIVATE_ROOT` | 70 / 70 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-15 | `Vine_11_02` | Berry Tasty | `RAISE_D8S_FOUR_ACTIVATE_ROOT` | 30 / 30 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-15 | `Vine_11_03` | Rise and Vine | `RAISE_ALL_TWO_ACTIVATE_ROOT` | 72 / 72 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-15 | `Vine_11_04` | Vine's the Limit | `MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT` | 70 / 70 | die, plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
 
 ## Flowers
 
 | Batch | ID | Card | Effect | Flat C / B | Decisions | Status | Logic |
 |---|---|---|---|---|---|---|---|
-| R-15 | `Flower_11_01` | Alluring Nectar | `GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT` | 60 / 60 | butterfly_target | card-specific | CardScoringHelpers, PlantResourceProjection |
-| R-15 | `Flower_11_02` | Bloom Backbone | `RAISE_ALL_TWO_PER_FLOWER` | 70 / 70 | — | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers |
-| R-15 | `Flower_11_03` | Sapping Snapdragon | `RAISE_AND_REDUCE_TWO_PER_VINE` | 55 / 82 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-15 | `Flower_11_04` | Someday Sunflower | `GAIN_TWO_SUNLIGHT_TOKENS` | 52 / 42 | — | card-specific | CardScoringHelpers |
-| R-16 | `Flower_14_01` | Bee-loved Bloom | `GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT` | 68 / 68 | bee_source | card-specific | CardScoringHelpers |
-| R-16 | `Flower_14_02` | Bloom Backflip | `FLIP_OWN_AND_LATER_OPPONENT_DIE` | 35 / 78 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-16 | `Flower_14_03` | Gust of Petals | `REROLL_PER_DISTINCT_SIZE` | 48 / 72 | battle_die, die, reward_critter | card-specific | CardScoringHelpers |
-| R-16 | `Flower_14_04` | Petal To Die 4 | `GAIN_D4_USE_NOW_THEN_CYCLE_D4S` | 65 / 65 | battle_die_placement, dice_set, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-17 | `Flower_17_01` | Bursting Blossom | `ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA` | 82 / 82 | battle_die_placement, plant_effect, reward_critter | card-specific | HumanBaselineContextValues, HumanBaselineEffectStrategy |
-| R-17 | `Flower_17_02` | Forget-Me-Not | `USE_DISCARD_NOW_ACTIVATE_VINE` | 72 / 82 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
-| R-17 | `Flower_17_03` | O Edelweiss | `PLAY_OR_FLIP_ANOTHER_CARD_TWICE` | 85 / 85 | o_edelweiss | card-specific | BattleMainPriority, BattleOEdelweissAnalyzer, CardScoringHelpers, HumanBaselineContextValues, PlantActivationPriority |
-| R-17 | `Flower_17_04` | Queen's Blossom | `DRAW_THEN_DRAW_OR_ACTIVATE_VINE` | 82 / 104 | battle_die_placement, draw_or_vine **(first legal)**, plant_effect, reward_critter | first legal | HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-16 | `Flower_11_01` | Alluring Nectar | `GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT` | 60 / 60 | butterfly_target | card-specific | CardScoringHelpers, PlantResourceProjection |
+| R-16 | `Flower_11_02` | Bloom Backbone | `RAISE_ALL_TWO_PER_FLOWER` | 70 / 70 | — | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers |
+| R-16 | `Flower_11_03` | Sapping Snapdragon | `RAISE_AND_REDUCE_TWO_PER_VINE` | 55 / 82 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-16 | `Flower_11_04` | Someday Sunflower | `GAIN_TWO_SUNLIGHT_TOKENS` | 52 / 42 | — | card-specific | CardScoringHelpers |
+| R-17 | `Flower_14_01` | Bee-loved Bloom | `GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT` | 68 / 68 | bee_source | card-specific | CardScoringHelpers |
+| R-17 | `Flower_14_02` | Bloom Backflip | `FLIP_OWN_AND_LATER_OPPONENT_DIE` | 35 / 78 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-17 | `Flower_14_03` | Gust of Petals | `REROLL_PER_DISTINCT_SIZE` | 48 / 72 | battle_die, die, reward_critter | card-specific | CardScoringHelpers |
+| R-17 | `Flower_14_04` | Petal To Die 4 | `GAIN_D4_USE_NOW_THEN_CYCLE_D4S` | 65 / 65 | battle_die_placement, dice_set, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-18 | `Flower_17_01` | Bursting Blossom | `ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA` | 82 / 82 | battle_die_placement, plant_effect, reward_critter | card-specific | HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-18 | `Flower_17_02` | Forget-Me-Not | `USE_DISCARD_NOW_ACTIVATE_VINE` | 72 / 82 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-18 | `Flower_17_03` | O Edelweiss | `PLAY_OR_FLIP_ANOTHER_CARD_TWICE` | 85 / 85 | o_edelweiss | card-specific | BattleMainPriority, BattleOEdelweissAnalyzer, CardScoringHelpers, HumanBaselineContextValues, PlantActivationPriority |
+| R-18 | `Flower_17_04` | Queen's Blossom | `DRAW_THEN_DRAW_OR_ACTIVATE_VINE` | 82 / 104 | battle_die_placement, draw_or_vine **(first legal)**, plant_effect, reward_critter | first legal | HumanBaselineContextValues, HumanBaselineEffectStrategy |
 
 ## Wisps
 
 | Batch | ID | Card | Effect | Flat C / B | Decisions | Status | Logic |
 |---|---|---|---|---|---|---|---|
-| R-18 | `Wisp_Award_VP` | Wisp of Honor | `INSPECT_AND_STEAL_CHOSEN_WISP` | 22 / 22 | player, wisp_to_steal | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-18 | `Wisp_Award_VP2` | Berry Patient | `RECEIVE_ONE_WISP_FROM_EACH_DONOR` | 20 / 20 | wisp_to_give | card-specific | CardScoringHelpers |
-| R-18 | `Wisp_Gain_Critters` | Whispering Wings | `GAIN_ANY_TWO_CRITTERS` | 60 / 60 | reward_critter | card-specific | BattleOEdelweissAnalyzer |
-| R-18 | `Wisp_Gain_Green` | Pollinating Wisp | `GAIN_OR_REFRESH_GREEN_BUTTERFLY` | 58 / 58 | — | flat score | — |
-| R-18 | `Wisp_Gain_Purple` | Pollinating Wisp | `GAIN_OR_REFRESH_PURPLE_BUTTERFLY` | 58 / 58 | — | flat score | — |
-| R-18 | `Wisp_Gain_Red` | Pollinating Wisp | `GAIN_OR_REFRESH_RED_BUTTERFLY` | 58 / 58 | — | flat score | — |
-| R-18 | `Wisp_Gain_Yellow` | Pollinating Wisp | `GAIN_OR_REFRESH_YELLOW_BUTTERFLY` | 58 / 58 | — | flat score | — |
-| R-18 | `Wisp_Mulch_Die` | Pocketed Spark | `GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD` | 72 / 72 | die | card-specific | CardScoringHelpers, HumanBaselineBattleStrategy, HumanBaselineCultivationStrategy |
-| R-18 | `Wisp_Quake` | Wispquake | `LAST_WISP_QUAKE_KEEP_TWO_OR_ONE` | 50 / 50 | dice_set, reward_critter | card-specific | HumanBaselineEffectStrategy |
-| R-18 | `Wisp_Swap_Die` | Pollen Theft | `SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE` | 20 / 68 | cross_player_die_swap | card-specific | CardScoringHelpers |
-| R-18 | `Wisp_Upgrade_Die` | Overgrowth | `UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW` | 85 / 85 | die | card-specific | CardScoringHelpers, HumanBaselineBattleStrategy, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
-| R-18 | `Wisps_Last_Word` | Wisp's Last Word | `RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW` | 20 / 75 | strike_row | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-19 | `Wisp_Award_VP` | Wisp of Honor | `INSPECT_AND_STEAL_CHOSEN_WISP` | 22 / 22 | player, wisp_to_steal | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-19 | `Wisp_Award_VP2` | Berry Patient | `RECEIVE_ONE_WISP_FROM_EACH_DONOR` | 20 / 20 | wisp_to_give | card-specific | CardScoringHelpers |
+| R-19 | `Wisp_Gain_Critters` | Whispering Wings | `GAIN_ANY_TWO_CRITTERS` | 60 / 60 | reward_critter | card-specific | BattleOEdelweissAnalyzer |
+| R-19 | `Wisp_Gain_Green` | Pollinating Wisp | `GAIN_OR_REFRESH_GREEN_BUTTERFLY` | 58 / 58 | — | flat score | — |
+| R-19 | `Wisp_Gain_Purple` | Pollinating Wisp | `GAIN_OR_REFRESH_PURPLE_BUTTERFLY` | 58 / 58 | — | flat score | — |
+| R-19 | `Wisp_Gain_Red` | Pollinating Wisp | `GAIN_OR_REFRESH_RED_BUTTERFLY` | 58 / 58 | — | flat score | — |
+| R-19 | `Wisp_Gain_Yellow` | Pollinating Wisp | `GAIN_OR_REFRESH_YELLOW_BUTTERFLY` | 58 / 58 | — | flat score | — |
+| R-19 | `Wisp_Mulch_Die` | Pocketed Spark | `GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD` | 72 / 72 | die | card-specific | CardScoringHelpers, HumanBaselineBattleStrategy, HumanBaselineCultivationStrategy |
+| R-19 | `Wisp_Quake` | Wispquake | `LAST_WISP_QUAKE_KEEP_TWO_OR_ONE` | 50 / 50 | dice_set, reward_critter | card-specific | HumanBaselineEffectStrategy |
+| R-19 | `Wisp_Swap_Die` | Pollen Theft | `SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE` | 20 / 68 | cross_player_die_swap | card-specific | CardScoringHelpers |
+| R-19 | `Wisp_Upgrade_Die` | Overgrowth | `UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW` | 85 / 85 | die | card-specific | CardScoringHelpers, HumanBaselineBattleStrategy, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
+| R-19 | `Wisps_Last_Word` | Wisp's Last Word | `RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW` | 20 / 75 | strike_row | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 
 ## Round cards
 
 | Batch | ID | Card | Effect | Flat C / B | Decisions | Status | Logic |
 |---|---|---|---|---|---|---|---|
-| R-18 | `Battle_Barkskin_Swish` | Barkskin / Swish | `BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS` / `IGNORE_SUPPORT_LIMIT_THIS_ROUND` | — | — | card-specific | BattleRoundEffectPriority |
-| R-18 | `Battle_Bubble_Burrow` | Bubble / Burrow | `UPGRADE_DISCARD_IN_PLACE` / `GAIN_TWO_WORMS` | — | die | card-specific | BattleRecoveryResourceUtility, BattleRoundEffectPriority, HumanBaselineBattleStrategy |
-| R-18 | `Battle_Surge_Bath` | Surge / Bath | `GAIN_UP_TO_D12_TO_DISCARD` / `GAIN_WATER_TOKEN` | — | die_size | card-specific | BattleOEdelweissAnalyzer, BattleRoundEffectPriority, HumanBaselineCultivationStrategy |
-| R-18 | `Battle_Surge_Sunsoak` | Surge / Sunsoak | `GAIN_UP_TO_D12_TO_DISCARD` / `GAIN_SUNLIGHT_TOKEN` | — | die_size | card-specific | BattleRoundEffectPriority, HumanBaselineCultivationStrategy |
-| R-18 | `Battle_Swell_Bloom` | Swell / Bloom | `GAIN_UP_TO_D10_TO_DISCARD` / `GAIN_ONE_VP` | — | die_size | card-specific | BattleRoundEffectPriority |
-| R-18 | `Battle_Swell_Endure` | Swell / Endure | `GAIN_UP_TO_D10_TO_DISCARD` / `SPARE_OWN_DOOMED_DICE` | — | die_size | card-specific | BattleRoundEffectPriority |
-| R-18 | `Resource_Compost_Mulch` | Compost / Mulch | `UPGRADE_DIE_FROM_HAND` / `MULCH_DIE_FROM_HAND` | — | die, optional_die | card-specific | CommonBuildActionValuation, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
-| R-18 | `Resource_Sunlight_Compost` | Sunlight / Compost | `GAIN_SUNLIGHT_TOKEN` / `UPGRADE_DIE_FROM_HAND` | — | die, optional_die | card-specific | BattleRoundEffectPriority, CommonBuildActionValuation, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
-| R-18 | `Resource_Sunlight_Mulch` | Sunlight / Mulch | `GAIN_SUNLIGHT_TOKEN` / `MULCH_DIE_FROM_HAND` | — | die | card-specific | BattleRoundEffectPriority, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
-| R-18 | `Resource_Sunlight_Water` | Sunlight / Water | `GAIN_SUNLIGHT_TOKEN` / `GAIN_WATER_TOKEN` | — | — | card-specific | BattleOEdelweissAnalyzer, BattleRoundEffectPriority, HumanBaselineCultivationStrategy |
-| R-18 | `Resource_Water_Compost` | Water / Compost | `GAIN_WATER_TOKEN` / `UPGRADE_DIE_FROM_HAND` | — | die, optional_die | card-specific | BattleOEdelweissAnalyzer, BattleRoundEffectPriority, CommonBuildActionValuation, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
-| R-18 | `Resource_Water_Mulch` | Water / Mulch | `GAIN_WATER_TOKEN` / `MULCH_DIE_FROM_HAND` | — | die | card-specific | BattleOEdelweissAnalyzer, BattleRoundEffectPriority, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
+| R-19 | `Battle_Barkskin_Swish` | Barkskin / Swish | `BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS` / `IGNORE_SUPPORT_LIMIT_THIS_ROUND` | — | — | card-specific | BattleRoundEffectPriority |
+| R-19 | `Battle_Bubble_Burrow` | Bubble / Burrow | `UPGRADE_DISCARD_IN_PLACE` / `GAIN_TWO_WORMS` | — | die | card-specific | BattleRecoveryResourceUtility, BattleRoundEffectPriority, HumanBaselineBattleStrategy |
+| R-19 | `Battle_Surge_Bath` | Surge / Bath | `GAIN_UP_TO_D12_TO_DISCARD` / `GAIN_WATER_TOKEN` | — | die_size | card-specific | BattleOEdelweissAnalyzer, BattleRoundEffectPriority, HumanBaselineCultivationStrategy |
+| R-19 | `Battle_Surge_Sunsoak` | Surge / Sunsoak | `GAIN_UP_TO_D12_TO_DISCARD` / `GAIN_SUNLIGHT_TOKEN` | — | die_size | card-specific | BattleRoundEffectPriority, HumanBaselineCultivationStrategy |
+| R-19 | `Battle_Swell_Bloom` | Swell / Bloom | `GAIN_UP_TO_D10_TO_DISCARD` / `GAIN_ONE_VP` | — | die_size | card-specific | BattleRoundEffectPriority |
+| R-19 | `Battle_Swell_Endure` | Swell / Endure | `GAIN_UP_TO_D10_TO_DISCARD` / `SPARE_OWN_DOOMED_DICE` | — | die_size | card-specific | BattleRoundEffectPriority |
+| R-19 | `Resource_Compost_Mulch` | Compost / Mulch | `UPGRADE_DIE_FROM_HAND` / `MULCH_DIE_FROM_HAND` | — | die, optional_die | card-specific | CommonBuildActionValuation, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
+| R-19 | `Resource_Sunlight_Compost` | Sunlight / Compost | `GAIN_SUNLIGHT_TOKEN` / `UPGRADE_DIE_FROM_HAND` | — | die, optional_die | card-specific | BattleRoundEffectPriority, CommonBuildActionValuation, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
+| R-19 | `Resource_Sunlight_Mulch` | Sunlight / Mulch | `GAIN_SUNLIGHT_TOKEN` / `MULCH_DIE_FROM_HAND` | — | die | card-specific | BattleRoundEffectPriority, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
+| R-19 | `Resource_Sunlight_Water` | Sunlight / Water | `GAIN_SUNLIGHT_TOKEN` / `GAIN_WATER_TOKEN` | — | — | card-specific | BattleOEdelweissAnalyzer, BattleRoundEffectPriority, HumanBaselineCultivationStrategy |
+| R-19 | `Resource_Water_Compost` | Water / Compost | `GAIN_WATER_TOKEN` / `UPGRADE_DIE_FROM_HAND` | — | die, optional_die | card-specific | BattleOEdelweissAnalyzer, BattleRoundEffectPriority, CommonBuildActionValuation, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
+| R-19 | `Resource_Water_Mulch` | Water / Mulch | `GAIN_WATER_TOKEN` / `MULCH_DIE_FROM_HAND` | — | die | card-specific | BattleOEdelweissAnalyzer, BattleRoundEffectPriority, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
 

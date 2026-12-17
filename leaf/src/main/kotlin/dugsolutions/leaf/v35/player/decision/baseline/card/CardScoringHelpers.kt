@@ -68,6 +68,20 @@ object CardScoringHelpers {
             ?: PurchaseThresholdHeuristics.purchasingPower(context.self.board)
         val tiers = PurchaseThresholdHeuristics.availableCostTiers(context.grove)
 
+        // Roots C (17 Dec): expected pips on the Cultivation Draw scale, plus the shared Buy-tier bonus.
+        fun addPips(pips: Double, reason: String) {
+            score = score.adjusted(RootsCCardPlay.points(pips), reason)
+            if (phase == CardPhase.CULTIVATION && pips > 0.0) {
+                val threshold = PurchaseThresholdHeuristics.thresholdBonus(
+                    beforePower = buyPower,
+                    afterPower = buyPower + pips.toInt(),
+                    costs = tiers,
+                    pointsPerTier = 10
+                )
+                if (threshold != 0) score = score.adjusted(threshold, "Improves an available Buy tier")
+            }
+        }
+
         fun addBestGain(gain: Int, reason: String) {
             if (gain != 0) score = score.adjusted(gain * POINTS_PER_VALUE, reason)
             if (phase == CardPhase.CULTIVATION && gain > 0) {
@@ -164,10 +178,13 @@ object CardScoringHelpers {
                 }
             }
             GameEffect.REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS -> {
-                val target = dice.filter { it.value <= 2 }.maxByOrNull { it.sides }
-                score = if (target == null) score.adjusted(-30, "No die showing 1 or 2")
-                else score.adjusted(10 + target.sides / 2, "Useful low-roll reroll target")
+                val best = revisedRaiseDice.maxOfOrNull { RootsCCardPlay.onARollGain(it.sides, it.value) } ?: 0.0
+                addPips(maxOf(0.0, best), "Best expected reroll gain (3+ average minus the current face)")
             }
+            GameEffect.GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT -> addPips(
+                RootsCCardPlay.appreciationGain(context.self.board.worms, context.self.board.wormValue),
+                "Purchase value the new and boosted Worms add"
+            )
             GameEffect.GAIN_WATER_AND_SPEND_1_TO_REROLL_TWO_OWN_OR_ONE_OPPONENT_BATTLE_DIE -> {
                 val reserveBonus = when (context.self.board.water) {
                     0 -> 20
@@ -211,15 +228,15 @@ object CardScoringHelpers {
                     .sum()
                 score = score.adjusted(improvement * 3, "Poor dice can be replaced")
             }
-            GameEffect.UPGRADE_DIE_AND_USE_NOW,
-            GameEffect.UPGRADE_DIE_AND_USE_NOW_NO_REWARDS,
             GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW -> {
-                val eligibleDice = if (effect == GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW)
-                    revisedRaiseDice else dice
+                val best = revisedRaiseDice.mapNotNull { RootsCCardPlay.awakeningGain(context, it.sides, it.value) }.maxOrNull()
+                addPips(maxOf(0.0, best ?: 0.0), "Best upgraded die's average minus its current face")
+            }
+            GameEffect.UPGRADE_DIE_AND_USE_NOW,
+            GameEffect.UPGRADE_DIE_AND_USE_NOW_NO_REWARDS -> {
+                val eligibleDice = dice
                 val upgrades = eligibleDice.mapNotNull { die ->
-                    val upgradedSides = if (effect == GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW)
-                        DieValueHeuristics.conditionalAwakeningUpgradeSides(die.sides, die.value, context.grove.graftBed)
-                    else DieValueHeuristics.nextNormalUpgradeSides(die.sides)
+                    val upgradedSides = DieValueHeuristics.nextNormalUpgradeSides(die.sides)
                     if (upgradedSides == null || (context.grove.graftBed[DieSides.from(upgradedSides)] ?: 0) <= 0) null
                     else ExpectedDrawProjection.upgradeDelta(die.sides, die.value, upgradedSides)
                 }
@@ -236,8 +253,8 @@ object CardScoringHelpers {
                 val rounds = context.progress.cultivationRoundsRemaining ?: 0
                 score = score.adjusted(minOf(20, rounds * 3), "Upgrade remains useful in later rounds")
             }
-            GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE -> addBestGain(
-                SharedDieEffectOutcome.bestProjectedPips(effect, dice) ?: 0,
+            GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE -> addPips(
+                maxOf(0.0, revisedRaiseDice.mapNotNull { RootsCCardPlay.causeGain(it.sides, it.value) }.maxOrNull() ?: 0.0),
                 "Best opposite-face gain"
             )
             GameEffect.SET_DIE_TO_MATCH_ANOTHER -> {
@@ -790,7 +807,8 @@ object CardScoringHelpers {
             GameEffect.RAISE_DIE_PLUS_1_AND_DRAW_ONE_PER_MAX_DIE -> DieValueHeuristics.actualRaiseGain(die.sides, die.value, 1)
             GameEffect.RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_IN_STRIKE_ROW,
             GameEffect.RAISE_DIE_PLUS_2_AND_REDUCE_OPPOSING_DICE_AROUND_ANOTHER_DIE_IN_STRIKE_ROW -> DieValueHeuristics.actualRaiseGain(die.sides, die.value, 2)
-            GameEffect.REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS -> if (die.value <= 2) max(1, die.sides / 2) else -8
+            GameEffect.REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS ->
+                RootsCCardPlay.onARollGain(die.sides, die.value).let { if (it.isInfinite()) -100 else it.roundToInt() }
             GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE -> DieValueHeuristics.actualRaiseGain(
                 die.sides, die.value, 2 * context.self.board.creature.count { it.type == PlantType.VINE }
             )

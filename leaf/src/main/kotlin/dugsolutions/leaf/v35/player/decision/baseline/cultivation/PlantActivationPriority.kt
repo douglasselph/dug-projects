@@ -7,6 +7,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleOEdelweissAna
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.card.RootsBCardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.card.RootsCCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
 import dugsolutions.leaf.v35.player.decision.baseline.context.CreatureRefreshValue
 import dugsolutions.leaf.v35.player.decision.baseline.context.PhasePreservationValue
@@ -71,7 +72,10 @@ object PlantActivationPriority {
             val refreshValue = CreatureRefreshValue(cardScorers)
             val refresh = refreshValue.observe(context, selectedView)
             val refreshAdjustment = refreshValue.priorityAdjustment(refresh)
-            if (refreshAdjustment != 0) {
+            // Roots C (17 Dec): a card that gains no pips is held; spending a Plant only to move toward
+            // the all-Spent Refresh is the R-19 no-effect-activation question, not part of its value.
+            val gainsNothing = selectedView.effect in RootsCCardPlay.EFFECTS && score.total <= RootsCCardPlay.ORIGIN
+            if (refreshAdjustment != 0 && !gainsNothing) {
                 score = score.adjusted(refreshAdjustment, "Shared Creature Refresh Value")
             }
 
@@ -101,7 +105,7 @@ object PlantActivationPriority {
      * a later branch choice. Conditional effects stay out unless permanent
      * development is guaranteed by the chosen branch.
      */
+    // Root Awakening is scored on immediate pips only; keeping the bigger die is trained-player play (17 Dec).
     private fun permanentlyImprovesDicePool(effect: GameEffect): Boolean =
-        effect == GameEffect.UPGRADE_DIE_AND_USE_NOW ||
-            effect == GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+        effect == GameEffect.UPGRADE_DIE_AND_USE_NOW
 }

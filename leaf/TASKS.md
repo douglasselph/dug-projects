@@ -9,9 +9,11 @@
 
 That is goal A (and B, D) in [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`](doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md). The tasks below are in order, and each is sized for one reviewable change. Finish each with exact commands and results, an entry in [`V39_01_MIGRATION.md`](doc/rules/V39_01_MIGRATION.md), and a ✅ here.
 
-**Where research starts.** Research begins after R-20. Do not start broad balance runs, personality tuning beyond R-08–R-18, or all-36-card screens before then.
+**Where research starts.** Research begins after R-21. Do not start broad balance runs, personality tuning beyond R-08–R-19, or all-36-card screens before then.
 
-**Renumbered 17 Dec 2026.** A new R-09 (shared Human Baseline settings) was inserted, so the former R-09–R-19 are now R-10–R-20, and R-21 was added as a later idea. Migration-record entries written before this date keep the old numbers.
+**Renumbered 17 Dec 2026.** A new R-09 (shared Human Baseline settings) was inserted, so the former R-09–R-19 became R-10–R-20, and R-21 was added as a later idea. Migration-record entries written before this date keep the old numbers.
+
+**Renumbered again 17 Dec 2026.** A new R-12 (one value scale) was inserted after R-11, so the former R-12–R-21 are now R-13–R-22. Migration-record entries keep the numbers they were written with.
 
 ### Phase 1 · Foundations
 
@@ -55,8 +57,8 @@ That is goal A (and B, D) in [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`
     - the untreated matched games stay identical.
   - **Representative cards:** one Root, one Vine and one Flower. A control that is not detected means *Investigate*, never a pass.
 - [x] **R-06 · Add a switch for each new feature.** ✅ 16 Dec 2026. `GameFeatures` switches for Wisps, Butterflies, Growth Pops and Wispquake (designer's list; Mulch and the Wisp transfer cards are never switched off). Defaults follow the mode; run identity names any switch that differs.
-  - **Open for R-20:** the study runner (`R3APlantScreenMain` / `bin/r3a_plant_screen`) does not yet take switches; add them when the feature studies are planned.
-  - **Design note for R-20:** Butterflies are gained only from Pollinating Wisps and Alluring Nectar, so a Wisps-off game nearly removes Butterflies too.
+  - **Open for R-21:** the study runner (`R3APlantScreenMain` / `bin/r3a_plant_screen`) does not yet take switches; add them when the feature studies are planned.
+  - **Design note for R-21:** Butterflies are gained only from Pollinating Wisps and Alluring Nectar, so a Wisps-off game nearly removes Butterflies too.
 
 ### Phase 2 · Simulated players use every card well
 
@@ -69,6 +71,7 @@ The simulated players must use each card the way a sensible human would, or the 
   - **Unit tests:** given a set-up position, Human Baseline buys, activates or targets as agreed, and avoids the agreed mistakes. The effect mechanics are already covered by the `V39*Test` classes.
   - **One integration test:** in a fixed-seed Full game with a forced Grove containing the card, it is offered, bought, activated and resolves with real output, with no illegal or wasted use.
 - **Batches.** Each batch below is one task of about four cards. Start each batch from the guide.
+- **One value scale (designer, 17 Dec 2026).** Every choice is driven by the expected gain it measures, on the same scale as drawing a die (worth that die's average roll). A weight is used only where an effect has no direct pip value, and it must state its pip equivalent so it stays in step with that scale. From R-11 on, each batch scores its cards this way; R-12 moves everything else onto it.
 
 - [x] **R-07 · Card-play framework.** ✅ 16 Dec 2026. Guide (60 sections), generated inventory with a staleness test, `CardPlayTable` and `CardPlayGame` helpers. The inventory confirms the batch order: R-08 holds four of the eight flat-score cards and Root Transplant's first-legal choice.
   - **Guide:** create `doc/policies/human-baseline/CARD_PLAY_GUIDE.md`, with one section per card: current text, agreed human use (buy / activate / target / avoid), status.
@@ -80,19 +83,28 @@ The simulated players must use each card the way a sensible human would, or the 
   - **Why:** found while agreeing Root Four More. A spent Plant stays spent until the all-Spent Refresh or Water readies it again, so using a Root in Cultivation gives up its use in the next Battle, and a sensible human plans so that a run of good cards is Ready for Battle. Nothing in the Human Baseline weighs this. Separately, the buy logic gives no credit for a purchase that reaches a Growth Pop threshold (5 and 8); it only uses a Pop once earned.
   - **Hold or use:** a holding value on activating a Ready Plant in Cultivation. It rises as Battle nears and with the number of Ready cards that could chain there. Using the Plant now must beat it: a clearly better buy this turn, or a step toward a Refresh that can actually be reached (all-Spent, Water). Each card's own score then states only how good this particular use is. Detailed planning of a particular Battle sequence across turns is left to the trained players.
   - **Growth Pops:** a strong buy adjustment for a purchase that brings the Plant to 5 or 8 cards, stronger while that Pop is still in the Grove supply. Confirm from the rulebook exactly what counts toward the threshold.
-  - **Form:** named settings in `HumanBaselinePolicy` with best-guess defaults agreed with the designer, listed in `doc/policies/human-baseline/HUMAN_BASELINE_POLICY.md`. These are the settings R-21 would later tune.
+  - **Form:** named settings in `HumanBaselinePolicy` with best-guess defaults agreed with the designer, listed in `doc/policies/human-baseline/HUMAN_BASELINE_POLICY.md`. These are the settings R-22 would later tune.
   - **Tests:** unit tests for each setting in set-up positions; existing suites still pass. Human Baseline behavior changes, so record an evidence note as in R-08.
 - [x] **R-10 · Roots B:** Root Double Down, Root Four More, Root Well, Root Kindred. ✅ 17 Dec 2026. Agreed play in the guide; Human Baseline follows it in both rounds; Root Well same-round Water switch (on, the rule); temporary probe deleted.
-- [ ] **R-11 · Roots C:** Root on a Roll, Root Awakening, Root Appreciation, Root Cause.
-- [ ] **R-12 · Vines A:** Shift Happens, Vine and Again, Vine and Punishment, Vine Yield.
+- [x] **R-11 · Roots C:** Root on a Roll, Root Awakening, Root Appreciation, Root Cause. ✅ 17 Dec 2026. Agreed play in the guide; the first cards on the one value scale (Draw origin, 4 points per expected pip); Battle projections for Awakening and Appreciation.
+- [ ] **R-12 · One value scale: expected pips, measured against Draw.**
+  - **Why (designer, 17 Dec):** the Human Baseline must be driven by the measured expected gain, not by fixed numbers. Found in R-11: a Cultivation Plant activation starts from a hand-set number per card (30–85), adds 3 points per pip gained where Draw adds 4, and can beat Draw while gaining nothing (Root Cause with no useful flip scores 69 against a D6 Draw's 49). In Battle, cards with a Strike projection are already on one scale; the rest fall back to fixed numbers.
+  - **Cultivation:** Draw (35 + 4 per expected pip) is the reference. Score every Plant activation, Round effect, Wisp and Support action (Bee, Worm, Water, Mulch, Sunlight, Butterfly) as expected pips gained on that scale, and remove the fixed per-card numbers. Settle in the same terms the Buy-tier bonus (cards get it, Draw does not), the Done benchmark (55, a 5-pip Draw), and the R-09 hold-for-Battle and Refresh values.
+  - **Battle:** every Main and Support candidate on the Strike projection (the change in each Strike Square's total and what it does to the Strike's outcome). Add projections for the cards still on a fallback score.
+  - **Effects with no direct pip value** (VP, Critters, Wisps, Water, Refresh, card swaps, Growth Pops): one table of pip equivalents in `HUMAN_BASELINE_POLICY.md`; each weight cites its row.
+  - **Out of scope:** long-term value such as keeping a bigger die after an upgrade (designer, 17 Dec, on Root Awakening). That is advanced play for the trained players.
+  - **Re-check:** the R-08 and R-10 cards and the R-09 settings on the new scale.
+  - **Tests:** a generated calibration table, like the inventory and with a staleness test, listing each card's score in a reference position next to Draw's; unit tests that an activation gaining nothing never beats Draw. Human Baseline behavior changes, so record an evidence note.
+  - **Size:** may split into Cultivation and Battle tasks.
+- [ ] **R-13 · Vines A:** Shift Happens, Vine and Again, Vine and Punishment, Vine Yield.
   - **From R-05:** Human Baseline never bought Vine Yield at official strength (0 of 6 games, offered every time). `V39ResearchControlTest.KNOWN_UNBOUGHT` pins this and fails once it is bought; then remove the entry.
   - **From R-09:** the treated seat stopped resolving Vine Yield's +20 raise control. Detected again after R-10 and unpinned, but it still rests on few activations; Vine Yield's own play is this batch's job.
-- [ ] **R-13 · Vines B:** Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine.
-- [ ] **R-14 · Vines C:** Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit.
-- [ ] **R-15 · Flowers A:** Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower.
-- [ ] **R-16 · Flowers B:** Bee-loved Bloom, Bloom Backflip, Gust of Petals, Petal To Die 4.
-- [ ] **R-17 · Flowers C:** Bursting Blossom, Forget-Me-Not, O Edelweiss, Queen's Blossom (draw-or-Vine choice).
-- [ ] **R-18 · Wisps, Round cards and spending a Plant.**
+- [ ] **R-14 · Vines B:** Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine.
+- [ ] **R-15 · Vines C:** Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit.
+- [ ] **R-16 · Flowers A:** Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower.
+- [ ] **R-17 · Flowers B:** Bee-loved Bloom, Bloom Backflip, Gust of Petals, Petal To Die 4.
+- [ ] **R-18 · Flowers C:** Bursting Blossom, Forget-Me-Not, O Edelweiss, Queen's Blossom (draw-or-Vine choice).
+- [ ] **R-19 · Wisps, Round cards and spending a Plant.**
   - **Wisps:** the 11 playable Wisps (when to play or hold; transfer targets).
   - **Round cards:** the 12 Round cards (24 slots).
   - **No-effect activation:** when Human Baseline should activate a Plant only to spend it, for example to reach the all-Spent Refresh. Then set `considersNoEffectActivations` for Human Baseline.
@@ -100,11 +112,11 @@ The simulated players must use each card the way a sensible human would, or the 
 
 ### Phase 3 · Trained players and first pilot
 
-- [ ] **R-19 · Trained-player pipeline on v39.**
+- [ ] **R-20 · Trained-player pipeline on v39.**
   - **Problem:** all checked-in weight files are unsupported under v39.
   - **Run:** one tiny train and held-out evaluation per policy family that exploit search needs (at least Buy and Cultivation Main), producing fresh weights stamped with v39 identity.
   - **Confirm:** the loaders accept the new weights and reject the old ones. Fix any v39 gaps the run exposes. Ask before any long run.
-- [ ] **R-20 · First card-question pilot.**
+- [ ] **R-21 · First card-question pilot.**
   - **Run:** the generalized question path on two or three representative cards, with the R-05 controls, to produce full per-card reports (research document §4).
   - **From R-05:** at the 8-game smoke budget only the +20 VP control moved win share; the +20 raise (640 pips) and draw-four (199 dice) controls were measured but showed no outcome change. Size the pilot so the non-VP controls show an outcome difference, or report that they don't.
   - **Root Well exploit check (designer, 17 Dec):** compare games with Root Well's same-round Water on (the rule) and off, to confirm the Root Well → Water → Refresh combo is not an unfair exploit.
@@ -112,14 +124,14 @@ The simulated players must use each card the way a sensible human would, or the 
 
 ### Later · ideas, not yet scheduled
 
-- [ ] **R-21 · Tuned Baseline: a second kind of trained player.**
+- [ ] **R-22 · Tuned Baseline: a second kind of trained player.**
   - **Three kinds of player, named to keep them apart:**
     - *Human Baseline:* hand-set scores and settings, the designer's best guess at how a sensible human plays. It stays a human reference and is never tuned for strength.
-    - *Learned players* (`player/decision/learned/`): the existing trained players, linear weights over game features, trained from play (R-19).
-    - *Tuned Baseline:* the Human Baseline's own decision logic, with its settings (the `HumanBaselinePolicy` values and card-scorer constants) searched by a *Baseline Tuner* for the values that play best. Not a human reference; another trained opponent, coded differently from the Learned players.
+    - *Learned players* (`player/decision/learned/`): the existing trained players, linear weights over game features, trained from play (R-20).
+    - *Tuned Baseline:* the Human Baseline's own decision logic, with its settings (the `HumanBaselinePolicy` values and the R-12 pip equivalents) searched by a *Baseline Tuner* for the values that play best. Not a human reference; another trained opponent, coded differently from the Learned players.
   - **Needs:** the settings gathered into one readable and writable file (a *Baseline settings file*), with the Human Baseline defaults as its starting point; a Baseline Tuner that varies them, plays games and keeps the best; and Tuned Baseline settings stamped with rules identity, seeds and budget, like Learned weights.
   - **Use:** a second, independently built strong opponent for exploit searches. A card that both trained kinds abuse is stronger evidence than one found by either alone. Comparing tuned with hand-set values also shows which of the designer's guesses matter.
-  - **When:** after R-20, once the designer schedules it. Ask before any long run.
+  - **When:** after R-21, once the designer schedules it. Ask before any long run.
 
 ---
 

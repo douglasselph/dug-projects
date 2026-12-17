@@ -142,7 +142,7 @@ Designer direction: a spent Plant stays spent until the all-Spent Refresh or Wat
 - **Using it anyway:** the card's own score already includes what this use gains now (for example a better Buy tier), so a strong use still wins.
 - **Growth Pops:** both Buy paths (`HumanBaselineBuyStrategy` and the look-ahead `HumanBaselineBuyPlanner`) choose the Plant category at `DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE` when a Plant purchase would reach a threshold not yet earned (`PurchasePriority.reachedGrowthPop`), and only when the Growth Pop switch is on (`GroveView.growthPopsEnabled`).
 
-These are best guesses; they are the settings a later Tuned Baseline would search (`TASKS.md`, R-21).
+These are best guesses; they are the settings a later Tuned Baseline would search (`TASKS.md`, R-22).
 
 ## 3a. Graft Placement topology threshold
 

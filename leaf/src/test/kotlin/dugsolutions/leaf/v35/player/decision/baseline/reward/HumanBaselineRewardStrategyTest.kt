@@ -116,7 +116,8 @@ class HumanBaselineRewardStrategyTest {
         }
 
         @Test
-        fun `visible Root Appreciation influence can override ordinary Bee preference`() {
+        fun `a Ready Root Appreciation adds one pip to a Worm, not enough to override the Bee preference`() {
+            // A boosted Worm is worth 2 this round only; a Bee is worth 2 always (pip scale, 17 Dec).
             val strategy = strategy(randomizer = RecordingRandomizer(0))
             val influenced = context(
                 bees = 2,
@@ -126,7 +127,7 @@ class HumanBaselineRewardStrategyTest {
 
             val choice = strategy.chooseCritter(request(influenced))
 
-            assertEquals(Critter.WORM, choice)
+            assertEquals(Critter.BEE, choice)
         }
     }
 

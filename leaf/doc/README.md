@@ -31,7 +31,7 @@ The repository [README](../README.md) explains the purpose and working agreement
 
 - [v39-01 migration record](rules/V39_01_MIGRATION.md) — current rules-engine status
 - [Historical v38 Battle status](battle/V38_01_CURRENT_STATUS.md), [Battle rules configuration](battle/BATTLE_STRUCTURE_CONFIGURATION.md), and [historical v37 pacing A/B status](battle/BATTLE_PACING_RESEARCH_STATUS.md)
-- [Card-play guide](policies/human-baseline/CARD_PLAY_GUIDE.md) (how a sensible human uses each card; filled by R-08 to R-17) and its generated [inventory](policies/human-baseline/CARD_PLAY_INVENTORY.md) of how the Human Baseline handles each card today
+- [Card-play guide](policies/human-baseline/CARD_PLAY_GUIDE.md) (how a sensible human uses each card; filled by R-08 to R-19) and its generated [inventory](policies/human-baseline/CARD_PLAY_INVENTORY.md) of how the Human Baseline handles each card today
 - [Human Baseline](policies/human-baseline/HUMAN_BASELINE.md) and [Battle baseline](policies/human-baseline/HUMAN_BASELINE_BATTLE.md)
 - [Effect sanity gate](research/experiments/card-balance/EFFECT_SANITY_GATE.md) and [effect-aware decisions](research/experiments/card-balance/EFFECT_AWARE_DECISIONS.md)
 - [Protected baseline (retired A03 guard)](legacy/protected-baseline/RETIRED.md) — the guard was retired on 16 Dec 2026; its baseline files are kept as history

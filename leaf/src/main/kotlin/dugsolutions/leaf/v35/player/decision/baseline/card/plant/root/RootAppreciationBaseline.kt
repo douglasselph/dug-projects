@@ -12,7 +12,8 @@ import dugsolutions.leaf.v35.tokens.Critter
 object RootAppreciationBaseline : ConfiguredCardScorer(
     cardNames = setOf("Root_07_02"),
     effect = GameEffect.GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT,
-    cultivationPlayBase = 60,
+    // Roots C (17 Dec): the Cultivation Draw origin; the card's score is its expected pips gained.
+    cultivationPlayBase = dugsolutions.leaf.v35.player.decision.baseline.card.RootsCCardPlay.ORIGIN,
     battlePlayBase = 60
 ), BaselineInfluencer {
     override val influencers: List<BaselineInfluencer>
@@ -22,25 +23,16 @@ object RootAppreciationBaseline : ConfiguredCardScorer(
         context: DecisionContext,
         candidate: DecisionCandidate<*>
     ): List<ScoreAdjustment> = buildList {
+        // Roots C (17 Dec), on the pip scale: while Root Appreciation is Ready, a Worm will be worth one
+        // more this round, so gaining one is worth a pip more and spending an unboosted one costs a pip.
+        val ready = context.self.board.creature.any { it.isFaceUp && it.name in cardNames }
+        if (!ready) return@buildList
+        val onePip = dugsolutions.leaf.v35.player.decision.baseline.card.RootsCCardPlay.points(1.0)
         if (DecisionTag.ACQUIRE_WORM in candidate.tags) {
-            add(
-                ScoreAdjustment(
-                    +35,
-                    "Root Appreciation makes Worm acquisition more valuable"
-                )
-            )
+            add(ScoreAdjustment(+onePip, "A Ready Root Appreciation makes a Worm worth one more"))
         }
-
-        if (
-            DecisionTag.SPEND_WORM in candidate.tags &&
-            context.self.board.wormValue <= Critter.WORM.baseValue
-        ) {
-            add(
-                ScoreAdjustment(
-                    -20,
-                    "Preserve an unboosted Worm for Root Appreciation"
-                )
-            )
+        if (DecisionTag.SPEND_WORM in candidate.tags && context.self.board.wormValue <= Critter.WORM.baseValue) {
+            add(ScoreAdjustment(-onePip, "Keep an unboosted Worm for a Ready Root Appreciation"))
         }
     }
 }

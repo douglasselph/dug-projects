@@ -30,6 +30,7 @@ object BattleMainPriority {
                 val directDie = BattleDirectDieActivationPriority()
                 val reroll = BattleRerollActivationPriority()
                 val rootsB = RootsBBattlePriority().score(context, effectiveEffect)
+                    ?: RootsCBattlePriority().score(context, effectiveEffect)
                 if (rootsB != null) {
                     rootsB
                 } else if (sapping.isSapping(effectiveEffect)) {

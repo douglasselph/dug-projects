@@ -48,7 +48,7 @@ class R08RootsCardPlayGameTest {
 
     @Test
     fun `Root & Scoot cycles only small Supply dice ahead of big ones`() {
-        val game = CardPlayGame.play("Root_09_01", seed = 14)
+        val game = CardPlayGame.play("Root_09_01", seed = 30) // seed 14 until 17 Dec: Roots C play changed that game
         game.assertPlayed()
         val decisions = game.decisions("DICE")
         assertTrue(decisions.isNotEmpty())
