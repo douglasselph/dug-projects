@@ -33,7 +33,12 @@ class ChooseEffectDieRequest(
     legalChoices: List<EffectDieChoice>,
     val context: DecisionContext = DecisionContext.EMPTY,
     /** Rule-mandated destination when this die choice will immediately fill one Battle row. */
-    val requiredBattleRow: StrikeRow? = null
+    val requiredBattleRow: StrikeRow? = null,
+    /**
+     * Choices of this kind still to make in the same effect, this one included (Root Four More
+     * asks once per Raise: 4, 3, 2, 1). Information only, so a policy can plan them together.
+     */
+    val remainingSteps: Int = 1
 ) {
     val legalChoices: List<EffectDieChoice> = legalChoices.toList()
 

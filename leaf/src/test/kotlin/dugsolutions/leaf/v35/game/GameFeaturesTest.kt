@@ -32,6 +32,14 @@ class GameFeaturesTest {
     }
 
     @Test
+    fun `Root Well same-round Water is the rule in both modes and names itself when switched off`() {
+        assertTrue(GameFeatures.of(GameMode.FULL).rootWellWaterSameRound)
+        assertTrue(GameFeatures.of(GameMode.TRAINING).rootWellWaterSameRound)
+        assertEquals("rootWellWaterSameRound=off",
+            GameFeatures.of(GameMode.FULL).copy(rootWellWaterSameRound = false).differencesFrom(GameMode.FULL))
+    }
+
+    @Test
     fun `Wispquake requires Wisps`() {
         assertThrows<IllegalArgumentException> { GameFeatures.of(GameMode.FULL).copy(wisps = false) }
         GameFeatures.of(GameMode.FULL).copy(wisps = false, wispquake = false)

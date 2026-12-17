@@ -9,12 +9,17 @@ package dugsolutions.leaf.v35.game
  * Butterflies in the Grove and none scored; no Growth Pop stock or awards; and the
  * Wispquake event does not fire on the last Wisp gain. Effects that would use a missing
  * feature are skipped as cannot-be-performed, per the general resolution principle.
+ *
+ * [rootWellWaterSameRound] is a rule variant, not a feature (designer, 17 Dec 2026). On, the
+ * rule: the Water Root Well gives may be spent the same round, including to Refresh. Off, that
+ * Water is usable only in a later round, like ordinary Water and Mulch. On in both modes.
  */
 data class GameFeatures(
     val wisps: Boolean,
     val butterflies: Boolean,
     val growthPops: Boolean,
-    val wispquake: Boolean
+    val wispquake: Boolean,
+    val rootWellWaterSameRound: Boolean = true
 ) {
     companion object {
         fun of(mode: GameMode) = when (mode) {
@@ -34,7 +39,8 @@ data class GameFeatures(
             "wisps" to (wisps to default.wisps),
             "butterflies" to (butterflies to default.butterflies),
             "growthPops" to (growthPops to default.growthPops),
-            "wispquake" to (wispquake to default.wispquake)
+            "wispquake" to (wispquake to default.wispquake),
+            "rootWellWaterSameRound" to (rootWellWaterSameRound to default.rootWellWaterSameRound)
         ).filter { (_, v) -> v.first != v.second }
             .joinToString(",") { (name, v) -> "$name=" + if (v.first) "on" else "off" }
     }

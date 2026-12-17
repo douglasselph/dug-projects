@@ -225,7 +225,7 @@ class ResourceEffectHandler : EffectHandler {
     ) {
         val immediate = when (request.effect) {
             GameEffect.GAIN_WATER_TOKEN -> false
-            GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT -> true
+            GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT -> request.game.config.features.rootWellWaterSameRound
             else -> error("Not a Water gain: ${request.effect}")
         }
         val token = stateNotNull(

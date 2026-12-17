@@ -24,7 +24,43 @@ These are approved rules interpretations, not experimental variants. They supers
 | Any Ready Plant | **Answered after acceptance.** A Ready Plant may be activated when no part of its effect can be performed, simply to spend it. | **Implemented.** Build and Battle accept the activation, spend the Plant and log a `No-effect activation` marker without an `EffectResolved`. Legal-choice generation offers it only to directors that set `DecisionDirector.considersNoEffectActivations`. All current policies leave it `false`, so their choice sets and traces are unchanged. Letting Human Baseline consider it is later policy work. | `V39FlowersTest.noEffectActivationSpendsTheReadyPlantInBuildAndBattle` |
 | Research feature switches | **Answered 16 Dec (R-06).** Switches only for Wisps, Butterflies, Growth Pops and the Wispquake event. Mulch is never switched off, and Wisp of Honor and Berry Patient always steal and give a Wisp as printed; those candidates were an abandoned idea. | `GameFeatures` | `GameFeaturesTest`, `V39FeatureSwitchTest` |
 | Vine and Again reusing Root Transplant | **Answered 16 Dec (R-08).** A Transplant reached through Vine and Again may swap a card in the current chain, including the card being reused. The swap happens and the new card is face up; "the reused card stays spent" is skipped because that card is gone (general principle). | `VineAndAgainEffect` skips the restore when the reused card is no longer grafted. | `R08RootsCardPlayTest` Vine and Again chain |
+| Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-20 checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
+
+## R-10 · Roots B: Root Double Down, Root Four More, Root Well, Root Kindred
+
+17 Dec 2026. Second card-play batch. Human use agreed with the designer and recorded in `CARD_PLAY_GUIDE.md`; the Human Baseline now follows it in both rounds.
+
+**Designer answers.** Double Down and Four More as drafted. Root Well: permissive ruling (decisions table), with a switch for the restrictive version and a check for an unfair exploit. Kindred: copy upward only, for the highest value; copying a 1 to set up Vine Yield's VP is advanced play left to trained players.
+
+**Engine.**
+- `GameFeatures.rootWellWaterSameRound`, a rule variant on in both modes and named in `differencesFrom` when off. Off, Root Well's Water is pending until a later round, like ordinary Water. `ResourceEffectHandler` reads it.
+- Four More's die request carries `remainingSteps` (4, 3, 2, 1) so a policy can plan the remaining Raises together. No rule change.
+
+**Human Baseline.** Shared rules in `RootsBCardPlay` (baseline/card); Battle in the new `RootsBBattlePriority`, dispatched first by `BattleMainPriority`.
+- Double Down: scored by the best die's pips gained plus one expected draw when it lands on its max (Supply's smallest die, else Discard's). −15 under 3 pips, −40 when nothing is gained at all. Target uses the same value; in Battle, the Strike projection plus the Draw utility at a max.
+- Four More: in Battle, every split of the remaining Raises over open dice is scored together with the Strike projection, re-planned at each Raise; activation scores the best four-Raise plan. Cultivation unchanged.
+- Kindred: scored by the best upward copy; −30 when no copy raises a die. In Battle, the best upward copy's Strike projection, or −100.
+- Root Well: in Cultivation, worth the best use of the Water it makes available now (Refresh or two-die reroll, scored by the existing Support priorities against the Done benchmark). No hold-for-Battle cost when that use is a Refresh, since Root Well comes back Ready. −25 with no usable Water. In Battle, the best free two-die reroll's expected Strike projection; −30 with no Water to spend. The decision context gains `GroveView.rootWellWaterSameRound`.
+
+**Exploit check (designer request).** Each Refresh through Root Well costs a Main Action and a Grove Water and readies Root Well once; the unit test asserts no more Refreshes than Root Well activations, at most two in a Build step. The game-level comparison with the switch off is in R-20.
+
+**Tests.**
+- `R10RootsCardPlayTest`, 11 cases with `CardPlayTable`, which gains `features`; `GameEngineTestFixture` passes research switches to Game and Grove.
+- `R10RootsCardPlayGameTest`, 4 cases, seed 1 for every card: offered, bought, resolved in both rounds with no wasted spend. Double Down never prefers a smaller gain without a max; Four More never raises a die at its max; Kindred copies upward whenever it can; Root Well's Cultivation Water is used the same round. Seed 1 first exposed a Double Down with every die at its max and nothing to draw, now −40.
+- `GameFeaturesTest`: the switch.
+- Inventory regenerated: Double Down moves from flat score to card-specific (55 card-specific, 4 flat score).
+- The temporary probe `R09ExploreTest.kt` is deleted.
+
+**Simulation checks that moved.**
+- `V39ResearchControlTest`: Vine Yield's +20 control is detected again; `KNOWN_UNDETECTED` is now empty. Sapping Snapdragon was unbought in the 6 untreated games. Over 30 games it was bought 9 times (17 resolutions) before this change and 11 (18) after, so this was sampling noise; it now gets 30 untreated games (`UNTREATED_SAMPLES_FOR`). A uniform 12 did not help and bought Vine Yield, tripping its pin.
+- `BattlePacingABBatchTest`: in sample 0 every player now spends a Main at High, so no forced or Low-only plan occurs. The pilot check now uses samples 0 and 1 (24 plan rows, 16 candidate Mains); samples 1 and 2 still show them.
+
+**Evidence note.** Human Baseline Battle and Cultivation choices changed, so games run before this change are not reproducible with this code.
+
+**Verification.**
+- `./gradlew test integrationTest simulationTest --continue`: 2107 unit, 99 integration, 330 simulation passed, 1 opt-in skip.
+- `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
 
 ## R-09 · Shared Human Baseline settings: hold or use a Ready Plant, and Growth Pop buys
 

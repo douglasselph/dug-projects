@@ -180,10 +180,10 @@ class DieValueEffectHandler : EffectHandler {
             }
 
             GameEffect.DISTRIBUTE_FOUR_RAISES -> {
-                repeat(4) {
+                repeat(4) { step ->
                     val choices = raiseTargets(request)
                     if (choices.isEmpty()) return
-                    chooseRequiredHandDie(request, choices).adjustBy(1)
+                    chooseRequiredHandDie(request, choices, remainingSteps = 4 - step).adjustBy(1)
                 }
             }
 

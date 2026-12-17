@@ -45,6 +45,8 @@ import dugsolutions.leaf.v35.player.decision.effect.*
 import dugsolutions.leaf.v35.player.decision.mechanical.effect.MechanicalEffectStrategy
 import dugsolutions.leaf.v35.tokens.Critter
 import dugsolutions.leaf.v35.player.decision.baseline.card.RootCardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.card.RootsBCardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.battle.RootsBBattlePriority
 import dugsolutions.leaf.v35.player.decision.context.DieView
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -104,6 +106,24 @@ class HumanBaselineEffectStrategy(
             // R-08 Root Recall: the stored die is rolled when used, so only its size matters.
             return choose(request.context, request.legalChoices.map {
                 DecisionCandidate(it, PriorityScore(it.sides).adjusted(0, "Mulch the biggest Discard die"))
+            })
+        }
+        if (request.effect == GameEffect.DISTRIBUTE_FOUR_RAISES &&
+            request.context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE
+        ) {
+            // Roots B: plan all remaining Raises together across Strikes; raise the plan's main die now.
+            RootsBBattlePriority(policy).fourMoreNext(request.context, request.legalChoices, request.remainingSteps)
+                ?.let { return it }
+        }
+        if (request.effect == GameEffect.DOUBLE_DIE_DRAW_IF_MAX) {
+            // Roots B: the doubled die's gain plus the bonus draw when it lands on its max.
+            val battle = request.context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE
+            val priority = RootsBBattlePriority(policy)
+            return choose(request.context, request.legalChoices.map { choice ->
+                val battleScore = if (battle) priority.doubleDownTarget(request.context, choice) else null
+                DecisionCandidate(choice, battleScore ?: PriorityScore(
+                    (RootsBCardPlay.doubleDownPips(request.context, choice.sides, choice.value) * 10).roundToInt()
+                ).adjusted(0, "Double Down pips plus the bonus draw at a max"))
             })
         }
         if (request.effect == GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW) {

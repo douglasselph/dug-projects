@@ -86,6 +86,16 @@ object CardScoringHelpers {
                 val capacity = revisedRaiseDice.sumOf { (it.sides - it.value).coerceAtLeast(0) }
                 addBestGain(minOf(4, capacity), "Four Raises distributed across eligible dice")
             }
+            GameEffect.DOUBLE_DIE_DRAW_IF_MAX -> {
+                // Roots B (17 Dec): pips doubled plus the bonus draw when the die lands on its max.
+                val best = revisedRaiseDice.maxOfOrNull { RootsBCardPlay.doubleDownPips(context, it.sides, it.value) } ?: 0.0
+                addBestGain(best.roundToInt(), "Best Double Down die (bonus draw at a max counts one expected draw)")
+                if (best <= 0.0) {
+                    score = score.adjusted(RootsBCardPlay.DOUBLE_DOWN_NOTHING, "Nothing to double or draw")
+                } else if (best < RootsBCardPlay.DOUBLE_DOWN_MIN_PIPS) {
+                    score = score.adjusted(RootsBCardPlay.DOUBLE_DOWN_TOO_SMALL, "Too little to double")
+                }
+            }
             GameEffect.DOUBLE_ONE_DIE -> addBestGain(
                 SharedDieEffectOutcome.bestProjectedPips(effect, dice) ?: 0,
                 "Best available doubling gain"
@@ -231,10 +241,10 @@ object CardScoringHelpers {
                 "Best opposite-face gain"
             )
             GameEffect.SET_DIE_TO_MATCH_ANOTHER -> {
-                val gain = dice.maxOfOrNull { target ->
-                    dice.filter { it.index != target.index }.maxOfOrNull { source -> minOf(target.sides, source.value) - target.value } ?: 0
-                } ?: 0
-                addBestGain(max(0, gain), "Best copy-value pair")
+                // Roots B (17 Dec): copy upward only; with no raising copy a human holds the card.
+                val gain = RootsBCardPlay.bestKindredGain(dice.map { it.sides to it.value }) ?: 0
+                if (gain > 0) addBestGain(gain, "Best upward copy")
+                else score = score.adjusted(RootsBCardPlay.KINDRED_NO_RAISE, "No copy raises a die")
             }
             GameEffect.MULCH_DIE_FROM_DISCARD -> {
                 val best = context.self.board.discard.maxOfOrNull { it.sides } ?: 0

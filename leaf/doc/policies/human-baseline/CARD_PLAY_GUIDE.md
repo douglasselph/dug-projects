@@ -30,23 +30,25 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: the die with the most pips gained plus the draw's value; the draw counts as about one average Supply die (4–5 pips). So D6@3 (+3 and a draw) beats D20@3 (+3), and D20@9 (+9) beats both.
 - Avoid: doubling a low die when a big one gains more; activating for +1 or +2 with no draw.
 
-**Tests.** None yet.
+**Tests.** `R10RootsCardPlayTest` (D6@3 to its max and the draw over D20@3; D20@9 over D6@3 with a draw; held for +1 with no draw; held when every die is at its max with nothing to draw; Battle doubles onto a max); `R10RootsCardPlayGameTest` (seed 1).
 
-**Status.** Agreed.
+**Status.** Done.
 
 ### Root Four More · `Root_05_02` · R-10
 
 **Text.** Raise any die by 1, four times (same die allowed). (cost 5)
 
-**Human use.** *To agree in R-10.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** In Battle the raises were chosen one at a time by a generic +1 score, so they could not combine to swing a Strike (seen: behind High by 4, it put one raise on High and three on a won Low). Battle activation used the flat score.
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-10).*
+- Buy: like any 5-cost Root.
+- Activate: Cultivation, for the pips gained now (the shared hold-for-Battle cost decides timing); Battle, by the best Strike outcome the four raises reach together.
+- Target: Battle, plan all remaining raises together to turn a loss into a tie or win, a tie into a win, or keep a close Strike safe, and re-plan after each raise; Cultivation, any uncapped die (the total pays).
+- Avoid: raises on a die at its max; spreading raises over safely won Strikes while another is lost.
 
-**Status.** Not started.
+**Tests.** `R10RootsCardPlayTest` (behind High by 4: all four on High; behind Mid by 2 with Low tied: Mid +3 and Low +1, and chosen as the Battle Main); `R10RootsCardPlayGameTest` (seed 1).
+
+**Status.** Done.
 
 ### Root on a Roll · `Root_05_03` · R-11
 
@@ -66,15 +68,19 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Gain 1 Water. You may reroll up to 2 dice when using Water. [battle] Playing a Water costs no Support Action. (cost 5)
 
-**Human use.** *To agree in R-10.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Ruling (17 Dec).** Permissive: Root Well's Water may be spent the same round, including to Refresh, which readies Root Well itself. A research switch can make that Water usable only in a later round instead.
 
-**Tests.** None yet.
+**Known gap.** Activation used flat scores (40 Cultivation; no Battle projection), ignoring what the gained Water can do now.
 
-**Status.** Not started.
+**Human use.** *Agreed 17 Dec (R-10).*
+- Buy: like any 5-cost Root.
+- Activate: Cultivation, for the best use of the gained Water now: a Refresh worth the spent Plants it readies (Root Well comes back Ready too, so no holding cost), or a two-die reroll; Battle, for the free two-die Water rerolls it unlocks on Strikes that matter, counting Water already held.
+- Target: Refresh when valuable Plants are spent; otherwise reroll the two dice furthest below their average, in Battle on Strikes that can change.
+- Avoid: activating with nothing worth refreshing or rerolling.
+
+**Tests.** `R10RootsCardPlayTest` (Refresh of valuable spent Plants at once, no holding cost, and at most one Refresh per Root Well activation; switched off, no Water to spend); `GameFeaturesTest` (the switch); `R10RootsCardPlayGameTest` (seed 1: Cultivation Water spent the same round).
+
+**Status.** Done.
 
 ### Root Awakening · `Root_07_01` · R-11
 
@@ -130,15 +136,17 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Set a die to match the value of another (cost 7)
 
-**Human use.** *To agree in R-10.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** Activation scored positively even when every legal copy lowers a die (seen: D6 set from 5 to 3); Battle activation used the flat score.
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-10).*
+- Buy: like any 7-cost Root.
+- Activate: only when some copy raises a die usefully (classic: a big die showing low copies a high value, D20@3 copying D8@8 for +5); Cultivation by pips gained, Battle by the best Strike outcome; otherwise hold it.
+- Target: the copy with the biggest gain, or in Battle the best Strike result.
+- Avoid: lowering a die. Copying a 1 to set up Vine Yield's VP is real advanced play, left to the trained players (designer, 17 Dec).
 
-**Status.** Not started.
+**Tests.** `R10RootsCardPlayTest` (D20@3 copies D8@8; held in Cultivation and not chosen in Battle when every copy lowers); `R10RootsCardPlayGameTest` (seed 1: copies upward whenever it can).
+
+**Status.** Done.
 
 ### Root & Scoot · `Root_09_01` · R-08
 

@@ -35,7 +35,8 @@ internal object GameEngineTestFixture {
         /** Use only mechanically ready Round definitions for tests with recording executors. */
         executableRoundCardsOnly: Boolean = false,
         gameMode: GameMode = GameMode.FULL,
-        rootCards: List<PlantCard> = emptyList()
+        rootCards: List<PlantCard> = emptyList(),
+        researchFeatures: dugsolutions.leaf.v35.game.GameFeatures? = null
     ): Game {
         val gamePlayers = players ?: listOf(player(1), player(2))
         val randomizer = Randomizer.create(seed)
@@ -50,7 +51,8 @@ internal object GameEngineTestFixture {
             battleStructure = battleStructure, // Historical tests default to the main-source legacy executor.
             seed = seed,
             plantValues = plantValues,
-            roundValues = roundValues
+            roundValues = roundValues,
+            researchFeatures = researchFeatures
         )
         val roundCardManager = roundManager().apply {
             if (executableRoundCardsOnly) {
@@ -79,7 +81,8 @@ internal object GameEngineTestFixture {
                 if (populateWispDeck) populatedWispManager() else WispCardManager(),
                 randomizer,
                 enabled = gameMode.wispsEnabled
-            )
+            ),
+            features = config.features
         )
 
         return Game(

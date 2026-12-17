@@ -119,13 +119,14 @@ class BattlePacingABBatchTest {
     @Test fun `human guided pilot records per-row timing plans with two normal Mains`() {
         val parent = Files.createTempDirectory("leaf-battle-pacing-main-plans-")
         val output = parent.resolve("run")
-        // Sample zero of the already completed four-player final Battle pilot.
-        main(arrayOf("--samples", "1", "--players", "4", "--battles", "3",
+        // Samples zero and one of the already completed four-player final Battle pilot. Two samples, because
+        // in sample zero every player now spends a Main at High (17 Dec 2026), so no forced or Low-only plan occurs.
+        main(arrayOf("--samples", "2", "--players", "4", "--battles", "3",
             "--policy", "human-guided", "--out", output.toString()))
         val planRows = Files.readAllLines(output.resolve("main_plans.csv"))
         val opportunities = Files.readAllLines(output.resolve("opportunities.csv"))
-        assertEquals(13, planRows.size) // header + four players x three Engagements
-        assertEquals(13, opportunities.size)
+        assertEquals(25, planRows.size) // header + two samples x four players x three Engagements
+        assertEquals(25, opportunities.size)
         assertTrue(planRows.drop(1).all { it.contains("ENGAGEMENT_MAIN_PLAN") })
         // Task 2: timing plans must expose actual legal v37 action-score previews.
         assertTrue(planRows.any { it.contains("actionPreviews=") && it.contains("full=") })
@@ -134,7 +135,7 @@ class BattlePacingABBatchTest {
         assertTrue(planRows.any { it.contains("row=MIDDLE") && it.contains("open=MIDDLE|BOTTOM") })
         assertTrue(planRows.any { it.contains("row=BOTTOM") && it.contains("open=BOTTOM") })
         val summary = Files.readAllLines(output.resolve("summary.csv"))[1].split(",")
-        assertEquals("8", summary[13]) // candidate normal Main Actions
+        assertEquals("16", summary[13]) // candidate normal Main Actions, both samples
         assertTrue(summary[14].toInt() > 0) // real v37 tactical Supports, not Mechanical fallback
     }
 }

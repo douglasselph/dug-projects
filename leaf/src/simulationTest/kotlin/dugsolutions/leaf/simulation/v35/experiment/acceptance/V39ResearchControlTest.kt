@@ -56,6 +56,11 @@ class V39ResearchControlTest {
         private const val SAMPLES = 3
         private const val UNTREATED_SAMPLES = 6
         /**
+         * Cards bought too rarely for 6 games. Sapping Snapdragon (cost 11) is bought about once in three games:
+         * 9 purchases in 30 before the Roots B card play and 11 after (17 Dec 2026), but none in some 6-game windows.
+         */
+        private val UNTREATED_SAMPLES_FOR = mapOf("Flower_11_03" to 30)
+        /**
          * Human Baseline never buys these at official strength in the untreated games, so the full-game
          * official comparison is empty; their official effect is covered by forced-state unit tests.
          * Found in R-05 and handed to the named card-play task. Pinned so a fix cannot pass unnoticed.
@@ -63,11 +68,10 @@ class V39ResearchControlTest {
         private val KNOWN_UNBOUGHT = mapOf("Vine_07_04" to "R-12")
         /**
          * Controls the treated seat never resolves, pinned like KNOWN_UNBOUGHT and handed to the named task.
-         * Vine Yield +20 raise: found when the hold-for-Battle cost was added (17 Dec 2026). Before it, detection
-         * rested on one activation in 3 games; with it, the treated seat buys Vine Yield in one game and leaves it
-         * (flat score 30) Ready and unused until Wounds flip it. Fails once the control is detected; then remove it.
+         * Fails once the control is detected; then remove it. Empty since 17 Dec 2026: the Vine Yield +20 raise,
+         * pinned when the hold-for-Battle cost was added, is detected again after the Roots B card play.
          */
-        private val KNOWN_UNDETECTED = mapOf("Vine_07_04/RESEARCH_RAISE_DIE_PLUS_20" to "R-12")
+        private val KNOWN_UNDETECTED = emptyMap<String, String>()
         private const val SEED = 20261216500L
     }
 
@@ -148,12 +152,13 @@ class V39ResearchControlTest {
         DynamicTest.dynamicTest(id) {
             val target = card(id)
             var bought = 0
-            val outputs = (0 until UNTREATED_SAMPLES).flatMap { sample ->
+            val samples = UNTREATED_SAMPLES_FOR[id.removePrefix("z")] ?: UNTREATED_SAMPLES
+            val outputs = (0 until samples).flatMap { sample ->
                 val (game, _) = play(config(target, 100 + sample))
                 bought += game.chronicle.entries.filterIsInstance<GameEntry.Purchase>().count { it.itemName == target.name }
                 game.researchEffectOutputs.filter { it.plantId == target.name }
             }
-            println("V39_RESEARCH_OFFICIAL,card=${target.name},effect=${target.effect},games=$UNTREATED_SAMPLES,bought=$bought," +
+            println("V39_RESEARCH_OFFICIAL,card=${target.name},effect=${target.effect},games=$samples,bought=$bought," +
                 "outputs=${outputs.size},bySeat=${outputs.groupingBy { it.playerSeat }.eachCount().toSortedMap()}," +
                 "vp=${outputs.sumOf { it.immediateVpDelta }},raise=${outputs.sumOf { it.existingHandDieValueDelta }}," +
                 "drawn=${outputs.sumOf { it.newHandDice }}")
@@ -164,7 +169,7 @@ class V39ResearchControlTest {
                 return@dynamicTest
             }
             assertTrue(outputs.isNotEmpty(),
-                "Investigate: official ${target.name} never resolved in $UNTREATED_SAMPLES untreated games")
+                "Investigate: official ${target.name} never resolved in $samples untreated games")
         }
     }
 

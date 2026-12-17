@@ -29,7 +29,10 @@ object BattleMainPriority {
                 val collateral = BattleCollateralActivationPriority()
                 val directDie = BattleDirectDieActivationPriority()
                 val reroll = BattleRerollActivationPriority()
-                if (sapping.isSapping(effectiveEffect)) {
+                val rootsB = RootsBBattlePriority().score(context, effectiveEffect)
+                if (rootsB != null) {
+                    rootsB
+                } else if (sapping.isSapping(effectiveEffect)) {
                     // Top-level action and downstream target selection use the
                     // same complete deterministic projector, not a second
                     // initial-Raise/row-need bonus from CardScoringHelpers.

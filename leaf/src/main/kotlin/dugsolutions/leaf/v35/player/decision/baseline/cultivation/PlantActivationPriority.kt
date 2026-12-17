@@ -6,6 +6,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleOEdelweissAnalyzer
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
+import dugsolutions.leaf.v35.player.decision.baseline.card.RootsBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
 import dugsolutions.leaf.v35.player.decision.baseline.context.CreatureRefreshValue
 import dugsolutions.leaf.v35.player.decision.baseline.context.PhasePreservationValue
@@ -56,7 +57,17 @@ object PlantActivationPriority {
         )
 
         val selectedView = context.self.board.creature.firstOrNull { it.id == card.id }
-        if (selectedView != null && selectedView.isFaceUp) {
+        // Roots B (17 Dec): Root Well is worth the best use of the Water it makes available now.
+        // When that use is a Refresh, Root Well comes back Ready, so it carries no holding cost.
+        var refreshesItself = false
+        if (selectedView != null && selectedView.effect == GameEffect.GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT) {
+            val plan = RootsBCardPlay.rootWellPlan(context, selectedView, cardScorers, policy, score.base)
+            score = if (plan == null) score.adjusted(RootsBCardPlay.ROOT_WELL_NO_WATER, "No Water to spend this round")
+            else plan.activation.adjustments.fold(score) { acc, adjustment -> acc.adjusted(adjustment) }
+            refreshesItself = plan?.use == RootsBCardPlay.WaterUse.REFRESH &&
+                plan.supportScore > policy.cultivationDoneScore(context)
+        }
+        if (selectedView != null && selectedView.isFaceUp && !refreshesItself) {
             val refreshValue = CreatureRefreshValue(cardScorers)
             val refresh = refreshValue.observe(context, selectedView)
             val refreshAdjustment = refreshValue.priorityAdjustment(refresh)

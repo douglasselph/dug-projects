@@ -50,7 +50,8 @@ private fun choices(
 internal fun chooseRequiredHandDie(
     request: GameEffectRequest,
     legalChoices: List<EffectDieChoice>,
-    requiredBattleRow: StrikeRow? = null
+    requiredBattleRow: StrikeRow? = null,
+    remainingSteps: Int = 1
 ): Die {
     request.buildTarget?.let { target ->
         decisionCheck(legalChoices.any { request.actor.dice.hand.getOrNull(it.index) === target }) {
@@ -62,6 +63,7 @@ internal fun chooseRequiredHandDie(
         request = request,
         legalChoices = legalChoices,
         requiredBattleRow = requiredBattleRow,
+        remainingSteps = remainingSteps,
         resolve = { resolveHandDie(request.actor, it) }
     )
 }
@@ -80,6 +82,7 @@ private fun chooseRequiredDie(
     request: GameEffectRequest,
     legalChoices: List<EffectDieChoice>,
     requiredBattleRow: StrikeRow? = null,
+    remainingSteps: Int = 1,
     resolve: (EffectDieChoice) -> Die
 ): Die {
     effectCheck(legalChoices.isNotEmpty()) {
@@ -91,7 +94,8 @@ private fun chooseRequiredDie(
         effect = request.effect,
         legalChoices = legalChoices,
         context = request.decisionContext(),
-        requiredBattleRow = requiredBattleRow
+        requiredBattleRow = requiredBattleRow,
+        remainingSteps = remainingSteps
     )
     val chosen = if (request.effect == dugsolutions.leaf.v35.effect.GameEffect.MULCH_DIE_FROM_HAND) {
         request.actor.decisions.mulchTarget.chooseDie(dieRequest, effectStrategy)

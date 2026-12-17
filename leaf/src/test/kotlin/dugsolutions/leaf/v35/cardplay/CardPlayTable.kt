@@ -56,7 +56,9 @@ class CardPlayTable(
     opponentSupply: List<Die> = emptyList(),
     strategySeed: Long = 7L,
     /** Cultivation rounds after this one; 0 makes this the last Cultivation round. */
-    laterCultivationRounds: Int = 0
+    laterCultivationRounds: Int = 0,
+    /** Research switches; null follows the Full game. */
+    features: dugsolutions.leaf.v35.game.GameFeatures? = null
 ) {
     companion object {
         val REGISTRY: PlantCardRegistry by lazy {
@@ -97,7 +99,8 @@ class CardPlayTable(
         players = listOf(actor, opponent),
         // First match per type/cost slot wins: grafts, then market, then the official first-game Grove.
         rootCards = (grafts.map { it.id } + market + FirstGameDefault.PLANT_NAMES)
-            .map { checkNotNull(REGISTRY.getCard(it)) { "Unknown Plant $it" } }
+            .map { checkNotNull(REGISTRY.getCard(it)) { "Unknown Plant $it" } },
+        researchFeatures = features
     )
 
     /** Grafted Plants by card ID, in [grafts] order. */

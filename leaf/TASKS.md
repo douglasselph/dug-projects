@@ -82,13 +82,11 @@ The simulated players must use each card the way a sensible human would, or the 
   - **Growth Pops:** a strong buy adjustment for a purchase that brings the Plant to 5 or 8 cards, stronger while that Pop is still in the Grove supply. Confirm from the rulebook exactly what counts toward the threshold.
   - **Form:** named settings in `HumanBaselinePolicy` with best-guess defaults agreed with the designer, listed in `doc/policies/human-baseline/HUMAN_BASELINE_POLICY.md`. These are the settings R-21 would later tune.
   - **Tests:** unit tests for each setting in set-up positions; existing suites still pass. Human Baseline behavior changes, so record an evidence note as in R-08.
-- [ ] **R-10 · Roots B:** Root Double Down, Root Four More, Root Well, Root Kindred.
-  - **Started 17 Dec:** Root Double Down's human use is agreed in the guide. Four More's activation waits on R-09.
-  - **Clean-up:** delete the temporary probe `src/test/kotlin/dugsolutions/leaf/v35/cardplay/R09ExploreTest.kt` (committed by accident) when this batch finishes.
+- [x] **R-10 · Roots B:** Root Double Down, Root Four More, Root Well, Root Kindred. ✅ 17 Dec 2026. Agreed play in the guide; Human Baseline follows it in both rounds; Root Well same-round Water switch (on, the rule); temporary probe deleted.
 - [ ] **R-11 · Roots C:** Root on a Roll, Root Awakening, Root Appreciation, Root Cause.
 - [ ] **R-12 · Vines A:** Shift Happens, Vine and Again, Vine and Punishment, Vine Yield.
   - **From R-05:** Human Baseline never bought Vine Yield at official strength (0 of 6 games, offered every time). `V39ResearchControlTest.KNOWN_UNBOUGHT` pins this and fails once it is bought; then remove the entry.
-  - **From R-09:** the treated seat no longer resolves Vine Yield's +20 raise control (it buys it in 1 of 3 games and leaves it Ready). `V39ResearchControlTest.KNOWN_UNDETECTED` pins this and fails once it is detected; then remove the entry.
+  - **From R-09:** the treated seat stopped resolving Vine Yield's +20 raise control. Detected again after R-10 and unpinned, but it still rests on few activations; Vine Yield's own play is this batch's job.
 - [ ] **R-13 · Vines B:** Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine.
 - [ ] **R-14 · Vines C:** Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit.
 - [ ] **R-15 · Flowers A:** Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower.
@@ -109,6 +107,7 @@ The simulated players must use each card the way a sensible human would, or the 
 - [ ] **R-20 · First card-question pilot.**
   - **Run:** the generalized question path on two or three representative cards, with the R-05 controls, to produce full per-card reports (research document §4).
   - **From R-05:** at the 8-game smoke budget only the +20 VP control moved win share; the +20 raise (640 pips) and draw-four (199 dice) controls were measured but showed no outcome change. Size the pilot so the non-VP controls show an outcome difference, or report that they don't.
+  - **Root Well exploit check (designer, 17 Dec):** compare games with Root Well's same-round Water on (the rule) and off, to confirm the Root Well → Water → Refresh combo is not an unfair exploit.
   - **Then:** review the results with the designer and plan the all-card study and the feature (R-06) studies. **Real research starts here.**
 
 ### Later · ideas, not yet scheduled

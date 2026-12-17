@@ -194,7 +194,8 @@ internal object DecisionContextFactory {
             mulch = game.grove.tokens.mulchCount,
             butterflies = game.grove.butterflies.all,
             wispDeckRemaining = game.grove.wispDeck.remaining,
-            growthPopsEnabled = game.config.features.growthPops
+            growthPopsEnabled = game.config.features.growthPops,
+            rootWellWaterSameRound = game.config.features.rootWellWaterSameRound
         )
 
     private fun battleView(state: BattleState): BattleView =
