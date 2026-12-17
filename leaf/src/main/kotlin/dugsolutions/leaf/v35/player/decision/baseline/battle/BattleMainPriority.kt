@@ -55,6 +55,7 @@ object BattleMainPriority {
         val projected = RootsBBattlePriority().score(context, effectiveEffect)
             ?: RootsCBattlePriority().score(context, effectiveEffect)
             ?: VinesABattlePriority(cardScorers).score(context, effectiveEffect)
+            ?: VinesBBattlePriority(cardScorers).score(context, effectiveEffect)
         return if (projected != null) {
             projected
         } else if (sapping.isSapping(effectiveEffect)) {

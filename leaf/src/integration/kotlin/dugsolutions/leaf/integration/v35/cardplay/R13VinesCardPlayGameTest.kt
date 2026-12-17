@@ -24,12 +24,12 @@ class R13VinesCardPlayGameTest {
 
     @Test
     fun `Shift Happens is bought and used in both phases`() {
-        CardPlayGame.play("Vine_07_01", seed = 23).assertPlayed()
+        CardPlayGame.play("Vine_07_01", seed = 29).assertPlayed() // seed 23 until R-14 changed that game
     }
 
     @Test
     fun `Vine and Again is bought and used in both phases`() {
-        CardPlayGame.play("Vine_07_02", seed = 1).assertPlayed()
+        CardPlayGame.play("Vine_07_02", seed = 13).assertPlayed() // seed 1 until R-14 changed that game
     }
 
     @Test

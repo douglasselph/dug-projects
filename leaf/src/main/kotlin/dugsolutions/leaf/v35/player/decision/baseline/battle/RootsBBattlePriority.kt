@@ -71,16 +71,23 @@ class RootsBBattlePriority(
      * Strike projection; returns raises per hand index and its tactical value. Re-planned at each
      * Raise, so the first die of the plan is always consistent with the whole plan.
      */
-    fun fourMorePlan(context: DecisionContext, legal: List<EffectDieChoice>, remaining: Int): Pair<Map<Int, Int>, Double>? {
+    fun fourMorePlan(
+        context: DecisionContext,
+        legal: List<EffectDieChoice>,
+        remaining: Int,
+        /** Most Raises one die may take (Saplink Trellis: one per Root or Vine). */
+        perDieCap: Int = Int.MAX_VALUE
+    ): Pair<Map<Int, Int>, Double>? {
         val dice = legal.mapNotNull { choice -> rowFor(context, choice.index)?.let { choice to it } }
             .filter { (choice, _) -> choice.value < choice.sides }
         if (dice.isEmpty()) return null
-        val raises = min(remaining, dice.sumOf { (c, _) -> c.sides - c.value })
+        fun room(c: EffectDieChoice) = min(perDieCap, c.sides - c.value)
+        val raises = min(remaining, dice.sumOf { (c, _) -> room(c) })
         var best: Pair<Map<Int, Int>, Double>? = null
         fun visit(i: Int, left: Int, chosen: Map<Int, Int>) {
             if (i == dice.size - 1) {
                 val (choice, _) = dice[i]
-                if (left > choice.sides - choice.value) return
+                if (left > room(choice)) return
                 val plan = if (left > 0) chosen + (choice.index to left) else chosen
                 val byRow = plan.entries.groupBy({ (index, _) -> dice.first { it.first.index == index }.second }, { it.value.toDouble() })
                     .mapValues { it.value.sum() }
@@ -89,7 +96,7 @@ class RootsBBattlePriority(
                 return
             }
             val (choice, _) = dice[i]
-            for (n in min(left, choice.sides - choice.value) downTo 0) visit(i + 1, left - n, if (n > 0) chosen + (choice.index to n) else chosen)
+            for (n in min(left, room(choice)) downTo 0) visit(i + 1, left - n, if (n > 0) chosen + (choice.index to n) else chosen)
         }
         visit(0, raises, emptyMap())
         return best

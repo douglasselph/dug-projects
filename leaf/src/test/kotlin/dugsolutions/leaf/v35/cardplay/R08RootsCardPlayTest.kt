@@ -44,7 +44,9 @@ class R08RootsCardPlayTest {
 
     @Test
     fun `Transplant swaps another spent card and keeps itself`() {
-        val table = CardPlayTable(false, listOf(CardPlayTable.Graft(TRANSPLANT), CardPlayTable.Graft("Vine_07_04", ready = false)))
+        // A later Cultivation round makes keeping Transplant worth it (in the last round it is a near-tie).
+        val table = CardPlayTable(false, listOf(CardPlayTable.Graft(TRANSPLANT), CardPlayTable.Graft("Vine_07_04", ready = false)),
+            laterCultivationRounds = 1)
         table.resolve(TRANSPLANT)
         val after = table.grafted()
         assertTrue(TRANSPLANT in after && "Vine_09_01" in after && "Vine_07_04" !in after, "grafted: $after")

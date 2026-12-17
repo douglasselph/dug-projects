@@ -75,7 +75,7 @@ class R08RootsCardPlayGameTest {
 
     @Test
     fun `Root Recall always Mulches the biggest Discard die`() {
-        val game = CardPlayGame.play("Root_09_04", seed = 18) // seed 14 until R-12 changed that game
+        val game = CardPlayGame.play("Root_09_04", seed = 6) // seed 14, then 18 after R-12, then 6 after R-14
         game.assertPlayed()
         val decisions = game.decisions("DIE")
         assertTrue(decisions.isNotEmpty())

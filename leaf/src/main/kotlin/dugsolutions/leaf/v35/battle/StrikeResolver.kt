@@ -180,8 +180,12 @@ class StrikeResolver(
                 )
             }
 
-            winners.forEach { winner ->
-                battleState.player(winner.playerId).addVp(vpPerWinner)
+            // A lone participant can win with a total of 0 (the others withdrew; an empty square stays in):
+            // ceil(0 / 5) is 0 VP, so there is nothing to award.
+            if (vpPerWinner > 0) {
+                winners.forEach { winner ->
+                    battleState.player(winner.playerId).addVp(vpPerWinner)
+                }
             }
         }
 

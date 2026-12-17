@@ -27,6 +27,29 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-14 · Vines B: Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine
+
+17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md); all four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`).
+
+- **Low & Behold.** Measured pips (maximum minus the lowest value); Battle by the existing own-die projection. Target: the biggest die among those tied at the lowest value.
+- **Saplink Trellis.** Measured +1s (two different dice per Root or Vine, skipping maxed dice). Battle: the four-Raise planner (`RootsBBattlePriority.fourMorePlan`), now with a per-die cap, over 2 × Roots-and-Vines Raises.
+- **Vine and Dine.** +5 less the paid critter's one-shot Raise (Worm 1 pip, Bee 2); pays a Worm first; Battle by projection less +1 or +2. The −20 reserve penalty is gone. **Designer correction:** spent Bees and Worms return to the Grove, never to the player. The engine already does this on every path (Cleanup, purchases, Worm flip, Vine and Dine, Last Word); only my reading of "returnedCritters" was wrong.
+- **Parting Thorn.** Cultivation: the optional own flip, scored like Shift Happens's. Battle: the best legal Wound (v39-02: flip a Ready card, or Snip an eligible outer card only once all are Spent).
+  - New weights: `wound.snip_battle` = 450 Battle points plus the card's VP at `vp` (a Snip beats a +4 Raise that changes nothing; a +4 Raise that wins a Strike beats a Snip); `deny.share` = 0.75 for flipping down a Ready card, also applied to Shift Happens's denial.
+  - Asked as "flip their Ready Four More, or Snip their Spent Root Cause". The Wound rule never offers both against one opponent; the answer is codified at the value level.
+- **Findings and fixes.**
+  - Parting Thorn's denial scored the opponent's Parting Thorn, which scored ours: infinite recursion (found by a seed scan). It is now among the effects scored as zero inside each other.
+  - Engine: a Strike won by a lone participant with an empty square (the other withdrew with Root & Scoot) awarded 0 VP, which `Player.addVp` rejects (seed 50 crashed). `StrikeResolver` now skips a 0-VP award; regression test in `StrikeResolverTest`.
+  - Root Transplant's target tiers were only 50 apart while the replacement-quality tie-break reaches 99, so quality could cross a tier. Tiers are now 1000 / 990 (itself, last round, the agreed near-tie) / 500 / 0. `R08RootsCardPlayTest`'s keep-itself test now has a later Cultivation round, which is what the agreed play is about.
+- **Pending designer decision.** Vine and Dine scenario 3 (last Cultivation round, Battle next: Draw a D6 and save the +5) is not produced: 63 against 61. The hold-for-Battle cost is 30% of the Battle base, the same 35 for every on-scale card, so it no longer tells cards apart. The scenario test is `@Disabled` with this reason.
+- **Tests.**
+  - New: `R14VinesCardPlayTest` (9), `R14VinesCardPlayGameTest` (Low & Behold 10, Parting Thorn 16, Saplink 10, Vine and Dine 16), and 6 more `DesignerScenarioTest` scenarios (1 disabled).
+  - Updated: optional-flip, Vine and Dine critter and Vine base tests that pinned the old proxies.
+  - Seeds moved because the games changed: Recall 18 → 6, Appreciation 1 → 2, Shift Happens 23 → 29, Vine and Again 1 → 13, each with the same checks.
+- **Calibration.** 20 of 47 cards are on the scale.
+- **Evidence note.** Battle denial and Wound choices, critter spending and Transplant targets change. Earlier Human Baseline results are not comparable with later ones.
+- **Verification.** `./gradlew runCardPlayInventory`, then `./gradlew test integrationTest simulationTest --continue`: 2173 unit (1 skipped: the pending scenario), 111 integration and 331 simulation tests passed, 1 skipped. `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-13 · Vines A: Shift Happens, Vine and Again, Vine and Punishment, Vine Yield
 
 17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md); all four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`).

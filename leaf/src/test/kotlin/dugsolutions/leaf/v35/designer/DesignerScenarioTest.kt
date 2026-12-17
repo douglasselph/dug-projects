@@ -10,6 +10,8 @@ import dugsolutions.leaf.v35.player.creature.CreatureCardId
 import dugsolutions.leaf.v35.player.creature.CreaturePosition
 import dugsolutions.leaf.v35.player.creature.CreatureSide
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
+import dugsolutions.leaf.v35.tokens.Critter
+import dugsolutions.leaf.v35.player.decision.baseline.battle.VinesBBattlePriority
 import dugsolutions.leaf.v35.player.decision.battle.BattleMainAction
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleMainPriority
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration
@@ -32,6 +34,7 @@ import dugsolutions.leaf.v35.random.die.DieSides
 import dugsolutions.leaf.v35.round.domain.RoundCardType
 import dugsolutions.leaf.v35.tokens.Butterfly
 import dugsolutions.leaf.v35.tokens.Token
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import kotlin.test.assertTrue
@@ -364,6 +367,96 @@ class DesignerScenarioTest {
         fun `designer scenario - losing a Strike by 3, a Raise that ties it beats +1 VP`() {
             val (vp, raise) = scores(listOf(d(8, 5), d(6, 1), d(4, 4)), listOf(d(12, 8), d(20, 20), d(20, 19)))
             assertTrue(raise > vp, "Vine Yield $vp vs Four More $raise")
+        }
+    }
+
+    /**
+     * Vine and Dine: the paid critter goes to the Grove, so it costs its one-shot Raise (Worm 1, Bee 2 pips).
+     * No new weight; these confirm the measure. Mid-game, second Main Action, against a D6 Draw.
+     */
+    @Nested
+    inner class VineAndDineCritter {
+        private val vineAndDine = "Vine_09_04"
+
+        /** With [keep], Root Kindred is Ready and Root Cause Spent, so spending Vine and Dine leaves it Spent for Battle. */
+        private fun table(worms: Int, bees: Int, later: Int, keep: Boolean = false) =
+            CardPlayTable(false,
+                (if (keep) listOf(CardPlayTable.Graft(KINDRED), CardPlayTable.Graft(ROOT_CAUSE, ready = false)) else emptyList()) +
+                    CardPlayTable.Graft(vineAndDine), hand = listOf(d(10, 3), d(6, 5)),
+                supply = listOf(d(6, 1)), laterCultivationRounds = later).also { t ->
+                repeat(worms) { t.actor.critters.add(Critter.WORM) }
+                repeat(bees) { t.actor.critters.add(Critter.BEE) }
+            }
+
+        @Test
+        fun `designer scenario - holding 2 Worms, pay a Worm for +5 rather than Draw a D6`() {
+            val table = table(worms = 2, bees = 0, later = 3)
+            val context = table.context()
+            assertTrue(plant(table, vineAndDine, context) > draw(context), "Vine and Dine ${plant(table, vineAndDine, context)} vs D6 Draw ${draw(context)}")
+        }
+
+        @Test
+        fun `designer scenario - paying the only Bee for +5 loses to a D6 Draw`() {
+            val table = table(worms = 0, bees = 1, later = 3)
+            val context = table.context()
+            assertTrue(draw(context) > plant(table, vineAndDine, context), "Vine and Dine ${plant(table, vineAndDine, context)} vs D6 Draw ${draw(context)}")
+        }
+
+        @Test
+        @Disabled("Pending designer decision (17 Dec): the hold-for-Battle cost is 30% of the Battle base, the same 35 for " +
+            "every on-scale card, so it is 10 points (5 here, halved by the two-action Refresh) and Vine and Dine scores 63 to the Draw's 61.")
+        fun `designer scenario - last Cultivation round with Battle next, Draw a D6 and save the +5 for Battle`() {
+            // Both reach the same new Buy cost, so the +5 buys nothing the Draw would not.
+            val table = table(worms = 2, bees = 0, later = 0, keep = true)
+            val context = battleNext(table.context())
+            assertTrue(draw(context) > plant(table, vineAndDine, context), "Vine and Dine ${PlantActivationPriority.score(context, table.plant(vineAndDine), SCORERS, POLICY)} vs D6 Draw ${DrawPriority.score(context, POLICY.normalPurchasingPower(context))}")
+        }
+    }
+
+    /**
+     * Weight `wound.snip_battle` (and `deny.share`). Parting Thorn against Root Four More's +4 in Raises.
+     * A Snip is legal only once all the opponent's Plants are Spent. Battle hands: Top, Middle, Bottom.
+     */
+    @Nested
+    inner class PartingThornWound {
+        private val thorn = "Vine_09_02"
+
+        private fun scores(hand: List<FixedEffectDie>, opponent: List<FixedEffectDie>): Pair<Int, Int> {
+            val table = CardPlayTable(true, listOf(CardPlayTable.Graft(thorn), CardPlayTable.Graft(FOUR_MORE)),
+                hand = hand, opponentHand = opponent, opponentGrafts = listOf(CardPlayTable.Graft(ROOT_CAUSE, ready = false)))
+            val activations = table.legalBattleMains().filterIsInstance<BattleMainAction.ActivatePlant>()
+            fun score(id: String) = BattleMainPriority.score(table.context(), table.round,
+                activations.first { it.card.card.name == id }).total
+            return score(thorn) to score(FOUR_MORE)
+        }
+
+        @Test
+        fun `designer scenario - every Strike decided, Snip their Root Cause rather than a +4 Raise that changes nothing`() {
+            val (snip, raise) = scores(listOf(d(8, 8), d(6, 1), d(4, 4)), listOf(d(8, 2), d(20, 20), d(20, 19)))
+            assertTrue(snip > raise, "Parting Thorn $snip vs Four More $raise")
+        }
+
+        @Test
+        fun `designer scenario - losing a Strike by 3, a +4 Raise that wins it beats a Snip`() {
+            val (snip, raise) = scores(listOf(d(8, 4), d(6, 1), d(4, 4)), listOf(d(8, 7), d(20, 20), d(20, 19)))
+            assertTrue(raise > snip, "Parting Thorn $snip vs Four More $raise")
+        }
+
+        /**
+         * Asked as flip-or-Snip against one opponent, which the Wound rule never offers (a Snip needs every
+         * Plant Spent); codified at the value level. Their Ready Four More would turn Middle (6 vs 3) for them.
+         */
+        @Test
+        fun `designer scenario - Snipping their Root Cause is worth more than flipping down a Four More that would turn a Strike`() {
+            val table = CardPlayTable(true, listOf(CardPlayTable.Graft(thorn)),
+                hand = listOf(d(8, 5), d(6, 6), d(4, 1)), opponentHand = listOf(d(8, 7), d(6, 3), d(4, 4)),
+                opponentGrafts = listOf(CardPlayTable.Graft(FOUR_MORE), CardPlayTable.Graft(ROOT_CAUSE, ready = false)))
+            val context = table.context()
+            val owner = context.opponents.single()
+            val vinesB = VinesBBattlePriority(SCORERS)
+            val flip = vinesB.flipValue(context, owner, owner.board.creature.first { it.name == FOUR_MORE })
+            val snip = vinesB.snipValue(context, owner, owner.board.creature.first { it.name == ROOT_CAUSE })
+            assertTrue(flip > 0 && snip > flip, "flip $flip vs Snip $snip")
         }
     }
 }

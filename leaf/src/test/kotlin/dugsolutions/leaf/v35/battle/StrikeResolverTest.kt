@@ -196,6 +196,22 @@ class StrikeResolverTest {
         assertEquals(1, p2.vp)
     }
 
+    /** Found in a Full game (seed 50): Root & Scoot withdrew one player; the other's square there was empty. */
+    @Test
+    fun loneParticipantWithAnEmptySquareWinsZeroVpWithoutFailing() {
+        val p1 = player(1, die(8, 8))
+        val p2 = player(2)
+        val game = GameEngineTestFixture.game(players = listOf(p1, p2))
+        val state = BattleState(listOf(p1, p2)).also { it.grid.placeDie(p1, StrikeRow.TOP, p1.dice.hand.single()) }
+        state.grid.withdrawPlayer(p1.id, StrikeRow.TOP)
+
+        val result = resolver(game).resolveRow(game, state, StrikeRow.TOP)
+
+        assertEquals(listOf(PlayerId(2)), result.winnerIds)
+        assertEquals(0, result.vpPerWinner)
+        assertEquals(0, p2.vp)
+    }
+
     @Test
     fun noRemainingParticipantsProducesNoContestWithoutClosingTheRow() {
         val p1 = player(1, die(8, 8))

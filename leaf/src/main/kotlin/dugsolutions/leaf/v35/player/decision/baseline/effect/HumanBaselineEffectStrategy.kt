@@ -1,6 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.baseline.effect
 
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesACardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.card.VinesBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleUtilityPolicy
 import dugsolutions.leaf.v35.player.decision.baseline.battle.VinesABattlePriority
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
@@ -468,7 +469,11 @@ class HumanBaselineEffectStrategy(
                 val protectedReserve = policy.protectedCritterReserve(request.context).let { reserve ->
                     if (choice.critter == Critter.BEE) reserve.bees else reserve.worms
                 }
+                val vineAndDine = request.effect in VinesBCardPlay.VINE_AND_DINE
                 val reservePenalty = when {
+                    // Vines B (17 Dec): the paid critter's one-shot Raise, on the choice's own scale.
+                    vineAndDine -> -VinesBCardPlay.critterPips(choice.critter) *
+                        (if (request.context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE) 1 else 4)
                     count <= protectedReserve -> -25
                     count == protectedReserve + 1 -> -10
                     else -> 0
@@ -580,6 +585,21 @@ class HumanBaselineEffectStrategy(
 
     override fun chooseOptionalPlant(request: ChooseOptionalEffectPlantRequest): EffectPlantChoice? {
         if (request.context == DecisionContext.EMPTY) return delegate.chooseOptionalPlant(request)
+        if (request.effect in VinesBCardPlay.OWN_FLIP) {
+            // Vines B (17 Dec): Parting Thorn's optional own flip, measured like Shift Happens's.
+            val context = request.context
+            val thornId = context.self.board.creature.firstOrNull { it.effect == request.effect }?.id
+            return choose(context, request.legalChoices.map { choice ->
+                val view = context.self.board.creature.firstOrNull { it.id == choice.cardId }
+                val value = when {
+                    view == null || view.id == thornId -> -1_000
+                    !choice.isFaceUp -> VinesACardPlay.measuredGain(context, view, cardScorers, laterRound = true)
+                        .takeIf { it > 0 } ?: -1
+                    else -> VinesACardPlay.shiftFlipDownGain(context, thornId, cardScorers) - 1
+                }
+                DecisionCandidate<EffectPlantChoice?>(choice, PriorityScore(value))
+            } + DecisionCandidate<EffectPlantChoice?>(null, PriorityScore(0)))
+        }
         val candidates = request.legalChoices.map { choice ->
             val view = request.context.self.board.creature.firstOrNull { it.id == choice.cardId }
             val score = when {

@@ -57,6 +57,8 @@ so simulation experiments can alter Human Baseline assumptions while leaving the
 | `worm.flip_cost`, `reserve.per_unit` | 6.25, 3.75 | Converted from the old numbers; the designer was unsure (keeping the Worms is fine) |
 | `transplant.spent_swap`, `transplant.itself_last` | 7.5, 3.75 | Converted from the old numbers (R-08 agreed play) |
 | `shift.ready_later_share` | 0.85 (a share) | R-13 scenarios: Shift Happens readying Root Four More for later is a toss-up with a D6 Draw; Root on a Roll loses; strong cards win |
+| `wound.snip_battle` | 450 (Battle points) | R-14 scenarios: a Snip beats a +4 Raise that changes nothing; a +4 Raise that wins a Strike beats a Snip |
+| `deny.share` | 0.75 (a share) | R-14: they can often get the same swing another way; also applies to Shift Happens's denial |
 
 **Calibration table.** [CARD_CALIBRATION.md](CARD_CALIBRATION.md), generated with the inventory, lists each card's Cultivation base, whether it is on the scale, and the pips it must gain to beat a D6 Draw. The twelve Roots are on the scale. Each later batch (R-13 to R-19) moves its own cards. Until then, Wisps and off-scale Plants used as Growth Pops keep their old comparison with Done (the 20-point gap from 55 to 35 is subtracted).
 

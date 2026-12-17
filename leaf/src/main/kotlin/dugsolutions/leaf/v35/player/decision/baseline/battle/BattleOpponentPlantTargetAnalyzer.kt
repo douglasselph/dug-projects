@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.baseline.battle
 
+import dugsolutions.leaf.v35.player.decision.baseline.card.VinesBCardPlay
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
@@ -46,6 +47,16 @@ class BattleOpponentPlantTargetAnalyzer(
             enabledPlantAnalyzer(ownerContext, card).priority.total
         }
 
+        if (effect == VinesBCardPlay.PARTING_THORN) {
+            // Vines B (17 Dec): the same measures as Parting Thorn's activation score.
+            val vinesB = VinesBBattlePriority(cardScorers)
+            return when (choice) {
+                is EffectOpponentPlantWoundChoice.Flip ->
+                    PriorityScore(vinesB.flipValue(context, owner, card)).adjusted(0, "Denies the card's use, at deny.share")
+                is EffectOpponentPlantWoundChoice.Snip ->
+                    PriorityScore(vinesB.snipValue(context, owner, card)).adjusted(0, "Snip: wound.snip_battle plus the card's VP")
+            }
+        }
         return when (effect) {
             GameEffect.FLIP_OWN_PLANT_OR_FLIP_OPPONENT_ROOT_OR_VINE_IN_BATTLE -> {
                 if (card.isFaceUp) {

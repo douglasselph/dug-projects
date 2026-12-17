@@ -118,7 +118,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: none.
 - Avoid: activating in Battle with every Strike settled. While it is Ready, a Worm is worth one pip more to gain and one pip more to keep; a Bee (2) is still preferred to a Worm.
 
-**Tests.** `R11RootsCardPlayTest` (worth more with Worms held; Battle scored by the Strike it swings); `RootAppreciationBaselineTest`; `R11RootsCardPlayGameTest` (seed 1).
+**Tests.** `R11RootsCardPlayTest` (worth more with Worms held; Battle scored by the Strike it swings); `RootAppreciationBaselineTest`; `R11RootsCardPlayGameTest` (seed 2; seed 1 until R-14 changed that game).
 
 **Status.** Done.
 
@@ -216,7 +216,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Designer note.** Mulching a small die to thin the dice that cycle is advanced play; the Human Baseline need not do it.
 
-**Tests.** `R08RootsCardPlayTest` (biggest die even when a small die shows low; activation by size); `R08RootsCardPlayGameTest` (seed 18; seed 14 until R-12 changed that game).
+**Tests.** `R08RootsCardPlayTest` (biggest die even when a small die shows low; activation by size); `R08RootsCardPlayGameTest` (seed 6; seed 14, then 18 after R-12).
 
 **Status.** Done.
 
@@ -235,7 +235,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: as scored above; never Shift Happens itself.
 - Avoid: readying a weak card (Root Four More is a toss-up with a D6 Draw; Root on a Roll loses). Randomness between close options is R-23.
 
-**Tests.** `R13VinesCardPlayTest` (readies Root Cause over Four More; flips down the last other Ready Plant; flips down the opponent's Four More in Battle); `DesignerScenarioTest.ShiftReadyLater` (5 scenarios); `R13VinesCardPlayGameTest` (seed 23).
+**Tests.** `R13VinesCardPlayTest` (readies Root Cause over Four More; flips down the last other Ready Plant; flips down the opponent's Four More in Battle); `DesignerScenarioTest.ShiftReadyLater` (5 scenarios); `R13VinesCardPlayGameTest` (seed 29; seed 23 until R-14).
 
 **Status.** Done.
 
@@ -251,7 +251,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: that card. Shift Happens, Vine and Again and O Edelweiss count as zero inside each other.
 - Avoid: reusing a card that gains nothing.
 
-**Tests.** `R13VinesCardPlayTest` (reuses Root Cause on D20@2 over Four More; held with none Spent); `R13VinesCardPlayGameTest` (seed 1).
+**Tests.** `R13VinesCardPlayTest` (reuses Root Cause on D20@2 over Four More; held with none Spent); `R13VinesCardPlayGameTest` (seed 13; seed 1 until R-14).
 
 **Status.** Done.
 
@@ -295,29 +295,34 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Set a die showing your lowest value to its maximum (cost 9)
 
-**Human use.** *To agree in R-14.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** A flat base of 68 beat a D6 Draw while gaining nothing.
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-14), on the one value scale.*
+- Buy: like any 9-cost Vine.
+- Activate: for the pips gained (maximum minus your lowest showing value); Battle, by the Strike projection.
+- Target: among dice tied at the lowest value, the one with the most sides (D20@2 over D6@2).
+- Avoid: using it when the lowest die is already at its maximum.
 
-**Status.** Not started.
+**Tests.** `R14VinesCardPlayTest` (D20@2 over D6@2; held when the lowest die is at max); `R14VinesCardPlayGameTest` (seed 10; every use raises).
+
+**Status.** Done.
 
 ### Parting Thorn · `Vine_09_02` · R-14
 
 **Text.** [cultivation] May flip 1 of your Plant cards. [battle] Choose 1 opponent. They suffer 1 Wound; you choose the card. (cost 9)
 
-**Human use.** *To agree in R-14.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** Battle used fixed bases (45 / 80) and a rough denial; Cultivation a base-and-cost proxy.
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-14), on the one value scale.*
+- Buy: like any 9-cost Vine.
+- Activate (Cultivation): the optional own flip, scored like Shift Happens's: ready your best Spent Plant (`shift.ready_later_share`), or burn your last other Ready Plant so all Refresh. Declined when nothing gains.
+- Activate (Battle): the best legal Wound. Normal Wound rules apply: flip a Ready card, or Snip an eligible outer card only once all that opponent's Plants are Spent. A flip is worth `deny.share` (0.75) of what the card would do for its owner; a Snip is worth `wound.snip_battle` (450 Battle points) plus the card's VP at `vp`.
+- Target: as scored; never Parting Thorn itself.
+- Avoid: flipping a Ready card that does nothing for them while a Snip is available against another opponent.
 
-**Status.** Not started.
+**Tests.** `R14VinesCardPlayTest` (readies Root Cause; Snips when all are Spent; flips a Ready card); `DesignerScenarioTest.PartingThornWound` (3 scenarios); `R14VinesCardPlayGameTest` (seed 16).
+
+**Status.** Done.
 
 ### Saplink Trellis · `Vine_09_03` · R-14
 
@@ -325,29 +330,33 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **v38 notes.** Reuse: `raise-two-distinct`, `raise-only-one`.
 
-**Human use.** *To agree in R-14.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** A flat base of 65 in both phases.
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-14), on the one value scale.*
+- Buy: like any 9-cost Vine; it keeps its small credit for buying more Roots and Vines.
+- Activate: for the +1s that can actually be placed, two different dice per Root or Vine (itself included), skipping dice at max; Battle, by the best placement's Strike projection (at most one Raise per die per Root or Vine).
+- Target: dice with room; in Battle, each +1 by its Strike projection.
+- Avoid: counting Raises that would land on maxed dice.
 
-**Status.** Not started.
+**Tests.** `R14VinesCardPlayTest` (3 real Raises from 2 pairs; played in Battle when its two Raises tie a Strike); `R14VinesCardPlayGameTest` (seed 10; every use raises).
+
+**Status.** Done.
 
 ### Vine and Dine · `Vine_09_04` · R-14
 
 **Text.** Spend a worm or bee to Raise any die by 5 (cost 9)
 
-**Human use.** *To agree in R-14.*
-- Buy:
-- Activate:
-- Target:
-- Avoid:
+**Known gap.** +5 at a base of 45 less a fixed −20 at "reserve levels".
 
-**Tests.** None yet.
+**Human use.** *Agreed 17 Dec (R-14), on the one value scale.*
+- Buy: like any 9-cost Vine.
+- Activate: +5 (capped) less what the paid critter would give when used: a Worm 1 pip, a Bee 2. A spent critter goes back to the Grove (designer correction, 17 Dec; the engine does this everywhere). Battle: the best +5 by Strike projection, less the critter's +1 or +2.
+- Target: the die with the most room; pay a Worm before a Bee.
+- Avoid: paying the only Bee for +5 when a D6 Draw is available (designer scenario).
 
-**Status.** Not started.
+**Tests.** `R14VinesCardPlayTest` (pays the Worm, D10@3 to 8; held with no critter); `DesignerScenarioTest.VineAndDineCritter` (2 scenarios pass; the last-round scenario is pending a designer decision on the hold-for-Battle cost); `R14VinesCardPlayGameTest` (seed 16; every use raises).
+
+**Status.** Done, with one designer scenario pending.
 
 ### Reap What You Roll · `Vine_11_01` · R-15
 

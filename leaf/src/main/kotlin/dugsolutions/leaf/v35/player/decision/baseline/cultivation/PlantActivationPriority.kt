@@ -8,6 +8,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesACardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.card.VinesBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.RootsBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.RootsCCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
@@ -72,13 +73,13 @@ object PlantActivationPriority {
                 plan.supportScore > policy.cultivationDoneScore(context)
         }
         // Vines A (17 Dec): with a Main Action still to come, a Plant Shift Happens readies can be used now.
-        if (selectedView != null && selectedView.effect == VinesACardPlay.SHIFT && mainActionsRemaining >= 2) {
+        if (selectedView != null && selectedView.effect in VinesBCardPlay.OWN_FLIP && mainActionsRemaining >= 2) {
             val later = VinesACardPlay.shiftCultivationGain(context, selectedView.id, cardScorers, mainActionAfter = false)
             val now = VinesACardPlay.shiftCultivationGain(context, selectedView.id, cardScorers, mainActionAfter = true)
             if (now > later) score = score.adjusted(now - later, "The readied Plant can use the Main Action still to come")
         }
         // Shift Happens flips a card itself, so its own value already covers the Refresh.
-        if (selectedView != null && selectedView.isFaceUp && !refreshesItself && selectedView.effect != VinesACardPlay.SHIFT) {
+        if (selectedView != null && selectedView.isFaceUp && !refreshesItself && selectedView.effect !in VinesBCardPlay.OWN_FLIP) {
             val refreshValue = CreatureRefreshValue(cardScorers)
             val refresh = refreshValue.observe(context, selectedView)
             val refreshAdjustment = refreshValue.priorityAdjustment(refresh)

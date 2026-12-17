@@ -15,9 +15,11 @@ object RootCardPlay {
     private const val SMALL = 6
     private const val BIG = 8
 
-    private const val SPENT_OTHER = 100
-    private const val TRANSPLANT_ITSELF_LAST = 90
-    private const val TRANSPLANT_ITSELF = 50
+    // Tiers sit at least 100 apart, so the replacement-quality tie-break (0..99) cannot cross one;
+    // swapping Transplant itself in the last round stays a near-tie with a Spent card, as agreed.
+    private const val SPENT_OTHER = 1000
+    private const val TRANSPLANT_ITSELF_LAST = 990
+    private const val TRANSPLANT_ITSELF = 500
     private const val READY_OTHER = 0
 
     /**

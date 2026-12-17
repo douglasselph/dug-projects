@@ -1,6 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.baseline.card.plant.vine
 
 import dugsolutions.leaf.v35.effect.GameEffect
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.player.decision.baseline.card.ConfiguredCardScorer
 import dugsolutions.leaf.v35.player.decision.baseline.influence.BaselineInfluencer
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.DecisionCandidate
@@ -11,8 +12,8 @@ import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 object VineAndDineBaseline : ConfiguredCardScorer(
     cardNames = setOf("Vine_09_04"),
     effect = GameEffect.SPEND_CRITTER_TO_RAISE_FIVE,
-    cultivationPlayBase = 45,
-    battlePlayBase = 45
+    cultivationPlayBase = PipScale.ORIGIN,
+    battlePlayBase = PipScale.ORIGIN
 ), BaselineInfluencer {
     override val influencers: List<BaselineInfluencer>
         get() = listOf(this)

@@ -101,7 +101,8 @@ The simulated players must use each card the way a sensible human would, or the 
   - **From R-05 and R-12:** Human Baseline never bought Vine Yield at official strength in R-05; since R-12 it is bought (2 of 6 games) but never activated. `V39ResearchControlTest.KNOWN_UNRESOLVED` pins this and fails once it resolves; then remove the entry.
   - **From R-12:** the treated seat no longer grafts Vine Yield in the 3 control games, so its +20 VP, +20 raise and draw-four controls are pinned in `KNOWN_UNDETECTED`. Each R-13 to R-19 batch also moves its cards onto the one value scale (`CardCalibration.ON_SCALE`, `CARD_CALIBRATION.md`), with Battle fallbacks replaced by Strike projections.
   - **From R-09:** the treated seat stopped resolving Vine Yield's +20 raise control. Detected again after R-10 and unpinned, but it still rests on few activations; Vine Yield's own play is this batch's job.
-- [ ] **R-14 · Vines B:** Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine.
+- [x] **R-14 · Vines B:** Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine. Done 17 Dec: on the one value scale; new weights `wound.snip_battle` and `deny.share` ([migration](doc/rules/V39_01_MIGRATION.md)).
+  - **Open (designer):** the hold-for-Battle cost is 30% of the Battle base, the same 35 for every on-scale card, so it no longer tells cards apart. One Vine and Dine scenario waits on this (`@Disabled` in `DesignerScenarioTest`).
 - [ ] **R-15 · Vines C:** Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit.
 - [ ] **R-16 · Flowers A:** Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower.
 - [ ] **R-17 · Flowers B:** Bee-loved Bloom, Bloom Backflip, Gust of Petals, Petal To Die 4.

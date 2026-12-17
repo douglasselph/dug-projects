@@ -22,7 +22,10 @@ object VinesACardPlay {
     val VINE_AND_PUNISHMENT = GameEffect.REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3
 
     /** Effects that act on other cards; measured as zero inside each other so scoring never loops. */
-    val NESTED: Set<GameEffect> = setOf(SHIFT, VINE_AND_AGAIN, GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE)
+    val NESTED: Set<GameEffect> = setOf(
+        SHIFT, VINE_AND_AGAIN, GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE,
+        GameEffect.FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE
+    )
 
     /**
      * Cultivation points a card's effect gains if used now: its score without its hand-set base.

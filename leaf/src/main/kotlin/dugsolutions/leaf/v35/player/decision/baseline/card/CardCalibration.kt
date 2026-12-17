@@ -19,7 +19,8 @@ object CardCalibration {
         "Root_05_01", "Root_05_02", "Root_05_03", "Root_05_04",
         "Root_07_01", "Root_07_02", "Root_07_03", "Root_07_04",
         "Root_09_01", "Root_09_02", "Root_09_03", "Root_09_04",
-        "Vine_07_01", "Vine_07_02", "Vine_07_03", "Vine_07_04"
+        "Vine_07_01", "Vine_07_02", "Vine_07_03", "Vine_07_04",
+        "Vine_09_01", "Vine_09_02", "Vine_09_03", "Vine_09_04"
     )
 
     fun onScale(scorer: HumanBaselineCardScorer): Boolean = scorer.cardNames.any { it in ON_SCALE }

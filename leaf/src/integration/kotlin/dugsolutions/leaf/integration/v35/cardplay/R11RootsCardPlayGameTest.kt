@@ -68,7 +68,7 @@ class R11RootsCardPlayGameTest {
 
     @Test
     fun `Root Appreciation gains a Worm each time`() {
-        val game = CardPlayGame.play("Root_07_02", seed = 1)
+        val game = CardPlayGame.play("Root_07_02", seed = 2) // seed 1 until R-14 changed that game
         game.assertPlayed()
         val gained = game.chronicle.filterIsInstance<GameEntry.EffectResolved>()
             .filter { it.sourceName == "Root_07_02" }.size

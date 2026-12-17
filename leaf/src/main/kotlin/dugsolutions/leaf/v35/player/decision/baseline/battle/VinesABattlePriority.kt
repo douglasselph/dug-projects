@@ -4,7 +4,9 @@ import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.plant.domain.PlantType
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesACardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
+import kotlin.math.roundToInt
 import dugsolutions.leaf.v35.player.decision.context.CreatureCardView
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import dugsolutions.leaf.v35.player.decision.context.OpponentView
@@ -54,10 +56,14 @@ class VinesABattlePriority(
         return best.second.adjusted(0, "Reuses ${best.first.title}'s effect")
     }
 
-    /** What flipping down [card] denies its owner: their score for it, seen from their side, above origin. */
+    /**
+     * What flipping down [card] denies its owner: `deny.share` of their score for it, seen from their side,
+     * above origin (they can often get the same swing another way; designer, 17 Dec).
+     */
     fun denial(context: DecisionContext, owner: OpponentView, card: CreatureCardView): Int {
         val theirs = asSeenBy(context, owner)
-        return ((effectScore(theirs, card)?.total ?: origin) - origin).coerceAtLeast(0)
+        val full = ((effectScore(theirs, card)?.total ?: origin) - origin).coerceAtLeast(0)
+        return (full * PipEquivalents.current["deny.share"]).roundToInt()
     }
 
     private fun shift(context: DecisionContext): PriorityScore {

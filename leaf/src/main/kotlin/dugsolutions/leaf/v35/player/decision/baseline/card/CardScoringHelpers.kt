@@ -343,12 +343,19 @@ object CardScoringHelpers {
                     "Best spent Plant available to refresh"
                 )
             }
-            GameEffect.FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE -> {
-                val registry = HumanBaselineCardScorerRegistry()
-                val value = if (phase == CardPhase.BATTLE) {
-                    PlantResourceProjection.bestOpponentDenial(context, registry, rootsAndVinesOnly = false)
-                } else PlantResourceProjection.bestRefresh(context, registry)
-                score = score.adjusted(value, "Best legal Plant facing or denial option")
+            GameEffect.FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE -> if (phase == CardPhase.CULTIVATION) {
+                // Vines B (17 Dec): the optional own flip, scored like Shift Happens's.
+                val thornId = context.self.board.creature.firstOrNull { it.isFaceUp && it.effect == effect }?.id
+                score = score.adjusted(
+                    VinesACardPlay.shiftCultivationGain(context, thornId, HumanBaselineCardScorerRegistry(), mainActionAfter = false),
+                    "Best own flip: a Spent Plant readied for later, or the Refresh completed"
+                )
+            } else {
+                // Battle is the Wound projection (VinesBBattlePriority).
+                score = score.adjusted(
+                    PlantResourceProjection.bestOpponentDenial(context, HumanBaselineCardScorerRegistry(), rootsAndVinesOnly = false),
+                    "Best legal Plant facing or denial option"
+                )
             }
             GameEffect.GAIN_TWO_SUNLIGHT_TOKENS -> {
                 val available = minOf(2, context.grove.sunlight)
@@ -409,8 +416,18 @@ object CardScoringHelpers {
             )
             GameEffect.SPEND_CRITTER_TO_RAISE_FIVE,
             GameEffect.TRASH_CRITTER_TO_RAISE_DIE_PLUS_5 -> {
-                addBestGain(bestRaise((if (effect == GameEffect.SPEND_CRITTER_TO_RAISE_FIVE) revisedRaiseDice else dice), 5), "Best +5 target")
-                if (context.self.board.bees <= 2 && context.self.board.worms <= 2) score = score.adjusted(-20, "Critters are at reserve levels")
+                // Vines B (17 Dec): +5 less the paid critter's one-shot Raise (Worm 1, Bee 2); it goes to the Grove.
+                val critter = VinesBCardPlay.cheapestCritter(context)
+                if (critter == null) {
+                    score = score.adjusted(0, "No Bee or Worm to pay")
+                } else {
+                    val gain = bestRaise((if (effect == GameEffect.SPEND_CRITTER_TO_RAISE_FIVE) revisedRaiseDice else dice), 5)
+                    if (gain > 0) {
+                        addBestGain(gain, "Best +5 target")
+                        score = score.adjusted(-VinesBCardPlay.critterPips(critter) * POINTS_PER_VALUE,
+                            "Pays a ${critter.name.lowercase()} back to the Grove")
+                    }
+                }
             }
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO_AND_PLACE_DRAWN_DIE_IN_STRIKE_SQUARE,
             GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,

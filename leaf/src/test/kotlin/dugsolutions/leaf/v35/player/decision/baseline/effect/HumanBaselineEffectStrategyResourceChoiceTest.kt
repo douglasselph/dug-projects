@@ -90,7 +90,8 @@ class HumanBaselineEffectStrategyResourceChoiceTest {
     }
 
     @Test
-    fun `Vine and Dine protects the last Worm more strongly than a Bee above Bee reserve`() {
+    /** Vines B (R-14): a spent critter goes to the Grove and costs its one-shot Raise, Worm +1 and Bee +2. */
+    fun `Vine and Dine pays the last Worm rather than one of three Bees`() {
         val die = EffectDieChoice(index = 0, sides = 12, value = 4)
         val chosen = HumanBaselineEffectStrategy().chooseCritterAndDie(
             ChooseEffectCritterDieRequest(
@@ -107,7 +108,7 @@ class HumanBaselineEffectStrategyResourceChoiceTest {
             )
         )
 
-        assertEquals(EffectCritterDieChoice(Critter.BEE, die), chosen)
+        assertEquals(EffectCritterDieChoice(Critter.WORM, die), chosen)
     }
 
     private fun opponent(
