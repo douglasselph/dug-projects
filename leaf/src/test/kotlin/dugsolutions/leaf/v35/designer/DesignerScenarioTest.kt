@@ -34,7 +34,6 @@ import dugsolutions.leaf.v35.random.die.DieSides
 import dugsolutions.leaf.v35.round.domain.RoundCardType
 import dugsolutions.leaf.v35.tokens.Butterfly
 import dugsolutions.leaf.v35.tokens.Token
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import kotlin.test.assertTrue
@@ -403,13 +402,12 @@ class DesignerScenarioTest {
         }
 
         @Test
-        @Disabled("Pending designer decision (17 Dec): the hold-for-Battle cost is 30% of the Battle base, the same 35 for " +
-            "every on-scale card, so it is 10 points (5 here, halved by the two-action Refresh) and Vine and Dine scores 63 to the Draw's 61.")
+        // Needs the full hold-for-Battle cap for on-scale cards (designer, 17 Dec).
         fun `designer scenario - last Cultivation round with Battle next, Draw a D6 and save the +5 for Battle`() {
             // Both reach the same new Buy cost, so the +5 buys nothing the Draw would not.
             val table = table(worms = 2, bees = 0, later = 0, keep = true)
             val context = battleNext(table.context())
-            assertTrue(draw(context) > plant(table, vineAndDine, context), "Vine and Dine ${PlantActivationPriority.score(context, table.plant(vineAndDine), SCORERS, POLICY)} vs D6 Draw ${DrawPriority.score(context, POLICY.normalPurchasingPower(context))}")
+            assertTrue(draw(context) > plant(table, vineAndDine, context), "Vine and Dine ${plant(table, vineAndDine, context)} vs D6 Draw ${draw(context)}")
         }
     }
 

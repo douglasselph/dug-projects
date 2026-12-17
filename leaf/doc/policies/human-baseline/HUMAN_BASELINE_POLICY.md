@@ -52,7 +52,7 @@ so simulation experiments can alter Human Baseline assumptions while leaving the
 | `butterfly` / `butterfly.refresh_due` | 3 / 0 | Scenarios: D10@3 not rerolled mid-cycle; rerolled when a Refresh is due |
 | `sunlight` (+ `battle_next`, `per_held`, `surplus`) | 4 (+0.5, −0.25, floor 1) | Scenarios: first and second token beat a D6 Draw |
 | `refresh.last_ready` (+ restored share, max) | 3 (+1 per 100, max 5) | Scenario: a +1 Kindred as the last Ready Plant beats a D6 Draw; only *other* Spent Plants count |
-| `hold_for_battle.max` | 7.5 | Scenario: with Battle next, Draw a D6 rather than spend Four More for +4 |
+| `hold_for_battle.max` | 7.5 | Scenario: with Battle next, Draw a D6 rather than spend Four More for +4. R-14 (designer): the full cap is the hold cost of every on-scale card, before the existing reductions; off-scale cards keep 30% of their Battle base, capped. Scenario: last Cultivation round, Draw a D6 rather than pay a Worm for Vine and Dine's +5 |
 | `upgrade.*` | 0.25 per power behind (max 2.25); 0.75 per later round (max 5) | Scenario: a lasting upgrade gaining 1.5 now beats a D4 Draw; applies to Root Awakening too |
 | `worm.flip_cost`, `reserve.per_unit` | 6.25, 3.75 | Converted from the old numbers; the designer was unsure (keeping the Worms is fine) |
 | `transplant.spent_swap`, `transplant.itself_last` | 7.5, 3.75 | Converted from the old numbers (R-08 agreed play) |

@@ -31,7 +31,8 @@ class FirstPlantCalibrationSharedValuesTest {
     }
 
     @Test
-    fun `Queen has stronger Battle preservation pressure than Root Four More`() {
+    /** Designer, 17 Dec (R-14): an on-scale card costs the full cap; Queen's Battle base reaches the cap too. */
+    fun `Root Four More on the one value scale carries the full hold cap, as much as Queen`() {
         val root = card(1, "Root_05_02", GameEffect.RAISE_DIE_PLUS_4, CreatureCard.Facing.FACE_UP)
         val queen = card(2, "Flower_17_04", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP)
         val spent = card(3, "Root_09_02", GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE, CreatureCard.Facing.FACE_DOWN)
@@ -40,8 +41,9 @@ class FirstPlantCalibrationSharedValuesTest {
 
         val rootPenalty = preservation.priorityAdjustment(preservation.observe(context, root))
         val queenPenalty = preservation.priorityAdjustment(preservation.observe(context, queen))
-        assertTrue(rootPenalty < 0)
-        assertTrue(queenPenalty < rootPenalty)
+        // Both at the cap, halved alike by the two-action Refresh opportunity (two Ready Plants).
+        assertEquals(-HumanBaselinePolicy().holdForBattleMaxPenalty(context) / 2, rootPenalty)
+        assertEquals(rootPenalty, queenPenalty)
     }
 
     @Test
@@ -103,8 +105,10 @@ class FirstPlantCalibrationSharedValuesTest {
     fun `holding cost follows the policy settings`() {
         val (weak, cards) = threeReadyWithWeakest()
         val context = context(*cards).let { it.copy(self = it.self.copy(board = it.self.board.copy(sunlight = 1))) }
+        // The percentage applies to off-scale cards; the cap bounds both (the weakest card here is on scale).
         val none = object : HumanBaselinePolicy() {
             override fun holdForBattlePercentOfBattleValue(context: DecisionContext): Int = 0
+            override fun holdForBattleMaxPenalty(context: DecisionContext): Int = 0
         }
         val preservation = PhasePreservationValue(policy = none)
         assertEquals(0, preservation.priorityAdjustment(preservation.observe(context, weak), context))

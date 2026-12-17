@@ -303,7 +303,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: among dice tied at the lowest value, the one with the most sides (D20@2 over D6@2).
 - Avoid: using it when the lowest die is already at its maximum.
 
-**Tests.** `R14VinesCardPlayTest` (D20@2 over D6@2; held when the lowest die is at max); `R14VinesCardPlayGameTest` (seed 10; every use raises).
+**Tests.** `R14VinesCardPlayTest` (D20@2 over D6@2; held when the lowest die is at max); `R14VinesCardPlayGameTest` (seed 25; every use raises).
 
 **Status.** Done.
 
@@ -320,7 +320,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: as scored; never Parting Thorn itself.
 - Avoid: flipping a Ready card that does nothing for them while a Snip is available against another opponent.
 
-**Tests.** `R14VinesCardPlayTest` (readies Root Cause; Snips when all are Spent; flips a Ready card); `DesignerScenarioTest.PartingThornWound` (3 scenarios); `R14VinesCardPlayGameTest` (seed 16).
+**Tests.** `R14VinesCardPlayTest` (readies Root Cause; Snips when all are Spent; flips a Ready card); `DesignerScenarioTest.PartingThornWound` (3 scenarios); `R14VinesCardPlayGameTest` (seed 50, the game that found the zero-VP Strike crash).
 
 **Status.** Done.
 
@@ -354,9 +354,9 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: the die with the most room; pay a Worm before a Bee.
 - Avoid: paying the only Bee for +5 when a D6 Draw is available (designer scenario).
 
-**Tests.** `R14VinesCardPlayTest` (pays the Worm, D10@3 to 8; held with no critter); `DesignerScenarioTest.VineAndDineCritter` (2 scenarios pass; the last-round scenario is pending a designer decision on the hold-for-Battle cost); `R14VinesCardPlayGameTest` (seed 16; every use raises).
+**Tests.** `R14VinesCardPlayTest` (pays the Worm, D10@3 to 8; held with no critter); `DesignerScenarioTest.VineAndDineCritter` (3 scenarios; the last-round one needed the full hold-for-Battle cap for on-scale cards); `R14VinesCardPlayGameTest` (seed 10; every use raises).
 
-**Status.** Done, with one designer scenario pending.
+**Status.** Done.
 
 ### Reap What You Roll · `Vine_11_01` · R-15
 

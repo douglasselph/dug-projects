@@ -41,14 +41,14 @@ These are approved rules interpretations, not experimental variants. They supers
   - Parting Thorn's denial scored the opponent's Parting Thorn, which scored ours: infinite recursion (found by a seed scan). It is now among the effects scored as zero inside each other.
   - Engine: a Strike won by a lone participant with an empty square (the other withdrew with Root & Scoot) awarded 0 VP, which `Player.addVp` rejects (seed 50 crashed). `StrikeResolver` now skips a 0-VP award; regression test in `StrikeResolverTest`.
   - Root Transplant's target tiers were only 50 apart while the replacement-quality tie-break reaches 99, so quality could cross a tier. Tiers are now 1000 / 990 (itself, last round, the agreed near-tie) / 500 / 0. `R08RootsCardPlayTest`'s keep-itself test now has a later Cultivation round, which is what the agreed play is about.
-- **Pending designer decision.** Vine and Dine scenario 3 (last Cultivation round, Battle next: Draw a D6 and save the +5) is not produced: 63 against 61. The hold-for-Battle cost is 30% of the Battle base, the same 35 for every on-scale card, so it no longer tells cards apart. The scenario test is `@Disabled` with this reason.
+- **Hold for Battle (designer decision).** The hold cost was 30% of the Battle base, the same 35 for every on-scale card, so Vine and Dine scenario 3 (last Cultivation round, Battle next: Draw a D6 and save the +5) scored 63 to 61. Every on-scale card now costs the full `hold_for_battle.max` (7.5 pips) to spend before Battle, before the existing reductions (`PhasePreservationValue`); off-scale cards keep the 30% share. The scenario now passes. Measuring each card's own Battle worth would need a guess at next round's hand.
 - **Tests.**
-  - New: `R14VinesCardPlayTest` (9), `R14VinesCardPlayGameTest` (Low & Behold 10, Parting Thorn 16, Saplink 10, Vine and Dine 16), and 6 more `DesignerScenarioTest` scenarios (1 disabled).
-  - Updated: optional-flip, Vine and Dine critter and Vine base tests that pinned the old proxies.
+  - New: `R14VinesCardPlayTest` (9), `R14VinesCardPlayGameTest` (Low & Behold 25, Parting Thorn 50, Saplink 10, Vine and Dine 10), and 6 more `DesignerScenarioTest` scenarios.
+  - Updated: optional-flip, Vine and Dine critter, Vine base and two hold-cost tests (`FirstPlantCalibrationSharedValuesTest`) that pinned the old rules.
   - Seeds moved because the games changed: Recall 18 → 6, Appreciation 1 → 2, Shift Happens 23 → 29, Vine and Again 1 → 13, each with the same checks.
 - **Calibration.** 20 of 47 cards are on the scale.
 - **Evidence note.** Battle denial and Wound choices, critter spending and Transplant targets change. Earlier Human Baseline results are not comparable with later ones.
-- **Verification.** `./gradlew runCardPlayInventory`, then `./gradlew test integrationTest simulationTest --continue`: 2173 unit (1 skipped: the pending scenario), 111 integration and 331 simulation tests passed, 1 skipped. `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+- **Verification.** `./gradlew runCardPlayInventory`, then `./gradlew test integrationTest simulationTest --continue`: 2173 unit, 111 integration and 331 simulation tests passed, 1 skipped. `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
 
 ## R-13 · Vines A: Shift Happens, Vine and Again, Vine and Punishment, Vine Yield
 

@@ -104,7 +104,9 @@ data class PhasePreservationObservation(
     /** Other Ready Plants worth at least as much in Battle as this one. */
     val strongerOrEqualReadyPlants: Int,
     val holdsWater: Boolean,
-    val preservationRelevant: Boolean
+    val preservationRelevant: Boolean,
+    /** On the one value scale (base 35): its Battle base says nothing about its Battle worth. */
+    val onScale: Boolean = false
 ) {
     /** True when enough better Ready Plants would fill every Battle activation anyway. */
     val surplusForBattle: Boolean get() = strongerOrEqualReadyPlants >= battleActivationCapacity
@@ -145,8 +147,14 @@ class PhasePreservationValue(
     /** Negative means preserve the Plant for the coming Battle. */
     fun priorityAdjustment(observation: PhasePreservationObservation, context: DecisionContext = DecisionContext.EMPTY): Int {
         if (!observation.preservationRelevant || observation.surplusForBattle) return 0
-        var penalty = (observation.battleBase.coerceAtLeast(0) * policy.holdForBattlePercentOfBattleValue(context)) / 100
-        penalty = penalty.coerceAtMost(policy.holdForBattleMaxPenalty(context))
+        // Designer, 17 Dec (R-14): an on-scale card costs the full cap (`hold_for_battle.max`) to spend before Battle,
+        // since its Battle base is the shared origin; off-scale cards keep the share of their Battle base.
+        var penalty = if (observation.onScale) {
+            policy.holdForBattleMaxPenalty(context)
+        } else {
+            ((observation.battleBase.coerceAtLeast(0) * policy.holdForBattlePercentOfBattleValue(context)) / 100)
+                .coerceAtMost(policy.holdForBattleMaxPenalty(context))
+        }
         if (observation.roundsUntilBattle == 2) penalty = penalty * policy.holdForBattleTwoRoundsAwayPercent(context) / 100
         if (observation.holdsWater) penalty = penalty * policy.holdForBattleWithWaterPercent(context) / 100
         if (observation.twoActionRefreshOpportunity) penalty /= 2
@@ -173,7 +181,8 @@ class PhasePreservationValue(
             battleActivationCapacity = capacity,
             strongerOrEqualReadyPlants = otherReady.count { scorers.forPlant(it).battlePlayBase >= battleBase },
             holdsWater = board.water > 0,
-            preservationRelevant = roundsUntilBattle != null && roundsUntilBattle <= 2 && !refresh.immediateRefresh
+            preservationRelevant = roundsUntilBattle != null && roundsUntilBattle <= 2 && !refresh.immediateRefresh,
+            onScale = dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration.onScale(scorer)
         )
     }
 }
