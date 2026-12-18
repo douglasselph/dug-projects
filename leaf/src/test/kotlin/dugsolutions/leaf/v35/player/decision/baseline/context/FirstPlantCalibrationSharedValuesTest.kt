@@ -124,7 +124,7 @@ class FirstPlantCalibrationSharedValuesTest {
         val ready = listOf(
             card(1, "Flower_14_04", GameEffect.GAIN_D4_USE_NOW_THEN_CYCLE_D4S, CreatureCard.Facing.FACE_UP),
             card(2, "Flower_14_02", GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE, CreatureCard.Facing.FACE_UP),
-            card(3, "Flower_11_03", GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE, CreatureCard.Facing.FACE_UP)
+            card(3, "Flower_14_03", GameEffect.REROLL_PER_DISTINCT_SIZE, CreatureCard.Facing.FACE_UP)
         )
         val weak = ready.minBy { scorers.forPlant(it).battlePlayBase }
         check(ready.count { scorers.forPlant(it).battlePlayBase == scorers.forPlant(weak).battlePlayBase } == 1) {

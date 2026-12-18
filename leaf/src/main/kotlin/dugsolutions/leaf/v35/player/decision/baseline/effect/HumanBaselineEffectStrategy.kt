@@ -3,6 +3,7 @@ package dugsolutions.leaf.v35.player.decision.baseline.effect
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesACardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesCCardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.card.FlowersACardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleUtilityPolicy
 import dugsolutions.leaf.v35.player.decision.baseline.battle.VinesABattlePriority
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
@@ -574,7 +575,10 @@ class HumanBaselineEffectStrategy(
             request.legalChoices.map { choice ->
                 DecisionCandidate(
                     choice,
-                    PriorityScore(
+                    if (request.effect == FlowersACardPlay.NECTAR) {
+                        // Flowers A (17 Dec): a steal also takes deny.share of the owner's worth.
+                        PriorityScore(((FlowersACardPlay.sourceValue(request.context, choice.ownerId, choice.butterfly) ?: 0.0) * 100).roundToInt())
+                    } else PriorityScore(
                         PlantResourceProjection.butterflySource(
                             request.context, choice.ownerId, choice.butterfly
                         ) ?: 0

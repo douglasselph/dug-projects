@@ -357,21 +357,9 @@ object CardScoringHelpers {
                     "Best legal Plant facing or denial option"
                 )
             }
-            GameEffect.GAIN_TWO_SUNLIGHT_TOKENS -> {
-                val available = minOf(2, context.grove.sunlight)
-                val remainingBattles = context.progress.battleRoundsRemaining
-                    ?: context.progress.upcomingRoundTypes.count {
-                        it == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE
-                    }
-                val battlesWithOpportunity = if (phase == CardPhase.BATTLE) {
-                    remainingBattles.coerceAtLeast(1)
-                } else remainingBattles
-                val useful = (battlesWithOpportunity * 2 - context.self.board.sunlight).coerceAtLeast(0)
-                score = score.adjusted(
-                    minOf(available, useful) * 12,
-                    "Up to two available Sunlight tokens for future Battle Main Actions"
-                )
-            }
+            GameEffect.GAIN_TWO_SUNLIGHT_TOKENS ->
+                // Flowers A (17 Dec): two tokens at the designer-set Sunlight worth; Battle in FlowersABattlePriority.
+                addPips(FlowersACardPlay.sunflowerPips(context), "Two Sunlight tokens, as many as the Grove holds")
             GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE,
             GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE -> {
                 val own = revisedRaiseDice.filter { it.sides > 4 && it.value in 1..it.sides }
@@ -523,8 +511,10 @@ object CardScoringHelpers {
                 addBestGain(bestRaise(dice, 2), "Initial +2 Raise")
                 if (phase == CardPhase.BATTLE) score = score.adjusted(bestBattleRowNeed(context) / 2 + 8, "Independent anchor die makes the row drain more flexible")
             }
+            GameEffect.GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT ->
+                // Flowers A (17 Dec): the Butterfly gained or stolen (VP included) plus the refresh, in pips.
+                addPips(FlowersACardPlay.nectarPips(context), "Butterfly gained or stolen, and Butterflies refreshed")
             GameEffect.STEAL_BUTTERFLY_AND_REFRESH_ALL_BUTTERFLIES,
-            GameEffect.GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT,
             GameEffect.GAIN_OR_STEAL_BUTTERFLY_AND_REFRESH_ALL_BUTTERFLIES -> {
                 score = score.adjusted(
                     PlantResourceProjection.butterflySequence(context, effect),

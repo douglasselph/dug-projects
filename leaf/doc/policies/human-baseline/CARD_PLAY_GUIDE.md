@@ -422,15 +422,15 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **v38 notes.** Reuse: `free-bee-butterfly-resource`, `free-expires-and-locks`.
 
-**Human use.** *To agree in R-16.*
+**Human use.** Steal a Butterfly whenever an opponent holds one; otherwise take one from the Grove (designer: "no question steal the butterfly"). A gained Butterfly is worth `butterfly` (3 pips) plus `vp` per Nectar grafted (1 VP per Butterfly at game end); a steal adds `deny.share` of its worth to the owner. Turning own face-down Butterflies up is worth `butterfly` each, nothing when the Refresh is due anyway. Beats a D6 Draw mid-game with no Butterfly held. Battle: the same Butterfly value plus each Ready Butterfly's free keep-the-better reroll on the own Strike die with most to gain. The Butterfly is what counts (designer): it beats a +4 that changes nothing and loses to a +4 that changes a Strike.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.AlluringNectarButterfly` (4 scenarios); `R16FlowersCardPlayGameTest` (seed 19).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Bloom Backbone · `Flower_11_02` · R-16
 
@@ -438,43 +438,43 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **v38 notes.** Stale: `raise-grafted-count` counted Vines and Flowers; v39 raises 2 per grafted Flower.
 
-**Human use.** *To agree in R-16.*
+**Human use.** The capped +2 per grafted Flower (itself included) on every die. Battle: the Raise planner over the same Raises.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `R16FlowersCardPlayTest` (+4 on each die with two Flowers; held with every die at max; played in Battle when it wins a Strike); `R16FlowersCardPlayGameTest` (seed 3; every use raises).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Sapping Snapdragon · `Flower_11_03` · R-16
 
 **Text.** Raise one die by 2 per grafted Vine. [battle] Reduce any die by 2 per grafted Vine. (cost 11)
 
-**Human use.** *To agree in R-16.*
+**Human use.** The capped +2 per grafted Vine on the die with most room. Battle: the existing raise-and-reduce Strike projection (`BattleSappingActivationPriority`). It arrives Spent and is rarely Ready in Battle.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `R16FlowersCardPlayTest`; `R16FlowersCardPlayGameTest` (seed 87, searched to 120; every use raises).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Someday Sunflower · `Flower_11_04` · R-16
 
 **Text.** Gain 2 Sunlight (cost 11)
 
-**Human use.** *To agree in R-16.*
+**Human use.** Cultivation: two Sunlight tokens at the designer-set token worth (`sunlight.*`), the second with one more held, as many as the Grove holds; nothing once no Battle remains. Battle: the first token funds the best other Ready Plant now (its Battle score above the origin); the second is kept at the token worth.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `R16FlowersCardPlayTest`; `R16FlowersCardPlayGameTest` (seed 20).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Bee-loved Bloom · `Flower_14_01` · R-17
 

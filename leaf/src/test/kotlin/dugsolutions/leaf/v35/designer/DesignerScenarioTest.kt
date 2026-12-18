@@ -452,6 +452,63 @@ class DesignerScenarioTest {
     }
 
     /**
+     * Alluring Nectar (no new weight): a Butterfly is worth `butterfly` plus `vp` per Nectar grafted; a steal
+     * also takes `deny.share` of the owner's worth. In Battle the Butterfly gained is what counts.
+     */
+    @Nested
+    inner class AlluringNectarButterfly {
+        private val nectar = "Flower_11_01"
+
+        /** A Spent Low & Behold carries the Flower. Grove keeps every Butterfly but GREEN, which the opponent holds Ready. */
+        private fun table(battle: Boolean, hand: List<FixedEffectDie>, opponentHand: List<FixedEffectDie> = emptyList(),
+                          ownFaceDown: Int = 0) =
+            CardPlayTable(battle, listOf(CardPlayTable.Graft(FOUR_MORE), CardPlayTable.Graft("Vine_09_01", ready = false), CardPlayTable.Graft(nectar)),
+                hand = hand, opponentHand = opponentHand, supply = listOf(d(6, 1)), laterCultivationRounds = 3).also { t ->
+                val grove = t.game.grove.butterflies
+                Butterfly.entries.filter { it !in grove.all }.forEach { grove.add(it) }
+                grove.remove(Butterfly.GREEN); t.opponent.butterflies.add(Butterfly.GREEN)
+                Butterfly.entries.filter { it != Butterfly.GREEN }.take(ownFaceDown).forEach {
+                    grove.remove(it); t.actor.butterflies.add(it); t.actor.butterflies.faceDown(it)
+                }
+            }
+
+        @Test
+        fun `designer scenario - Nectar steals the opponent's Butterfly rather than take one from the Grove`() {
+            val table = table(false, listOf(d(10, 3), d(6, 5)))
+            table.resolve(nectar)
+            assertTrue(Butterfly.GREEN in table.actor.butterflies.all && table.opponent.butterflies.all.isEmpty(),
+                "mine ${table.actor.butterflies.all}, theirs ${table.opponent.butterflies.all}")
+        }
+
+        @Test
+        fun `designer scenario - mid-game, holding no Butterfly, Nectar beats a D6 Draw`() {
+            val table = table(false, listOf(d(10, 3), d(6, 5)))
+            val context = table.context()
+            assertTrue(plant(table, nectar, context) > draw(context), "Nectar ${plant(table, nectar, context)} vs D6 Draw ${draw(context)}")
+        }
+
+        private fun battle(hand: List<FixedEffectDie>, opponent: List<FixedEffectDie>): Pair<Int, Int> {
+            val table = table(true, hand, opponent, ownFaceDown = 2)
+            val activations = table.legalBattleMains().filterIsInstance<BattleMainAction.ActivatePlant>()
+            fun score(id: String) = BattleMainPriority.score(table.context(), table.round,
+                activations.first { it.card.card.name == id }).total
+            return score(nectar) to score(FOUR_MORE)
+        }
+
+        @Test
+        fun `designer scenario - every Strike decided, holding 2 Butterflies, Nectar's Butterfly beats a +4 that changes nothing`() {
+            val (nectarScore, raise) = battle(listOf(d(8, 8), d(6, 1), d(4, 4)), listOf(d(8, 2), d(20, 20), d(20, 19)))
+            assertTrue(nectarScore > raise, "Nectar $nectarScore vs Four More $raise")
+        }
+
+        @Test
+        fun `designer scenario - losing a Strike by 3, a +4 that ties it beats Nectar`() {
+            val (nectarScore, raise) = battle(listOf(d(8, 5), d(6, 1), d(4, 4)), listOf(d(12, 8), d(20, 20), d(20, 19)))
+            assertTrue(raise > nectarScore, "Nectar $nectarScore vs Four More $raise")
+        }
+    }
+
+    /**
      * Weight `wound.snip_battle` (and `deny.share`). Parting Thorn against Root Four More's +4 in Raises.
      * A Snip is legal only once all the opponent's Plants are Spent. Battle hands: Top, Middle, Bottom.
      */

@@ -27,6 +27,27 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-16 · Flowers A: Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower
+
+17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md). All four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`), replacing hand-set bases of 60, 70, 55/82 and 52/42. No new weight.
+
+- **Bloom Backbone.** The capped +2 per grafted Flower on every die; Battle by the Raise planner.
+- **Sapping Snapdragon.** The capped +2 per grafted Vine on the best die; Battle keeps the raise-and-reduce projection.
+- **Someday Sunflower.** Two Sunlight tokens at the R-12 token worth (the second with one more held), replacing a flat 12 per token. Battle: the first token funds the best other Ready Plant's Battle score; the second is kept.
+- **Alluring Nectar (designer scenarios).**
+  - A Butterfly is worth `butterfly` plus `vp` per Nectar grafted. A steal also takes `deny.share` of the owner's worth, so Nectar steals whenever it can. The fixed 10/8 points it used before are gone.
+  - Nectar beats a D6 Draw mid-game with no Butterfly held.
+  - Battle: the Butterfly plus free rerolls on Strike dice. It beats a +4 that changes nothing and loses to a +4 that ties a Strike. The designer's point: the Butterfly gained matters far more than the free use.
+  - Other Butterfly effects (Wisps) keep `PlantResourceProjection.butterflySource` until their own task.
+- **Tests.**
+  - New: `R16FlowersCardPlayTest` (5), `R16FlowersCardPlayGameTest` (Nectar 19, Backbone 3, Snapdragon 87, Sunflower 20), and `DesignerScenarioTest.AlluringNectarButterfly` (4).
+  - Updated: `FlowerCardScorersTest` (Snapdragon bases at the origin) and the surplus hold test (now Gust of Petals; it must use off-scale Flowers until R-17).
+  - `V39ResearchControlTest` gives Snapdragon 30 control games, up from 12. It went unresolved in 12; it arrives Spent and is rarely Ready.
+  - No other game seed moved.
+- **Calibration.** 28 of 47 cards are on the scale.
+- **Evidence note.** Butterfly, Sunlight and Flower choices change. Earlier Human Baseline results are not comparable with later ones.
+- **Verification.** `./gradlew runCardPlayInventory`, then `./gradlew test integrationTest simulationTest --continue`: 2192 unit, 119 integration and 331 simulation tests passed, 1 skipped. `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-15 · Vines C: Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit
 
 17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md). All four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`), replacing hand-set bases of 70, 30, 72 and 70.

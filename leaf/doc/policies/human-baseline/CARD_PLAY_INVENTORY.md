@@ -46,10 +46,10 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 
 | Batch | ID | Card | Effect | Flat C / B | Decisions | Status | Logic |
 |---|---|---|---|---|---|---|---|
-| R-16 | `Flower_11_01` | Alluring Nectar | `GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT` | 60 / 60 | butterfly_target | card-specific | CardScoringHelpers, PlantResourceProjection |
-| R-16 | `Flower_11_02` | Bloom Backbone | `RAISE_ALL_TWO_PER_FLOWER` | 70 / 70 | — | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers |
-| R-16 | `Flower_11_03` | Sapping Snapdragon | `RAISE_AND_REDUCE_TWO_PER_VINE` | 55 / 82 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-16 | `Flower_11_04` | Someday Sunflower | `GAIN_TWO_SUNLIGHT_TOKENS` | 52 / 42 | — | card-specific | CardScoringHelpers |
+| R-16 | `Flower_11_01` | Alluring Nectar | `GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT` | 35 / 35 | butterfly_target | card-specific | CardScoringHelpers, FlowersACardPlay, PlantResourceProjection |
+| R-16 | `Flower_11_02` | Bloom Backbone | `RAISE_ALL_TWO_PER_FLOWER` | 35 / 35 | — | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, FlowersABattlePriority |
+| R-16 | `Flower_11_03` | Sapping Snapdragon | `RAISE_AND_REDUCE_TWO_PER_VINE` | 35 / 35 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-16 | `Flower_11_04` | Someday Sunflower | `GAIN_TWO_SUNLIGHT_TOKENS` | 35 / 35 | — | card-specific | CardScoringHelpers, FlowersABattlePriority |
 | R-17 | `Flower_14_01` | Bee-loved Bloom | `GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT` | 68 / 68 | bee_source | card-specific | CardScoringHelpers |
 | R-17 | `Flower_14_02` | Bloom Backflip | `FLIP_OWN_AND_LATER_OPPONENT_DIE` | 35 / 78 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 | R-17 | `Flower_14_03` | Gust of Petals | `REROLL_PER_DISTINCT_SIZE` | 48 / 72 | battle_die, die, reward_critter | card-specific | CardScoringHelpers |

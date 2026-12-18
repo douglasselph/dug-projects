@@ -46,6 +46,11 @@ class VinesCBattlePriority(
         return score
     }
 
+    /** Every open own Strike die raised by up to [amount], capped. */
+    fun raiseAllOpen(context: DecisionContext, amount: Int): Double = raiseAll(context, openDice(context), amount)
+
+    fun openDiceOf(context: DecisionContext): List<EffectDieChoice> = openDice(context)
+
     /** Every die in [dice] raised by up to [amount], capped: the one plan that places all of them. */
     private fun raiseAll(context: DecisionContext, dice: List<EffectDieChoice>, amount: Int): Double {
         val total = dice.sumOf { min(amount, it.sides - it.value) }
