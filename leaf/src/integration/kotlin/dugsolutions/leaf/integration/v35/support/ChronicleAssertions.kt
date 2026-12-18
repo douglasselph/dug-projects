@@ -107,9 +107,19 @@ object ChronicleAssertions {
         )
     }
 
+    /**
+     * No diagnostic Markers. Markers that record ordinary game events are allowed: the simultaneous Build step
+     * resolving a scarce Grove resource (contested, unavailable, a Growth Pop cancelled), and a Ready Plant spent
+     * with no effect. The Human Baseline now gains Water and spends a last Ready Plant by measured choice.
+     */
     fun assertNoMarkers(entries: List<GameEntry>) {
-        assertDoesNotContain<GameEntry.Marker>(entries)
+        val unexpected = entries.filterIsInstance<GameEntry.Marker>().filterNot { marker ->
+            RULE_EVENT_MARKERS.any { marker.message.startsWith(it) }
+        }
+        assertTrue(unexpected.isEmpty(), "Did not expect Chronicle Markers, but found $unexpected")
     }
+
+    private val RULE_EVENT_MARKERS = listOf("Build contested:", "Build unavailable:", "Build cancelled Growth Pop", "No-effect activation")
 
     /** Marker remains useful for explicit test/diagnostic breadcrumbs. */
     fun markerMessages(entries: List<GameEntry>): List<String> =

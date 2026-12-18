@@ -11,7 +11,8 @@ import dugsolutions.leaf.v35.tokens.Critter
 /** Main Actions available during Battle Steps 4 and 5. */
 sealed interface BattleMainAction {
     data object Draw : BattleMainAction
-    data class ActivatePlant(val card: CreatureCard) : BattleMainAction
+    /** [noEffect]: as `CultivationMainAction.ActivatePlant.noEffect`. */
+    data class ActivatePlant(val card: CreatureCard, val noEffect: Boolean = false) : BattleMainAction
     data object RoundEffect1 : BattleMainAction
     data object RoundEffect2 : BattleMainAction
 }

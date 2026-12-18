@@ -19,14 +19,18 @@ object BattleMainPriority {
     ): PriorityScore =
         when (action) {
             BattleMainAction.Draw -> BattleDrawUtility.score(context)
-            is BattleMainAction.ActivatePlant -> {
+            // Spending a Plant (17 Dec 2026): in Battle a no-effect activation changes no Strike, so it is never chosen
+            // over a real option.
+            is BattleMainAction.ActivatePlant -> if (action.noEffect) {
+                PriorityScore(BattleUtilityPolicy.ORIGIN - 100).adjusted(0, "No effect: only spends the Plant")
+            } else {
                 val effectiveEffect = context.self.board.creature.firstOrNull { it.id == action.card.id }?.effect
                     ?: action.card.card.effect
                 plantScore(context, action.card.card.name, effectiveEffect, action.card.id, cardScorers,
                     cardScorers.forPlant(action.card.card))
             }
-            BattleMainAction.RoundEffect1 -> BattleRoundEffectPriority.score(context, roundCard.firstEffect.effect)
-            BattleMainAction.RoundEffect2 -> BattleRoundEffectPriority.score(context, roundCard.secondEffect.effect)
+            BattleMainAction.RoundEffect1 -> BattleRoundEffectPriority.score(context, roundCard.firstEffect.effect, cardScorers)
+            BattleMainAction.RoundEffect2 -> BattleRoundEffectPriority.score(context, roundCard.secondEffect.effect, cardScorers)
         }
 
     /**

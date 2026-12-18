@@ -103,16 +103,9 @@ class HumanBaselineCultivationStrategy(
         if (request.context == DecisionContext.EMPTY) return delegate.chooseAction(request)
         if (modernScoring != null) return chooseModernAction(request)
 
-        // Ordinary Compost now competes with Draw through the future dice
-        // forecast, without a historical willingness gate. Mulch retains its
-        // independent willingness check (Round cards). Sunlight is a token resource.
-        // Wisps (17 Dec): Overgrowth and Pocketed Spark are played when their gain beats their VP, with no
-        // random willingness gate.
-        val mulch = applyMulchWillingness(
-            request = request,
-            legalChoices = request.legalChoices
-        )
-        val candidates = mulch.legalChoices.map { choice ->
+        // Every choice competes on its measured value, with no random willingness gate: Compost and Sunlight
+        // (R-12), Overgrowth and Pocketed Spark (Wisps, 17 Dec), Mulch (Round cards, 17 Dec).
+        val candidates = request.legalChoices.map { choice ->
             DecisionCandidate(
                 choice = choice,
                 score = scoreWithRefreshUncertainty(request, choice),
@@ -123,11 +116,7 @@ class HumanBaselineCultivationStrategy(
         val scored = scoreEngine.scoreCandidates(request.context, candidates, influenceRegistry)
         val selected = scoreEngine.choose(scored)
         SuppressedPlantAlternativeTrace.record(request, scored, selected)
-        return attachMulchProbability(
-                selected = selected.choice,
-                request = request,
-                gate = mulch
-            )
+        return selected.choice
     }
 
     /** Phase B: one score for every legal candidate; no stochastic willingness gates. */
@@ -238,53 +227,6 @@ class HumanBaselineCultivationStrategy(
         }
     }
 
-    private fun applyMulchWillingness(
-        request: ChooseCultivationActionRequest,
-        legalChoices: List<CultivationAction>
-    ): CultivationRoundEffectGate {
-        val mulchChoices = legalChoices.filter { choice ->
-            val main = choice as? CultivationAction.Main ?: return@filter false
-            effectForMain(request, main.action) == GameEffect.MULCH_DIE_FROM_HAND
-        }
-        if (mulchChoices.isEmpty()) return CultivationRoundEffectGate(legalChoices)
-
-        val normalPower = policy.normalPurchasingPower(request.context)
-        val target = MulchPriority.preferredTarget(request.context, normalPower)
-        val percentage = target?.let { policy.mulchUsePercentage(request.context, it) } ?: 0
-        if (percentage <= 0) {
-            return CultivationRoundEffectGate(removeChoices(legalChoices, mulchChoices))
-        }
-        val accepted = strategyRandomizer.nextInt(100) < percentage
-        return CultivationRoundEffectGate(
-            legalChoices = if (accepted) legalChoices else removeChoices(legalChoices, mulchChoices),
-            acceptedPercentage = if (accepted) percentage else null
-        )
-    }
-
-    private fun attachMulchProbability(
-        selected: CultivationAction,
-        request: ChooseCultivationActionRequest,
-        gate: CultivationRoundEffectGate
-    ): CultivationAction =
-        attachRoundEffectProbability(
-            selected = selected,
-            request = request,
-            gate = gate,
-            effect = GameEffect.MULCH_DIE_FROM_HAND
-        )
-
-    private fun attachRoundEffectProbability(
-        selected: CultivationAction,
-        request: ChooseCultivationActionRequest,
-        gate: CultivationRoundEffectGate,
-        effect: GameEffect
-    ): CultivationAction {
-        val percent = gate.acceptedPercentage ?: return selected
-        val main = selected as? CultivationAction.Main ?: return selected
-        if (effectForMain(request, main.action) != effect) return selected
-        return main.withDecisionProbability(percent)
-    }
-
     private fun effectForMain(
         request: ChooseCultivationActionRequest,
         action: CultivationMainAction
@@ -294,14 +236,6 @@ class HumanBaselineCultivationStrategy(
             CultivationMainAction.RoundEffect2 -> request.roundCard.secondEffect.effect
             else -> null
         }
-
-    private fun removeChoices(
-        legalChoices: List<CultivationAction>,
-        choicesToRemove: List<CultivationAction>
-    ): List<CultivationAction> {
-        val filtered = legalChoices.filterNot { it in choicesToRemove }
-        return filtered.ifEmpty { legalChoices }
-    }
 
     private fun score(
         request: ChooseCultivationActionRequest,
@@ -323,7 +257,8 @@ class HumanBaselineCultivationStrategy(
                         card = action.card,
                         cardScorers = cardScorers,
                         policy = policy,
-                        mainActionsRemaining = request.mainActionsRemaining
+                        mainActionsRemaining = request.mainActionsRemaining,
+                        noEffect = action.noEffect
                     )
                 CultivationMainAction.RoundEffect1 -> scoreRoundEffect(
                     effect = request.roundCard.firstEffect.effect,
@@ -605,9 +540,5 @@ class HumanBaselineCultivationStrategy(
 
 
 
-    private data class CultivationRoundEffectGate(
-        val legalChoices: List<CultivationAction>,
-        val acceptedPercentage: Int? = null
-    )
 
 }

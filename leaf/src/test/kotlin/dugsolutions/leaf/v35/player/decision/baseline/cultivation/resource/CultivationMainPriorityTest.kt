@@ -114,9 +114,9 @@ class CultivationMainPriorityTest {
 
         // D10=2 is a legal Human-Baseline Mulch target. At power 7, removing
         // it does not lose the D10 Buy tier because that tier was not affordable.
-        // At power 11, removing it drops purchasing power to 9 and loses D10.
+        // At power 11, removing it drops purchasing power to 9 and loses D10: `buy.new_cost_reached` (3 pips).
         assertEquals(
-            protectedCrittersExcluded.total - 10,
+            protectedCrittersExcluded.total - 12,
             hypotheticalAllCrittersSpendable.total
         )
     }

@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.baseline.cultivation
 
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
+import dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality
 import kotlin.test.assertTrue
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.effect.GameEffect
@@ -220,68 +222,36 @@ class HumanBaselineCultivationStrategyTest {
         }
 
         @Test
-        fun `Mulch value two includes contextual willingness and carries probability metadata`() {
+        fun `Mulch is a measured choice with no willingness roll`() {
+            // A D12 showing 2: 6.5 + 3 premium - 2 = 7.5 pips, well above a D4 Draw.
             val choices = listOf(
                 CultivationAction.Main(CultivationMainAction.Draw),
                 CultivationAction.Main(CultivationMainAction.RoundEffect1)
             )
-            val round = roundWithEffects(GameEffect.MULCH_DIE_FROM_HAND)
-            val context = context(
-                supply = listOf(DieView(0, 4, 1)),
-                hand = listOf(DieView(0, 12, 2))
-            )
-
-            val accepts = choose(
-                round = round,
-                context = context,
-                choices = choices,
-                strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(79))
-            )
-            val declines = choose(
-                round = round,
-                context = context,
-                choices = choices,
-                strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(80))
-            )
-
-            val acceptedMain = assertIs<CultivationAction.Main>(accepts)
-            assertEquals(CultivationMainAction.RoundEffect1, acceptedMain.action)
-            assertEquals(80, acceptedMain.decisionProbabilityPercent)
-            assertEquals(CultivationMainAction.Draw, assertIs<CultivationAction.Main>(declines).action)
+            val context = context(supply = listOf(DieView(0, 4, 1)), hand = listOf(DieView(0, 12, 2)))
+            for (roll in listOf(0, 99)) {
+                val chosen = assertIs<CultivationAction.Main>(choose(
+                    round = roundWithEffects(GameEffect.MULCH_DIE_FROM_HAND), context = context, choices = choices,
+                    strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(roll))
+                ))
+                assertEquals(CultivationMainAction.RoundEffect1, chosen.action)
+                assertEquals(null, chosen.decisionProbabilityPercent)
+            }
         }
 
         @Test
-        fun `Mulch can voluntarily store a high sided die showing five when context supports it`() {
-            val choices = listOf(
-                CultivationAction.Main(CultivationMainAction.Draw),
-                CultivationAction.Main(CultivationMainAction.RoundEffect1)
-            )
+        fun `Mulch can store a high sided die showing five when its average beats the face`() {
+            // A D20 showing 5: 10.5 + 3 - 5 = 8.5 pips.
             val chosen = choose(
                 round = roundWithEffects(GameEffect.MULCH_DIE_FROM_HAND),
-                context = context(
-                    supply = listOf(DieView(0, 4, 1)),
-                    hand = listOf(DieView(0, 20, 5))
-                ),
-                choices = choices,
-                strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(0))
+                context = context(supply = listOf(DieView(0, 4, 1)), hand = listOf(DieView(0, 20, 5))),
+                choices = listOf(
+                    CultivationAction.Main(CultivationMainAction.Draw),
+                    CultivationAction.Main(CultivationMainAction.RoundEffect1)
+                )
             )
-
-            val chosenMain = assertIs<CultivationAction.Main>(chosen)
-            assertEquals(CultivationMainAction.RoundEffect1, chosenMain.action)
-            assertEquals(30, chosenMain.decisionProbabilityPercent)
+            assertEquals(CultivationMainAction.RoundEffect1, assertIs<CultivationAction.Main>(chosen).action)
         }
-
-
-
-
-
-
-
-
-
-
-
-
 
         @Test
         fun `first Sunlight token can beat a weak Draw while a healthy reserve does not`() {
@@ -318,27 +288,11 @@ class HumanBaselineCultivationStrategyTest {
         }
 
         @Test
-        fun `Root Well influence can make Water acquisition beat a strong Draw`() {
-            val plainContext = context(
-                supply = listOf(DieView(0, 20, 1)),
-                water = 0
-            )
-            val influencedContext = context(
-                supply = listOf(DieView(0, 20, 1)),
-                water = 0,
-                creatureViews = listOf(rootWellView())
-            )
+        fun `Root Well does not change what gaining Water is worth`() {
             val round = roundWithEffects(GameEffect.GAIN_WATER_TOKEN)
-            val choices = listOf(
-                CultivationAction.Main(CultivationMainAction.Draw),
-                CultivationAction.Main(CultivationMainAction.RoundEffect1)
-            )
-
-            val plain = choose(round = round, context = plainContext, choices = choices)
-            val influenced = choose(round = round, context = influencedContext, choices = choices)
-
-            assertEquals(CultivationMainAction.Draw, assertIs<CultivationAction.Main>(plain).action)
-            assertEquals(CultivationMainAction.RoundEffect1, assertIs<CultivationAction.Main>(influenced).action)
+            val plain = context(supply = listOf(DieView(0, 12, 1)), water = 0)
+            val withWell = context(supply = listOf(DieView(0, 12, 1)), water = 0, creatureViews = listOf(rootWellView()))
+            assertEquals(roundEffectScore(plain, round), roundEffectScore(withWell, round))
         }
 
         @Test
@@ -459,30 +413,15 @@ class HumanBaselineCultivationStrategyTest {
     @Nested
     inner class `Resource Personality Round Acquisition` {
         @Test
-        fun `Water Keeper takes Water over D8 Draw while neutral baseline keeps Draw`() {
+        fun `Water Keeper adds to gaining Water while short of its target, neutral adds nothing`() {
             val state = context(supply = listOf(DieView(0, 8, 1)), water = 0).copy(
                 grove = DecisionContext.EMPTY.grove.copy(water = 4)
             )
             val round = roundWithEffects(GameEffect.GAIN_WATER_TOKEN)
-            val offered = listOf(
-                CultivationAction.Main(CultivationMainAction.Draw),
-                CultivationAction.Main(CultivationMainAction.RoundEffect1)
-            )
-            fun with(personality: dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality) =
-                assertIs<CultivationAction.Main>(choose(
-                    state, offered, round = round,
-                    strategy = HumanBaselineCultivationStrategy(
-                        policy = HumanBaselinePolicy(resourcePersonality = personality),
-                        strategyRandomizer = FixedRandomizer(0)
-                    )
-                )).action
-
-            assertEquals(CultivationMainAction.Draw, with(
-                dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality.NEUTRAL
-            ))
-            assertEquals(CultivationMainAction.RoundEffect1, with(
-                dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality.WATER_KEEPER
-            ))
+            val neutral = roundEffectScore(state, round, ResourcePersonality.NEUTRAL)
+            assertEquals(PipScale.ORIGIN + PipScale.points(7.0), neutral)
+            // Two short of a soft target of 2: 8 for the first, 2 for the next.
+            assertEquals(neutral + 10, roundEffectScore(state, round, ResourcePersonality.WATER_KEEPER))
         }
 
         @Test
@@ -528,8 +467,9 @@ class HumanBaselineCultivationStrategyTest {
                 CultivationAction.Main(CultivationMainAction.RoundEffect1)
             )
             val state = context(
+                // Mulch a D12 showing 2 (7.5 pips) against a D12 Draw (6.5): one pip apart.
                 supply = listOf(DieView(0, 12, 1)),
-                hand = listOf(DieView(1, 12, 3))
+                hand = listOf(DieView(1, 12, 2))
             ).copy(grove = DecisionContext.EMPTY.grove.copy(mulch = 4))
             fun with(profile: dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality) =
                 assertIs<CultivationAction.Main>(choose(
@@ -552,38 +492,21 @@ class HumanBaselineCultivationStrategyTest {
         }
 
         @Test
-        fun `Battle Preparer prefers a useful Mulch to a close Draw while neutral keeps Draw`() {
+        fun `Battle Preparer adds to a useful Mulch while neutral adds nothing`() {
             val round = roundWithEffects(GameEffect.MULCH_DIE_FROM_HAND)
-            val offered = listOf(
-                CultivationAction.Main(CultivationMainAction.Draw),
-                CultivationAction.Main(CultivationMainAction.RoundEffect1)
-            )
             val state = context(
                 supply = listOf(DieView(0, 20, 1)),
                 hand = listOf(DieView(1, 12, 2))
             ).copy(grove = DecisionContext.EMPTY.grove.copy(mulch = 4))
-            fun with(profile: dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality) =
-                assertIs<CultivationAction.Main>(choose(
-                    state, offered, round = round,
-                    strategy = HumanBaselineCultivationStrategy(
-                        policy = HumanBaselinePolicy(resourcePersonality = profile),
-                        strategyRandomizer = FixedRandomizer(0)
-                    )
-                )).action
-
-            assertEquals(CultivationMainAction.Draw, with(
-                dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality.NEUTRAL))
-            assertEquals(CultivationMainAction.RoundEffect1, with(
-                dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality.BATTLE_PREPARER))
+            val neutral = roundEffectScore(state, round, ResourcePersonality.NEUTRAL)
+            assertEquals(PipScale.ORIGIN + PipScale.points(7.5), neutral)
+            assertEquals(neutral + 10, roundEffectScore(state, round, ResourcePersonality.BATTLE_PREPARER))
         }
 
         @Test
-        fun `paired legal Round effects follow independent Water and Sunlight preferences`() {
+        fun `paired Water and Sunlight effects take independent personality adjustments`() {
             // Official Cultivation Round card: Sunlight/Water in these two slots.
-            val round = roundWithEffects(
-                GameEffect.GAIN_SUNLIGHT_TOKEN,
-                GameEffect.GAIN_WATER_TOKEN
-            )
+            val round = roundWithEffects(GameEffect.GAIN_SUNLIGHT_TOKEN, GameEffect.GAIN_WATER_TOKEN)
             val state = context(water = 0, sunlight = 0).copy(
                 grove = DecisionContext.EMPTY.grove.copy(water = 4, sunlight = 4),
                 progress = DecisionContext.EMPTY.progress.copy(
@@ -591,25 +514,12 @@ class HumanBaselineCultivationStrategyTest {
                     upcomingRoundTypes = listOf(RoundCardType.BATTLE)
                 )
             )
-            val offered = listOf(
-                CultivationAction.Main(CultivationMainAction.RoundEffect1),
-                CultivationAction.Main(CultivationMainAction.RoundEffect2)
-            )
-            fun with(profile: dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality) =
-                assertIs<CultivationAction.Main>(choose(
-                    state, offered, round = round,
-                    strategy = HumanBaselineCultivationStrategy(
-                        policy = HumanBaselinePolicy(resourcePersonality = profile),
-                        strategyRandomizer = FixedRandomizer(0)
-                    )
-                )).action
-
-            assertEquals(CultivationMainAction.RoundEffect2, with(
-                dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality.WATER_KEEPER))
-            assertEquals(CultivationMainAction.RoundEffect1, with(
-                dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality.BATTLE_PREPARER))
-            assertEquals(CultivationMainAction.RoundEffect2, with(
-                dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality.WATER_MULCH_NO_SUNLIGHT))
+            fun scores(profile: ResourcePersonality) =
+                roundEffectScore(state, round, profile, "RoundEffect1") to roundEffectScore(state, round, profile, "RoundEffect2")
+            val (sunlight, water) = scores(ResourcePersonality.NEUTRAL)
+            assertEquals(sunlight to water + 10, scores(ResourcePersonality.WATER_KEEPER))
+            assertEquals(sunlight + 10 to water, scores(ResourcePersonality.BATTLE_PREPARER))
+            assertEquals(sunlight - 12 to water + 10, scores(ResourcePersonality.WATER_MULCH_NO_SUNLIGHT))
         }
     }
 
@@ -719,6 +629,29 @@ class HumanBaselineCultivationStrategyTest {
             strategy = modern
         )
         assertEquals(CultivationMainAction.Draw, assertIs<CultivationAction.Main>(selected).action)
+    }
+
+    /** The Human Baseline's score for the Round effect [label] (a Main choice), offered beside a Draw. */
+    private fun roundEffectScore(
+        context: DecisionContext,
+        round: RoundCard,
+        personality: ResourcePersonality = ResourcePersonality.NEUTRAL,
+        label: String = "RoundEffect1"
+    ): Int {
+        var captured: dugsolutions.leaf.v35.player.decision.trace.DecisionReasoning? = null
+        val strategy = HumanBaselineCultivationStrategy(
+            scoreEngine = dugsolutions.leaf.v35.player.decision.baseline.scoring.BaselineScoreEngine(
+                reasoningSink = dugsolutions.leaf.v35.player.decision.trace.DecisionReasoningSink { captured = it }),
+            policy = HumanBaselinePolicy(resourcePersonality = personality),
+            strategyRandomizer = FixedRandomizer(0)
+        )
+        val offered = listOf(
+            CultivationAction.Main(CultivationMainAction.Draw),
+            CultivationAction.Main(CultivationMainAction.RoundEffect1),
+            CultivationAction.Main(CultivationMainAction.RoundEffect2)
+        )
+        choose(context, offered, round = round, strategy = strategy)
+        return checkNotNull(captured).alternatives.single { it.choiceLabel == "Main($label)" }.total
     }
 
     private fun choose(

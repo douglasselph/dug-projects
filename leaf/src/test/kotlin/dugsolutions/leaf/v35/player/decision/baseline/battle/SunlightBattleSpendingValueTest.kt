@@ -153,6 +153,8 @@ class SunlightBattleSpendingValueTest {
             phase = RoundCardType.BATTLE,
             progress = GameProgressView.EMPTY.copy(
                 battleRoundsRemaining = battlesRemaining,
+                // A die gained to the Discard is worth its draws in later Cultivation rounds (Round cards, 17 Dec).
+                cultivationRoundsRemaining = if ((battlesRemaining ?: 0) > 0) 3 else 0,
                 totalBattleRounds = 3,
                 isFinalBattleRound = finalBattle,
                 // A die gained to Discard has value only if it can be drawn later.

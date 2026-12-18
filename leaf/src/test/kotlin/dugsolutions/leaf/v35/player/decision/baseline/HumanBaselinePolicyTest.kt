@@ -126,24 +126,6 @@ class HumanBaselinePolicyTest {
 
 
     @Test
-    fun `default Sunlight willingness is fifty percent`() {
-        assertEquals(50, HumanBaselinePolicy().sunlightUsePercentage(context()))
-    }
-
-    @Test
-    fun `default Mulch willingness is graded and does not make five plus categorically illegal`() {
-        val policy = HumanBaselinePolicy()
-        val context = context()
-
-        assertEquals(80, policy.mulchUsePercentage(context, 1))
-        assertEquals(60, policy.mulchUsePercentage(context, 2))
-        assertEquals(40, policy.mulchUsePercentage(context, 3))
-        assertEquals(20, policy.mulchUsePercentage(context, 4))
-        assertEquals(10, policy.mulchUsePercentage(context, 5))
-        assertEquals(8, policy.mulchUsePercentage(context, 6))
-    }
-
-    @Test
     fun `low Plant priority is ninety percent whenever Plant count is below two`() {
         val policy = HumanBaselinePolicy()
 

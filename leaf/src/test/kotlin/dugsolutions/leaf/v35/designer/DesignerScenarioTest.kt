@@ -38,6 +38,9 @@ import dugsolutions.leaf.v35.tokens.Butterfly
 import dugsolutions.leaf.v35.tokens.Token
 import dugsolutions.leaf.v35.wisp.WispCardRegistry
 import dugsolutions.leaf.v35.player.PlayerId
+import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleRoundEffectPriority
+import dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource.MulchPriority
+import dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource.WaterPriority
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import kotlin.test.assertTrue
@@ -58,6 +61,7 @@ class DesignerScenarioTest {
         private const val FOUR_MORE = "Root_05_02"
         private const val AWAKENING = "Root_07_01"
         private const val ROOT_CAUSE = "Root_09_02"
+        private const val RECALL = "Root_09_04"
 
         private val MID_GAME = DecisionContext.EMPTY.progress.copy(cultivationRoundsRemaining = 3, isFinalCultivationRound = false)
 
@@ -727,4 +731,94 @@ class DesignerScenarioTest {
             assertTrue(play > done(context), "play $play vs keep ${done(context)}")
         }
     }
+
+    /**
+     * Round cards and spending a Plant (17 Dec 2026). Weight `die.gained_per_cultivation_round`; the others reuse
+     * `water`, `mulch.battle_premium`, `buy.new_cost_reached`, `deny.share`, `wound.snip_battle` and `refresh.*`.
+     */
+    @Nested
+    inner class RoundCards {
+        private fun battle(cultivationRoundsLeft: Int) = DecisionContext.EMPTY.copy(
+            phase = RoundCardType.BATTLE,
+            progress = DecisionContext.EMPTY.progress.copy(cultivationRoundsRemaining = cultivationRoundsLeft),
+            grove = DecisionContext.EMPTY.grove.copy(graftBed = mapOf(DieSides.D10 to 2))
+        )
+
+        @Test
+        fun `designer scenario - gaining a Water beats a D12 Draw, holding none or two`() {
+            for (water in listOf(0, 2)) {
+                val context = position(supply = listOf(12), water = water)
+                val gain = WaterPriority.score(context).total
+                assertTrue(gain > draw(context), "Water $gain vs D12 Draw ${draw(context)} holding $water")
+            }
+        }
+
+        @Test
+        fun `designer scenario - Mulch a D8 showing 1 rather than Draw a D6`() {
+            val context = position(hand = listOf(die(0, 8, 1)), supply = listOf(6))
+            val mulch = MulchPriority.score(context, POLICY.normalPurchasingPower(context)).total
+            assertTrue(mulch > draw(context), "Mulch $mulch vs D6 Draw ${draw(context)}")
+        }
+
+        @Test
+        fun `designer scenario - Draw a D6 rather than Mulch a D6 showing 5`() {
+            val context = position(hand = listOf(die(0, 6, 5)), supply = listOf(6))
+            val mulch = MulchPriority.score(context, POLICY.normalPurchasingPower(context)).total
+            assertTrue(draw(context) > mulch, "Mulch $mulch vs D6 Draw ${draw(context)}")
+        }
+
+        @Test
+        fun `designer scenario - in the first Battle, Swell's D10 beats 1 VP, in the second Battle 1 VP wins`() {
+            fun swell(context: DecisionContext) = BattleRoundEffectPriority.score(context, GameEffect.GAIN_UP_TO_D10_TO_DISCARD).total
+            fun vp(context: DecisionContext) = BattleRoundEffectPriority.score(context, GameEffect.GAIN_ONE_VP).total
+            val first = battle(cultivationRoundsLeft = 4)
+            assertTrue(swell(first) > vp(first), "first Battle: Swell ${swell(first)} vs 1 VP ${vp(first)}")
+            val second = battle(cultivationRoundsLeft = 2)
+            assertTrue(vp(second) > swell(second), "second Battle: Swell ${swell(second)} vs 1 VP ${vp(second)}")
+        }
+
+        /** Battle hands: Top, Middle, Bottom. Losing Top by 7 is a Wound; Barkskin's 10 spares it. */
+        @Test
+        fun `designer scenario - losing a Strike by 7 with every Plant Spent, Barkskin sparing a Snip beats 1 VP`() {
+            val table = CardPlayTable(true, listOf(CardPlayTable.Graft(ROOT_CAUSE, ready = false)),
+                hand = listOf(d(8, 1), d(6, 6), d(4, 4)), opponentHand = listOf(d(8, 8), d(6, 2), d(4, 1)))
+            val context = table.context()
+            val barkskin = BattleRoundEffectPriority.score(context, GameEffect.BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS).total
+            val vp = BattleRoundEffectPriority.score(context, GameEffect.GAIN_ONE_VP).total
+            assertTrue(barkskin > vp, "Barkskin $barkskin vs 1 VP $vp")
+        }
+
+        @Test
+        fun `designer scenario - with no Strike lost by 5 to 9, Barkskin is worth nothing`() {
+            val table = CardPlayTable(true, listOf(CardPlayTable.Graft(ROOT_CAUSE, ready = false)),
+                hand = listOf(d(8, 6), d(6, 6), d(4, 4)), opponentHand = listOf(d(8, 8), d(6, 2), d(4, 1)))
+            assertTrue(BattleRoundEffectPriority.score(table.context(), GameEffect.BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS).total == 35)
+        }
+
+        /** Root Recall with an empty Discard has nothing to perform: spending it only flips it down. */
+        private fun recallTable(otherReady: Boolean) = CardPlayTable(false,
+            listOf(CardPlayTable.Graft(RECALL), CardPlayTable.Graft(FOUR_MORE, ready = false),
+                CardPlayTable.Graft(AWAKENING, ready = false)) +
+                (if (otherReady) listOf(CardPlayTable.Graft("Vine_11_01")) else emptyList()),
+            hand = listOf(d(6, 3), d(8, 4)), supply = listOf(d(6, 1)), laterCultivationRounds = 0)
+
+        private fun noEffect(table: CardPlayTable, context: DecisionContext) =
+            PlantActivationPriority.score(context, table.plant(RECALL), SCORERS, POLICY, noEffect = true).total
+
+        @Test
+        fun `designer scenario - Battle next, spend the last Ready Plant for no effect to Refresh two Spent Plants rather than Draw a D6`() {
+            val table = recallTable(otherReady = false)
+            val context = battleNext(table.context())
+            assertTrue(noEffect(table, context) > draw(context), "no-effect Recall ${noEffect(table, context)} vs D6 Draw ${draw(context)}")
+        }
+
+        @Test
+        fun `designer scenario - a no-effect spend that is not the last Ready Plant is not worth a Main Action`() {
+            val table = recallTable(otherReady = true)
+            val context = battleNext(table.context())
+            assertTrue(draw(context) > noEffect(table, context), "no-effect Recall ${noEffect(table, context)} vs D6 Draw ${draw(context)}")
+            assertTrue(done(context) > noEffect(table, context), "no-effect Recall ${noEffect(table, context)} vs Done ${done(context)}")
+        }
+    }
+
 }

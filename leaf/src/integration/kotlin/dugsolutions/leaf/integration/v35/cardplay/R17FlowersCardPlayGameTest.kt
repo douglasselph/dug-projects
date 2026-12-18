@@ -23,21 +23,21 @@ class R17FlowersCardPlayGameTest {
 
     @Test
     fun `Bee-loved Bloom is bought and used in both phases`() {
-        CardPlayGame.play("Flower_14_01", seed = 3).assertPlayed()
+        CardPlayGame.play("Flower_14_01", seed = 9).assertPlayed() // seed 3 until the Round cards changed that game
     }
 
     @Test
     fun `Bloom Backflip is bought and used in both phases`() {
-        CardPlayGame.play("Flower_14_02", seed = 4).assertPlayed() // seed 3 until the Wisps changed that game
+        CardPlayGame.play("Flower_14_02", seed = 21).assertPlayed() // seed 3 until the Wisps changed that game; seed 4 until the Round cards changed that game
     }
 
     @Test
     fun `Gust of Petals is bought and used in both phases`() {
-        CardPlayGame.play("Flower_14_03", seed = 4).assertPlayed() // seed 3 until the Wisps changed that game
+        CardPlayGame.play("Flower_14_03", seed = 9).assertPlayed() // seed 3 until the Wisps changed that game; seed 4 until the Round cards changed that game
     }
 
     @Test
     fun `Petal To Die 4 is bought and used in both phases`() {
-        CardPlayGame.play("Flower_14_04", seed = 1).assertPlayed() // seed 4 until the Wisps changed that game
+        CardPlayGame.play("Flower_14_04", seed = 9).assertPlayed() // seed 4 until the Wisps changed that game; seed 1 until the Round cards changed that game
     }
 }

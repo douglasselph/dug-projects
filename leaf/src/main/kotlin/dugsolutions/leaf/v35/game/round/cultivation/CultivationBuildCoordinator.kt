@@ -629,7 +629,8 @@ class CultivationBuildCoordinator(
                 val mains = mainActions(game, player, roundCard)
                 if (mainActionsRemaining > 0) mains.mapTo(this) { CultivationAction.Main(it) }
                 for (milestone in pops) {
-                    for (plant in mains.filterIsInstance<CultivationMainAction.ActivatePlant>()) {
+                    // A Growth Pop is offered only for an activation that does something.
+                    for (plant in mains.filterIsInstance<CultivationMainAction.ActivatePlant>().filterNot { it.noEffect }) {
                         add(CultivationAction.Support(SupportAction.UseGrowthPop(milestone, plant.card)))
                     }
                 }
@@ -659,8 +660,8 @@ class CultivationBuildCoordinator(
                 .filterNot { card -> game.pendingBuild.any {
                     it.owner == player.id && (it.action as? CultivationMainAction.ActivatePlant)?.card?.id == card.id
                 } }
-                .filter { card ->
-                    player.decisions.considersNoEffectActivations || effectExecutor.canExecute(
+                .mapNotNull { card ->
+                    val executable = effectExecutor.canExecute(
                         GameEffectRequest(
                             game = game,
                             actor = player,
@@ -669,8 +670,13 @@ class CultivationBuildCoordinator(
                             phase = GameEffectPhase.CULTIVATION
                         )
                     )
+                    when {
+                        executable -> CultivationMainAction.ActivatePlant(card)
+                        player.decisions.considersNoEffectActivations -> CultivationMainAction.ActivatePlant(card, noEffect = true)
+                        else -> null
+                    }
                 }
-                .mapTo(this, CultivationMainAction::ActivatePlant)
+                .let(::addAll)
 
             if (canExecuteRoundEffect(game, player, roundCard, RoundEffectSlot.FIRST)) {
                 add(CultivationMainAction.RoundEffect1)
@@ -899,6 +905,10 @@ class CultivationBuildCoordinator(
         }
     }
 
+    /** The same Main Action, an activation matched by its card whether or not it can still do anything. */
+    private fun sameMain(a: CultivationMainAction, b: CultivationMainAction): Boolean =
+        if (a is CultivationMainAction.ActivatePlant && b is CultivationMainAction.ActivatePlant) a.card.id == b.card.id else a == b
+
     private fun resolveIntent(game: Game, card: RoundCard, original: BuildIntent) {
         original.wisp?.let { return resolveWisp(game, card, original, it) }
         val choice = requireNotNull(original.choice)
@@ -909,7 +919,7 @@ class CultivationBuildCoordinator(
         val pairValid = original.request?.let { it.transplant == null || effectExecutor.canExecute(it) } ?: true
         val available = pairValid && faceStillValid && (original.component == null || original.stock() > 0) &&
             (target == null || player.dice.hand.any { it === target }) &&
-            choice.action in mainActions(game, player, card)
+            mainActions(game, player, card).any { sameMain(it, choice.action) }
         val pop = original.pop
         if (!available && pop != null) {
             original.cancelled = true
@@ -918,7 +928,7 @@ class CultivationBuildCoordinator(
             return
         }
         val intent = if (available) original else {
-            val options = mainActions(game, player, card).filterNot { it == choice.action }
+            val options = mainActions(game, player, card).filterNot { sameMain(it, choice.action) }
                 .map { CultivationAction.Main(it) }
             game.chronicle.record(Moment.Marker("Build unavailable: ${player.id.value} ${original.component}"))
             if (options.isEmpty()) return

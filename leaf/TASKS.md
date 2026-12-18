@@ -108,9 +108,9 @@ The simulated players must use each card the way a sensible human would, or the 
 - [x] **R-17 · Flowers B:** Bee-loved Bloom, Bloom Backflip, Gust of Petals, Petal To Die 4. Done 17 Dec: on the one value scale; the Bee boost counts only when it reaches a new Buy cost; no new weight ([migration](doc/rules/V39_01_MIGRATION.md)).
 - [x] **R-18 · Flowers C:** Bursting Blossom, Forget-Me-Not, O Edelweiss, Queen's Blossom (draw-or-Vine choice). Done 17 Dec: on the one value scale, so every Plant is now; the chained Vine carries its hold cost; Human Baseline makes the Queen's choice; no new weight ([migration](doc/rules/V39_01_MIGRATION.md)).
 - [x] **R-19 · Wisps:** the 11 playable Wisps (when to play or hold; transfer targets). Done 17 Dec: on the one value scale, so every card is; a played Wisp gives up its VP; owned-Butterfly and held-critter weights; Overgrowth and Pocketed Spark random gates removed; Berry Patient 2-player card fix left open for the designer ([migration](doc/rules/V39_01_MIGRATION.md)).
-- [ ] **R-19b · Round cards and spending a Plant** (split from R-19 on 17 Dec).
-  - **Round cards:** the 12 Round cards (24 slots), including the Sunlight and Mulch random willingness gates.
-  - **No-effect activation:** when Human Baseline should activate a Plant only to spend it, for example to reach the all-Spent Refresh. Then set `considersNoEffectActivations` for Human Baseline.
+- [x] **R-19b · Round cards and spending a Plant** (split from R-19 on 17 Dec). Done 17 Dec: Round effects on the one value scale; new weight `die.gained_per_cultivation_round`; Sunlight and Mulch random gates removed; Human Baseline opts in to no-effect activation as the last Ready Plant; Refresh credit corrected; Swish left unmeasured ([migration](doc/rules/V39_01_MIGRATION.md)).
+  - **Gap:** Swish needs per-Strike paid-Support counts in the Battle view to be measured.
+  - **Watch (R-21):** Water is now taken about ten times as often and Mulch rarely (20-game check in the migration entry). Review with the designer if the pilot shows Water crowding out Draws.
 
 ### Phase 3 · Trained players and first pilot
 

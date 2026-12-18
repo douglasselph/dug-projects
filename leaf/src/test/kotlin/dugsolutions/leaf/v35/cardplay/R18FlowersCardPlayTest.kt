@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.cardplay
 
+import dugsolutions.leaf.v35.cardplay.R16FlowersCardPlayTest.Companion.withoutRefresh
 import dugsolutions.leaf.v35.cardplay.R16FlowersCardPlayTest.Companion.d
 import dugsolutions.leaf.v35.cardplay.R16FlowersCardPlayTest.Companion.score
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration
@@ -37,7 +38,7 @@ class R18FlowersCardPlayTest {
     fun `Bursting Blossom is held with no Ready Vine and no die at its maximum`() {
         val table = CardPlayTable(false, listOf(CardPlayTable.Graft(LOW_AND_BEHOLD, ready = false), CardPlayTable.Graft(BURSTING)),
             hand = listOf(d(6, 2), d(8, 3)), supply = listOf(d(6, 3)), laterCultivationRounds = 1)
-        assertTrue(table.score(BURSTING).total < CardCalibration.drawScore(4), "${table.score(BURSTING)}")
+        assertTrue(table.score(BURSTING).withoutRefresh() < CardCalibration.drawScore(4), "${table.score(BURSTING)}")
     }
 
     @Test

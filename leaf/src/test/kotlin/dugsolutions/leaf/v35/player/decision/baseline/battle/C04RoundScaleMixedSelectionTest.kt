@@ -40,12 +40,15 @@ class C04RoundScaleMixedSelectionTest {
         assertTrue(vp.adjustments.any { "non-Strike" in it.reason })
     }
 
-    @Test fun `refresh and worms are not assigned unsupported fixed 55 premiums`() {
-        for (effect in listOf(GameEffect.REFRESH_CREATURE, GameEffect.GAIN_TWO_WORMS)) {
-            val value = BattleMainPriority.score(context, round(effect), BattleMainAction.RoundEffect1)
-            assertEquals(0, value.total)
-            assertTrue(value.adjustments.any { "No active" in it.reason || "No available" in it.reason })
-        }
+    @Test fun `refresh is not assigned an unsupported fixed 55 premium`() {
+        val value = BattleMainPriority.score(context, round(GameEffect.REFRESH_CREATURE), BattleMainAction.RoundEffect1)
+        assertEquals(0, value.total)
+        assertTrue(value.adjustments.any { "No active" in it.reason || "No available" in it.reason })
+    }
+
+    @Test fun `two Worms are worth two held Worms, not a fixed premium`() {
+        val value = BattleMainPriority.score(context.copy(grove = context.grove.copy(worms = 2)), round(GameEffect.GAIN_TWO_WORMS), BattleMainAction.RoundEffect1)
+        assertEquals(35 + 4, value.total)
     }
 
     @Test fun `Round and Draw use the same score path across Main stages`() {

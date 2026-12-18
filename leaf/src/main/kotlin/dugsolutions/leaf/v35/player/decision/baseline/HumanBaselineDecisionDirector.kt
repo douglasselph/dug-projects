@@ -111,6 +111,9 @@ class HumanBaselineDecisionDirector(
         wispPlay = wispPlay,
         buy = buy,
         support = support,
-        effect = effect
+        effect = effect,
+        // Designer (17 Dec 2026): a sensible human spends a Ready Plant with no possible effect when it is the
+        // last Ready one and the all-Spent Refresh brings back valuable Plants.
+        considersNoEffectActivations = true
     )
 }

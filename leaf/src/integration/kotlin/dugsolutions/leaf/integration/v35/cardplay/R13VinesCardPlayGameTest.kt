@@ -24,17 +24,17 @@ class R13VinesCardPlayGameTest {
 
     @Test
     fun `Shift Happens is bought and used in both phases`() {
-        CardPlayGame.play("Vine_07_01", seed = 1).assertPlayed() // seed 23 until R-14 changed that game; then 1 (Wisps)
+        CardPlayGame.play("Vine_07_01", seed = 23).assertPlayed() // seed 23 until R-14 changed that game; then 1 (Wisps); seed 1 until the Round cards changed that game
     }
 
     @Test
     fun `Vine and Again is bought and used in both phases`() {
-        CardPlayGame.play("Vine_07_02", seed = 29).assertPlayed() // seed 1, then 13 (R-14), then 9 (R-15); then 29 (Wisps)
+        CardPlayGame.play("Vine_07_02", seed = 23).assertPlayed() // seed 1, then 13 (R-14), then 9 (R-15); then 29 (Wisps); seed 29 until the Round cards changed that game
     }
 
     @Test
     fun `Vine and Punishment is bought and used in both phases`() {
-        CardPlayGame.play("Vine_07_03", seed = 27).assertPlayed() // seed 13 until R-15 changed that game
+        CardPlayGame.play("Vine_07_03", seed = 15).assertPlayed() // seed 13 until R-15 changed that game; seed 27 until the Round cards changed that game
     }
 
     /**
@@ -43,7 +43,7 @@ class R13VinesCardPlayGameTest {
      */
     @Test
     fun `Vine Yield is activated, and each use gains VP`() {
-        val game = CardPlayGame.play("Vine_07_04", seed = 9) // seed 1 until R-15 changed that game
+        val game = CardPlayGame.play("Vine_07_04", seed = 7) // seed 1 until R-15 changed that game; seed 9 until the Round cards changed that game
         assertTrue(game.offered && game.bought.sum() > 0, "offered ${game.offered}, bought ${game.bought}")
         assertTrue(game.resolutions.any { it.phase.name == "CULTIVATION" }, "${game.resolutions}")
         assertEquals(0, game.noEffectActivations)

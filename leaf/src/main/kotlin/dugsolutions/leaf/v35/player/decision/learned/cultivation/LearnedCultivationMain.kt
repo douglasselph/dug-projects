@@ -14,7 +14,7 @@ object LearnedCultivationMain {
         buyWeights: LearnedBuyWeights? = null
     ): DecisionDirector {
         val baseline = HumanBaselineDecisionDirector(strategyRandomizer = strategyRandomizer).createDirector()
-        val withMain = baseline.copy(cultivationMain = LearnedCultivationMainPolicy(weights))
+        val withMain = baseline.copy(cultivationMain = LearnedCultivationMainPolicy(weights), considersNoEffectActivations = false)
         return if (buyWeights == null) withMain
         else withMain.copy(buy = LearnedBuyStrategy(buyWeights, baseline.buy))
     }

@@ -40,7 +40,8 @@ class PipEquivalents private constructor(private val values: Map<String, Double>
             "worm.flip_cost", "reserve.per_unit",
             "transplant.spent_swap", "transplant.itself_last",
             "shift.ready_later_share",
-            "wound.snip_battle", "deny.share"
+            "wound.snip_battle", "deny.share",
+            "die.gained_per_cultivation_round"
         )
 
         /** The weights the Human Baseline plays with, read once from [FILE]. */

@@ -28,21 +28,21 @@ class R14VinesCardPlayGameTest {
 
     @Test
     fun `Low & Behold is bought and raises a die each use`() {
-        CardPlayGame.play("Vine_09_01", seed = 25).apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Wisps changed that game
+        CardPlayGame.play("Vine_09_01", seed = 1).apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Wisps changed that game; seed 25 until the Round cards changed that game
     }
 
     @Test
     fun `Parting Thorn is bought and used in both phases`() {
-        CardPlayGame.play("Vine_09_02", seed = 25).assertPlayed() // seed 49 until the Wisps changed that game
+        CardPlayGame.play("Vine_09_02", seed = 1).assertPlayed() // seed 49 until the Wisps changed that game; seed 25 until the Round cards changed that game
     }
 
     @Test
     fun `Saplink Trellis is bought and raises dice each use`() {
-        CardPlayGame.play("Vine_09_03", seed = 18).apply { assertPlayed(); assertEveryUseRaises() }
+        CardPlayGame.play("Vine_09_03", seed = 9).apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Round cards changed that game
     }
 
     @Test
     fun `Vine and Dine is bought and raises a die each use`() {
-        CardPlayGame.play("Vine_09_04", seed = 43).apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Wisps changed that game
+        CardPlayGame.play("Vine_09_04", seed = 1).apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Wisps changed that game; seed 43 until the Round cards changed that game
     }
 }

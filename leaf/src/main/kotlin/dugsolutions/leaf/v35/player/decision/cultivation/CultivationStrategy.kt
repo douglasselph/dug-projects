@@ -8,8 +8,13 @@ import dugsolutions.leaf.v35.round.domain.RoundCard
 sealed interface CultivationMainAction {
     data object Draw : CultivationMainAction
 
+    /**
+     * [noEffect]: no part of the card's effect can be performed, so activating it only spends it (designer
+     * ruling, 16 Dec 2026). Offered only to directors that set `considersNoEffectActivations`.
+     */
     data class ActivatePlant(
-        val card: CreatureCard
+        val card: CreatureCard,
+        val noEffect: Boolean = false
     ) : CultivationMainAction
 
     data object RoundEffect1 : CultivationMainAction

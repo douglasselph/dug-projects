@@ -63,7 +63,7 @@ class R10RootsCardPlayGameTest {
 
     @Test
     fun `Root Kindred copies upward whenever it can`() {
-        val game = CardPlayGame.play("Root_07_04", seed = 1)
+        val game = CardPlayGame.play("Root_07_04", seed = 2) // seed 1 until the Round cards changed that game
         game.assertPlayed()
         val decisions = game.decisions("DIE_PAIR")
         assertTrue(decisions.isNotEmpty())
@@ -76,7 +76,7 @@ class R10RootsCardPlayGameTest {
 
     @Test
     fun `Root Well's Cultivation Water is spent in the same Build step`() {
-        val game = CardPlayGame.play("Root_05_04", seed = 2) // seed 1 until the Wisps changed that game
+        val game = CardPlayGame.play("Root_05_04", seed = 3) // seed 1 until the Wisps changed that game; seed 2 until the Round cards changed that game
         game.assertPlayed()
         val entries = game.chronicle
         val waterUses = setOf(SupportActionKind.WATER_REFRESH, SupportActionKind.WATER_REROLL)

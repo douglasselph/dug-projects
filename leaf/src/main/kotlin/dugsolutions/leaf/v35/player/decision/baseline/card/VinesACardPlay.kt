@@ -93,8 +93,9 @@ object VinesACardPlay {
         val otherReady = creature.filter { it.isFaceUp && it.id != shiftCardId }
         val spent = creature.filter { it.isFaceDown }
         if (otherReady.size != 1 || spent.isEmpty()) return 0
-        val restored = spent.sumOf { registry.forPlant(it).cultivationPlayBase }
-        return weights.points("refresh.last_ready") + min(weights.points("refresh.restored_max"), restored / 25)
+        // Spending a Plant (17 Dec): each Plant brought back is worth `hold_for_battle.max`, as in CreatureRefreshValue.
+        return PipScale.points(weights["refresh.last_ready"] +
+            minOf(weights["refresh.restored_max"], spent.size * weights["hold_for_battle.max"]))
     }
 
     /** Shift Happens in Cultivation: the better of readying a Plant and completing the Refresh (points). */

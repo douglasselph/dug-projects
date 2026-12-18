@@ -33,7 +33,7 @@ class R15VinesCardPlayGameTest {
 
     @Test
     fun `Berry Tasty is bought and raises a die each use`() {
-        CardPlayGame.play("Vine_11_02", seed = 9).apply { assertPlayed(); assertEveryUseRaises() } // seed 2 until the Wisps changed that game
+        CardPlayGame.play("Vine_11_02", seed = 4).apply { assertPlayed(); assertEveryUseRaises() } // seed 2 until the Wisps changed that game; seed 9 until the Round cards changed that game
     }
 
     @Test

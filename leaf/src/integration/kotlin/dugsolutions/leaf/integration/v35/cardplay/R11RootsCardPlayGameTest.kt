@@ -47,7 +47,7 @@ class R11RootsCardPlayGameTest {
 
     @Test
     fun `Root on a Roll rerolls the die with the most to gain`() {
-        val game = CardPlayGame.play("Root_05_03", seed = 2) // seed 1 until R-15 changed that game
+        val game = CardPlayGame.play("Root_05_03", seed = 1) // seed 1 until R-15 changed that game; seed 2 until the Round cards changed that game
         game.assertPlayed()
         game.assertBestPositiveTargets(RootsCCardPlay::onARollGain)
     }
@@ -68,7 +68,7 @@ class R11RootsCardPlayGameTest {
 
     @Test
     fun `Root Appreciation gains a Worm each time`() {
-        val game = CardPlayGame.play("Root_07_02", seed = 1) // seed 1, then 2 (R-14), then 1 again (R-15)
+        val game = CardPlayGame.play("Root_07_02", seed = 2) // seed 1, then 2 (R-14), then 1 again (R-15); seed 1 until the Round cards changed that game
         game.assertPlayed()
         val gained = game.chronicle.filterIsInstance<GameEntry.EffectResolved>()
             .filter { it.sourceName == "Root_07_02" }.size

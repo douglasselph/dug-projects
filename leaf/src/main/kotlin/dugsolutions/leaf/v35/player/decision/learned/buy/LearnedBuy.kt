@@ -9,7 +9,7 @@ import java.nio.file.Path
 object LearnedBuy {
     fun createDirector(weights: LearnedBuyWeights, strategyRandomizer: StrategyRandomizer = StrategyRandomizer.create()): DecisionDirector {
         val baseline = HumanBaselineDecisionDirector(strategyRandomizer = strategyRandomizer).createDirector()
-        return baseline.copy(buy = LearnedBuyStrategy(weights, baseline.buy))
+        return baseline.copy(buy = LearnedBuyStrategy(weights, baseline.buy), considersNoEffectActivations = false)
     }
 
     fun createDirector(weightsPath: Path, strategyRandomizer: StrategyRandomizer = StrategyRandomizer.create()): DecisionDirector =

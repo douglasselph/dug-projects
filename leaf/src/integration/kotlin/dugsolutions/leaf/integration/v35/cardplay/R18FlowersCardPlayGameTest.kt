@@ -23,12 +23,12 @@ class R18FlowersCardPlayGameTest {
 
     @Test
     fun `Bursting Blossom is bought and used in both phases`() {
-        CardPlayGame.play("Flower_17_01", seed = 6).assertPlayed() // seed 10 until the Wisps changed that game
+        CardPlayGame.play("Flower_17_01", seed = 52).assertPlayed() // seed 10 until the Wisps changed that game; seed 6 until the Round cards changed that game
     }
 
     @Test
     fun `Forget-Me-Not is bought and used in both phases`() {
-        CardPlayGame.play("Flower_17_02", seed = 112).assertPlayed() // seed 21 until the Wisps changed that game
+        CardPlayGame.play("Flower_17_02", seed = 4).assertPlayed() // seed 21 until the Wisps changed that game; seed 112 until the Round cards changed that game
     }
 
     @Test

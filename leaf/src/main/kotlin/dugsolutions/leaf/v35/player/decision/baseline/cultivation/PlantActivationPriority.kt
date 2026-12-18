@@ -11,6 +11,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.VinesACardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.RootsBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.RootsCCardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
 import dugsolutions.leaf.v35.player.decision.baseline.context.CreatureRefreshValue
 import dugsolutions.leaf.v35.player.decision.baseline.context.PhasePreservationValue
@@ -46,8 +47,10 @@ object PlantActivationPriority {
         card: CreatureCard,
         cardScorers: HumanBaselineCardScorerRegistry,
         policy: HumanBaselinePolicy,
-        mainActionsRemaining: Int = 1
+        mainActionsRemaining: Int = 1,
+        noEffect: Boolean = false
     ): PriorityScore {
+        if (noEffect) return noEffectScore(context, card, cardScorers)
         // O Edelweiss plans its two choices; like every Plant it then carries the Refresh and hold-for-Battle
         // adjustments below (Flowers C, 17 Dec).
         var score = if ((context.self.board.creature.firstOrNull { it.id == card.id }?.effect ?: card.card.effect) ==
@@ -83,11 +86,8 @@ object PlantActivationPriority {
             val refreshValue = CreatureRefreshValue(cardScorers)
             val refresh = refreshValue.observe(context, selectedView)
             val refreshAdjustment = refreshValue.priorityAdjustment(refresh)
-            // Roots C (17 Dec): a card that gains no pips is held; spending a Plant only to move toward
-            // the all-Spent Refresh is the R-19 no-effect-activation question, not part of its value.
-            // R-12: the same for every card on the one value scale.
-            val gainsNothing = CardCalibration.onScale(cardScorers.forPlant(selectedView)) && score.total <= RootsCCardPlay.ORIGIN
-            if (refreshAdjustment != 0 && !gainsNothing) {
+            // Spending a Plant (designer, 17 Dec): the Refresh counts even when the card gains nothing.
+            if (refreshAdjustment != 0) {
                 score = score.adjusted(refreshAdjustment, "Shared Creature Refresh Value")
             }
 
@@ -111,6 +111,25 @@ object PlantActivationPriority {
 
         return score
     }
+
+    /**
+     * A Ready Plant with no possible effect, activated only to spend it (designer, 17 Dec 2026): worth the
+     * all-Spent Refresh it triggers when it is the last Ready Plant and others are Spent. It then carries no
+     * hold-for-Battle cost, since the Refresh makes it Ready again. Otherwise it is not worth a Main Action.
+     */
+    fun noEffectScore(context: DecisionContext, card: CreatureCard, cardScorers: HumanBaselineCardScorerRegistry): PriorityScore {
+        val view = context.self.board.creature.firstOrNull { it.id == card.id && it.isFaceUp }
+            ?: return PriorityScore(PipScale.ORIGIN - NO_REFRESH_PENALTY).adjusted(0, "No effect")
+        val refreshValue = CreatureRefreshValue(cardScorers)
+        val refresh = refreshValue.observe(context, view)
+        if (!refresh.immediateRefresh || refresh.faceDownCount == 0) {
+            return PriorityScore(PipScale.ORIGIN - NO_REFRESH_PENALTY).adjusted(0, "No effect and no Refresh: only spends the Plant")
+        }
+        return PriorityScore(PipScale.ORIGIN).adjusted(refreshValue.priorityAdjustment(refresh),
+            "No effect: the last Ready Plant, spent to Refresh ${refresh.faceDownCount} Spent Plant(s)")
+    }
+
+    private const val NO_REFRESH_PENALTY = 100
 
     /**
      * Effects included here must improve the permanent dice pool regardless of

@@ -95,3 +95,4 @@ From `data/ai/human-baseline-pip-equivalents.properties`, which documents each o
 | `shift.ready_later_share` | 0.85 | 3 |
 | `wound.snip_battle` | 450.0 | 1800 |
 | `deny.share` | 0.75 | 3 |
+| `die.gained_per_cultivation_round` | 0.25 | 1 |

@@ -55,9 +55,9 @@ data class DecisionDirector(
     /**
      * Designer ruling (16 Dec 2026): a Ready Plant may be activated even when no part of
      * its effect can be performed, simply to spend it. The engine supports this; the
-     * option is offered only to policies that declare they can evaluate it. Current
-     * Human Baseline, Mechanical Control and learned policies do not, so their choice
-     * sets are unchanged (no policy tuning).
+     * option is offered only to policies that declare they can evaluate it. Human Baseline
+     * does (17 Dec 2026); Mechanical Control and learned policies do not, so their choice
+     * sets are unchanged.
      */
     val considersNoEffectActivations: Boolean = false
 ) {

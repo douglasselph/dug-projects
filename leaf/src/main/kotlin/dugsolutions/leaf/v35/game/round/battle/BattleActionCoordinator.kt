@@ -174,7 +174,7 @@ class BattleActionCoordinator(
         buildList<BattleSupportAction> {
             addAll(supportActions(game, player, card, state))
             if (state.isThreeEngagements && game.config.features.growthPops && player.growthPops.available.isNotEmpty()) {
-                val plants = mainActions(game, player, card, state).filterIsInstance<BattleMainAction.ActivatePlant>()
+                val plants = mainActions(game, player, card, state).filterIsInstance<BattleMainAction.ActivatePlant>().filterNot { it.noEffect }
                 for (milestone in player.growthPops.available) {
                     for (plant in plants) add(BattleSupportAction.Shared(SupportAction.UseGrowthPop(milestone, plant.card)))
                 }
@@ -706,8 +706,8 @@ class BattleActionCoordinator(
 
             player.creature.cards
                 .filter { it.isFaceUp }
-                .filter { card ->
-                    player.decisions.considersNoEffectActivations || effectExecutor.canExecute(
+                .mapNotNull { card ->
+                    val executable = effectExecutor.canExecute(
                         GameEffectRequest(
                             game = game,
                             actor = player,
@@ -717,8 +717,13 @@ class BattleActionCoordinator(
                             battleState = battleState
                         )
                     )
+                    when {
+                        executable -> BattleMainAction.ActivatePlant(card)
+                        player.decisions.considersNoEffectActivations -> BattleMainAction.ActivatePlant(card, noEffect = true)
+                        else -> null
+                    }
                 }
-                .mapTo(this, BattleMainAction::ActivatePlant)
+                .let(::addAll)
 
             if (
                 canExecuteRoundEffect(

@@ -44,11 +44,6 @@ open class HumanBaselinePolicy(
     private val cultivationDoneScoreValue: Int = DEFAULT_CULTIVATION_DONE_SCORE,
     private val cultivationReserveSpendPenaltyPerUnitValue: Int =
         DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT,
-    private val sunlightUsePercentageValue: Int = DEFAULT_SUNLIGHT_USE_PERCENTAGE,
-    private val mulchValue1UsePercentageValue: Int = DEFAULT_MULCH_VALUE_1_USE_PERCENTAGE,
-    private val mulchValue2UsePercentageValue: Int = DEFAULT_MULCH_VALUE_2_USE_PERCENTAGE,
-    private val mulchValue3UsePercentageValue: Int = DEFAULT_MULCH_VALUE_3_USE_PERCENTAGE,
-    private val mulchValue4UsePercentageValue: Int = DEFAULT_MULCH_VALUE_4_USE_PERCENTAGE,
     private val lowPlantPriorityPercentageValue: Int =
         DEFAULT_LOW_PLANT_PRIORITY_PERCENTAGE,
     private val lowPlantFloorValue: Int =
@@ -127,11 +122,6 @@ open class HumanBaselinePolicy(
         require(cultivationReserveSpendPenaltyPerUnitValue >= 0) {
             "Cultivation reserve-spend penalty cannot be negative"
         }
-        require(sunlightUsePercentageValue in 0..100) { "Sunlight use percentage must be 0..100" }
-        require(mulchValue1UsePercentageValue in 0..100) { "Mulch value-1 use percentage must be 0..100" }
-        require(mulchValue2UsePercentageValue in 0..100) { "Mulch value-2 use percentage must be 0..100" }
-        require(mulchValue3UsePercentageValue in 0..100) { "Mulch value-3 use percentage must be 0..100" }
-        require(mulchValue4UsePercentageValue in 0..100) { "Mulch value-4 use percentage must be 0..100" }
         listOf(
             lowPlantPriorityPercentageValue,
             holdForBattlePercentOfBattleValueValue,
@@ -262,22 +252,6 @@ open class HumanBaselinePolicy(
          * scoring and the associated reserve targets are finalized.
          */
         val DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT: Int get() = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents.current.points("reserve.per_unit")
-
-        /**
-         * Sunlight is a marginal alternative to drawing a D4. Once the visible
-         * +3 can actually beat that expected draw, an ordinary player still
-         * chooses the effect only about half the time.
-         */
-        const val DEFAULT_SUNLIGHT_USE_PERCENTAGE: Int = 50
-
-        /**
-         * Willingness to Mulch a die from Hand by its current showing value.
-         * Five or higher is never voluntarily Mulched by the Human Baseline.
-         */
-        const val DEFAULT_MULCH_VALUE_1_USE_PERCENTAGE: Int = 80
-        const val DEFAULT_MULCH_VALUE_2_USE_PERCENTAGE: Int = 60
-        const val DEFAULT_MULCH_VALUE_3_USE_PERCENTAGE: Int = 40
-        const val DEFAULT_MULCH_VALUE_4_USE_PERCENTAGE: Int = 20
 
         /**
          * Ordinary players strongly prefer to recover to a minimum two-card
@@ -479,50 +453,6 @@ open class HumanBaselinePolicy(
         context: DecisionContext,
         resource: ReserveResource
     ): Int = cultivationReserveSpendPenaltyPerUnitValue
-
-    /** Willingness to choose a worthwhile Sunlight Round Effect instead of drawing. */
-    open fun sunlightUsePercentage(context: DecisionContext): Int =
-        sunlightUsePercentageValue
-
-    /**
-     * Base willingness to Mulch by current showing. Values above four are not
-     * categorically illegal: five is the neutral edge of the ordinary roll
-     * incentive and higher faces retain a small calibration-level chance.
-     */
-    open fun mulchUsePercentage(
-        context: DecisionContext,
-        dieValue: Int
-    ): Int =
-        when (dieValue) {
-            1 -> mulchValue1UsePercentageValue
-            2 -> mulchValue2UsePercentageValue
-            3 -> mulchValue3UsePercentageValue
-            4 -> mulchValue4UsePercentageValue
-            5 -> 10
-            6 -> 8
-            else -> 5
-        }
-
-    /** Contextual Mulch willingness. All additions are calibration candidates. */
-    open fun mulchUsePercentage(
-        context: DecisionContext,
-        die: dugsolutions.leaf.v35.player.decision.context.DieView
-    ): Int {
-        var percentage = mulchUsePercentage(context, die.value)
-        if (dugsolutions.leaf.v35.player.decision.baseline.context.PhaseProximity.battleIsNext(context)) {
-            percentage += 20
-            if (die.sides >= 12) percentage += 10
-        }
-        val quality = dugsolutions.leaf.v35.player.decision.baseline.context.DicePoolQuality.observe(context)
-        if (quality.preparedMulchCount == 0) percentage += 10
-        if (quality.nextSupplySides.isNotEmpty() && quality.nextSupplySides.average() < die.sides) percentage += 10
-
-        // Deliberate D4/D6 pool cleanup is intentionally only a low-probability
-        // tendency. Ten percent is a provisional calibration seed, not an
-        // approved human-behavior percentage.
-        if (die.sides <= 6 && die.value >= 5) percentage = maxOf(percentage, 10)
-        return percentage.coerceIn(0, 100)
-    }
 
     /**
      * Strong state-based tendency to recover from having too few grafted Plants.

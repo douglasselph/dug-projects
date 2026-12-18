@@ -10,21 +10,16 @@ import kotlin.test.assertTrue
 class C04ResourceUtilityParityTest {
     private val empty = DecisionContext.EMPTY.copy(phase = RoundCardType.BATTLE)
 
-    @Test fun `future Discard die cannot score immediate Strike or final round utility`() {
-        val last = empty.copy(progress = empty.progress.copy(battleRoundsRemaining = 0))
+    @Test fun `a die gained to the Discard is worthless with no Cultivation round left`() {
+        val last = empty.copy(progress = empty.progress.copy(battleRoundsRemaining = 1, cultivationRoundsRemaining = 0))
         assertEquals(0, BattleRoundEffectPriority.score(last, GameEffect.GAIN_D20_TO_DISCARD).total)
-        assertEquals(0, BattleResourceUtility.futureDiscardDie(last, 20))
     }
 
-    @Test fun `future Discard value is discounted and bounded by immediate expected pips`() {
-        val one = empty.copy(progress = empty.progress.copy(battleRoundsRemaining = 1))
-        val two = empty.copy(progress = empty.progress.copy(battleRoundsRemaining = 2))
-        val gainOne = BattleResourceUtility.futureDiscardDie(one, 20)
-        val gainTwo = BattleResourceUtility.futureDiscardDie(two, 20)
-        assertTrue(gainOne > 0)
-        assertTrue(gainTwo >= gainOne)
-        assertTrue(gainTwo <= 11)
-        assertEquals(35 + gainTwo, BattleRoundEffectPriority.score(two, GameEffect.GAIN_D20_TO_DISCARD).total)
+    @Test fun `a die gained to the Discard is worth a quarter of its average per Cultivation round left`() {
+        val two = empty.copy(progress = empty.progress.copy(cultivationRoundsRemaining = 2))
+        val four = empty.copy(progress = empty.progress.copy(cultivationRoundsRemaining = 4))
+        assertEquals(10.5 * 0.25 * 2, BattleRoundEffectPriority.lastingDiePips(two, 20), 1e-9)
+        assertEquals(35 + 11, BattleRoundEffectPriority.score(four, GameEffect.GAIN_D20_TO_DISCARD).total) // 10.5 rounds to 11
     }
 
     @Test fun `unavailable Wisp and nonexistent opponent transfer do not inherit base priority`() {
@@ -34,6 +29,7 @@ class C04ResourceUtilityParityTest {
 
     @Test fun `immediate VP and zero value Round effects do not pretend to be Strike transitions`() {
         assertEquals(40, BattleRoundEffectPriority.score(empty, GameEffect.GAIN_ONE_VP).total)
-        assertEquals(0, BattleRoundEffectPriority.score(empty, GameEffect.GAIN_TWO_WORMS).total)
+        // Two Worms held at `worm.held` each (Round cards, 17 Dec), when the Grove has them.
+        assertEquals(0, BattleRoundEffectPriority.score(empty.copy(grove = empty.grove.copy(worms = 0)), GameEffect.GAIN_TWO_WORMS).total)
     }
 }

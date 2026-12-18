@@ -170,7 +170,7 @@ class V39FlowersTest {
             assertFalse(engine.canExecute(request))
             val result = CultivationRound(engine).executeBuildActions(game, round)
             val actions = result.actions.filter { it.playerId == actor.id }.map { it.action }
-            assertEquals(CultivationMainAction.ActivatePlant(source), actions.first())
+            assertEquals(CultivationMainAction.ActivatePlant(source, noEffect = true), actions.first())
             assertTrue(checkNotNull(actor.creature.get(source.id)).isFaceDown)
             assertTrue(entries.none { it is GameEntry.EffectResolved && it.effect == source.card.effect })
             assertTrue(entries.any { it is GameEntry.Marker && it.message.contains("No-effect activation") })
@@ -180,7 +180,7 @@ class V39FlowersTest {
             val active = checkNotNull(state)
             assertFalse(engine.canExecute(request))
             val coordinator = BattleRound(engine).researchActionCoordinator(game, active)
-            val action = BattleMainAction.ActivatePlant(source)
+            val action = BattleMainAction.ActivatePlant(source, noEffect = true)
             assertTrue(action in coordinator.researchLegalMains(game, actor, round, active))
             val before = actor.dice.hand.map { it.value }
             coordinator.researchTakeMain(game, actor, round, active, action, BattleMainActionStage.FIRST)

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.cardplay
 
+import dugsolutions.leaf.v35.cardplay.R16FlowersCardPlayTest.Companion.withoutRefresh
 import dugsolutions.leaf.v35.cardplay.R16FlowersCardPlayTest.Companion.d
 import dugsolutions.leaf.v35.cardplay.R16FlowersCardPlayTest.Companion.plantName
 import dugsolutions.leaf.v35.cardplay.R16FlowersCardPlayTest.Companion.score
@@ -41,7 +42,7 @@ class R17FlowersCardPlayTest {
     @Test
     fun `Bloom Backflip is held when no flip gains`() {
         val table = table(BACKFLIP, listOf(d(8, 7), d(4, 1)))
-        assertTrue(table.score(BACKFLIP).total < CardCalibration.drawScore(4), "${table.score(BACKFLIP)}")
+        assertTrue(table.score(BACKFLIP).withoutRefresh() < CardCalibration.drawScore(4), "${table.score(BACKFLIP)}")
     }
 
     @Test
@@ -55,13 +56,13 @@ class R17FlowersCardPlayTest {
     @Test
     fun `Gust of Petals is held when every die shows above its average`() {
         val table = table(GUST, listOf(d(10, 9), d(6, 6)))
-        assertTrue(table.score(GUST).total < CardCalibration.drawScore(4), "${table.score(GUST)}")
+        assertTrue(table.score(GUST).withoutRefresh() < CardCalibration.drawScore(4), "${table.score(GUST)}")
     }
 
     @Test
     fun `Petal To Die 4 does nothing with no D4 in the Grove`() {
         val table = table(PETAL, listOf(d(10, 3), d(6, 5)))
-        assertTrue(table.score(PETAL).total < CardCalibration.drawScore(4), "${table.score(PETAL)}")
+        assertTrue(table.score(PETAL).withoutRefresh() < CardCalibration.drawScore(4), "${table.score(PETAL)}")
     }
 
     @Test

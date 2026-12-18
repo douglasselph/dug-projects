@@ -28,22 +28,22 @@ class R16FlowersCardPlayGameTest {
 
     @Test
     fun `Alluring Nectar is bought and used in both phases`() {
-        CardPlayGame.play("Flower_11_01", seed = 11).assertPlayed() // seed 19 until the Wisps changed that game
+        CardPlayGame.play("Flower_11_01", seed = 19).assertPlayed() // seed 19 until the Wisps changed that game; seed 11 until the Round cards changed that game
     }
 
     @Test
     fun `Bloom Backbone is bought and raises dice each use`() {
-        CardPlayGame.play("Flower_11_02", seed = 4).apply { assertPlayed(); assertEveryUseRaises() } // seed 19 until the Wisps changed that game
+        CardPlayGame.play("Flower_11_02", seed = 19).apply { assertPlayed(); assertEveryUseRaises() } // seed 19 until the Wisps changed that game; seed 4 until the Round cards changed that game
     }
 
-    /** Snapdragon arrives Spent and is rarely Ready in Battle (seed 61 searched to 160; 87 until R-18). */
+    /** Snapdragon arrives Spent and is rarely Ready in Battle (searched to 160; 87 until R-18, 61 until the Round cards). */
     @Test
     fun `Sapping Snapdragon is bought and raises a die each use`() {
-        CardPlayGame.play("Flower_11_03", seed = 61).apply { assertPlayed(); assertEveryUseRaises() }
+        CardPlayGame.play("Flower_11_03", seed = 19).apply { assertPlayed(); assertEveryUseRaises() } // seed 61 until the Round cards changed that game
     }
 
     @Test
     fun `Someday Sunflower is bought and used in both phases`() {
-        CardPlayGame.play("Flower_11_04", seed = 20).assertPlayed()
+        CardPlayGame.play("Flower_11_04", seed = 19).assertPlayed() // seed 20 until the Round cards changed that game
     }
 }

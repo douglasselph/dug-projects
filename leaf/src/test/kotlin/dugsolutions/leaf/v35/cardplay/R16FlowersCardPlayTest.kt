@@ -30,6 +30,13 @@ class R16FlowersCardPlayTest {
         fun d(sides: Int, value: Int): Die = FixedEffectDie(sides, value)
         fun CardPlayTable.values(): List<String> = actor.dice.hand.map { "D${it.sides}=${it.value}" }
         fun CardPlayTable.score(id: String) = PlantActivationPriority.score(context(), plant(id), SCORERS, HumanBaselinePolicy())
+
+        /**
+         * The score less the Refresh credit. Spending the last Ready Plant to Refresh the others is worth it even when
+         * its effect gains nothing (designer, 17 Dec); these tests are about the effect alone.
+         */
+        fun dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore.withoutRefresh(): Int =
+            total - adjustments.filter { it.reason == "Shared Creature Refresh Value" }.sumOf { it.amount }
         fun BattleMainAction.plantName(): String? = (this as? BattleMainAction.ActivatePlant)?.card?.card?.name
         fun cultivation(grafts: List<CardPlayTable.Graft>, hand: List<Die>) =
             CardPlayTable(false, grafts, hand = hand, supply = listOf(d(6, 3)), laterCultivationRounds = 1)
@@ -50,7 +57,7 @@ class R16FlowersCardPlayTest {
     @Test
     fun `Bloom Backbone is held when every die is at its maximum`() {
         val table = cultivation(listOf(CardPlayTable.Graft(VINE, ready = false), CardPlayTable.Graft(BACKBONE)), listOf(d(6, 6), d(4, 4)))
-        assertTrue(table.score(BACKBONE).total < CardCalibration.drawScore(4), "${table.score(BACKBONE)}")
+        assertTrue(table.score(BACKBONE).withoutRefresh() < CardCalibration.drawScore(4), "${table.score(BACKBONE)}")
     }
 
     @Test

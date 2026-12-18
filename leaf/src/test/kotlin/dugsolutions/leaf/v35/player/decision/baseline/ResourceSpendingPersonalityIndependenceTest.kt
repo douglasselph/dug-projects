@@ -280,6 +280,8 @@ class ResourceSpendingPersonalityIndependenceTest {
         phase = RoundCardType.BATTLE,
         progress = DecisionContext.EMPTY.progress.copy(
             battleRoundsRemaining = battlesRemaining,
+            // A die gained to the Discard is worth its draws in later Cultivation rounds (Round cards, 17 Dec).
+            cultivationRoundsRemaining = if ((battlesRemaining ?: 0) > 0) 3 else 0,
             totalBattleRounds = 3,
             isFinalBattleRound = finalBattle,
             roundsRemainingToReveal = if (finalBattle) 0 else 2

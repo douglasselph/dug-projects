@@ -37,15 +37,16 @@ class C04RecoveryOpportunityMatrixTest {
         )
     )
 
-    @Test fun `worm resource turns from unavailable to useful when a row opens`() {
+    // Round cards (17 Dec 2026): Burrow is worth the better of a Worm flip now and two Worms held (`worm.held` each).
+    @Test fun `Burrow is worth two held Worms with no open row and more when a Worm flip helps now`() {
         val closed = rows(closed = true).copy(grove = base.grove.copy(worms = 2))
         val open = rows(closed = false).copy(grove = base.grove.copy(worms = 2))
         val noSupply = open.copy(grove = open.grove.copy(worms = 0))
         val effect = GameEffect.GAIN_TWO_WORMS
-        assertEquals(0, BattleRoundEffectPriority.score(closed, effect).total)
-        assertTrue(BattleRoundEffectPriority.score(open, effect).total > 35)
+        assertEquals(35 + 4, BattleRoundEffectPriority.score(closed, effect).total)
+        assertTrue(BattleRoundEffectPriority.score(open, effect).total >= 35 + 4)
         assertEquals(0, BattleRoundEffectPriority.score(noSupply, effect).total)
-        assertEquals(0, BattleRoundEffectPriority.score(rows(false, done = true).copy(grove = open.grove), effect).total)
+        assertEquals(35 + 4, BattleRoundEffectPriority.score(rows(false, done = true).copy(grove = open.grove), effect).total)
     }
 
     @Test fun `resource becomes better than a zero utility Round choice only when usable`() {

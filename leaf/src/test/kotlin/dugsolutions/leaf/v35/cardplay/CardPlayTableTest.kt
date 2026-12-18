@@ -47,10 +47,12 @@ class CardPlayTableTest {
     }
 
     @Test
-    fun `a Plant with nothing to perform is never chosen`() {
+    fun `a Plant with nothing to perform is offered only as a no-effect activation, and not chosen in Battle`() {
         // Bursting Blossom with no Ready Vine and no maximum die has no performable part.
         val table = CardPlayTable(battle = true,
             grafts = listOf(CardPlayTable.Graft("Vine_09_01", ready = false), CardPlayTable.Graft("Flower_17_01")))
-        assertFalse(table.legalBattleMains().any { it is BattleMainAction.ActivatePlant })
+        val activations = table.legalBattleMains().filterIsInstance<BattleMainAction.ActivatePlant>()
+        assertTrue(activations.isNotEmpty() && activations.all { it.noEffect }, "$activations")
+        assertFalse(table.battleChoice() is BattleMainAction.ActivatePlant)
     }
 }

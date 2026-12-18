@@ -1,6 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource
 
-import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import dugsolutions.leaf.v35.player.decision.context.DieView
 import dugsolutions.leaf.v35.player.decision.context.GameProgressView
@@ -29,50 +29,19 @@ class MulchCompostDecisionQualityTest {
     }
 
     @Test
-    fun `Mulch values a high sided die more strongly when Battle is next`() {
-        val d6 = die(0, 6, 5)
-        val d20 = die(1, 20, 5)
-        val battleNext = context(hand = listOf(d6, d20), upcoming = listOf(RoundCardType.BATTLE))
-        val laterBattle = context(hand = listOf(d6, d20), upcoming = listOf(RoundCardType.CULTIVATION, RoundCardType.BATTLE))
-
-        val d20Battle = MulchPriority.targetScore(battleNext, d20, 20).total
-        val d20Later = MulchPriority.targetScore(laterBattle, d20, 20).total
-        val d6Battle = MulchPriority.targetScore(battleNext, d6, 20).total
-
-        assertTrue(d20Battle > d20Later)
-        assertTrue(d20Battle > d6Battle)
+    fun `Mulch is worth the stored die's average plus the premium, less the face given up`() {
+        val d8 = die(0, 8, 1)
+        val context = context(hand = listOf(d8))
+        // 4.5 + 3 - 1 = 6.5 pips over the origin; no Buy cost in reach.
+        assertEquals(PipScale.ORIGIN + PipScale.points(6.5), MulchPriority.targetScore(context, d8, 0).total)
     }
 
     @Test
-    fun `Mulch Battle value increases when naturally upcoming dice are weak`() {
-        val target = die(0, 20, 5)
-        val weakUpcoming = context(
-            hand = listOf(target),
-            supply = listOf(die(1, 4, 2), die(2, 6, 3)),
-            upcoming = listOf(RoundCardType.BATTLE)
-        )
-        val strongUpcoming = context(
-            hand = listOf(target),
-            supply = listOf(die(1, 20, 10), die(2, 20, 11)),
-            upcoming = listOf(RoundCardType.BATTLE)
-        )
-
-        assertTrue(
-            MulchPriority.targetScore(weakUpcoming, target, 20).total >
-                MulchPriority.targetScore(strongUpcoming, target, 20).total
-        )
-    }
-
-    @Test
-    fun `Mulch score rewards having little prepared Mulch`() {
-        val target = die(0, 12, 3)
-        val empty = context(hand = listOf(target))
-        val prepared = context(
-            hand = listOf(target),
-            mulch = listOf(MulchView(0, DieSides.D12, false), MulchView(1, DieSides.D10, false))
-        )
-
-        assertEquals(MulchPriority.score(prepared, 20).total + 10, MulchPriority.score(empty, 20).total)
+    fun `at the same face, a bigger die is the better Mulch`() {
+        val d6 = die(0, 6, 3)
+        val d20 = die(1, 20, 3)
+        val context = context(hand = listOf(d6, d20))
+        assertEquals(d20, MulchPriority.preferredTarget(context, 0))
     }
 
     @Test
@@ -85,15 +54,6 @@ class MulchCompostDecisionQualityTest {
         )
 
         assertEquals(4, MulchPriority.timingObservation(context, target).approximateNaturalRecycleDraws)
-    }
-
-    @Test
-    fun `Mulch retains low probability weak die cleanup instead of forbidding it`() {
-        val policy = HumanBaselinePolicy()
-        val weak = die(0, 4, 6)
-        val context = context(hand = listOf(weak))
-
-        assertTrue(policy.mulchUsePercentage(context, weak) in 1..20)
     }
 
     @Test

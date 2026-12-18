@@ -1,6 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.baseline.context
 
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
@@ -43,21 +44,18 @@ data class CreatureRefreshObservation(
 class CreatureRefreshValue(
     private val scorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry()
 ) {
-    /**
-     * Provisional shared priority adjustment.  This is deliberately shallow:
-     * it values cards restored by the refresh rather than predicting their future targets.
-     */
+    /** Refresh credit: the weights file's `refresh.*`; on the last Ready Plant each restored Plant counts `hold_for_battle.max`. */
     fun priorityAdjustment(
         observation: CreatureRefreshObservation,
         weights: PipEquivalents = PipEquivalents.current
     ): Int = when {
         observation.faceDownCount == 0 -> 0
-        observation.immediateRefresh -> {
-            val restored = if (observation.battleIsNext)
-                observation.restoredBattleBaseTotal else observation.restoredCultivationBaseTotal
-            // Weights file: refresh.last_ready plus 1 pip (4 points) per 100 restored score, capped.
-            weights.points("refresh.last_ready") + (restored / 25).coerceAtMost(weights.points("refresh.restored_max"))
-        }
+        // Spending a Plant (17 Dec 2026): when the last Ready Plant is spent, each Plant brought back is worth a
+        // Ready Plant, `hold_for_battle.max`. It used to be measured by the restored cards' hand-set bases, which no
+        // longer differ (all at the origin).
+        observation.immediateRefresh -> PipScale.points(weights["refresh.last_ready"] +
+            minOf(weights["refresh.restored_max"], observation.faceDownCount * weights["hold_for_battle.max"]))
+        // The two-Ready credit is unchanged: the designer's answer covered only the last Ready Plant.
         observation.twoActionRefreshOpportunity -> {
             val restored = if (observation.battleIsNext)
                 observation.restoredBattleBaseTotal else observation.restoredCultivationBaseTotal

@@ -724,174 +724,197 @@ A played Wisp gives up its end-game VP (`vp` pips each, more in the last Cultiva
 
 ## Round cards
 
-### Barkskin / Swish · `Battle_Barkskin_Swish` · R-19
+A Round effect is a Main Action, scored like a Plant: the Draw origin plus its measured gain, so it competes directly with Draw and the Plants. Agreed 17 Dec (R-19b):
+
+- **Water** (Water, Bath): `water` (7 pips) at any count held. It beats a D12 Draw but not a D20.
+- **Mulch:** the stored die's average roll + `mulch.battle_premium` − the face given up now, less `buy.new_cost_reached` if removing it loses a Buy cost. The best Hand die is stored. A D8 showing 1 (+6.5) beats a D6 Draw; a D6 showing 5 (+1.5) does not.
+- **Compost:** the lasting upgrade (`upgrade.*`, R-12); a Buy cost the upgrade loses counts once, at `buy.new_cost_reached`.
+- **Sunlight** (Cultivation): the `sunlight.*` token worth (R-12). Sunsoak in Battle: the better of spending it now on the best other Ready Plant and keeping it at the token worth.
+- **A die gained for good** (Surge, Swell, Bubble's upgrade, Endure's spared die): average roll × `die.gained_per_cultivation_round` (0.25: drawn about once every 4 Cultivation rounds) × Cultivation rounds left. Nothing in the last Battle.
+- **Barkskin:** each Wound it spares (open Strikes lost by 5–9), costed like Parting Thorn: `deny.share` × the best Ready Plant's effect above the origin, or a Snip (`wound.snip_battle` + its VP) once every Plant is Spent.
+- **Burrow:** the better of a Worm flip now and two Worms held (`worm.held` each).
+- **Bloom:** 1 VP at `vp`.
+- **Swish:** not measured. The Battle view shows whether Swish is on, not how many paid Supports the limit of 2 per Strike blocks, so it scores the origin. A known gap.
+- **Removed:** the Sunlight and Mulch random willingness gates and their policy knobs; Root Well's +15-per-missing-Water influence (Water is already worth `water`).
+
+### Barkskin / Swish · `Battle_Barkskin_Swish` · R-19b
 
 **Text.** Barkskin: You suffer a Wound from a Strike only if you lose by 10+ — Swish: For the rest of this Round, ignore the limit of 2 Support Actions per Strike (Battle, 1 copy)
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: Barkskin when an open Strike is lost by 5–9 (each spared Wound); Swish is unmeasured (origin).
+- Target: none.
+- Avoid: Barkskin with no Strike in the Wound band.
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.RoundCards` (Barkskin sparing a Snip beats 1 VP; worth nothing with no Strike lost by 5–9).
 
-**Status.** Not started.
+**Status.** Done.
 
-### Bubble / Burrow · `Battle_Bubble_Burrow` · R-19
+### Bubble / Burrow · `Battle_Bubble_Burrow` · R-19b
 
 **Text.** Bubble: Upgrade any 1 Die in your Dice Discard Bin. Keep the new die there. — Burrow: Gain 2 Worms (Battle, 1 copy)
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: Bubble at the lasting difference between the Discard die and its upgrade; Burrow at the better of a Worm flip now and two held Worms.
+- Target: the Discard die whose upgrade gains most.
+- Avoid: Bubble in the last Battle (no Cultivation round left).
 
-**Tests.** None yet.
+**Tests.** `R19bRoundCardsCardPlayTest` (Bubble); `C04RecoveryOpportunityMatrixTest`, `C04RoundScaleMixedSelectionTest` (Burrow).
 
-**Status.** Not started.
+**Status.** Done.
 
-### Surge / Bath · `Battle_Surge_Bath` · R-19
+### Surge / Bath · `Battle_Surge_Bath` · R-19b
 
 **Text.** Surge: Gain up to a D12. Place in Discard. — Bath: Gain Water token (Battle, 1 copy)
 
 **v38 notes.** Reuse: `now-surge-discard`.
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: Surge at a lasting die up to D12 (the biggest the Graft Bed has); Bath at `water`. Early, Surge's D12 (6.5 × 0.25 × 4 = 6.5) is close to Bath's 7; later Bath wins.
+- Target: the biggest available die.
+- Avoid: Surge in the last Battle.
 
-**Tests.** None yet.
+**Tests.** `BoundedRoundEffectPriorityTest`, `R19bRoundCardsCardPlayTest` (Water in Battle).
 
-**Status.** Not started.
+**Status.** Done.
 
-### Surge / Sunsoak · `Battle_Surge_Sunsoak` · R-19
+### Surge / Sunsoak · `Battle_Surge_Sunsoak` · R-19b
 
 **Text.** Surge: Gain up to a D12. Place in Discard. — Sunsoak: Gain Sunlight token (Battle, 1 copy)
 
 **v38 notes.** Reuse: `now-surge-discard`.
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: Surge as above; Sunsoak at the better of spending it now and keeping it.
+- Target: the biggest available die.
+- Avoid: Surge in the last Battle.
 
-**Tests.** None yet.
+**Tests.** `R19bRoundCardsCardPlayTest` (Sunsoak now against kept), `BoundedRoundEffectPriorityTest`.
 
-**Status.** Not started.
+**Status.** Done.
 
-### Swell / Bloom · `Battle_Swell_Bloom` · R-19
+### Swell / Bloom · `Battle_Swell_Bloom` · R-19b
 
 **Text.** Swell: Gain up to a D10. Place in Discard. — Bloom: Gain 1 VP (Battle, 1 copy)
 
 **v38 notes.** Stale: `now-swell-in-open-row` (v39 Swell goes to the Discard).
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: Swell's D10 in the first Battle (5.5 pips beats Bloom's 5); Bloom in the second (Swell 2.75) and the last.
+- Target: the biggest die up to D10.
+- Avoid: none.
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.RoundCards` (Swell beats 1 VP in the first Battle; 1 VP wins in the second).
 
-**Status.** Not started.
+**Status.** Done.
 
-### Swell / Endure · `Battle_Swell_Endure` · R-19
+### Swell / Endure · `Battle_Swell_Endure` · R-19b
 
 **Text.** Swell: Gain up to a D10. Place in Discard. — Endure: This round, if Doom would trash your die, spare it. Do not select a replacement. (Battle, 1 copy)
 
 **v38 notes.** Stale: `now-swell-in-open-row` (v39 Swell goes to the Discard).
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: Swell as above; Endure at the lasting worth of your own dice Doom would trash (a row's lowest die in an open Strike).
+- Target: none.
+- Avoid: Endure with none of your dice lowest in a row.
 
-**Tests.** None yet.
+**Tests.** `R19bRoundCardsCardPlayTest` (Endure).
 
-**Status.** Not started.
+**Status.** Done.
 
-### Compost / Mulch · `Resource_Compost_Mulch` · R-19
+### Compost / Mulch · `Resource_Compost_Mulch` · R-19b
 
 **Text.** Compost: Upgrade a die from your hand. — Mulch: Mulch a die from your hand (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: the higher of Compost's lasting upgrade and Mulch's stored average + premium − face.
+- Target: Mulch stores the Hand die with the biggest gain; Compost upgrades by the R-12 rule.
+- Avoid: Mulching a die whose face beats its average plus the premium.
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.RoundCards` (Mulch a D8 showing 1; not a D6 showing 5); `MulchCompostDecisionQualityTest`, `CultivationMainPriorityTest`.
 
-**Status.** Not started.
+**Status.** Done.
 
-### Sunlight / Compost · `Resource_Sunlight_Compost` · R-19
+### Sunlight / Compost · `Resource_Sunlight_Compost` · R-19b
 
 **Text.** Sunlight: Gain Sunlight token — Compost: Upgrade a die from your hand (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: the higher of the Sunlight token worth and Compost's lasting upgrade.
+- Target: Compost by the R-12 rule.
+- Avoid: none.
 
-**Tests.** None yet.
+**Tests.** `SunlightTokenPriority` and Compost tests (unchanged).
 
-**Status.** Not started.
+**Status.** Done.
 
-### Sunlight / Mulch · `Resource_Sunlight_Mulch` · R-19
+### Sunlight / Mulch · `Resource_Sunlight_Mulch` · R-19b
 
 **Text.** Sunlight: Gain Sunlight token — Mulch: Mulch a die from your hand (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: the higher of the Sunlight token worth and Mulch.
+- Target: as Compost / Mulch.
+- Avoid: as Compost / Mulch.
 
-**Tests.** None yet.
+**Tests.** `HumanBaselineCultivationStrategyTest` (Mulch measured, no willingness roll).
 
-**Status.** Not started.
+**Status.** Done.
 
-### Sunlight / Water · `Resource_Sunlight_Water` · R-19
+### Sunlight / Water · `Resource_Sunlight_Water` · R-19b
 
 **Text.** Sunlight: Gain Sunlight token — Water: Gain Water token (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: usually Water (7 pips); Sunlight only when its token worth is higher.
+- Target: none.
+- Avoid: none.
 
-**Tests.** None yet.
+**Tests.** `HumanBaselineCultivationStrategyTest` (paired Water and Sunlight personality adjustments).
 
-**Status.** Not started.
+**Status.** Done.
 
-### Water / Compost · `Resource_Water_Compost` · R-19
+### Water / Compost · `Resource_Water_Compost` · R-19b
 
 **Text.** Water: Gain Water token — Compost: Upgrade a die from your hand (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: the higher of Water and Compost's lasting upgrade.
+- Target: Compost by the R-12 rule.
+- Avoid: none.
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.RoundCards` (Water beats a D12 Draw).
 
-**Status.** Not started.
+**Status.** Done.
 
-### Water / Mulch · `Resource_Water_Mulch` · R-19
+### Water / Mulch · `Resource_Water_Mulch` · R-19b
 
 **Text.** Water: Gain Water token — Mulch: Mulch a die from your hand (Cultivation, 2 copies)
 
-**Human use.** *To agree in R-19.*
-- Choose:
-- Target:
-- Avoid:
+**Human use.** *Agreed 17 Dec (R-19b), on the one value scale.*
+- Choose: Water unless the Mulch gain is above 7 pips (a big die showing low).
+- Target: as Compost / Mulch.
+- Avoid: as Compost / Mulch.
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.RoundCards`.
 
-**Status.** Not started.
+**Status.** Done.
 
-## Spending a Ready Plant with no effect (R-19)
+## Spending a Ready Plant with no effect (R-19b)
 
-The designer allows activating a Ready Plant only to spend it (16 Dec). The engine offers it only to players that opt in (`DecisionDirector.considersNoEffectActivations`); the Human Baseline does not yet. R-19 decides when a sensible human would do it.
+The designer allows activating a Ready Plant only to spend it (16 Dec). The engine offers it only to players that opt in (`DecisionDirector.considersNoEffectActivations`). The Human Baseline opts in from R-19b; the learned policies do not.
 
 **Designer note (R-08).** A common reason to activate a Plant, with or without a useful effect, is that it is then spent before a full Plant refresh going into Battle.
 
-**Status.** Not started.
+**Human use.** *Agreed 17 Dec (R-19b).*
+- Cultivation: only as the last Ready Plant, when spending it Refreshes Spent Plants. It is worth the Refresh credit: `refresh.last_ready` + `hold_for_battle.max` per Plant brought back, capped at `refresh.restored_max` (3 + 5 = 8 pips with two Spent). No hold cost, since the Refresh readies it again. With Battle next and two Spent Plants it beats a D6 Draw.
+- Not the last Ready Plant: below Done, never chosen.
+- Battle: never chosen.
+- The same Refresh credit now applies to a last Ready Plant whose effect gains nothing. Before, such an activation got no Refresh credit.
+
+**Finding.** The Refresh credit measured restored Plants by their hand-set bases, which R-12 to R-19 moved to the origin, so it had fallen to about 3.5 pips. It now counts each restored Plant at `hold_for_battle.max`, for the last Ready Plant only; the two-Ready credit is unchanged.
+
+**Tests.** `DesignerScenarioTest.RoundCards` (last Ready Plant beats a D6 Draw; not the last, below a Draw and Done); `CardPlayTableTest` (offered as a no-effect activation, not chosen in Battle); `V39FlowersTest` (engine spends it in Build and Battle).
+
+**Status.** Done.
