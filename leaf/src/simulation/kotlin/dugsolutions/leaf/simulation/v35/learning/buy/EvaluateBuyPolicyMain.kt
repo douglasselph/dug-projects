@@ -1692,7 +1692,7 @@ internal data class EvalOptions(
             val wispExcludes = linkedSetOf<String>()
             var plantOverridesPath: Path? = null
             var roundOverridesPath: Path? = null
-            var players = 4
+            var players = 2
             var cultivationMainPolicy = "human"
             var cultivationMainWeights: Path? = null
             var plantEffectPolicy = "human"
@@ -1779,7 +1779,7 @@ internal data class EvalOptions(
         private fun usage() {
             println("evaluate_buy_policy [N|--games N] [--seed N] [--strategy-seed N] [--weights PATH|--input PATH] [--grove CODE|--random-grove] [--exclude-card NAME] [--grove-seed N] [--rounds PATTERN] [--research-environment default|upgrade-rich|upgrade-poor] [--environment-seed N] [--round-include-card NAME] [--round-exclude-card NAME] [--wisp-include-card NAME] [--wisp-exclude-card NAME] [--plant-overrides PATH] [--round-overrides PATH] [--players 2|3|4] [--cultivation-main-policy human|learned] [--cultivation-main-weights PATH] [--plant-effect-policy human|learned] [--plant-effect-weights PATH] [--battle-support-policy human|learned] [--battle-support-weights PATH] [--market-json PATH]")
             println("  --weights PATH selects the frozen learned policy; --input remains a backward-compatible alias.")
-            println("  --players 2|3|4 sets the simulated player count; default is 4.")
+            println("  --players 2|3|4 sets the simulated player count; default is 2.")
             println("  --market-json PATH writes typed machine-readable market telemetry directly from the evaluator.")
             println("  --cultivation-main-policy human|learned selects the affected player Cultivation Main context; learned requires --cultivation-main-weights PATH.")
             println("  --plant-effect-policy human|learned selects the affected player Plant Effect/Targeting context; learned requires --plant-effect-weights PATH.")

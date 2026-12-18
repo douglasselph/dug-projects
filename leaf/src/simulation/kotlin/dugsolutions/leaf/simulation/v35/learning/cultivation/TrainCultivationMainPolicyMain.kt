@@ -63,11 +63,7 @@ fun main(args: Array<String>) {
                 plantValues = plantExperiment.values
             )
         }
-        val seedWeights = if (Files.exists(o.input)) {
-            LearnedCultivationMainWeights.load(o.input)
-        } else {
-            LearnedCultivationMainWeights.zeros()
-        }
+        val seedWeights = o.input?.let { LearnedCultivationMainWeights.load(it) } ?: LearnedCultivationMainWeights.zeros()
         val initial = LearnedCultivationMainCatalog.prepare(
             seedWeights,
             allPlants,
@@ -109,7 +105,7 @@ fun main(args: Array<String>) {
         val runner = koin.get<GameRunner>()
 
         println("Leaf & Let Die — Learned Cultivation Main Policy Evolution")
-        println("input=${o.input} output=${o.output}")
+        println("input=${o.input ?: "zeros"} output=${o.output}")
         println("generations=${o.generations} population=${o.population} games/policy=${o.games} players=${o.players}")
         println("rounds=${o.roundLabel}; ${o.groveDescription()}; Buy=${o.buyPolicy}; Plant Effect=${o.plantEffectPolicy}; Battle Support=${o.battleSupportPolicy}; other policies=Human Baseline")
         println("training seeds=${o.seed}..${o.seed + o.games - 1}; strategy seeds=${o.strategySeed}..${o.strategySeed + o.games - 1}")
@@ -251,7 +247,7 @@ internal data class CultivationTrainOptions(
     val evolutionSeed: Long,
     val seed: Long,
     val strategySeed: Long,
-    val input: Path,
+    val input: Path?,
     val output: Path,
     val plantOverridesPath: Path?,
     val roundOverridesPath: Path?,
@@ -302,20 +298,20 @@ internal data class CultivationTrainOptions(
             var evolutionSeed = 52000L
             var seed = 62000L
             var strategySeed = 72000L
-            var input = Paths.get("data/ai/4p/cultivation-main-policy-v1.weights")
+            var input: Path? = null
             var output = Paths.get("output/ai/cultivation-main-policy-v1-trained.weights")
             var plantOverridesPath: Path? = null
             var roundOverridesPath: Path? = null
             var grovePattern: String? = null
             var groveSeed = 82000L
-            var players = 4
+            var players = 2
             var roundLabel = "3/2/2"
             var buyPolicy = "human"
-            var buyWeights = Paths.get("data/ai/4p/frozen-buy-first-game-default-v1.weights")
+            var buyWeights = Paths.get("output/ai/buy-policy-v1-trained.weights")
             var plantEffectPolicy = "human"
-            var plantEffectWeights = Paths.get("data/ai/4p/plant-effect-policy-v1.weights")
+            var plantEffectWeights = Paths.get("output/ai/plant-effect-policy-v1-trained.weights")
             var battleSupportPolicy = "human"
-            var battleSupportWeights = Paths.get("data/ai/4p/battle-support-policy-v1.weights")
+            var battleSupportWeights = Paths.get("output/ai/battle-support-policy-v1-trained.weights")
             var compostBonus = 0.0
             var eventMatchedDice = false
             var opponentMainWeights: Path? = null

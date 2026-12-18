@@ -59,7 +59,7 @@ fun main(args: Array<String>) {
         )
         val factory = koin.get<GameFactory>()
         val runner = koin.get<GameRunner>()
-        val rawInitial = if (Files.exists(o.input)) LearnedBuyWeights.load(o.input) else LearnedBuyWeights.zeros()
+        val rawInitial = o.input?.let { LearnedBuyWeights.load(it) } ?: LearnedBuyWeights.zeros()
         val initial = LearnedBuyCardCatalog.prepare(
             rawInitial,
             allPlants,
@@ -96,7 +96,7 @@ fun main(args: Array<String>) {
         var allTime = EvaluatedBuyPolicy(initial, Double.NEGATIVE_INFINITY)
 
         println(" — Learned Buy Policy Evolution")
-        println("input=${o.input} output=${o.output}")
+        println("input=${o.input ?: "zeros"} output=${o.output}")
         println("generations=${o.generations} population=${o.population} games/policy=${o.games} players=${o.players}")
         println("training seeds=${o.seed}..${o.seed + o.games - 1}; strategy seeds=${o.strategySeed}..${o.strategySeed + o.games - 1}")
         println("affected learned role rotates across ${o.players} physical seats; opponents=Human Baseline; ${o.groveDescription()}; rounds=${o.roundLabel}")
@@ -148,7 +148,7 @@ fun main(args: Array<String>) {
         )).save(o.output)
         println()
         println("Training complete. Best candidate written to ${o.output}")
-        println("The checked-in input policy was NOT overwritten; promote the output deliberately after held-out evaluation.")
+        println("Any --input policy was NOT overwritten; promote the output deliberately after held-out evaluation.")
     } finally { app.close() }
 }
 
@@ -244,7 +244,7 @@ private fun pct(x: Double) = "%.2f%%".format(x * 100.0)
 internal data class TrainOptions(
     val generations: Int, val population: Int, val games: Int, val elites: Int,
     val sigma: Double, val mutations: Int, val evolutionSeed: Long,
-    val seed: Long, val strategySeed: Long, val input: Path, val output: Path,
+    val seed: Long, val strategySeed: Long, val input: Path?, val output: Path,
     val plantOverridesPath: Path?, val roundOverridesPath: Path?, val grovePattern: String?, val groveSeed: Long, val players: Int,
     val roundLabel: String,
     val cultivationMainPolicy: String,
@@ -261,19 +261,19 @@ internal data class TrainOptions(
         fun parse(args: List<String>): TrainOptions {
             var generations=5; var population=8; var games=20; var elites=2; var sigma=.25; var mutations=6
             var evolutionSeed=51000L; var seed=61000L; var strategySeed=71000L
-            var input=Paths.get("data/ai/4p/buy-policy-v1.weights"); var output=Paths.get("output/ai/buy-policy-v1-trained.weights")
+            var input: Path? = null; var output=Paths.get("output/ai/buy-policy-v1-trained.weights")
             var plantOverridesPath: Path? = null
             var roundOverridesPath: Path? = null
             var grovePattern: String? = null
             var groveSeed = 81000L
-            var players = 4
+            var players = 2
             var roundLabel = "3/2/2"
             var cultivationMainPolicy = "human"
-            var cultivationMainWeights = Paths.get("data/ai/4p/cultivation-main-policy-v1.weights")
+            var cultivationMainWeights = Paths.get("output/ai/cultivation-main-policy-v1-trained.weights")
             var plantEffectPolicy = "human"
-            var plantEffectWeights = Paths.get("data/ai/4p/plant-effect-policy-v1.weights")
+            var plantEffectWeights = Paths.get("output/ai/plant-effect-policy-v1-trained.weights")
             var battleSupportPolicy = "human"
-            var battleSupportWeights = Paths.get("data/ai/4p/battle-support-policy-v1.weights")
+            var battleSupportWeights = Paths.get("output/ai/battle-support-policy-v1-trained.weights")
             var i=0
             fun value(a:String):String = if ('=' in a) a.substringAfter('=') else args[++i]
             while(i<args.size) { val a=args[i]; when {

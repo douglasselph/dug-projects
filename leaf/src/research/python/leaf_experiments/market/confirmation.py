@@ -120,7 +120,7 @@ class ConfirmationConfig:
         else:
             object.__setattr__(self, "round_overrides", _resolve_under(root, self.round_overrides))
         if self.buy_template is None:
-            object.__setattr__(self, "buy_template", root / "data/ai/4p/buy-policy-v1.weights")
+            object.__setattr__(self, "buy_template", root / "data/ai/legacy/4p/buy-policy-v1.weights")
         else:
             object.__setattr__(self, "buy_template", _resolve_under(root, self.buy_template))
         if self.output_root is None:
@@ -177,7 +177,7 @@ class ConfirmationConfig:
             rounds=env.get("ROUNDS", "3/2/2"),
             plant_overrides=Path(env.get("PLANT_OVERRIDES", "data/research/resync/resync-current.csv")),
             round_overrides=Path(env.get("ROUND_OVERRIDES", "data/research/resync/round-resync-current.csv")),
-            buy_template=Path(env.get("BUY_TEMPLATE", "data/ai/4p/buy-policy-v1.weights")),
+            buy_template=Path(env.get("BUY_TEMPLATE", "data/ai/legacy/4p/buy-policy-v1.weights")),
             output_root=Path(env.get("OUTPUT_ROOT", f"output/experiments/{profile.output_directory}")),
             train_grove_seed_base=env_int("TRAIN_GROVE_SEED", 3_810_000),
             eval_grove_seed_base=env_int("EVAL_GROVE_SEED", 3_910_000),

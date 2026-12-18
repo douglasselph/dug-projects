@@ -56,7 +56,7 @@ internal data class WispEvalOptions(
             var roundOverrides: Path? = null
             var grovePattern: String? = GrovePlantCode.RANDOM_PATTERN
             var groveSeed = 115000L
-            var players = 4
+            var players = 2
             var rounds = "3/2/2"
             var i = 0
             fun value(arg: String): String = if ('=' in arg) arg.substringAfter('=') else args[++i]

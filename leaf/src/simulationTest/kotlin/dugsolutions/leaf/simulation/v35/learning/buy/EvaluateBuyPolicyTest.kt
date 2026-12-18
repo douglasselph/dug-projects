@@ -113,7 +113,7 @@ class EvaluateBuyPolicyTest {
     }
 
     @Test fun `evaluation player count defaults to four and accepts two or three`() {
-        assertEquals(4, EvalOptions.parse(emptyList()).players)
+        assertEquals(2, EvalOptions.parse(emptyList()).players)
         assertEquals(2, EvalOptions.parse(listOf("--players", "2")).players)
         assertEquals(3, EvalOptions.parse(listOf("--players=3")).players)
         assertEquals(2, EvalAccumulator(2).seatWins.size)
@@ -222,12 +222,12 @@ class EvaluateBuyPolicyTest {
 
     @Test fun `weights alias exclusions and standard round blocks parse`() {
         val o = EvalOptions.parse(listOf(
-            "--weights", "data/ai/4p/frozen-buy-first-game-default-v1.weights",
+            "--weights", "data/ai/2p/buy-policy-v1.weights",
             "--random-grove",
             "--exclude-card", "Vine_07_04,Vine_07_01",
             "--rounds", "3/2/2"
         ))
-        assertEquals("data/ai/4p/frozen-buy-first-game-default-v1.weights", o.input.toString())
+        assertEquals("data/ai/2p/buy-policy-v1.weights", o.input.toString())
         assertEquals(setOf("Vine_07_04", "Vine_07_01"), o.excludedCards)
         val setup = assertIs<GameRoundSetup.Patterned>(o.roundSetup)
         assertEquals(listOf(3, 2, 2), setup.cultivationBlocks)

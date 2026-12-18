@@ -396,7 +396,7 @@ private data class EvalOptions(
             var roundOverrides: Path? = Paths.get("data/research/resync/round-resync-current.csv")
             var grovePattern: String? = GrovePlantCode.RANDOM_PATTERN
             var groveSeed = 239000L
-            var players = 4
+            var players = 2
             var rounds = "3/2/2"
             var index = 0
 

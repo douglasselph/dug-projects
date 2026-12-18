@@ -10,17 +10,17 @@ source bin/lib/experiment_run_timing.sh
 MODE="focused"
 CONDITIONS="A,C,F,H"
 SAMPLES="500"
-PLAYERS="4"
+PLAYERS="2"
 ROUNDS="3/2/2"
 PLANT_BASELINE="data/research/resync/resync-current.csv"
 ROUND_OVERRIDE="data/research/resync/round-resync-current.csv"
-BUY_WEIGHTS="data/ai/4p/buy-policy-v1.weights"
-CULT_WEIGHTS="data/ai/4p/cultivation-main-policy-v1.weights"
-CULT_SUPPORT_WEIGHTS="data/ai/4p/cultivation-support-policy-v1.weights"
-WISP_WEIGHTS="data/ai/4p/wisp-play-policy-v1.weights"
-PLANT_EFFECT_WEIGHTS="data/ai/4p/plant-effect-policy-v1.weights"
-BATTLE_SUPPORT_WEIGHTS="data/ai/4p/battle-support-policy-v1.weights"
-BATTLE_MAIN_WEIGHTS="data/ai/4p/battle-main-policy-v1.weights"
+BUY_WEIGHTS=""
+CULT_WEIGHTS=""
+CULT_SUPPORT_WEIGHTS=""
+WISP_WEIGHTS=""
+PLANT_EFFECT_WEIGHTS=""
+BATTLE_SUPPORT_WEIGHTS=""
+BATTLE_MAIN_WEIGHTS=""
 OUTPUT_ROOT="output/experiments/policy-interactions"
 OUTPUT_DIR=""
 MECH_SEED="401000"
@@ -130,6 +130,14 @@ while [[ $# -gt 0 ]]; do
 done
 
 [[ "$PLAYERS" =~ ^[234]$ ]] || { echo "--players must be 2, 3, or 4" >&2; exit 2; }
+# Frozen (promoted) weights live under data/ai/<players>p.
+BUY_WEIGHTS="${BUY_WEIGHTS:-data/ai/${PLAYERS}p/buy-policy-v1.weights}"
+CULT_WEIGHTS="${CULT_WEIGHTS:-data/ai/${PLAYERS}p/cultivation-main-policy-v1.weights}"
+CULT_SUPPORT_WEIGHTS="${CULT_SUPPORT_WEIGHTS:-data/ai/${PLAYERS}p/cultivation-support-policy-v1.weights}"
+WISP_WEIGHTS="${WISP_WEIGHTS:-data/ai/${PLAYERS}p/wisp-play-policy-v1.weights}"
+PLANT_EFFECT_WEIGHTS="${PLANT_EFFECT_WEIGHTS:-data/ai/${PLAYERS}p/plant-effect-policy-v1.weights}"
+BATTLE_SUPPORT_WEIGHTS="${BATTLE_SUPPORT_WEIGHTS:-data/ai/${PLAYERS}p/battle-support-policy-v1.weights}"
+BATTLE_MAIN_WEIGHTS="${BATTLE_MAIN_WEIGHTS:-data/ai/${PLAYERS}p/battle-main-policy-v1.weights}"
 [[ "$SAMPLES" =~ ^[1-9][0-9]*$ ]] || { echo "--samples must be positive" >&2; exit 2; }
 [[ "$MECH_SEED" =~ ^-?[0-9]+$ ]] || { echo "--seed must be an integer" >&2; exit 2; }
 [[ "$STRATEGY_SEED" =~ ^-?[0-9]+$ ]] || { echo "--strategy-seed must be an integer" >&2; exit 2; }

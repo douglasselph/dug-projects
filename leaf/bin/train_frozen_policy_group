@@ -51,7 +51,7 @@ EVAL_GAMES="${EVAL_GAMES:-1000}"
 ELITES="${ELITES:-2}"
 SIGMA="${SIGMA:-0.25}"
 MUTATIONS="${MUTATIONS:-8}"
-PLAYERS="${PLAYERS:-4}"
+PLAYERS="${PLAYERS:-2}"
 ROUNDS="${ROUNDS:-3/2/2}"
 RESUME="${RESUME:-1}"
 
@@ -77,12 +77,12 @@ cp "$PLANT_OVERRIDES" "$CONFIG_DIR/plant-overrides.csv"
 cp "$ROUND_OVERRIDES" "$CONFIG_DIR/round-overrides.csv"
 
 # Frozen-policy names used by the expert environment.
-BUY_WEIGHTS="${BUY_WEIGHTS:-data/ai/4p/buy-policy-v1.weights}"
-CULT_MAIN_WEIGHTS="${CULT_MAIN_WEIGHTS:-data/ai/4p/cultivation-main-policy-v1.weights}"
-CULT_SUPPORT_WEIGHTS="${CULT_SUPPORT_WEIGHTS:-data/ai/4p/cultivation-support-policy-v1.weights}"
-WISP_WEIGHTS="${WISP_WEIGHTS:-data/ai/4p/wisp-play-policy-v1.weights}"
-PLANT_EFFECT_WEIGHTS="${PLANT_EFFECT_WEIGHTS:-data/ai/4p/plant-effect-policy-v1.weights}"
-BATTLE_SUPPORT_WEIGHTS="${BATTLE_SUPPORT_WEIGHTS:-data/ai/4p/battle-support-policy-v1.weights}"
+BUY_WEIGHTS="${BUY_WEIGHTS:-data/ai/${PLAYERS}p/buy-policy-v1.weights}"
+CULT_MAIN_WEIGHTS="${CULT_MAIN_WEIGHTS:-data/ai/${PLAYERS}p/cultivation-main-policy-v1.weights}"
+CULT_SUPPORT_WEIGHTS="${CULT_SUPPORT_WEIGHTS:-data/ai/${PLAYERS}p/cultivation-support-policy-v1.weights}"
+WISP_WEIGHTS="${WISP_WEIGHTS:-data/ai/${PLAYERS}p/wisp-play-policy-v1.weights}"
+PLANT_EFFECT_WEIGHTS="${PLANT_EFFECT_WEIGHTS:-data/ai/${PLAYERS}p/plant-effect-policy-v1.weights}"
+BATTLE_SUPPORT_WEIGHTS="${BATTLE_SUPPORT_WEIGHTS:-data/ai/${PLAYERS}p/battle-support-policy-v1.weights}"
 
 # Seed families.  Training schedules differ by learner; all held-out
 # evaluations use the SAME schedule so learner comparisons are matched.
@@ -106,23 +106,23 @@ case "$GROUP" in
   cultivation-main)
     TRAIN_CMD=bin/train_cultivation_main_policy
     EVAL_CMD=bin/evaluate_cultivation_main_policy
-    PROMOTE_TO=data/ai/4p/cultivation-main-policy-v1.weights
+    PROMOTE_TO=data/ai/${PLAYERS}p/cultivation-main-policy-v1.weights
     [[ -f "$BUY_WEIGHTS" ]] || { echo "ERROR: cultivation-main training expects frozen Buy weights: $BUY_WEIGHTS" >&2; exit 1; }
     ;;
   cultivation-support)
     TRAIN_CMD=bin/train_cultivation_support_policy
     EVAL_CMD=bin/evaluate_cultivation_support_policy
-    PROMOTE_TO=data/ai/4p/cultivation-support-policy-v1.weights
+    PROMOTE_TO=data/ai/${PLAYERS}p/cultivation-support-policy-v1.weights
     ;;
   wisp)
     TRAIN_CMD=bin/train_wisp_policy
     EVAL_CMD=bin/evaluate_wisp_policy
-    PROMOTE_TO=data/ai/4p/wisp-play-policy-v1.weights
+    PROMOTE_TO=data/ai/${PLAYERS}p/wisp-play-policy-v1.weights
     ;;
   plant-effect)
     TRAIN_CMD=bin/train_plant_effect_policy
     EVAL_CMD=bin/evaluate_plant_effect_policy
-    PROMOTE_TO=data/ai/4p/plant-effect-policy-v1.weights
+    PROMOTE_TO=data/ai/${PLAYERS}p/plant-effect-policy-v1.weights
     ;;
   mulch-target)
     TRAIN_CMD=bin/train_mulch_target_policy
@@ -132,12 +132,12 @@ case "$GROUP" in
   battle-support)
     TRAIN_CMD=bin/train_battle_support_policy
     EVAL_CMD=bin/evaluate_battle_support_policy
-    PROMOTE_TO=data/ai/4p/battle-support-policy-v1.weights
+    PROMOTE_TO=data/ai/${PLAYERS}p/battle-support-policy-v1.weights
     ;;
   battle-main)
     TRAIN_CMD=bin/train_battle_main_policy
     EVAL_CMD=bin/evaluate_battle_main_policy
-    PROMOTE_TO=data/ai/4p/battle-main-policy-v1.weights
+    PROMOTE_TO=data/ai/${PLAYERS}p/battle-main-policy-v1.weights
     # Battle Main is last in the first-pass order and its trainer can actually
     # compose the already-frozen families. Require them rather than silently
     # falling back to Human here.

@@ -12,7 +12,7 @@ class LearnedBuyCardCatalogTest {
 
     @Test fun `historical frozen Buy cannot execute even when IDs persist`() {
         val error = assertFailsWith<IllegalArgumentException> {
-            LearnedBuyWeights.load(Path.of("data/ai/4p/buy-policy-v1.weights"))
+            LearnedBuyWeights.load(Path.of("data/ai/legacy/4p/buy-policy-v1.weights"))
         }
         assertTrue(error.message.orEmpty().contains("Unsupported frozen weights"))
         LearnedBuyCardCatalog.validateCurrentSchema(LearnedBuyCardCatalog.prepare(LearnedBuyWeights.zeros(), cards()), cards())

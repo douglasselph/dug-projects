@@ -9,7 +9,7 @@
 # separate from game mechanical/strategy RNG and defaults to --grove-seed 181000.
 #
 #   bin/evaluate_buy_policy
-#   bin/evaluate_buy_policy 1000 --weights data/ai/4p/frozen-buy-first-game-default-v1.weights
+#   bin/evaluate_buy_policy 1000 --weights data/ai/2p/buy-policy-v1.weights
 #   bin/evaluate_buy_policy --games 2000 --seed 261000 --strategy-seed 271000
 #   bin/evaluate_buy_policy --grove 000100000
 #   bin/evaluate_buy_policy --random-grove --grove-seed 281000

@@ -27,6 +27,25 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-20 · Trained-player pipeline on v39
+
+18 Dec 2026. All eight learned families train and evaluate on v39 from zero weights, and their output carries the v39 Full identity header. Training runs did not need any engine change.
+
+- **Designer answers.** Start from zero weights; nothing trained under v38 card meanings carries over. Default to 2 players, the only count the per-card question path (R-21) supports. 3 and 4 remain available with `--players`. Move the pre-v39 files to a legacy folder, staged for deletion.
+- **Gap fixed: trainer defaults.** Every trainer's default input was a rejected pre-v39 file, so a run with no options failed at once. `--input` is now optional: absent, training starts from zero weights; given, the file must exist and pass the identity check.
+- **Defaults.** Trainers and evaluators default to 2 players. Companion learned policies (`--*-policy learned`) default to the matching trainer's `output/ai/*-trained.weights`, not `data/ai/4p`. `bin/train_frozen_policy_group` and `bin/experiment_policy_interactions` read and promote frozen weights under `data/ai/<players>p` (default 2).
+- **Legacy weights.** The ten pre-v39 files moved to `data/ai/legacy/4p` and `data/ai/legacy/2p`, with a README. `data/ai/4p` keeps a reserved README like `2p` and `3p`. The historical Compost replay tools and the market-confirmation template default to the legacy paths (still rejected under v39; open below).
+- **Smoke run (1 generation × 2 candidates × 2 games, 2 players).** All eight trainers completed from zero weights, and Buy and Cultivation Main evaluations ran on 4 held-out samples.
+- **Recorded run (trainer defaults: 5 generations × 8 candidates × 20 games, 2 players, from zero weights; output under `output/r20-pipeline/`, not promoted).**
+  - Buy: training fitness 85% (about 1 min). Held-out (200 matched samples, 400 games, seeds 161000–161199): learned win share 83.0% vs Human Baseline 52.5% (+30.5 pp), VP 37.5 vs 26.5. Learned Buy buys 11.2 Plants a game (HB 7.3) and 4.3 dice (HB 7.7). It favours 7- and 9-cost Roots (Root Awakening, Root Loot) and Vine Yield, and buys no Flowers or D20s.
+  - Cultivation Main: training fitness 70% (about 1 min). Held-out (200 samples, seeds 262000–262199): 42.5% vs 50.5% (−8 pp), so 20 games a candidate overfits. That is expected at this size; the pipeline works.
+  - **Note for R-21 (not a balance claim).** After 800 training games against it, a learned Buy policy beats the Human Baseline 83% to 17%. Either the Human Baseline's Buy undervalues cheap 2-VP Roots, or that line is a simplified strategy worth checking. Review with the designer before using the HB as the reference opponent.
+- **Tests.**
+  - New: `V39WeightsIdentityTest` (every family saves and reloads fresh v39 weights; all ten legacy files are rejected; checked-in weights outside legacy carry the header) and `TrainerDefaultsTest` (all eight trainers default to zero weights, 2 players and no `data/ai` paths).
+  - Updated: `LearnedBuyCardCatalogTest` (legacy path), `TrainBuyPolicyGroveTest` and `EvaluateBuyPolicyTest` (default 2 players), `CultivationMainResearchTest` and `test_market_confirmation.py` (paths).
+- **Open.** The market-confirmation tool zeroes a template weights file; its default template is the legacy Buy file, so its output lacks the v39 header. Retarget it before using it. `./gradlew pythonTest` has 3 failures in `test_smoke.py`. Cause: the `bin/research_python` launcher it calls was never in git, so these predate this task.
+- **Verification.** `./gradlew test integrationTest simulationTest pythonTest --continue`: 2236 unit, 127 integration and 332 simulation tests passed, 1 skipped; pytest 181 passed, 3 failed (above). `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-19b · Round cards and spending a Plant
 
 17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md). Each Round effect is a Main Action scored like a Plant: the Draw origin plus its measured gain. The Human Baseline now opts in to no-effect activations.

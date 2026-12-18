@@ -118,7 +118,7 @@ data class PolicyInteractionOptions(
             var groveSeed = 303000L
             var plantOverrides: Path? = null
             var roundOverrides: Path? = null
-            var players = 4
+            var players = 2
             var roundLabel = "3/2/2"
             var buyPolicy = "human"
             var buyWeights = Paths.get("output/ai/buy-policy-v1-trained.weights")

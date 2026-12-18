@@ -123,10 +123,13 @@ bin/train_buy_policy
 ```
 
 Defaults are 5 generations, population 8, 20 games per candidate, 2 elites,
-mutation sigma 0.25, and 6 mutated weights per child. The checked-in input is
-`data/ai/4p/buy-policy-v1.weights`; the best candidate is checkpointed to
-`output/ai/buy-policy-v1-trained.weights`. The input is never automatically
-overwritten.
+mutation sigma 0.25, 6 mutated weights per child, and 2 players. Training starts
+from zero weights unless `--input` names a v39 weights file (every trainer works
+this way); the best candidate is checkpointed to
+`output/ai/buy-policy-v1-trained.weights`. An input is never automatically
+overwritten. Companion learned policies (`--*-policy learned`) default to the
+other trainers' `output/ai/*-trained.weights` files. The pre-v39 files are in
+`data/ai/legacy/` and every loader rejects them.
 
 A larger run can be requested explicitly, for example:
 
@@ -145,7 +148,7 @@ bin/train_buy_policy --random-grove --grove-seed 81000 \
 unavailable cards and impossible constrained slots fail clearly.
 
 Do not treat training fitness as held-out evidence and do not promote the
-output into `data/ai/4p/` merely because its training result is good. Evaluate a
+output into `data/ai/<players>p/` merely because its training result is good. Evaluate a
 candidate on new seeds (and, as evaluation tooling expands, other Groves/round
 patterns) before deliberate promotion.
 

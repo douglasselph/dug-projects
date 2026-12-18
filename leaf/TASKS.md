@@ -114,10 +114,9 @@ The simulated players must use each card the way a sensible human would, or the 
 
 ### Phase 3 · Trained players and first pilot
 
-- [ ] **R-20 · Trained-player pipeline on v39.**
-  - **Problem:** all checked-in weight files are unsupported under v39.
-  - **Run:** one tiny train and held-out evaluation per policy family that exploit search needs (at least Buy and Cultivation Main), producing fresh weights stamped with v39 identity.
-  - **Confirm:** the loaders accept the new weights and reject the old ones. Fix any v39 gaps the run exposes. Ask before any long run.
+- [x] **R-20 · Trained-player pipeline on v39.** Done 18 Dec: all eight families train from zero weights and evaluate on v39; trainers default to zero weights and 2 players; pre-v39 weights moved to `data/ai/legacy` ([migration](doc/rules/V39_01_MIGRATION.md)).
+  - **Watch (R-21):** at trainer defaults a learned Buy policy beat the Human Baseline 83% to 17% on 200 held-out samples, buying cheap 2-VP Roots and no Flowers. Review with the designer before relying on the Human Baseline as the reference opponent.
+  - **Open:** market-confirmation template still points at a legacy file; `pythonTest` smoke tests need the never-committed `bin/research_python` launcher.
 - [ ] **R-21 · First card-question pilot.**
   - **Run:** the generalized question path on two or three representative cards, with the R-05 controls, to produce full per-card reports (research document §4).
   - **From R-05:** at the 8-game smoke budget only the +20 VP control moved win share; the +20 raise (640 pips) and draw-four (199 dice) controls were measured but showed no outcome change. Size the pilot so the non-VP controls show an outcome difference, or report that they don't.

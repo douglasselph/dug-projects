@@ -32,7 +32,7 @@ fun main(args:Array<String>){
         val pm=k.get<PlantCardManager>();val rm=k.get<RoundCardManager>();val wm=k.get<WispCardManager>();val plants=pm.getAllCards().cards;val rounds=rm.getAllCards().cards;val wisps=wm.getAllCards().cards
         val defaults=FirstGameDefault.PLANT_NAMES.map{requireNotNull(pm.getCard(it))};val pe=PlantExperimentResearchConfig.resolve(o.plantOverrides,plants);val re=RoundExperimentResearchConfig.resolve(o.roundOverrides,rounds)
         val groves=List(o.games){s->resolveResearchGroveForSample(o.grovePattern,o.groveSeed,s,pm,defaults,plants,pe.values)}
-        val raw=if(Files.exists(o.input))LearnedWispPlayWeights.load(o.input) else LearnedWispPlayWeights.zeros();val seed=LearnedWispPlayCatalog.prepare(raw,wisps)
+        val raw=o.input?.let { LearnedWispPlayWeights.load(it) } ?: LearnedWispPlayWeights.zeros();val seed=LearnedWispPlayCatalog.prepare(raw,wisps)
         val evolution=WispPlayPolicyEvolution(WispPlayEvolutionConfig(o.population,o.elites,o.sigma,o.mutations,o.evolutionSeed));var pop=evolution.initialPopulation(seed);var best=EvaluatedWispPlayPolicy(seed,Double.NEGATIVE_INFINITY)
         val factory=k.get<GameFactory>();val runner=k.get<GameRunner>()
         println("Leaf & Let Die — Learned Wisp Play Policy Evolution")
@@ -56,7 +56,7 @@ internal data class WispTrainOptions(
     val evolutionSeed: Long,
     val seed: Long,
     val strategySeed: Long,
-    val input: Path,
+    val input: Path?,
     val output: Path,
     val plantOverrides: Path?,
     val roundOverrides: Path?,
@@ -78,13 +78,13 @@ internal data class WispTrainOptions(
             var evolutionSeed = 55000L
             var seed = 65000L
             var strategySeed = 75000L
-            var input = Paths.get("data/ai/4p/wisp-play-policy-v1.weights")
+            var input: Path? = null
             var output = Paths.get("output/ai/wisp-play-policy-v1-trained.weights")
             var plantOverrides: Path? = null
             var roundOverrides: Path? = null
             var grovePattern: String? = GrovePlantCode.RANDOM_PATTERN
             var groveSeed = 85000L
-            var players = 4
+            var players = 2
             var rounds = "3/2/2"
             var i = 0
             fun value(arg: String): String = if ('=' in arg) arg.substringAfter('=') else args[++i]

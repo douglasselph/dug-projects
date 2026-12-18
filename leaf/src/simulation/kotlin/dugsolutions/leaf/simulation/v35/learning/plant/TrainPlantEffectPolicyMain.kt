@@ -38,7 +38,7 @@ fun main(args:Array<String>){
         val pm=k.get<PlantCardManager>();val rm=k.get<RoundCardManager>();val plants=pm.getAllCards().cards;val rounds=rm.getAllCards().cards
         val defaults=FirstGameDefault.PLANT_NAMES.map{requireNotNull(pm.getCard(it))};val pe=PlantExperimentResearchConfig.resolve(o.plantOverrides,plants);val re=RoundExperimentResearchConfig.resolve(o.roundOverrides,rounds)
         val groves=List(o.games){s->resolveResearchGroveForSample(o.grovePattern,o.groveSeed,s,pm,defaults,plants,pe.values)}
-        val raw=if(Files.exists(o.input))LearnedPlantEffectWeights.load(o.input) else LearnedPlantEffectWeights.zeros();val seed=LearnedPlantEffectCatalog.prepare(raw,effectivePlantEffectCatalogCards(plants,pe.values))
+        val raw=o.input?.let { LearnedPlantEffectWeights.load(it) } ?: LearnedPlantEffectWeights.zeros();val seed=LearnedPlantEffectCatalog.prepare(raw,effectivePlantEffectCatalogCards(plants,pe.values))
         val buyWeights = when (o.buyPolicy) {
             "human" -> null
             "learned" -> LearnedBuyCardCatalog.prepare(
@@ -88,7 +88,7 @@ internal data class PlantEffectTrainOptions(
     val evolutionSeed: Long,
     val seed: Long,
     val strategySeed: Long,
-    val input: Path,
+    val input: Path?,
     val output: Path,
     val plantOverrides: Path?,
     val roundOverrides: Path?,
@@ -116,20 +116,20 @@ internal data class PlantEffectTrainOptions(
             var evolutionSeed = 96000L
             var seed = 97000L
             var strategySeed = 98000L
-            var input = Paths.get("data/ai/4p/plant-effect-policy-v1.weights")
+            var input: Path? = null
             var output = Paths.get("output/ai/plant-effect-policy-v1-trained.weights")
             var plantOverrides: Path? = null
             var roundOverrides: Path? = null
             var grovePattern: String? = GrovePlantCode.RANDOM_PATTERN
             var groveSeed = 99000L
-            var players = 4
+            var players = 2
             var rounds = "3/2/2"
             var buyPolicy = "human"
-            var buyWeights = Paths.get("data/ai/4p/buy-policy-v1.weights")
+            var buyWeights = Paths.get("output/ai/buy-policy-v1-trained.weights")
             var cultivationMainPolicy = "human"
-            var cultivationMainWeights = Paths.get("data/ai/4p/cultivation-main-policy-v1.weights")
+            var cultivationMainWeights = Paths.get("output/ai/cultivation-main-policy-v1-trained.weights")
             var battleSupportPolicy = "human"
-            var battleSupportWeights = Paths.get("data/ai/4p/battle-support-policy-v1.weights")
+            var battleSupportWeights = Paths.get("output/ai/battle-support-policy-v1-trained.weights")
             var i = 0
             fun value(arg: String): String = if ('=' in arg) arg.substringAfter('=') else args[++i]
             while (i < args.size) {

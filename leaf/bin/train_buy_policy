@@ -31,8 +31,8 @@
 #   bin/train_buy_policy
 #
 # The small defaults are an end-to-end smoke/training run, NOT evidence that the
-# resulting policy generalizes. The checked-in input policy is never overwritten
-# automatically. The best candidate is written under output/ai/ by default.
+# resulting policy generalizes. Training starts from zero weights unless --input
+# names a v39 weights file. The best candidate is written under output/ai/ by default.
 # Do not promote it into data/ai merely because training fitness is high; first
 # evaluate it on held-out seeds (and eventually other Groves/round structures).
 #

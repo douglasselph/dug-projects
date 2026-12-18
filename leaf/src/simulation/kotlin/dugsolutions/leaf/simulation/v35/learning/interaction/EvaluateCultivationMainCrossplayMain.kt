@@ -64,7 +64,7 @@ private data class CrossplayOptions(
     companion object {
         fun parse(args: Array<String>): CrossplayOptions {
             var samples = 2000
-            var players = 4
+            var players = 2
             var seed = 8810000L
             var strategySeed = 8820000L
             var groveSeed = 8830000L

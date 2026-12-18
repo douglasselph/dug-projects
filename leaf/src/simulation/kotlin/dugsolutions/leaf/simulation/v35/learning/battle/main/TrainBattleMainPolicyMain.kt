@@ -57,7 +57,7 @@ fun main(args: Array<String>) {
         val groves = List(o.games) { sample ->
             resolveResearchGroveForSample(o.grovePattern, o.groveSeed, sample, plantManager, defaults, plants, plantExp.values)
         }
-        val raw = if (Files.exists(o.input)) LearnedBattleMainWeights.load(o.input) else LearnedBattleMainWeights.zeros()
+        val raw = o.input?.let { LearnedBattleMainWeights.load(it) } ?: LearnedBattleMainWeights.zeros()
         val seedWeights = LearnedBattleMainCatalog.prepare(raw, effectivePlants)
         val companions = FrozenBattleMainCompanions(
             buy = if (o.buyPolicy == "learned") LearnedBuyCardCatalog.prepare(LearnedBuyWeights.load(o.buyWeights), plants, plantExp.effectiveCosts(plants)) else null,
@@ -131,7 +131,7 @@ private fun pct(v: Double) = "%.2f%%".format(v * 100)
 
 internal data class BattleMainTrainOptions(
     val generations: Int, val population: Int, val games: Int, val elites: Int, val sigma: Double, val mutations: Int,
-    val evolutionSeed: Long, val seed: Long, val strategySeed: Long, val input: Path, val output: Path,
+    val evolutionSeed: Long, val seed: Long, val strategySeed: Long, val input: Path?, val output: Path,
     val plantOverrides: Path?, val roundOverrides: Path?, val grovePattern: String?, val groveSeed: Long, val players: Int, val roundLabel: String,
     val buyPolicy: String, val buyWeights: Path,
     val cultivationMainPolicy: String, val cultivationMainWeights: Path,
@@ -145,14 +145,14 @@ internal data class BattleMainTrainOptions(
         fun parse(args: List<String>): BattleMainTrainOptions {
             var generations = 5; var population = 8; var games = 20; var elites = 2; var sigma = .25; var mutations = 8
             var evolutionSeed = 54000L; var seed = 64000L; var strategySeed = 74000L
-            var input = Paths.get("data/ai/4p/battle-main-policy-v1.weights"); var output = Paths.get("output/ai/battle-main-policy-v1-trained.weights")
-            var plant: Path? = null; var round: Path? = null; var grove: String? = null; var groveSeed = 84000L; var players = 4; var rounds = "3/2/2"
-            var buyPolicy = "human"; var buyWeights = Paths.get("data/ai/4p/buy-policy-v1.weights")
-            var cultivationMainPolicy = "human"; var cultivationMainWeights = Paths.get("data/ai/4p/cultivation-main-policy-v1.weights")
-            var cultivationSupportPolicy = "human"; var cultivationSupportWeights = Paths.get("data/ai/4p/cultivation-support-policy-v1.weights")
-            var wispPolicy = "human"; var wispWeights = Paths.get("data/ai/4p/wisp-play-policy-v1.weights")
-            var plantEffectPolicy = "human"; var plantEffectWeights = Paths.get("data/ai/4p/plant-effect-policy-v1.weights")
-            var battleSupportPolicy = "human"; var battleSupportWeights = Paths.get("data/ai/4p/battle-support-policy-v1.weights")
+            var input: Path? = null; var output = Paths.get("output/ai/battle-main-policy-v1-trained.weights")
+            var plant: Path? = null; var round: Path? = null; var grove: String? = null; var groveSeed = 84000L; var players = 2; var rounds = "3/2/2"
+            var buyPolicy = "human"; var buyWeights = Paths.get("output/ai/buy-policy-v1-trained.weights")
+            var cultivationMainPolicy = "human"; var cultivationMainWeights = Paths.get("output/ai/cultivation-main-policy-v1-trained.weights")
+            var cultivationSupportPolicy = "human"; var cultivationSupportWeights = Paths.get("output/ai/cultivation-support-policy-v1-trained.weights")
+            var wispPolicy = "human"; var wispWeights = Paths.get("output/ai/wisp-play-policy-v1-trained.weights")
+            var plantEffectPolicy = "human"; var plantEffectWeights = Paths.get("output/ai/plant-effect-policy-v1-trained.weights")
+            var battleSupportPolicy = "human"; var battleSupportWeights = Paths.get("output/ai/battle-support-policy-v1-trained.weights")
             var i = 0
             fun value(a: String) = if ('=' in a) a.substringAfter('=') else args[++i]
             while (i < args.size) {

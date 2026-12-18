@@ -594,9 +594,9 @@ internal data class CultivationEvalOptions(
             var roundLabel = "3/2/2"
             var plantOverridesPath: Path? = null
             var roundOverridesPath: Path? = null
-            var players = 4
+            var players = 2
             var buyPolicy = "human"
-            var buyWeights = Paths.get("data/ai/4p/frozen-buy-first-game-default-v1.weights")
+            var buyWeights = Paths.get("output/ai/buy-policy-v1-trained.weights")
             var battleSupportPolicy = "human"
             var positional = false
             var i = 0

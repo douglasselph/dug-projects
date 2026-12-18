@@ -57,7 +57,7 @@ the affected player also uses a fixed learned Buy policy:
 ```bash
 bin/train_cultivation_main_policy \
   --buy-policy learned \
-  --buy-weights data/ai/4p/frozen-buy-first-game-default-v1.weights
+  --buy-weights output/ai/buy-policy-v1-trained.weights
 ```
 
 That Buy policy is fixed; only Cultivation Main weights evolve.

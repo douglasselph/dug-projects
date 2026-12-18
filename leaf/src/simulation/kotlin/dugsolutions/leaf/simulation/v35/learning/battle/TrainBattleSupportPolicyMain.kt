@@ -44,7 +44,7 @@ fun main(args: Array<String>) {
         val plantExp = PlantExperimentResearchConfig.resolve(o.plantOverrides, plants)
         val roundExp = RoundExperimentResearchConfig.resolve(o.roundOverrides, rounds)
         val groves = List(o.games) { sample -> resolveResearchGroveForSample(o.grovePattern, o.groveSeed, sample, plantManager, defaults, plants, plantExp.values) }
-        val raw = if (Files.exists(o.input)) LearnedBattleSupportWeights.load(o.input) else LearnedBattleSupportWeights.zeros()
+        val raw = o.input?.let { LearnedBattleSupportWeights.load(it) } ?: LearnedBattleSupportWeights.zeros()
         val effectivePlants = effectivePlantEffectCatalogCards(plants, plantExp.values)
         val seed = LearnedBattleSupportCatalog.prepare(raw, effectivePlants)
         val buyWeights = when (o.buyPolicy) {
@@ -108,7 +108,7 @@ fun main(args: Array<String>) {
 private fun pct(v: Double) = "%.2f%%".format(v*100)
 
 internal data class BattleSupportTrainOptions(
-    val generations:Int,val population:Int,val games:Int,val elites:Int,val sigma:Double,val mutations:Int,val evolutionSeed:Long,val seed:Long,val strategySeed:Long,val input:Path,val output:Path,
+    val generations:Int,val population:Int,val games:Int,val elites:Int,val sigma:Double,val mutations:Int,val evolutionSeed:Long,val seed:Long,val strategySeed:Long,val input: Path?,val output:Path,
     val plantOverrides:Path?,val roundOverrides:Path?,val grovePattern:String?,val groveSeed:Long,val players:Int,val roundLabel:String,
     val buyPolicy:String,val buyWeights:Path,
     val cultivationMainPolicy:String,val cultivationMainWeights:Path,
@@ -118,10 +118,10 @@ internal data class BattleSupportTrainOptions(
     companion object {
         fun parse(args: List<String>): BattleSupportTrainOptions {
             var generations=5; var population=8; var games=20; var elites=2; var sigma=.25; var mutations=8; var evolutionSeed=53000L; var seed=63000L; var strategySeed=73000L
-            var input=Paths.get("data/ai/4p/battle-support-policy-v1.weights"); var output=Paths.get("output/ai/battle-support-policy-v1-trained.weights")
-            var plant:Path?=null; var round:Path?=null; var grove:String?=null; var groveSeed=83000L; var players=4; var rounds="3/2/2"; var buyPolicy="human"; var buyWeights=Paths.get("data/ai/4p/buy-policy-v1.weights")
-            var cultivationMainPolicy="human"; var cultivationMainWeights=Paths.get("data/ai/4p/cultivation-main-policy-v1.weights")
-            var plantEffectPolicy="human"; var plantEffectWeights=Paths.get("data/ai/4p/plant-effect-policy-v1.weights"); var i=0
+            var input: Path? = null; var output=Paths.get("output/ai/battle-support-policy-v1-trained.weights")
+            var plant:Path?=null; var round:Path?=null; var grove:String?=null; var groveSeed=83000L; var players=2; var rounds="3/2/2"; var buyPolicy="human"; var buyWeights=Paths.get("output/ai/buy-policy-v1-trained.weights")
+            var cultivationMainPolicy="human"; var cultivationMainWeights=Paths.get("output/ai/cultivation-main-policy-v1-trained.weights")
+            var plantEffectPolicy="human"; var plantEffectWeights=Paths.get("output/ai/plant-effect-policy-v1-trained.weights"); var i=0
             fun value(a:String)=if('=' in a)a.substringAfter('=') else args[++i]
             while(i<args.size){ val a=args[i]; when {
                 a.startsWith("--generations") -> generations=value(a).toInt(); a.startsWith("--population") -> population=value(a).toInt(); a.startsWith("--games") -> games=value(a).toInt(); a.startsWith("--elites") -> elites=value(a).toInt(); a.startsWith("--sigma") -> sigma=value(a).toDouble(); a.startsWith("--mutations") -> mutations=value(a).toInt(); a.startsWith("--evolution-seed") -> evolutionSeed=value(a).toLong(); a.startsWith("--seed") -> seed=value(a).toLong(); a.startsWith("--strategy-seed") -> strategySeed=value(a).toLong(); a.startsWith("--input") -> input=Paths.get(value(a)); a.startsWith("--output") -> output=Paths.get(value(a)); a.startsWith("--plant-overrides") -> plant=Paths.get(value(a)); a.startsWith("--round-overrides") -> round=Paths.get(value(a)); a == "--random-grove" -> grove=GrovePlantCode.RANDOM_PATTERN; a == "--first-game-grove" -> grove=null; a.startsWith("--grove-pattern") -> grove=value(a); a.startsWith("--grove-seed") -> groveSeed=value(a).toLong(); a.startsWith("--players") -> players=value(a).toInt(); a.startsWith("--rounds") -> rounds=value(a); a.startsWith("--buy-policy") -> buyPolicy=value(a).trim().lowercase(); a.startsWith("--buy-weights") -> buyWeights=Paths.get(value(a)); a.startsWith("--cultivation-main-policy") -> cultivationMainPolicy=value(a).trim().lowercase(); a.startsWith("--cultivation-main-weights") -> cultivationMainWeights=Paths.get(value(a)); a.startsWith("--plant-effect-policy") -> plantEffectPolicy=value(a).trim().lowercase(); a.startsWith("--plant-effect-weights") -> plantEffectWeights=Paths.get(value(a)); else -> error("Unknown option: $a") }; i++ }

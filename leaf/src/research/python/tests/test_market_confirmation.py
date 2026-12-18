@@ -26,7 +26,7 @@ def make_project(tmp_path: Path) -> Path:
     root = tmp_path / "leaf"
     (root / "bin").mkdir(parents=True)
     (root / "data/research/resync").mkdir(parents=True)
-    (root / "data/ai/4p").mkdir(parents=True)
+    (root / "data/ai/legacy/4p").mkdir(parents=True)
     (root / "output").mkdir(parents=True)
     (root / "settings.gradle.kts").write_text("", encoding="utf-8")
     (root / "build.gradle.kts").write_text("", encoding="utf-8")
@@ -38,7 +38,7 @@ def make_project(tmp_path: Path) -> Path:
 
     (root / "data/research/resync/resync-current.csv").write_text("plant\n", encoding="utf-8")
     (root / "data/research/resync/round-resync-current.csv").write_text("round\n", encoding="utf-8")
-    (root / "data/ai/4p/buy-policy-v1.weights").write_text(
+    (root / "data/ai/legacy/4p/buy-policy-v1.weights").write_text(
         "\n".join(
             [
                 "formatVersion=3",

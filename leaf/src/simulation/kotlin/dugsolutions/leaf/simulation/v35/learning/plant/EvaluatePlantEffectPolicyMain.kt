@@ -105,7 +105,7 @@ internal data class PlantEffectEvalOptions(
             var roundOverrides:Path?=null
             var grovePattern:String?=GrovePlantCode.RANDOM_PATTERN
             var groveSeed=118000L
-            var players=4
+            var players=2
             var rounds="3/2/2"
             var i=0
             fun value(a:String):String = if ('=' in a) a.substringAfter('=') else args[++i]

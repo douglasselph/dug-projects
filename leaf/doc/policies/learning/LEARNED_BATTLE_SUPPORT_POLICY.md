@@ -53,4 +53,4 @@ The evaluator highlights extreme action-use patterns (for example near-always or
 
 ## Persistence
 
-`data/ai/4p/battle-support-policy-v1.weights` is the zero-weight seed. Saved trained files include stable feature names, training provenance, and a Plant-card manifest. Evaluation validates the manifest against the current canonical Plant catalog before use.
+Training starts from zero weights by default (the pre-v39 seed is in `data/ai/legacy/4p/`). Saved trained files include stable feature names, training provenance, and a Plant-card manifest. Evaluation validates the manifest against the current canonical Plant catalog before use.

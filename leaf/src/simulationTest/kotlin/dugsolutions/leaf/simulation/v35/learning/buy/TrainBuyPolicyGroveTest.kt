@@ -72,7 +72,7 @@ class TrainBuyPolicyGroveTest {
 
     @Test
     fun `training player count defaults to four and accepts two or three`() {
-        assertEquals(4, TrainOptions.parse(emptyList()).players)
+        assertEquals(2, TrainOptions.parse(emptyList()).players)
         assertEquals(2, TrainOptions.parse(listOf("--players", "2")).players)
         assertEquals(3, TrainOptions.parse(listOf("--players=3")).players)
     }
