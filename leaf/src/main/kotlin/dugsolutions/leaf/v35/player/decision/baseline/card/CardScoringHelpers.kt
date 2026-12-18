@@ -606,8 +606,27 @@ object CardScoringHelpers {
                 }
                 if (best != null) score = score.adjusted(best, "Projected capped Raise and resulting Draws")
             }
+            GameEffect.ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA -> if (phase == CardPhase.CULTIVATION) {
+                // Flowers C (17 Dec): the chained Vine (added below), then a Draw per die at its maximum, up to 2.
+                val vine = FlowersCCardPlay.chainedVine(context, effect, HumanBaselineCardScorerRegistry())?.first
+                ExpectedDrawProjection.forecast(context, FlowersCCardPlay.burstingDraws(context, vine)).sides
+                    .forEach { addDraw(it, "A Draw for a die at its maximum") }
+            }
+            GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE -> if (phase == CardPhase.CULTIVATION) {
+                // Flowers C (17 Dec): the biggest Discard die used now is worth a Draw of its size.
+                FlowersCCardPlay.bestDiscardSides(context)?.let { addDraw(it, "The biggest Discard die used now") }
+            }
+            GameEffect.DRAW_THEN_DRAW_OR_ACTIVATE_VINE -> if (phase == CardPhase.CULTIVATION) {
+                // Flowers C (17 Dec): a Draw, then the better of a second Draw and the Vine less its hold cost.
+                val sides = ExpectedDrawProjection.forecast(context, 2).sides
+                sides.firstOrNull()?.let { addDraw(it, "First Draw") }
+                val second = sides.getOrNull(1)?.let { PipScale.points(DieValueHeuristics.expectedRoll(it)) }
+                val vine = FlowersCCardPlay.chainedVine(context, effect, HumanBaselineCardScorerRegistry())
+                if (vine != null && vine.second > (second ?: 0)) {
+                    score = score.adjusted(vine.second, "Activates ${vine.first.title}: its gain now less its hold-for-Battle cost")
+                } else sides.getOrNull(1)?.let { addDraw(it, "Second Draw rather than a Vine") }
+            }
             GameEffect.ROLL_DIE_FROM_DISCARD_INTO_HAND,
-            GameEffect.USE_DISCARD_NOW_ACTIVATE_VINE,
             GameEffect.USE_DIE_FROM_DISCARD_NOW -> {
                 val candidates = context.self.board.discard.map { die ->
                     val availability = FutureDiceAvailability.forDiscardDie(context, die)
@@ -691,6 +710,13 @@ object CardScoringHelpers {
                 }
             }
             else -> Unit
+        }
+
+        // Flowers C (17 Dec): Bursting Blossom's and Forget-Me-Not's mandatory chained Ready Vine.
+        if (phase == CardPhase.CULTIVATION && (effect == FlowersCCardPlay.BURSTING || effect == FlowersCCardPlay.FORGET_ME_NOT)) {
+            FlowersCCardPlay.chainedVine(context, effect, HumanBaselineCardScorerRegistry())?.let { (vine, value) ->
+                score = score.adjusted(value, "Activates ${vine.title}: its gain now less its hold-for-Battle cost")
+            }
         }
 
         // Vines C (17 Dec): the mandatory chained Ready Root, worth its gain now less its hold-for-Battle cost.

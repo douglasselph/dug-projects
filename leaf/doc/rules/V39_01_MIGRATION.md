@@ -27,6 +27,27 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-18 · Flowers C: Bursting Blossom, Forget-Me-Not, O Edelweiss, Queen's Blossom
+
+17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md). All four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`), replacing hand-set bases of 82, 72/82, 85 and 82/104. Every Plant is now on the scale. No new weight. New `FlowersCCardPlay` (Cultivation) and `FlowersCBattlePriority` (Battle); `VinesCCardPlay.chained` serves Roots and Vines.
+
+- **Chained Vine.** Bursting Blossom, Forget-Me-Not and Queen's Blossom (taking the Vine) must activate a Ready Vine. As for the Vines C Root, it is worth its gain now less its hold-for-Battle cost.
+- **Bursting Blossom.** The Vine, then a Draw per die at its maximum, up to 2; a Vine that sets a die to its maximum adds one. It had no measured value before.
+- **Forget-Me-Not (designer scenario).** The biggest Discard die, worth a Draw of its size. A D20 beats a D6 Draw. The earlier "returns sooner" bonuses are gone.
+- **Queen's Blossom (designer scenarios).** A Draw, then the better of a second Draw and the Vine. Human Baseline now makes the draw-or-Vine choice itself, which used to take the first legal option. Cultivation next: the Vine for +7. Battle next: Draw and keep the Vine.
+- **O Edelweiss (designer scenario).**
+  - In Cultivation, a card played carries its hold-for-Battle cost. A Spent card flipped up for later is worth `shift.ready_later_share` of its gain, replacing a quarter of its score. The last other Ready card flipped down for the Refresh is scored as Shift Happens.
+  - It flips a Spent Root Cause up and plays it on a D20 showing 2.
+  - Edelweiss now also carries its own Refresh and hold-for-Battle adjustments, which its planner skipped before.
+- **Surplus rule dormant.** Only off-scale cards can be surplus to Battle, and no Plant is off scale now. The rule's tests use test-only off-scale cards.
+- **Tests.**
+  - New: `R18FlowersCardPlayTest` (4), `R18FlowersCardPlayGameTest` (Bursting 10, Forget-Me-Not 21, O Edelweiss 7, Queen 10) and `DesignerScenarioTest.FlowersCChains` (4).
+  - Updated: `FlowerCardScorersTest` (every Flower at the origin); the surplus hold tests; `HumanBaselineCultivationStrategyTest` (Queen needs two dice to draw); `CardPlayInventoryTest` (no first-legal fallback left).
+  - Game seeds re-picked: Petal To Die 4 3→4; Sapping Snapdragon 87→61 (searched to 160).
+- **Calibration.** 36 of 47 cards are on the scale; the other 11 are Wisps.
+- **Evidence note.** Vine chains, Discard use and O Edelweiss change. Earlier Human Baseline results are not comparable with later ones.
+- **Verification.** `./gradlew runCardPlayInventory`, then `./gradlew test integrationTest simulationTest --continue`: 2211 unit, 127 integration and 331 simulation tests passed, 1 skipped. `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-17 · Flowers B: Bee-loved Bloom, Bloom Backflip, Gust of Petals, Petal To Die 4
 
 17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md). All four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`), replacing hand-set bases of 68, 35/78, 48/72 and 65. No new weight. New `FlowersBCardPlay` (Cultivation) and `FlowersBBattlePriority` (Battle); `BattleDeterministicStrikeRowTargetAnalyzer.dieChanges` projects own and opposing die changes together.

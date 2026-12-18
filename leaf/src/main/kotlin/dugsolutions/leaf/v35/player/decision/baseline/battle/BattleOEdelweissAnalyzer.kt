@@ -2,6 +2,10 @@ package dugsolutions.leaf.v35.player.decision.baseline.battle
 
 import dugsolutions.leaf.v35.player.creature.CreatureCardId
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
+import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
+import dugsolutions.leaf.v35.player.decision.baseline.card.VinesACardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.card.VinesCCardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PriorityScore
 import dugsolutions.leaf.v35.player.decision.context.CreatureCardView
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
@@ -42,10 +46,14 @@ class BattleOEdelweissAnalyzer(
                 val card = currentCard(context, choice.card) ?: return null
                 if (card.isFaceUp != choice.card.isFaceUp || !playable(card)) return null
 
-                plantValue(context, card).adjusted(
+                val played = plantValue(context, card).adjusted(
                     0,
                     "Play face-up Plant for its current projected value"
                 )
+                // Flowers C (17 Dec): in Cultivation each Plant played carries its hold-for-Battle cost.
+                if (context.phase == RoundCardType.CULTIVATION) {
+                    played.adjusted(VinesCCardPlay.holdCost(context, card, cardScorers, HumanBaselinePolicy()), "Hold for Battle")
+                } else played
             }
 
             is OEdelweissChoice.Flip -> {
@@ -53,6 +61,23 @@ class BattleOEdelweissAnalyzer(
                 if (card.isFaceUp != choice.card.isFaceUp) return null
 
                 val opportunity = plantValue(context, card)
+                if (context.phase == RoundCardType.CULTIVATION) {
+                    // Flowers C (17 Dec): as Shift Happens, a Spent Plant readied for later is worth
+                    // `shift.ready_later_share` of its gain; the last other Ready Plant flipped down completes the Refresh.
+                    val edelweiss = context.self.board.creature.firstOrNull { it.isFaceUp && it.effect == GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE }?.id
+                    return if (card.isFaceDown) {
+                        PriorityScore(DONE_SCORE).adjusted(
+                            (VinesACardPlay.measuredGain(context, card, cardScorers, laterRound = true) *
+                                PipEquivalents.current["shift.ready_later_share"]).roundToInt(),
+                            "A Spent Plant readied for a later round"
+                        )
+                    } else {
+                        val refresh = VinesACardPlay.shiftFlipDownGain(context, edelweiss, cardScorers)
+                        if (refresh > 0) PriorityScore(DONE_SCORE).adjusted(refresh, "Last other Ready Plant flipped down: every Plant Refreshes")
+                        else PriorityScore(DONE_SCORE - FACE_UP_FLIP_PENALTY).adjusted(-maxOf(0, opportunity.total - DONE_SCORE),
+                            "Flipping face-up Plant down disables it")
+                    }
+                }
                 if (card.isFaceDown) {
                     PriorityScore(DONE_SCORE).adjusted(
                         maxOf(0, (opportunity.total - DONE_SCORE) / 4),

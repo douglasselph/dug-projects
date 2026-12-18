@@ -561,6 +561,59 @@ class DesignerScenarioTest {
     }
 
     /**
+     * Flowers C (no new weight): the chained Vine is worth its gain now less its hold-for-Battle cost; O Edelweiss
+     * readies a Spent card and plays it with its two choices; Forget-Me-Not's Discard die counts as a Draw of its size.
+     */
+    @Nested
+    inner class FlowersCChains {
+        private val queen = "Flower_17_04"
+        private val edelweiss = "Flower_17_03"
+        private val forgetMeNot = "Flower_17_02"
+        private val lowAndBehold = "Vine_09_01"
+
+        private fun queenChoice(context: DecisionContext) =
+            dugsolutions.leaf.v35.player.decision.baseline.effect.HumanBaselineEffectStrategy().chooseDrawOrVine(
+                dugsolutions.leaf.v35.player.decision.effect.ChooseDrawOrVineRequest(
+                    listOf(dugsolutions.leaf.v35.player.decision.effect.DrawOrVine.DRAW, dugsolutions.leaf.v35.player.decision.effect.DrawOrVine.VINE), context))
+
+        /** A Ready Low & Behold would set the D8 showing 1 to 8 (+7). Root Kindred stays Ready, so nothing Refreshes. */
+        private fun queenTable() = CardPlayTable(false, listOf(CardPlayTable.Graft(lowAndBehold), CardPlayTable.Graft(queen),
+            CardPlayTable.Graft(KINDRED), CardPlayTable.Graft(ROOT_CAUSE, ready = false)),
+            hand = listOf(d(8, 1), d(6, 5)), supply = listOf(d(6, 1), d(6, 1)), laterCultivationRounds = 3)
+
+        @Test
+        fun `designer scenario - Cultivation next, Queen's Blossom activates Low & Behold for +7 rather than Draw a second D6`() {
+            assertTrue(queenChoice(queenTable().context()) == dugsolutions.leaf.v35.player.decision.effect.DrawOrVine.VINE)
+        }
+
+        @Test
+        fun `designer scenario - Battle next, Queen's Blossom Draws a second D6 and keeps Low & Behold for Battle`() {
+            assertTrue(queenChoice(battleNext(queenTable().context())) == dugsolutions.leaf.v35.player.decision.effect.DrawOrVine.DRAW)
+        }
+
+        @Test
+        fun `designer scenario - O Edelweiss flips a Spent Root Cause up and plays it on a D20 showing 2`() {
+            // Low & Behold carries the Flower; Spent, it would only raise the D4 showing 1 to 4.
+            val table = CardPlayTable(false, listOf(CardPlayTable.Graft(lowAndBehold, ready = false), CardPlayTable.Graft(edelweiss),
+                CardPlayTable.Graft(FOUR_MORE, ready = false), CardPlayTable.Graft(ROOT_CAUSE, ready = false)),
+                hand = listOf(d(20, 2), d(4, 1)), supply = listOf(d(6, 1)), laterCultivationRounds = 3)
+            val context = table.context()
+            assertTrue(plant(table, edelweiss, context) > draw(context), "O Edelweiss ${plant(table, edelweiss, context)} vs D6 Draw ${draw(context)}")
+            table.resolve(edelweiss)
+            assertTrue(table.actor.dice.hand.first { it.sides == 20 }.value == 19, "${table.actor.dice.hand.map { "D${it.sides}=${it.value}" }}")
+            assertTrue(!table.plant(ROOT_CAUSE).isFaceUp && !table.plant(FOUR_MORE).isFaceUp)
+        }
+
+        @Test
+        fun `designer scenario - mid-game with a D20 in the Discard and no Ready Vine, Forget-Me-Not beats a D6 Draw`() {
+            val table = CardPlayTable(false, listOf(CardPlayTable.Graft(lowAndBehold, ready = false), CardPlayTable.Graft(forgetMeNot)),
+                hand = listOf(d(10, 3), d(6, 5)), supply = listOf(d(6, 1)), discard = listOf(d(20, 1)), laterCultivationRounds = 3)
+            val context = table.context()
+            assertTrue(plant(table, forgetMeNot, context) > draw(context), "Forget-Me-Not ${plant(table, forgetMeNot, context)} vs D6 Draw ${draw(context)}")
+        }
+    }
+
+    /**
      * Weight `wound.snip_battle` (and `deny.share`). Parting Thorn against Root Four More's +4 in Raises.
      * A Snip is legal only once all the opponent's Plants are Spent. Battle hands: Top, Middle, Bottom.
      */

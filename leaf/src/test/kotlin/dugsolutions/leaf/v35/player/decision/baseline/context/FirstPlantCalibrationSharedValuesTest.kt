@@ -49,7 +49,7 @@ class FirstPlantCalibrationSharedValuesTest {
     @Test
     fun `a surplus Ready Plant that Battle's two Main Actions would not reach costs nothing to spend`() {
         val (weak, cards) = threeReadyWithWeakest()
-        val preservation = PhasePreservationValue()
+        val preservation = PhasePreservationValue(OFF_SCALE)
         val observation = preservation.observe(context(*cards), weak)
 
         assertEquals(2, observation.battleActivationCapacity)
@@ -60,7 +60,7 @@ class FirstPlantCalibrationSharedValuesTest {
     @Test
     fun `Sunlight, Growth Pops and chain links raise Battle capacity so the same Plant is held`() {
         val (weak, cards) = threeReadyWithWeakest()
-        val preservation = PhasePreservationValue()
+        val preservation = PhasePreservationValue(OFF_SCALE)
         val sunlit = context(*cards).let { it.copy(self = it.self.copy(board = it.self.board.copy(sunlight = 1))) }
         val popped = context(*cards).let { it.copy(self = it.self.copy(board = it.self.board.copy(earnedGrowthPops = listOf(5)))) }
         val chain = card(4, "Vine_09_03", GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT, CreatureCard.Facing.FACE_UP)
@@ -111,29 +111,36 @@ class FirstPlantCalibrationSharedValuesTest {
             override fun holdForBattlePercentOfBattleValue(context: DecisionContext): Int = 0
             override fun holdForBattleMaxPenalty(context: DecisionContext): Int = 0
         }
-        val preservation = PhasePreservationValue(policy = none)
+        val preservation = PhasePreservationValue(OFF_SCALE, policy = none)
         assertEquals(0, preservation.priorityAdjustment(preservation.observe(context, weak), context))
     }
 
     /**
-     * Three off-scale Ready Plants and one spent; the first returned is the weakest in Battle. Off scale,
-     * since an on-scale card is never surplus (its Battle base is the shared origin; designer, 17 Dec).
+     * Three off-scale Ready Plants and one spent; the first returned is the weakest in Battle. Every real Plant is
+     * on the one value scale (an on-scale card is never surplus; designer, 17 Dec), so these are test-only cards
+     * with hand-set Battle bases, scored by [OFF_SCALE]. Their plain effects keep chain links out of capacity.
      */
     private fun threeReadyWithWeakest(): Pair<CreatureCardView, Array<CreatureCardView>> {
-        val scorers = dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry()
         val ready = listOf(
-            // The cost-17 Flowers are the last off-scale Plants; plain effects keep chain links out of capacity.
-            card(1, "Flower_17_01", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP),
-            card(2, "Flower_17_03", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP),
-            card(3, "Flower_17_04", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP)
+            card(1, "Flower_90_01", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP),
+            card(2, "Flower_90_02", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP),
+            card(3, "Flower_90_03", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP)
         )
-        val weak = ready.minBy { scorers.forPlant(it).battlePlayBase }
-        check(ready.count { scorers.forPlant(it).battlePlayBase == scorers.forPlant(weak).battlePlayBase } == 1) {
+        val weak = ready.minBy { OFF_SCALE.forPlant(it).battlePlayBase }
+        check(ready.count { OFF_SCALE.forPlant(it).battlePlayBase == OFF_SCALE.forPlant(weak).battlePlayBase } == 1) {
             "Test needs a unique weakest Battle card"
         }
         val spent = card(9, "Root_09_02", GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE, CreatureCard.Facing.FACE_DOWN)
         return weak to (ready + spent).toTypedArray()
     }
+
+    private class OffScale(name: String, battle: Int) :
+        dugsolutions.leaf.v35.player.decision.baseline.card.ConfiguredCardScorer(setOf(name), GameEffect.DRAW_TWO_DICE, battle, battle)
+
+    private val OFF_SCALE = dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry(
+        dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry.defaultScorers() +
+            listOf(OffScale("Flower_90_01", 82), OffScale("Flower_90_02", 85), OffScale("Flower_90_03", 104))
+    )
 
     private fun context(vararg cards: CreatureCardView): DecisionContext {
         val base = DecisionContext.EMPTY

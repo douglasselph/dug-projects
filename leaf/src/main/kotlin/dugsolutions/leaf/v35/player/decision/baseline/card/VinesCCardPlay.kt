@@ -22,7 +22,11 @@ object VinesCCardPlay {
     )
 
     fun readyRoots(context: DecisionContext, sourceId: CreatureCardId?): List<CreatureCardView> =
-        context.self.board.creature.filter { it.isFaceUp && it.type == PlantType.ROOT && it.id != sourceId }
+        readyPlants(context, sourceId, PlantType.ROOT)
+
+    /** Ready Plants of [type] other than the source, which a chain may activate. */
+    fun readyPlants(context: DecisionContext, sourceId: CreatureCardId?, type: PlantType): List<CreatureCardView> =
+        context.self.board.creature.filter { it.isFaceUp && it.type == type && it.id != sourceId }
 
     /** Hold-for-Battle cost of spending [root] now (zero or negative, Cultivation points). */
     fun holdCost(context: DecisionContext, root: CreatureCardView, registry: HumanBaselineCardScorerRegistry, policy: HumanBaselinePolicy): Int {
@@ -43,6 +47,15 @@ object VinesCCardPlay {
         sourceId: CreatureCardId?,
         registry: HumanBaselineCardScorerRegistry,
         policy: HumanBaselinePolicy = HumanBaselinePolicy()
+    ): Pair<CreatureCardView, Int>? = chained(context, sourceId, PlantType.ROOT, registry, policy)
+
+    /** The Ready Plant of [type] a mandatory chain activates (the best value) and its value, or null. */
+    fun chained(
+        context: DecisionContext,
+        sourceId: CreatureCardId?,
+        type: PlantType,
+        registry: HumanBaselineCardScorerRegistry,
+        policy: HumanBaselinePolicy = HumanBaselinePolicy()
     ): Pair<CreatureCardView, Int>? =
-        readyRoots(context, sourceId).map { it to rootValue(context, it, registry, policy) }.maxByOrNull { it.second }
+        readyPlants(context, sourceId, type).map { it to rootValue(context, it, registry, policy) }.maxByOrNull { it.second }
 }

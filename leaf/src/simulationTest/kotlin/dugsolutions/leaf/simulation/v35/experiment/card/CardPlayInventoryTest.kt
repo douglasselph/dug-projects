@@ -33,7 +33,7 @@ class CardPlayInventoryTest {
     @Test
     fun `first-legal fallbacks are detected and overrides clear them`() {
         val firstLegal = rows.filter { it.status == "first legal" }.map { it.title }.toSet()
-        // Queen's Blossom's draw-or-Vine choice is open until R-18; R-08 gave Root Transplant its own choice.
-        assertEquals(setOf("Queen's Blossom"), firstLegal)
+        // R-08 gave Root Transplant its own choice and R-18 Queen's Blossom's draw-or-Vine: none is left.
+        assertEquals(emptySet(), firstLegal)
     }
 }

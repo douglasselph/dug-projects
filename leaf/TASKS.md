@@ -106,7 +106,7 @@ The simulated players must use each card the way a sensible human would, or the 
 - [x] **R-15 · Vines C:** Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit. Done 17 Dec: on the one value scale; the chained Root carries its own hold cost; no hold cost two rounds before Battle ([migration](doc/rules/V39_01_MIGRATION.md)).
 - [x] **R-16 · Flowers A:** Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower. Done 17 Dec: on the one value scale; Nectar steals whenever it can; no new weight ([migration](doc/rules/V39_01_MIGRATION.md)).
 - [x] **R-17 · Flowers B:** Bee-loved Bloom, Bloom Backflip, Gust of Petals, Petal To Die 4. Done 17 Dec: on the one value scale; the Bee boost counts only when it reaches a new Buy cost; no new weight ([migration](doc/rules/V39_01_MIGRATION.md)).
-- [ ] **R-18 · Flowers C:** Bursting Blossom, Forget-Me-Not, O Edelweiss, Queen's Blossom (draw-or-Vine choice).
+- [x] **R-18 · Flowers C:** Bursting Blossom, Forget-Me-Not, O Edelweiss, Queen's Blossom (draw-or-Vine choice). Done 17 Dec: on the one value scale, so every Plant is now; the chained Vine carries its hold cost; Human Baseline makes the Queen's choice; no new weight ([migration](doc/rules/V39_01_MIGRATION.md)).
 - [ ] **R-19 · Wisps, Round cards and spending a Plant.**
   - **Wisps:** the 11 playable Wisps (when to play or hold; transfer targets).
   - **Round cards:** the 12 Round cards (24 slots).

@@ -45,8 +45,9 @@ class HumanBaselineCultivationStrategyTest {
         @Test
         fun `high value Plant activation can beat an early Draw`() {
             val queen = creature("Flower_17_04", GameEffect.DRAW_TWO_DICE, PlantType.FLOWER, 17)
+            // Queen's Blossom draws twice (no Ready Vine), so two dice must be there to draw.
             val context = context(
-                supply = listOf(DieView(0, 4, 1)),
+                supply = listOf(DieView(0, 4, 1), DieView(1, 4, 1)),
                 hand = listOf(DieView(0, 4, 2))
             )
 

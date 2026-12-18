@@ -458,7 +458,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `R16FlowersCardPlayTest`; `R16FlowersCardPlayGameTest` (seed 87, searched to 120; every use raises).
+**Tests.** `R16FlowersCardPlayTest`; `R16FlowersCardPlayGameTest` (seed 61, searched to 160; every use raises; seed 87 until R-18).
 
 **Status.** Done.
 
@@ -532,7 +532,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `DesignerScenarioTest.FlowersBPetalAndBees` (beats a D6 Draw mid-game); `R17FlowersCardPlayTest` (nothing with no Grove D4; cycles a D4 showing 1 and the new D4 below a Draw, keeps a 4); `R17FlowersCardPlayGameTest` (seed 3).
+**Tests.** `DesignerScenarioTest.FlowersBPetalAndBees` (beats a D6 Draw mid-game); `R17FlowersCardPlayTest` (nothing with no Grove D4; cycles a D4 showing 1 and the new D4 below a Draw, keeps a 4); `R17FlowersCardPlayGameTest` (seed 4; seed 3 until R-18).
 
 **Status.** Done.
 
@@ -540,15 +540,15 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Activate 1 Ready Vine. Draw 1 die for each die showing its maximum value, up to 2 dice. (cost 17)
 
-**Human use.** *To agree in R-18.*
+**Human use.** It must activate a Ready Vine that can act (the engine requires it); the Vine with the best gain now less its hold-for-Battle cost is chosen, and its Buy cost is not counted twice. Then one Draw per die at its maximum, up to 2; a Vine that sets a die to its maximum (Low & Behold, Vine's the Limit) adds one. Battle: the Vine's own Battle score plus the Draws' expected Strike placement.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `R18FlowersCardPlayTest` (Low & Behold, then 2 Draws; held with no Vine and no die at max); `R18FlowersCardPlayGameTest` (seed 10).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Forget-Me-Not · `Flower_17_02` · R-18
 
@@ -556,45 +556,43 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **v38 notes.** Reuse: `now-forget-me-not`, `now-no-space`, `now-locked-row`.
 
-**Human use.** *To agree in R-18.*
+**Human use.** The biggest Discard die, used now and worth a Draw of its size (designer: "gain that 10.5"); no credit for its coming back sooner, since it returns to the Discard. It must activate a Ready Vine that can act (the engine requires it); the Vine with the best gain now less its hold-for-Battle cost is chosen, and its Buy cost is not counted twice. Battle: the die placed in its best Strike, plus the Vine.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.FlowersCChains` (a D20 in the Discard beats a D6 Draw); `R18FlowersCardPlayTest` (takes the D20); `R18FlowersCardPlayGameTest` (seed 21).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### O Edelweiss · `Flower_17_03` · R-18
 
 **Text.** Twice you may play another face-up card or flip another card (cost 17)
 
-**Human use.** *To agree in R-18.*
+**Human use.** Its two choices are planned together: play a Ready card (its measured gain less its hold-for-Battle cost), flip a Spent card up and play it, or flip a Spent card up for later (`shift.ready_later_share` of its gain, as Shift Happens). Flipping the last other Ready card down to complete the Refresh is scored as Shift Happens does. With a Spent Root Cause and a D20 showing 2, it flips Root Cause up and plays it (designer: saving it is advanced play). It carries its own hold-for-Battle cost. Battle: unchanged (`BattleOEdelweissAnalyzer`).
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.FlowersCChains` (flips Root Cause up and plays it; beats a D6 Draw); `R18FlowersCardPlayGameTest` (seed 7).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Queen's Blossom · `Flower_17_04` · R-18
 
 **Text.** Draw 1 die. Draw 1 more die or activate 1 Ready Vine. (cost 17)
 
-**Known gap.** The draw-or-Vine choice takes the first legal option.
-
-**Human use.** *To agree in R-18.*
+**Human use.** A Draw, then the better of a second Draw and the best Ready Vine's gain less its hold-for-Battle cost (designer: the Vine for +7 with Cultivation next; with Battle next, Draw and keep the Vine). The choice is made the same way at resolution. Battle: the first Draw's Strike placement plus the better of the second Draw and the Vine's Battle score.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.FlowersCChains` (2 scenarios); `R18FlowersCardPlayTest` (two Draws with no Ready Vine); `R18FlowersCardPlayGameTest` (seed 10).
 
-**Status.** Not started.
+**Status.** Done.
 
 ## Wisps
 

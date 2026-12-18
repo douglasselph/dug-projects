@@ -38,6 +38,6 @@ class R17FlowersCardPlayGameTest {
 
     @Test
     fun `Petal To Die 4 is bought and used in both phases`() {
-        CardPlayGame.play("Flower_14_04", seed = 3).assertPlayed()
+        CardPlayGame.play("Flower_14_04", seed = 4).assertPlayed()
     }
 }

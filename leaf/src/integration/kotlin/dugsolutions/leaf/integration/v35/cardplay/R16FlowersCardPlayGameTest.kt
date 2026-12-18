@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * Flowers A: one fixed-seed Full game per card with the card forced into the Grove (seeds found with
- * CardPlayGame.findSeed as the first in 1..80, 1..120 for Snapdragon, where the card is bought and used in both phases). Each checks
+ * CardPlayGame.findSeed as the first in 1..80, 1..160 for Snapdragon, where the card is bought and used in both phases). Each checks
  * that the card is offered, bought and resolved in both phases with no wasted use, and that each raise card
  * raises something every time (the one value scale, CARD_PLAY_GUIDE.md).
  */
@@ -36,10 +36,10 @@ class R16FlowersCardPlayGameTest {
         CardPlayGame.play("Flower_11_02", seed = 19).apply { assertPlayed(); assertEveryUseRaises() }
     }
 
-    /** Snapdragon arrives Spent and is rarely Ready in Battle: 4 Battle uses in 120 seeds. */
+    /** Snapdragon arrives Spent and is rarely Ready in Battle (seed 61 searched to 160; 87 until R-18). */
     @Test
     fun `Sapping Snapdragon is bought and raises a die each use`() {
-        CardPlayGame.play("Flower_11_03", seed = 87).apply { assertPlayed(); assertEveryUseRaises() }
+        CardPlayGame.play("Flower_11_03", seed = 61).apply { assertPlayed(); assertEveryUseRaises() }
     }
 
     @Test

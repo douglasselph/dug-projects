@@ -5,6 +5,11 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.VinesBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesCCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.FlowersACardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.FlowersBCardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.card.FlowersCCardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.projection.ExpectedDrawProjection
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
+import dugsolutions.leaf.v35.player.decision.effect.ChooseDrawOrVineRequest
+import dugsolutions.leaf.v35.player.decision.effect.DrawOrVine
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleUtilityPolicy
 import dugsolutions.leaf.v35.player.decision.baseline.battle.VinesABattlePriority
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
@@ -699,8 +704,8 @@ class HumanBaselineEffectStrategy(
                     if (request.effect == GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT) {
                         VinesABattlePriority(cardScorers).effectScore(request.context, view) ?: PriorityScore(0)
                     } else enabledPlantAnalyzer(request.context, view).priority
-                } else if (view != null && request.effect in VinesCCardPlay.CHAIN) {
-                    // Vines C (17 Dec): the Root with the best gain now less its hold-for-Battle cost.
+                } else if (view != null && (request.effect in VinesCCardPlay.CHAIN || request.effect in FlowersCCardPlay.VINE_CHAIN)) {
+                    // Vines C and Flowers C (17 Dec): the Plant with the best gain now less its hold-for-Battle cost.
                     PriorityScore(VinesCCardPlay.rootValue(request.context, view, cardScorers, policy))
                 } else if (view != null && request.effect == GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT) {
                     // Vines A (17 Dec): what the reused effect gains now.
@@ -716,6 +721,25 @@ class HumanBaselineEffectStrategy(
                 DecisionCandidate(choice, score)
             }
         )
+    }
+
+    /**
+     * Queen's Blossom (designer, 17 Dec): a second Draw or the best Ready Vine. In Cultivation the Vine is worth
+     * its gain now less its hold-for-Battle cost; in Battle each is judged by its Strike projection.
+     */
+    override fun chooseDrawOrVine(request: ChooseDrawOrVineRequest): DrawOrVine {
+        val context = request.context
+        if (context == DecisionContext.EMPTY || request.legalChoices.size < 2) return delegate.chooseDrawOrVine(request)
+        val battle = context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE
+        val draw = if (battle) ExpectedDrawProjection.forecast(context, 1).tacticalEstimate.roundToInt()
+            else PipScale.points(RootsBCardPlay.drawBonusPips(context))
+        val sourceId = FlowersCCardPlay.sourceId(context, FlowersCCardPlay.QUEEN)
+        val vines = VinesCCardPlay.readyPlants(context, sourceId, dugsolutions.leaf.v35.plant.domain.PlantType.VINE)
+        val vine = vines.maxOfOrNull { view ->
+            if (battle) (VinesABattlePriority(cardScorers).effectScore(context, view)?.total ?: 0) - BattleUtilityPolicy.ORIGIN
+            else VinesCCardPlay.rootValue(context, view, cardScorers, policy)
+        } ?: return DrawOrVine.DRAW
+        return if (vine > draw) DrawOrVine.VINE else DrawOrVine.DRAW
     }
 
     override fun chooseOEdelweiss(request: ChooseOEdelweissRequest): OEdelweissChoice {
