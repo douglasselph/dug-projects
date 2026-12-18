@@ -23,6 +23,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.cultivation.CultivationSup
 import dugsolutions.leaf.v35.player.decision.baseline.cultivation.DrawPriority
 import dugsolutions.leaf.v35.player.decision.baseline.cultivation.PlantActivationPriority
 import dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource.SunlightTokenPriority
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.player.decision.context.CreatureCardView
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
@@ -41,6 +42,14 @@ import dugsolutions.leaf.v35.player.PlayerId
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleRoundEffectPriority
 import dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource.MulchPriority
 import dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource.WaterPriority
+import dugsolutions.leaf.v35.player.decision.baseline.buy.HumanBaselineBuyPlanner
+import dugsolutions.leaf.v35.player.decision.baseline.buy.PurchaseScoreModifier
+import dugsolutions.leaf.v35.player.decision.baseline.buy.PurchaseWorth
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.CloseCallChooser
+import dugsolutions.leaf.v35.player.decision.buy.BuyItem
+import dugsolutions.leaf.v35.player.decision.buy.ChoosePurchaseRequest
+import dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer
+import kotlin.math.abs
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import kotlin.test.assertTrue
@@ -821,4 +830,218 @@ class DesignerScenarioTest {
         }
     }
 
+    /**
+     * Value-based Buy (designer, 18 Dec 2026). Weights `buy.plant_uses_per_round`, `buy.battle_round_factor`,
+     * `buy.growth_pop_use_share`, `buy.close_call_band`. The Grove is the rulebook's first-game list (p. 5);
+     * the player owns three D4, three D6 and two D8.
+     */
+    @Nested
+    inner class ValueBasedBuy {
+        private val groveIds = listOf("Root_05_02", "Root_07_01", "Root_09_03", "Vine_07_04", "Vine_09_01",
+            "Vine_11_04", "Flower_11_03", "Flower_14_02", "Flower_17_04")
+        private val cards = groveIds.map { checkNotNull(CardPlayTable.REGISTRY.getCard(it)) }
+        private val market: List<BuyItem> = cards.map { BuyItem.Plant(it) } + DieSides.entries.map { BuyItem.Die(it) }
+
+        private fun buyPosition(
+            hand: List<DieView>,
+            cultivationRoundsRemaining: Int = 3,
+            battleRoundsRemaining: Int = 2,
+            final: Boolean = false,
+            creature: List<CreatureCardView> = emptyList()
+        ): DecisionContext {
+            val base = DecisionContext.EMPTY
+            val owned = listOf(4, 4, 4, 6, 6, 6, 8, 8).drop(hand.size)
+            return base.copy(
+                phase = RoundCardType.CULTIVATION,
+                progress = base.progress.copy(cultivationRoundsRemaining = cultivationRoundsRemaining,
+                    battleRoundsRemaining = battleRoundsRemaining, isFinalCultivationRound = final),
+                grove = base.grove.copy(
+                    plantStacks = cards.map { PlantStackView(it.name, it.title, it.type, it.cost, it.effect, it.scoringRule, 4) },
+                    graftBed = DieSides.entries.associateWith { 4 }
+                ),
+                self = base.self.copy(board = base.self.board.copy(
+                    hand = hand,
+                    supply = owned.mapIndexed { i, sides -> DieView(hand.size + i, sides, 1) },
+                    creature = creature
+                ))
+            )
+        }
+
+        private fun plan(context: DecisionContext): List<BuyItem> {
+            val total = context.self.board.hand.sumOf { it.value }
+            val request = ChoosePurchaseRequest(market.filter { it.cost <= total }, context, marketOptions = market)
+            return HumanBaselineBuyPlanner(HumanBaselinePolicy(buyCloseCallBandValue = 0.0), SCORERS,
+                PurchaseScoreModifier.NONE, StrategyRandomizer { 0 }).plan(request).map { it.item }
+        }
+
+        private fun worth(context: DecisionContext) = PurchaseWorth(context, SCORERS, POLICY)
+
+        private fun plantWorth(context: DecisionContext, id: String, before: List<CreatureCardView> = context.self.board.creature) =
+            worth(context).plant(context, before, grafted(id, before.size + 1)).sumOf { it.pips }
+
+        private fun grafted(id: String, slot: Int): CreatureCardView {
+            val card = checkNotNull(CardPlayTable.REGISTRY.getCard(id))
+            return CreatureCardView(CreatureCardId(slot), card.name, card.title, card.type, card.cost, card.effect,
+                card.scoringRule, CreatureSide.LEFT, CreaturePosition(-slot, 0), CreatureCard.Facing.FACE_DOWN, true)
+        }
+
+        private val twelve = listOf(die(0, 6, 6), die(1, 8, 6))
+
+        /**
+         * Designer's Buy scenarios (18 Dec 2026). Round chart: 1-3 Cultivation, 4 Battle, 5-6 Cultivation,
+         * 7 Battle, 8-9 Cultivation, 10 final Battle. [dice] is every die the player owns; the Creature is
+         * Root Four More and Low & Behold unless [creature] says otherwise.
+         */
+        private fun scenario(round: Int, dice: List<Int>, creature: List<String> = listOf(FOUR_MORE, "Vine_09_01")): DecisionContext {
+            val (cultivation, battles) = when (round) { 2 -> 6 to 3; 5 -> 4 to 2; 8 -> 2 to 1; else -> error("round $round") }
+            val base = buyPosition(emptyList(), cultivation, battles, creature = creature.mapIndexed { i, id -> grafted(id, i + 1) })
+            return base.copy(self = base.self.copy(board = base.self.board.copy(supply = dice.mapIndexed { i, sides -> die(i, sides, 1) })))
+        }
+
+        private fun dieWorth(context: DecisionContext, sides: Int) = worth(context).die(context, sides).sumOf { it.pips }
+
+        private fun plantsWorth(context: DecisionContext, vararg ids: String): Double {
+            var before = context.self.board.creature
+            return ids.sumOf { id -> grafted(id, before.size + 1).let { g -> plantWorth(context, id, before).also { before = before + g } } }
+        }
+
+        /** The designer's pick wins by more than the close-call band, so the Human Baseline always makes it. */
+        private fun assertClear(winner: Double, loser: Double, what: String) =
+            assertTrue(CloseCallChooser.weight(winner, loser, PipEquivalents.current["buy.close_call_band"]) == 0.0 && winner > loser,
+                "$what: ${"%.1f".format(winner)} vs ${"%.1f".format(loser)}")
+
+        /** A toss-up: each side is within the band of the other. */
+        private fun assertTossUp(a: Double, b: Double, what: String) =
+            assertTrue(CloseCallChooser.weight(maxOf(a, b), minOf(a, b), PipEquivalents.current["buy.close_call_band"]) > 0.0,
+                "$what: ${"%.1f".format(a)} vs ${"%.1f".format(b)}")
+
+        private val start = listOf(4, 4, 4, 6, 6, 6)
+        private val strong = listOf(6, 8, 8, 10, 10, 12)
+
+        @Test
+        fun `designer scenario A - round 2, starting dice, 12 to spend - a D12 beats Vine's the Limit`() {
+            val c = scenario(2, start)
+            assertClear(dieWorth(c, 12), plantsWorth(c, "Vine_11_04"), "D12 vs Vine's the Limit")
+        }
+
+        @Test
+        fun `designer scenario B - round 5, D4 D6 D6 D8, 12 to spend - a D12 beats Vine's the Limit`() {
+            val c = scenario(5, listOf(4, 6, 6, 8))
+            assertClear(dieWorth(c, 12), plantsWorth(c, "Vine_11_04"), "D12 vs Vine's the Limit")
+        }
+
+        @Test
+        fun `designer scenario C - round 5, strong dice, 12 to spend - Vine's the Limit beats a D12`() {
+            val c = scenario(5, strong)
+            assertClear(plantsWorth(c, "Vine_11_04"), dieWorth(c, 12), "Vine's the Limit vs D12")
+        }
+
+        @Test
+        fun `designer scenario D - round 8, only D4 D6 D8, 12 to spend - a D12 beats Vine's the Limit`() {
+            val c = scenario(8, listOf(4, 6, 8))
+            assertClear(dieWorth(c, 12), plantsWorth(c, "Vine_11_04"), "D12 vs Vine's the Limit")
+        }
+
+        @Test
+        fun `designer scenario E - round 2, starting dice, no Plants, 12 to spend - Root Awakening plus Root Four More beat a D12`() {
+            val c = scenario(2, start, creature = emptyList())
+            assertClear(plantsWorth(c, AWAKENING, FOUR_MORE), dieWorth(c, 12), "two Roots vs D12")
+        }
+
+        @Test
+        fun `designer scenario F - round 5, D4 D6 D6 D8 D8 D10, 12 to spend - Vine's the Limit or a D12 is a toss-up`() {
+            val c = scenario(5, listOf(4, 6, 6, 8, 8, 10))
+            assertTossUp(plantsWorth(c, "Vine_11_04"), dieWorth(c, 12), "Vine's the Limit vs D12")
+        }
+
+        @Test
+        fun `designer scenario G - round 8, strong dice, 12 to spend - Vine's the Limit beats a D12`() {
+            val c = scenario(8, strong)
+            assertClear(plantsWorth(c, "Vine_11_04"), dieWorth(c, 12), "Vine's the Limit vs D12")
+        }
+
+        @Test
+        fun `designer scenario H - round 8, D6 D6 D8 D8 D10, 12 to spend - Vine's the Limit beats a D12`() {
+            val c = scenario(8, listOf(6, 6, 8, 8, 10))
+            assertClear(plantsWorth(c, "Vine_11_04"), dieWorth(c, 12), "Vine's the Limit vs D12")
+        }
+
+        @Test
+        fun `designer scenario I - round 5, only D10 D10 D12, 12 to spend - a D12 beats Vine's the Limit`() {
+            val c = scenario(5, listOf(10, 10, 12))
+            assertClear(dieWorth(c, 12), plantsWorth(c, "Vine_11_04"), "D12 vs Vine's the Limit")
+        }
+
+        @Test
+        fun `designer scenario J - round 5, nine mostly small dice, 12 to spend - a D12 beats Vine's the Limit`() {
+            val c = scenario(5, listOf(4, 4, 4, 4, 6, 6, 6, 6, 8))
+            assertClear(dieWorth(c, 12), plantsWorth(c, "Vine_11_04"), "D12 vs Vine's the Limit")
+        }
+
+        @Test
+        fun `designer scenario K - round 2, starting dice, 8 to spend - Root Awakening or a D8 is a toss-up`() {
+            val c = scenario(2, start)
+            assertTossUp(plantsWorth(c, AWAKENING), dieWorth(c, 8), "Root Awakening vs D8")
+        }
+
+        @Test
+        fun `designer scenario L - round 5, D4 D6 D6 D8, 8 to spend - a D8 beats Root Awakening`() {
+            val c = scenario(5, listOf(4, 6, 6, 8))
+            assertClear(dieWorth(c, 8), plantsWorth(c, AWAKENING), "D8 vs Root Awakening")
+        }
+
+        @Test
+        fun `designer scenario - in the last Cultivation round a Plant is bought for its VP, its effect barely counts`() {
+            val context = buyPosition(twelve, cultivationRoundsRemaining = 1, battleRoundsRemaining = 1, final = true)
+            val parts = worth(context).plant(context, emptyList(), grafted("Vine_11_04", 1))
+            val vp = parts.filter { it.reason.contains("VP at") }.sumOf { it.pips }
+            assertTrue(vp > 3 * (parts.sumOf { it.pips } - vp), "VP part $vp of ${parts.sumOf { it.pips }}")
+            assertTrue(plan(context).all { it is BuyItem.Plant })
+        }
+
+        @Test
+        fun `designer scenario - a D4 is not bought when it would lower the dice average`() {
+            val context = buyPosition(listOf(die(0, 4, 4)))
+            assertTrue(worth(context).die(context, 4).sumOf { it.pips } < 0.0)
+            assertTrue(plan(context).isEmpty(), "nothing worth buying with 4: ${plan(context)}")
+        }
+
+        @Test
+        fun `designer scenario - a Plant's uses count a Battle round as 1 and a quarter Cultivation rounds`() {
+            val context = scenario(5, strong)
+            // Round 5: three Cultivation rounds after this one (6, 8, 9) and two Battles at 1.25 each.
+            assertTrue(abs(worth(context).roundsLeft() - 5.5) < 1e-9)
+        }
+
+        @Test
+        fun `designer scenario - a second copy of a Plant carries no duplicate penalty`() {
+            val c = scenario(5, strong)
+            val first = plantsWorth(c, FOUR_MORE)
+            val owned = c.self.board.creature
+            val second = plantWorth(c, FOUR_MORE, owned + grafted(FOUR_MORE, owned.size + 1))
+            assertTrue(abs(first - second) < 0.25 * first, "first copy $first, second copy $second")
+        }
+
+        @Test
+        fun `designer scenario - a Plant reaching a Growth Pop adds half the rounds of a typical Plant's use`() {
+            val four = listOf("Root_05_02", "Root_07_01", "Root_09_03", "Vine_09_01").mapIndexed { i, id -> grafted(id, i + 1) }
+            val base = buyPosition(twelve, creature = four)
+            val context = base.copy(grove = base.grove.copy(growthPopsEnabled = true))
+            val parts = worth(context).plant(context, four, grafted("Root_05_02", 5))
+            assertTrue(parts.any { it.reason.startsWith("Reaches a Growth Pop") && it.pips > 0.0 }, parts.toString())
+        }
+
+        @Test
+        fun `designer scenario - close calls - with a 20 percent band, plans worth 70, 60 and 50 are picked about 78, 22 and 0 percent`() {
+            val worths = listOf(70.0, 60.0, 50.0)
+            val weights = worths.map { CloseCallChooser.weight(70.0, it, 0.20) }
+            val shares = weights.map { it / weights.sum() }
+            assertTrue(abs(shares[0] - 0.78) < 0.01 && abs(shares[1] - 0.22) < 0.01 && shares[2] == 0.0, shares.toString())
+            val picks = (0 until 1000).map { i ->
+                CloseCallChooser.choose(worths, { it }, 0.20, StrategyRandomizer { until -> i * until / 1000 })
+            }
+            assertTrue(picks.count { it == 60.0 } in 200..240 && 50.0 !in picks)
+            assertTrue(CloseCallChooser.choose(worths, { it }, 0.0, StrategyRandomizer { 0 }) == 70.0, "a 0 band always takes the best")
+        }
+    }
 }

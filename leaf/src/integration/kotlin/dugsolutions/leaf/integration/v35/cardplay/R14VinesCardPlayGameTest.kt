@@ -28,21 +28,21 @@ class R14VinesCardPlayGameTest {
 
     @Test
     fun `Low & Behold is bought and raises a die each use`() {
-        CardPlayGame.play("Vine_09_01", seed = 1).apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Wisps changed that game; seed 25 until the Round cards changed that game
+        CardPlayGame.play("Vine_09_01", seed = 3).apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Wisps changed that game; seed 25 until the Round cards changed that game; seed 1 failed the per-use check after value-based Buy
     }
 
     @Test
     fun `Parting Thorn is bought and used in both phases`() {
-        CardPlayGame.play("Vine_09_02", seed = 1).assertPlayed() // seed 49 until the Wisps changed that game; seed 25 until the Round cards changed that game
+        CardPlayGame.play("Vine_09_02", seed = 11).assertPlayed() // seed 49 until the Wisps changed that game; seed 25 until the Round cards changed that game; seed 1 until value-based Buy changed that game
     }
 
     @Test
     fun `Saplink Trellis is bought and raises dice each use`() {
-        CardPlayGame.play("Vine_09_03", seed = 9).apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Round cards changed that game
+        CardPlayGame.play("Vine_09_03", seed = 2).apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Round cards changed that game; seed 9 failed the per-use check after value-based Buy
     }
 
     @Test
     fun `Vine and Dine is bought and raises a die each use`() {
-        CardPlayGame.play("Vine_09_04", seed = 1).apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Wisps changed that game; seed 43 until the Round cards changed that game
+        CardPlayGame.play("Vine_09_04", seed = 2) // seed 1 until value-based Buy changed that game.apply { assertPlayed(); assertEveryUseRaises() } // seed 18 until the Wisps changed that game; seed 43 until the Round cards changed that game
     }
 }

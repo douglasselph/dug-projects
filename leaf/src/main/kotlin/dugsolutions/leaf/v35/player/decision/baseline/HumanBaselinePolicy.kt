@@ -5,10 +5,6 @@ import dugsolutions.leaf.v35.player.decision.baseline.common.DevelopmentTargetHe
 import dugsolutions.leaf.v35.player.decision.baseline.common.ReserveResource
 import dugsolutions.leaf.v35.player.decision.baseline.common.ResourceReserveTargets
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
-import kotlin.math.exp
-import kotlin.math.ln
-import kotlin.math.pow
-import kotlin.math.roundToInt
 
 /**
  * Shared, experiment-friendly tuning policy for cross-cutting Human Baseline behavior.
@@ -44,38 +40,6 @@ open class HumanBaselinePolicy(
     private val cultivationDoneScoreValue: Int = DEFAULT_CULTIVATION_DONE_SCORE,
     private val cultivationReserveSpendPenaltyPerUnitValue: Int =
         DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT,
-    private val lowPlantPriorityPercentageValue: Int =
-        DEFAULT_LOW_PLANT_PRIORITY_PERCENTAGE,
-    private val lowPlantFloorValue: Int =
-        DEFAULT_LOW_PLANT_FLOOR,
-    private val buyPlantEquivalentDicePowerPerCardValue: Int =
-        DEFAULT_BUY_PLANT_EQUIVALENT_DICE_POWER_PER_CARD,
-    private val buyBalanceDifferenceFor85PercentValue: Double =
-        DEFAULT_BUY_BALANCE_DIFFERENCE_FOR_85_PERCENT,
-    private val buyPlantCostTierExponentialBaseValue: Double =
-        DEFAULT_BUY_PLANT_COST_TIER_EXPONENTIAL_BASE,
-    private val buyCheaperPlantMinimumRemainingDiceValue: Int =
-        DEFAULT_BUY_CHEAPER_PLANT_MINIMUM_REMAINING_DICE,
-    private val buyBeeOddsMultiplierPerAdditionalBeeValue: Double =
-        DEFAULT_BUY_BEE_ODDS_MULTIPLIER_PER_ADDITIONAL_BEE,
-    private val buyDieBeeD4BaseOddsValue: Double =
-        DEFAULT_BUY_DIE_BEE_D4_BASE_ODDS,
-    private val buyDieBeeOddsGrowthPerTierValue: Double =
-        DEFAULT_BUY_DIE_BEE_ODDS_GROWTH_PER_TIER,
-    private val buyPlantBeeBaseOddsValue: Double =
-        DEFAULT_BUY_PLANT_BEE_BASE_ODDS,
-    private val buyWormBaseOddsAtTwoWormsValue: Double =
-        DEFAULT_BUY_WORM_BASE_ODDS_AT_TWO_WORMS,
-    private val buyWormOddsMultiplierPerAdditionalWormValue: Double =
-        DEFAULT_BUY_WORM_ODDS_MULTIPLIER_PER_ADDITIONAL_WORM,
-    private val buyPlantNormalVpPointsPerVpValue: Int =
-        DEFAULT_BUY_PLANT_NORMAL_VP_POINTS_PER_VP,
-    private val buyPlantEndGameVpPointsPerVpValue: Int =
-        DEFAULT_BUY_PLANT_END_GAME_VP_POINTS_PER_VP,
-    private val buyPlantDiversityPenaltyBaseValue: Double =
-        DEFAULT_BUY_PLANT_DIVERSITY_PENALTY_BASE,
-    private val buyPlantDiversityValueScaleValue: Double =
-        DEFAULT_BUY_PLANT_DIVERSITY_VALUE_SCALE,
     private val battleTransitionScaleValue: Int = DEFAULT_BATTLE_TRANSITION_SCALE,
     private val battleCloseMarginValue: Int = DEFAULT_BATTLE_CLOSE_MARGIN,
     private val battleSecuredLeadValue: Int = DEFAULT_BATTLE_SECURED_LEAD,
@@ -95,8 +59,8 @@ open class HumanBaselinePolicy(
         DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT,
     private val holdForBattleWithWaterPercentValue: Int =
         DEFAULT_HOLD_FOR_BATTLE_WITH_WATER_PERCENT,
-    private val growthPopPlantPriorityPercentageValue: Int =
-        DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE,
+    /** Close-call band for Buy (designer, 18 Dec): a personality may override the weights-file default. */
+    private val buyCloseCallBandValue: Double = DEFAULT_BUY_CLOSE_CALL_BAND,
     private val developmentTargetConfig: DevelopmentTargetConfig = DevelopmentTargetConfig(),
     /** Fixed per-player tendencies used by Cultivation Round resource acquisition. */
     val resourcePersonality: ResourcePersonality = ResourcePersonality.NEUTRAL
@@ -123,57 +87,13 @@ open class HumanBaselinePolicy(
             "Cultivation reserve-spend penalty cannot be negative"
         }
         listOf(
-            lowPlantPriorityPercentageValue,
             holdForBattlePercentOfBattleValueValue,
             holdForBattleTwoRoundsAwayPercentValue,
-            holdForBattleWithWaterPercentValue,
-            growthPopPlantPriorityPercentageValue
+            holdForBattleWithWaterPercentValue
         ).forEach { percentage ->
             require(percentage in 0..100) { "Human Baseline percentage must be 0..100: $percentage" }
         }
-        require(lowPlantFloorValue >= 0) { "Low-Plant floor cannot be negative" }
-        require(buyPlantEquivalentDicePowerPerCardValue > 0) {
-            "Buy Plant-equivalent dice power per card must be positive"
-        }
-        require(buyBalanceDifferenceFor85PercentValue > 0.0) {
-            "Buy balance 85-percent difference must be positive"
-        }
-        require(buyPlantCostTierExponentialBaseValue > 1.0) {
-            "Buy Plant cost-tier exponential base must be greater than 1"
-        }
-        require(buyCheaperPlantMinimumRemainingDiceValue >= 0) {
-            "Buy cheaper-Plant remaining-dice minimum cannot be negative"
-        }
-        require(buyBeeOddsMultiplierPerAdditionalBeeValue > 0.0) {
-            "Buy Bee odds multiplier must be positive"
-        }
-        require(buyDieBeeD4BaseOddsValue >= 0.0) {
-            "Buy D4 Bee-upgrade base odds cannot be negative"
-        }
-        require(buyDieBeeOddsGrowthPerTierValue > 0.0) {
-            "Buy die Bee-upgrade odds growth must be positive"
-        }
-        require(buyPlantBeeBaseOddsValue >= 0.0) {
-            "Buy Plant Bee-upgrade base odds cannot be negative"
-        }
-        require(buyWormBaseOddsAtTwoWormsValue >= 0.0) {
-            "Buy Worm-upgrade base odds cannot be negative"
-        }
-        require(buyWormOddsMultiplierPerAdditionalWormValue > 0.0) {
-            "Buy Worm odds multiplier must be positive"
-        }
-        require(buyPlantNormalVpPointsPerVpValue >= 0) {
-            "Buy Plant normal VP points per VP cannot be negative"
-        }
-        require(buyPlantEndGameVpPointsPerVpValue >= buyPlantNormalVpPointsPerVpValue) {
-            "Buy Plant end-game VP points per VP cannot be below the normal value"
-        }
-        require(buyPlantDiversityPenaltyBaseValue >= 0.0) {
-            "Buy Plant diversity penalty base cannot be negative"
-        }
-        require(buyPlantDiversityValueScaleValue > 0.0) {
-            "Buy Plant diversity value scale must be positive"
-        }
+        require(buyCloseCallBandValue in 0.0..1.0) { "Buy close-call band must be 0.0..1.0: $buyCloseCallBandValue" }
         require(battleTransitionScaleValue > 0) { "Battle transition scale must be positive" }
         require(battleCloseMarginValue >= 0) { "Battle close margin cannot be negative" }
         require(battleSecuredLeadValue >= 0) { "Battle secured lead cannot be negative" }
@@ -214,12 +134,9 @@ open class HumanBaselinePolicy(
         /** Share of the holding cost kept while holding Water, which can Refresh before or in Battle. */
         const val DEFAULT_HOLD_FOR_BATTLE_WITH_WATER_PERCENT: Int = 50
 
-        /**
-         * Chance to buy a Plant rather than dice when a Plant purchase would reach a
-         * Growth Pop threshold (5 or 8 grafted Plant cards). A Pop is a permanent extra
-         * activation every round, so a human strongly prefers reaching it.
-         */
-        const val DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE: Int = 90
+
+        /** `buy.close_call_band` in the weights file: a share of the best Buy plan's worth. */
+        val DEFAULT_BUY_CLOSE_CALL_BAND: Double get() = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents.current["buy.close_call_band"]
 
         /** Normal Critter reserve Human Baseline tries to carry toward Battle. */
         const val DEFAULT_PROTECTED_BEE_RESERVE: Int = 2
@@ -253,85 +170,6 @@ open class HumanBaselinePolicy(
          */
         val DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT: Int get() = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents.current.points("reserve.per_unit")
 
-        /**
-         * Ordinary players strongly prefer to recover to a minimum two-card
-         * Creature whenever they currently have fewer than two grafted Plants.
-         * The 90% gate keeps rare "take the shiny die anyway" games possible.
-         */
-        const val DEFAULT_LOW_PLANT_PRIORITY_PERCENTAGE: Int = 90
-        const val DEFAULT_LOW_PLANT_FLOOR: Int = 2
-
-        /**
-         * Buy-category balance treats each grafted Plant as roughly fifteen
-         * die-side points. Thus the starting 30 die sides balance two Plants.
-         */
-        const val DEFAULT_BUY_PLANT_EQUIVALENT_DICE_POWER_PER_CARD: Int = 15
-
-        /**
-         * Logistic Buy-category tuning point. When one side is behind by this
-         * many balance points, Human Baseline favors the weaker side 85/15.
-         */
-        const val DEFAULT_BUY_BALANCE_DIFFERENCE_FOR_85_PERCENT: Double = 3.0
-
-        /**
-         * Exponential preference between affordable Plant cost tiers. With the
-         * normal six tiers (5, 7, 9, 11, 14, 17), 1.89 gives approximately
-         * 2/4/7/13/25/48 percent from cheapest to most expensive.
-         */
-        const val DEFAULT_BUY_PLANT_COST_TIER_EXPONENTIAL_BASE: Double = 1.89
-
-        /**
-         * A deliberately cheaper-than-maximum Plant buy must leave at least this
-         * much die value in Hand so a plausible follow-up purchase remains.
-         */
-        const val DEFAULT_BUY_CHEAPER_PLANT_MINIMUM_REMAINING_DICE: Int = 5
-
-        /**
-         * Buy-phase Bee use is intentionally softer than the normal two-Bee
-         * reserve. Extra Bees multiply the odds of spending one to step a
-         * purchase up by one tier. Doubling odds gives a useful intuitive
-         * progression while never making one-Bee use mandatory.
-         */
-        const val DEFAULT_BUY_BEE_ODDS_MULTIPLIER_PER_ADDITIONAL_BEE: Double = 2.0
-
-        /** One Bee gives a D4 -> D6 purchase about a 4% starting chance (odds 1:24). */
-        const val DEFAULT_BUY_DIE_BEE_D4_BASE_ODDS: Double = 1.0 / 24.0
-
-        /**
-         * Each higher die tier multiplies the one-Bee odds by the cube root of 24.
-         * This produces approximately 4%, 11%, 26%, 50% for D4/D6/D8/D10.
-         */
-        const val DEFAULT_BUY_DIE_BEE_ODDS_GROWTH_PER_TIER: Double = 2.8844991406148166
-
-        /** One Bee gives an eligible Plant tier-step a 20% chance (odds 1:4). */
-        const val DEFAULT_BUY_PLANT_BEE_BASE_ODDS: Double = 0.25
-
-        /** Two Worms give a one-point Buy bridge about a 5% starting chance (odds 1:19). */
-        const val DEFAULT_BUY_WORM_BASE_ODDS_AT_TWO_WORMS: Double = 1.0 / 19.0
-
-        /** Each Worm beyond the second doubles the odds of spending one as a one-point bridge. */
-        const val DEFAULT_BUY_WORM_ODDS_MULTIPLIER_PER_ADDITIONAL_WORM: Double = 2.0
-
-        /**
-         * During ordinary Buy decisions, printed/projected VP matters but is
-         * intentionally secondary to the Plant's reusable effect.
-         */
-        const val DEFAULT_BUY_PLANT_NORMAL_VP_POINTS_PER_VP: Int = 1
-
-        /**
-         * During the final Cultivation block before the game's last Battle,
-         * Plant VP becomes much more important as final scoring approaches.
-         */
-        const val DEFAULT_BUY_PLANT_END_GAME_VP_POINTS_PER_VP: Int = 5
-
-        /** Maximum per-copy diversification pressure for a very weak current purchase. */
-        const val DEFAULT_BUY_PLANT_DIVERSITY_PENALTY_BASE: Double = 10.0
-
-        /**
-         * Current purchase-value scale over which diversification pressure
-         * decays exponentially. Strong cards therefore invite repeat buys.
-         */
-        const val DEFAULT_BUY_PLANT_DIVERSITY_VALUE_SCALE: Double = 15.0
 
         /** Base spacing between Human Baseline Battle transition tiers. */
         const val DEFAULT_BATTLE_TRANSITION_SCALE: Int = 100
@@ -454,195 +292,12 @@ open class HumanBaselinePolicy(
         resource: ReserveResource
     ): Int = cultivationReserveSpendPenaltyPerUnitValue
 
-    /**
-     * Strong state-based tendency to recover from having too few grafted Plants.
-     *
-     * This is deliberately independent of round number and Battle history. A player
-     * who is knocked back below [lowPlantFloorValue] later in the game receives the
-     * same protection as a player who has not yet built up their creature.
-     *
-     * Player-specific policies can override either this percentage method or the
-     * configured floor/percentage constructor values to model a novice who is more
-     * willing to remain dangerously Plant-light.
-     */
-    open fun lowPlantPriorityPercentage(context: DecisionContext): Int =
-        if (context.self.board.plantCount < lowPlantFloorValue) {
-            lowPlantPriorityPercentageValue
-        } else {
-            0
-        }
-
-    /** Visible Buy-balance value assigned to each grafted Plant. */
-    open fun buyPlantEquivalentDicePowerPerCard(context: DecisionContext): Int =
-        buyPlantEquivalentDicePowerPerCardValue
 
     /**
-     * Relative weight for one affordable Plant cost tier. Rank zero is the
-     * cheapest eligible tier, rank one the next-cheapest, and so on.
-     *
-     * Human Baseline intentionally uses price preference rather than a fixed
-     * "always buy the most expensive Plant" rule. Player-specific policies may
-     * override this to model different shopping personalities.
+     * Buy close calls (designer, 18 Dec 2026): a plan within this share of the best plan's worth may be
+     * chosen instead, its chance tapering to zero at the band's edge. 0 always buys the best plan.
      */
-    open fun buyPlantCostTierWeight(context: DecisionContext, rankFromCheapest: Int): Int {
-        require(rankFromCheapest >= 0) { "Plant cost-tier rank cannot be negative" }
-        return (1000.0 * buyPlantCostTierExponentialBaseValue.pow(rankFromCheapest))
-            .roundToInt()
-            .coerceAtLeast(1)
-    }
-
-    /** Minimum Hand die-value preserved by an intentionally cheaper Plant buy. */
-    open fun buyCheaperPlantMinimumRemainingDice(context: DecisionContext): Int =
-        buyCheaperPlantMinimumRemainingDiceValue
-
-    /**
-     * Chance to spend one Bee to step an otherwise-limited die purchase up by
-     * one die tier. Only D4/D6/D8/D10 base purchases are eligible.
-     *
-     * With one Bee the defaults are approximately 4%, 11%, 26%, and 50%.
-     * Each additional Bee doubles the odds, so three Bees make D10 -> D12 an
-     * 80% decision while D4 -> D6 remains relatively uncommon (~14%).
-     */
-    open fun buyBeeUpgradeDiePercentage(
-        context: DecisionContext,
-        baseDie: dugsolutions.leaf.v35.random.die.DieSides,
-        beeCount: Int
-    ): Int {
-        if (beeCount <= 0) return 0
-        val tier = when (baseDie) {
-            dugsolutions.leaf.v35.random.die.DieSides.D4 -> 0
-            dugsolutions.leaf.v35.random.die.DieSides.D6 -> 1
-            dugsolutions.leaf.v35.random.die.DieSides.D8 -> 2
-            dugsolutions.leaf.v35.random.die.DieSides.D10 -> 3
-            dugsolutions.leaf.v35.random.die.DieSides.D12,
-            dugsolutions.leaf.v35.random.die.DieSides.D20 -> return 0
-        }
-        val odds = buyDieBeeD4BaseOddsValue *
-            buyDieBeeOddsGrowthPerTierValue.pow(tier) *
-            buyBeeOddsMultiplierPerAdditionalBeeValue.pow(beeCount - 1)
-        return oddsToPercentage(odds)
-    }
-
-    /**
-     * Chance to spend one Bee to bridge a Plant purchase to the next standard
-     * Plant price tier when that tier is no more than two points above the
-     * dice-group budget. The planner determines whether a useful tier is
-     * actually reachable; this method supplies the willingness only.
-     *
-     * Defaults are 20% with one Bee, 33% with two, and 50% with three.
-     */
-    open fun buyBeeUpgradePlantPercentage(
-        context: DecisionContext,
-        beeCount: Int
-    ): Int {
-        if (beeCount <= 0) return 0
-        val odds = buyPlantBeeBaseOddsValue *
-            buyBeeOddsMultiplierPerAdditionalBeeValue.pow(beeCount - 1)
-        return oddsToPercentage(odds)
-    }
-
-    /**
-     * Chance to spend one Worm as a Buy bridge. Human Baseline only considers
-     * this when it owns at least two Worms and the desired purchase is exactly
-     * one point above the dice-group budget.
-     *
-     * Defaults are approximately 5%, 10%, 17%, 30% for 2/3/4/5 Worms.
-     */
-    open fun buyWormBridgePercentage(
-        context: DecisionContext,
-        wormCount: Int
-    ): Int {
-        if (wormCount < 2) return 0
-        val odds = buyWormBaseOddsAtTwoWormsValue *
-            buyWormOddsMultiplierPerAdditionalWormValue.pow(wormCount - 2)
-        return oddsToPercentage(odds)
-    }
-
-    /**
-     * True throughout the end-game Plant-buying window: any Cultivation
-     * round with exactly one Battle still to come. This uses visible Round Deck structure,
-     * not a hidden or guessed round-number threshold.
-     */
-    open fun isEndGamePlantBuyingWindow(context: DecisionContext): Boolean =
-        context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.CULTIVATION &&
-            context.progress.battleRoundsRemaining == 1
-
-    /**
-     * Buy preference points contributed by each projected Plant VP. VP is a
-     * secondary consideration during normal engine building, then becomes a
-     * major consideration during the end-game Plant-buying window.
-     */
-    open fun buyPlantVpPointsPerProjectedVp(context: DecisionContext): Int =
-        if (isEndGamePlantBuyingWindow(context)) {
-            buyPlantEndGameVpPointsPerVpValue
-        } else {
-            buyPlantNormalVpPointsPerVpValue
-        }
-
-    /**
-     * Per-owned-copy diversification penalty for a Plant with the supplied
-     * current purchase value. The penalty decays exponentially as the card's
-     * effect + time-sensitive VP value rises, so ordinary players diversify
-     * weak/medium cards but happily repeat genuinely compelling cards.
-     */
-    open fun buyPlantDiversityPenaltyPerOwnedCopy(
-        context: DecisionContext,
-        currentPurchaseValue: Int
-    ): Int {
-        val value = currentPurchaseValue.coerceAtLeast(0)
-        return (buyPlantDiversityPenaltyBaseValue *
-            exp(-value.toDouble() / buyPlantDiversityValueScaleValue))
-            .roundToInt()
-            .coerceAtLeast(0)
-    }
-
-    /**
-     * Buy-plan penalty for wasting purchasing power through overpay. One point
-     * is intentionally cheap; from two upward the concern grows exponentially.
-     * Defaults: 0 -> 0, 1 -> 1, 2 -> 3, 3 -> 7, 4 -> 15.
-     */
-    open fun buyOverpayPenalty(context: DecisionContext, overpay: Int): Int {
-        require(overpay >= 0) { "Buy overpay cannot be negative" }
-        if (overpay == 0) return 0
-        return (2.0.pow(overpay).roundToInt() - 1).coerceAtMost(1_000_000)
-    }
-
-    private fun oddsToPercentage(odds: Double): Int {
-        if (odds <= 0.0) return 0
-        val probability = odds / (1.0 + odds)
-        return (probability * 100.0).roundToInt().coerceIn(0, 99)
-    }
-
-    /**
-     * Probability of preferring the Plant category when both a Plant and a die
-     * are affordable during Buy.
-     *
-     * This deliberately ignores round number. It compares the player's visible
-     * long-term assets directly:
-     *
-     * `Plant power = grafted Plant count * 15`
-     * `Dice power = total sides of all owned dice`
-     *
-     * Positive difference means dice are ahead and therefore Plants deserve the
-     * stronger pull. The logistic curve is symmetric: equal development is
-     * 50/50; a three-point difference is 85/15 toward the weaker side.
-     * The default result is capped at 1..99 to preserve a small amount of
-     * ordinary-player variation under even a severe imbalance.
-     */
-    open fun buyPlantPriorityPercentage(context: DecisionContext): Int {
-        val plantPower =
-            context.self.board.plantCount * buyPlantEquivalentDicePowerPerCard(context)
-        val dicePower = context.self.board.dicePower
-        val difference = dicePower - plantPower
-        if (difference == 0) return 50
-
-        val slope = ln(85.0 / 15.0) / buyBalanceDifferenceFor85PercentValue
-        val probability = 100.0 / (1.0 + exp(-slope * difference))
-        // Preserve a tiny amount of ordinary-player variation even under a
-        // severe imbalance. Player-specific policies may still override this
-        // method and return a literal 0 or 100 when desired.
-        return probability.roundToInt().coerceIn(1, 99)
-    }
+    open fun buyCloseCallBand(context: DecisionContext): Double = buyCloseCallBandValue
 
     /** Base spacing used when Battle Swing assigns importance to named row transitions. */
     open fun battleTransitionScale(context: DecisionContext): Int =
@@ -693,8 +348,5 @@ open class HumanBaselinePolicy(
     open fun holdForBattleWithWaterPercent(context: DecisionContext): Int =
         holdForBattleWithWaterPercentValue
 
-    /** Chance to buy a Plant rather than dice when the Plant would reach a Growth Pop threshold. */
-    open fun growthPopPlantPriorityPercentage(context: DecisionContext): Int =
-        growthPopPlantPriorityPercentageValue
 }
 

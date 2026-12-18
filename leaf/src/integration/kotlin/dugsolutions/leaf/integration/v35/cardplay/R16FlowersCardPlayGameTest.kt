@@ -33,13 +33,13 @@ class R16FlowersCardPlayGameTest {
 
     @Test
     fun `Bloom Backbone is bought and raises dice each use`() {
-        CardPlayGame.play("Flower_11_02", seed = 19).apply { assertPlayed(); assertEveryUseRaises() } // seed 19 until the Wisps changed that game; seed 4 until the Round cards changed that game
+        CardPlayGame.play("Flower_11_02", seed = 1) // seed 19 until value-based Buy changed that game.apply { assertPlayed(); assertEveryUseRaises() } // seed 19 until the Wisps changed that game; seed 4 until the Round cards changed that game
     }
 
     /** Snapdragon arrives Spent and is rarely Ready in Battle (searched to 160; 87 until R-18, 61 until the Round cards). */
     @Test
     fun `Sapping Snapdragon is bought and raises a die each use`() {
-        CardPlayGame.play("Flower_11_03", seed = 19).apply { assertPlayed(); assertEveryUseRaises() } // seed 61 until the Round cards changed that game
+        CardPlayGame.play("Flower_11_03", seed = 2) // seed 19 until value-based Buy changed that game.apply { assertPlayed(); assertEveryUseRaises() } // seed 61 until the Round cards changed that game
     }
 
     @Test

@@ -56,7 +56,7 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 | R-17 | `Flower_14_04` | Petal To Die 4 | `GAIN_D4_USE_NOW_THEN_CYCLE_D4S` | 35 / 35 | battle_die_placement, dice_set, reward_critter | card-specific | CardScoringHelpers, FlowersBCardPlay, HumanBaselineEffectStrategy |
 | R-18 | `Flower_17_01` | Bursting Blossom | `ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA` | 35 / 35 | battle_die_placement, plant_effect, reward_critter | card-specific | CardScoringHelpers, FlowersCCardPlay, HumanBaselineContextValues, HumanBaselineEffectStrategy |
 | R-18 | `Flower_17_02` | Forget-Me-Not | `USE_DISCARD_NOW_ACTIVATE_VINE` | 35 / 35 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, FlowersCCardPlay, HumanBaselineContextValues, HumanBaselineEffectStrategy |
-| R-18 | `Flower_17_03` | O Edelweiss | `PLAY_OR_FLIP_ANOTHER_CARD_TWICE` | 35 / 35 | o_edelweiss | card-specific | BattleMainPriority, BattleOEdelweissAnalyzer, CardScoringHelpers, FlowersCCardPlay, HumanBaselineContextValues, PlantActivationPriority, VinesACardPlay |
+| R-18 | `Flower_17_03` | O Edelweiss | `PLAY_OR_FLIP_ANOTHER_CARD_TWICE` | 35 / 35 | o_edelweiss | card-specific | BattleMainPriority, BattleOEdelweissAnalyzer, CardScoringHelpers, FlowersCCardPlay, HumanBaselineContextValues, PlantActivationPriority, PurchaseWorth, VinesACardPlay |
 | R-18 | `Flower_17_04` | Queen's Blossom | `DRAW_THEN_DRAW_OR_ACTIVATE_VINE` | 35 / 35 | battle_die_placement, draw_or_vine, plant_effect, reward_critter | card-specific | CardScoringHelpers, FlowersCCardPlay, HumanBaselineContextValues, HumanBaselineEffectStrategy |
 
 ## Wisps

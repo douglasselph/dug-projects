@@ -47,6 +47,13 @@ so simulation experiments can alter Human Baseline assumptions while leaving the
 |---|---|---|
 | `vp` / `vp.last_cultivation_round` | 5 / 12 | Scenarios: 1 VP beats a D6 Draw and is about even with a D10; in the last Cultivation round it beats any Draw ; in Battle (R-13) a VP outside a Strike is 5 points at 1 per pip of margin: above a +4 Raise that changes nothing, below a Raise that secures, ties or flips a Strike |
 | `buy.new_cost_reached` | 3 | Scenarios at 12 and 15 with a wanted Flower in reach; counted once per choice; Draw gets it weighted by its chance |
+| `buy.plant_uses_per_round` | 0.4 | Value-based Buy (18 Dec): uses of one Plant per round left; Human Baseline games show about 1.8–2.2 uses a copy for Roots |
+| `buy.battle_round_factor` | 1.25 | A Battle round counts 1.25 Cultivation rounds of uses: turning a Strike is winner-take-all |
+| `buy.growth_pop_use_share` | 0.5 | A Growth Pop is used about half the rounds left, at the Plants' average gain |
+| `buy.die_per_lift_pip` / `buy.die_per_pip_below_target` / `buy.die_target_average` | 9 / 9 / 5.5 | Die worth, fitted to the designer's twelve Buy scenarios (A–L, 18 Dec) with the widest margin; flat until one Battle is left |
+| `buy.dice_minimum` / `buy.die_short_per_pip` | 5 / 8 | Designer: a draw of 3 plus up to 2 more to survive a Battle; below 5 dice a die adds 8 per pip of its average roll |
+| `buy.die_last_battle_share` | 0.5 | Designer: one Battle left "might swing all the normal buy patterns" |
+| `buy.close_call_band` | 0.20 | Plans within 20% of the best can be bought (70/60/50 → about 78/22/0%); per player via `buyCloseCallBand` |
 | `water` / `water.last` | 7 / 8 | Scenarios: D8@2 not rerolled; D20@3 rerolled with 2 Water; last Water needs D20@2 |
 | `mulch.battle_premium` | 3 | Scenario: a stored D8 is kept after the Main Actions |
 | `butterfly` / `butterfly.refresh_due` | 3 / 0 | Scenarios: D10@3 not rerolled mid-cycle; rerolled when a Refresh is due |
@@ -66,7 +73,7 @@ so simulation experiments can alter Human Baseline assumptions while leaving the
 
 Milestone-2 review found that several cross-cutting Human Baseline assumptions were starting to live in different places. The clearest example was Critter reserve behavior:
 
-- certified Buy behavior protects 2 Bees and 1 Worm;
+- Cultivation and Reward protect 2 Bees and 1 Worm (value-based Buy, since 18 Dec 2026, instead charges each Critter spent its held worth);
 - Cultivation purchase-threshold calculations historically counted all Critters as purchasing power;
 - generic reserve helpers had separate neutral defaults.
 
@@ -115,21 +122,6 @@ The current shared defaults are:
 | `DEFAULT_CULTIVATION_DICE_DEFICIT_MAX_BONUS` | 9 | cap development need at a modest nudge (weights file `upgrade.behind_max`, 2.25 pips) |
 | `DEFAULT_CULTIVATION_DONE_SCORE` | 35 | benchmark remaining Support opportunities must beat: the Draw origin (55 before R-12) |
 | `DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT` | 15 | penalty for spending a protected Worm (weights file `reserve.per_unit`, 3.75 pips); Water and Mulch carry their worth instead |
-| `DEFAULT_LOW_PLANT_PRIORITY_PERCENTAGE` | 90 | when below the low-Plant floor, prefer the Plant category 90% of the time |
-| `DEFAULT_LOW_PLANT_FLOOR` | 2 | state-based Plant-count safety floor; applies regardless of round/Battle history |
-| `DEFAULT_BUY_PLANT_EQUIVALENT_DICE_POWER_PER_CARD` | 15 | Buy balance treats one grafted Plant as 15 die-side development points |
-| `DEFAULT_BUY_BALANCE_DIFFERENCE_FOR_85_PERCENT` | 3.0 | a 3-point Buy imbalance gives the weaker category an 85% preference |
-| `DEFAULT_BUY_PLANT_COST_TIER_EXPONENTIAL_BASE` | 1.89 | raw Plant-tier preference is roughly 2/4/7/13/25/48% across six standard tiers |
-| `DEFAULT_BUY_BEE_ODDS_MULTIPLIER_PER_ADDITIONAL_BEE` | 2.0 | each additional owned Bee doubles Buy tier-step odds |
-| `DEFAULT_BUY_DIE_BEE_D4_BASE_ODDS` | `1/24` | one Bee gives D4→D6 about 4% starting probability |
-| `DEFAULT_BUY_DIE_BEE_ODDS_GROWTH_PER_TIER` | ~2.8845 | each higher die tier increases one-Bee upgrade odds, reaching 50% at D10→D12 |
-| `DEFAULT_BUY_PLANT_BEE_BASE_ODDS` | 0.25 | one Bee gives an eligible Plant bridge 20% probability |
-| `DEFAULT_BUY_WORM_BASE_ODDS_AT_TWO_WORMS` | `1/19` | two Worms give an exact one-point Buy bridge about 5% probability |
-| `DEFAULT_BUY_WORM_ODDS_MULTIPLIER_PER_ADDITIONAL_WORM` | 2.0 | each Worm beyond the second doubles Worm-bridge odds |
-| `DEFAULT_BUY_PLANT_NORMAL_VP_POINTS_PER_VP` | 1 | ordinary Plant buying keeps VP secondary to reusable effect value |
-| `DEFAULT_BUY_PLANT_END_GAME_VP_POINTS_PER_VP` | 5 | end-game Plant-buying window strongly emphasizes projected VP |
-| `DEFAULT_BUY_PLANT_DIVERSITY_PENALTY_BASE` | 10.0 | maximum per-owned-copy diversification pressure for a very weak current purchase |
-| `DEFAULT_BUY_PLANT_DIVERSITY_VALUE_SCALE` | 15.0 | exponential scale that makes duplicate pressure fade as current purchase value rises |
 | `DEFAULT_BATTLE_TRANSITION_SCALE` | 100 | spacing between named Battle Swing transition tiers |
 | `DEFAULT_BATTLE_CLOSE_MARGIN` | 4 | Live-Threat margin defining a close Battle contest |
 | `DEFAULT_BATTLE_SECURED_LEAD` | 10 | Live-Threat lead treated as secured-for-now |
@@ -142,7 +134,6 @@ The current shared defaults are:
 | `DEFAULT_HOLD_FOR_BATTLE_MAX_PENALTY` | 30 | cap on that holding cost (weights file `hold_for_battle.max`, 7.5 pips) |
 | `DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT` | 0 | share of the holding cost kept when Battle is two rounds away. Designer, 17 Dec (R-15): none, "a lot can happen in a full extra round" (was 50). Scenario: Rise and Vine chained into Root Four More beats a D6 Draw two rounds out |
 | `DEFAULT_HOLD_FOR_BATTLE_WITH_WATER_PERCENT` | 50 | share kept while holding Water, which can Refresh |
-| `DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE` | 90 | when a Plant purchase would reach 5 or 8 grafted Plant cards (a Growth Pop), buy a Plant rather than dice 90% of the time |
 
 The approved Critter Reward contract adds one additional shared tuning knob during R1-C:
 
@@ -165,7 +156,7 @@ Designer direction: a spent Plant stays spent until the all-Spent Refresh or Wat
 - **Surplus Plants cost nothing:** Battle can activate only so many Plants: 2 Main Actions, plus held Sunlight, earned Growth Pops and chain links (other Ready Plants whose effect activates a Root or Vine; O Edelweiss counts 2). A Plant is surplus when at least that many other Ready Plants are worth as much or more in Battle.
 - **Reductions:** holding Water halves it; a two-action Refresh opportunity halves it again.
 - **Using it anyway:** the card's own score already includes what this use gains now (for example a better Buy tier), so a strong use still wins.
-- **Growth Pops:** both Buy paths (`HumanBaselineBuyStrategy` and the look-ahead `HumanBaselineBuyPlanner`) choose the Plant category at `DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE` when a Plant purchase would reach a threshold not yet earned (`PurchasePriority.reachedGrowthPop`), and only when the Growth Pop switch is on (`GroveView.growthPopsEnabled`).
+- **Growth Pops:** since 18 Dec, value-based Buy credits a Plant purchase that reaches a threshold not yet earned (`PurchasePriority.reachedGrowthPop`, only with the Growth Pop switch on) with the Plants' average gain × rounds left × `buy.growth_pop_use_share`; see `HUMAN_BASELINE.md` §3.6.
 
 These are best guesses; they are the settings a later Tuned Baseline would search (`TASKS.md`, R-22).
 
@@ -194,7 +185,7 @@ The default returns:
 1 Worm
 ```
 
-Buy now obtains its reserve from this method rather than from Buy-local constants. `PaymentPriority` does the same.
+Cultivation and Reward obtain the reserve from this method. Buy no longer uses it (value-based Buy, 18 Dec 2026).
 
 The `DecisionContext` parameter is deliberate even though the default policy is currently constant. A simulation can override the reserve contextually, for example:
 
@@ -231,11 +222,7 @@ Worm value above protected Worm reserve
 
 Protected Critters are therefore not casually counted as ordinary purchasing power.
 
-The Buy planner makes the reserve deliberately soft in two narrow ways. First, a Bee may be spent from inside the normal two-Bee reserve when a shared probability gate approves a one-tier purchase bridge. This is not generic extra purchasing power: it is a specific D4→D6 / D6→D8 / D8→D10 / D10→D12 bridge, or a Plant bridge where +2 reaches the next legal standard Plant price tier. Second, if at least two Worms are owned, a much lower-probability Worm gate may spend one Worm when the desired purchase is exactly one point above the dice-group budget. One shared Bee willingness roll and one shared Worm willingness roll are reused across every candidate grouping in the same planning pass.
-
-Buy still has no special protected-Critter exception for D20 or cost-17 Flower. Premium prices compete through the same development, two-purchase grouping, and overpay rules as other purchases.
-
-Plant selection within a chosen cost tier now also uses policy-controlled time-sensitive VP and diversification. `buyPlantVpPointsPerProjectedVp(context)` contributes 1 point per projected VP during ordinary engine building and 5 during the end-game Plant-buying window. That window is defined publicly and structurally: the current phase is Cultivation and `battleRoundsRemaining == 1`; it can span multiple Cultivation rounds in the final block before the last Battle. `buyPlantDiversityPenaltyPerOwnedCopy(context, currentPurchaseValue)` applies a per-copy preference for variety, but the penalty decays exponentially as the card's current effect+VP purchase value grows. This allows a weak high-VP card to be a plausible one-of early, discourages repetitive early copies, and then makes repeated copies reasonable when final scoring or a genuinely powerful effect makes the card compelling.
+Value-based Buy (18 Dec 2026) does not use this reserve. Spending a Bee or Worm costs its held worth (`bee.held`, `worm.held`), and Critters are spent only to top up dice that fall short. See `HUMAN_BASELINE.md` §3.6.
 
 B2 passes this value into Cultivation Plant activation scoring and the Compost, Mulch, and Sunlight Round Effect scorers. B6 also injects the same policy into `HumanBaselineEffectStrategy`, so downstream Cultivation die-target choices use the same reserve-aware Buy-threshold assumptions. Their reasoning therefore agrees with certified Buy about which Critters are normally spendable.
 

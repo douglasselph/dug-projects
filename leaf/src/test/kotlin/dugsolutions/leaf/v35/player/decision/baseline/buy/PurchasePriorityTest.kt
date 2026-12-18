@@ -31,82 +31,6 @@ class PurchasePriorityTest {
     }
 
     @Test
-    fun `card acquire value breaks a same-cost Plant tie`() {
-        val awakening = plant("Root_07_01", GameEffect.UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW)
-        val cause = plant("Root_09_02", GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE)
-
-        val strong = PurchasePriority.score(DecisionContext.EMPTY, BuyItem.Plant(awakening)).total
-        val ordinary = PurchasePriority.score(DecisionContext.EMPTY, BuyItem.Plant(cause)).total
-
-        assertTrue(strong > ordinary)
-    }
-
-    @Test
-    fun `ordinary Buy favors Root Recall effect over Berry Important VP`() {
-        val context = context(battleRoundsRemaining = 2)
-
-        val berry = PurchasePriority.score(context, BuyItem.Plant(berryImportant())).total
-        val recall = PurchasePriority.score(context, BuyItem.Plant(rootRecall())).total
-
-        assertTrue(recall > berry, "Expected reusable Root Recall effect to beat Berry Important before the final Buy")
-    }
-
-    @Test
-    fun `ordinary Buy diversification can favor first Berry over second Root Recall`() {
-        val context = context(
-            owned = listOf(rootRecall()),
-            battleRoundsRemaining = 2
-        )
-
-        val berry = PurchasePriority.score(context, BuyItem.Plant(berryImportant())).total
-        val secondRecall = PurchasePriority.score(context, BuyItem.Plant(rootRecall())).total
-
-        assertTrue(berry > secondRecall, "A first different card should be attractive against a merely-good duplicate")
-    }
-
-    @Test
-    fun `ordinary Buy strongly prefers Root Recall over another weak Berry Important`() {
-        val context = context(
-            owned = listOf(berryImportant()),
-            battleRoundsRemaining = 2
-        )
-
-        val secondBerry = PurchasePriority.score(context, BuyItem.Plant(berryImportant())).total
-        val recall = PurchasePriority.score(context, BuyItem.Plant(rootRecall())).total
-
-        assertTrue(recall > secondBerry)
-    }
-
-    @Test
-    fun `end game Plant buying window lets high VP Berry Important overtake Root Recall`() {
-        val context = context(
-            battleRoundsRemaining = 1,
-            isFinalCultivationRound = false
-        )
-
-        val berry = PurchasePriority.score(context, BuyItem.Plant(berryImportant())).total
-        val recall = PurchasePriority.score(context, BuyItem.Plant(rootRecall())).total
-
-        assertTrue(
-            berry > recall,
-            "One visible Battle remaining should trigger end-game VP pressure even before the final Cultivation round"
-        )
-    }
-
-    @Test
-    fun `high end game purchase value can overcome diversification for repeated Berry Important`() {
-        val context = context(
-            owned = listOf(berryImportant(), berryImportant()),
-            battleRoundsRemaining = 1
-        )
-
-        val thirdBerry = PurchasePriority.score(context, BuyItem.Plant(berryImportant())).total
-        val firstRecall = PurchasePriority.score(context, BuyItem.Plant(rootRecall())).total
-
-        assertTrue(thirdBerry > firstRecall, "Strong end-game VP value should make repeat Berry buys plausible")
-    }
-
-    @Test
     fun `a graft reaching 5 or 8 Plant cards reaches a Growth Pop only when Pops are on and not yet earned`() {
         fun owning(count: Int, earned: List<Int> = emptyList(), enabled: Boolean = true): DecisionContext {
             val base = context(owned = List(count) { rootRecall() }, battleRoundsRemaining = 1)
@@ -122,14 +46,6 @@ class PurchasePriorityTest {
         assertEquals(null, PurchasePriority.reachedGrowthPop(owning(4, earned = listOf(5))))
         assertEquals(null, PurchasePriority.reachedGrowthPop(owning(4, enabled = false)))
     }
-
-    private fun berryImportant() = plant(
-        name = "Vine_11_02",
-        effect = GameEffect.RAISE_ALL_D8S_PLUS_1,
-        type = PlantType.VINE,
-        cost = 7,
-        vp = 3
-    )
 
     private fun rootRecall() = plant(
         name = "Root_09_04",

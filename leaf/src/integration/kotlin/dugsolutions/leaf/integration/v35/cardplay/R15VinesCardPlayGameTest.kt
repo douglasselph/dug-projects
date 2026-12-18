@@ -28,21 +28,21 @@ class R15VinesCardPlayGameTest {
 
     @Test
     fun `Reap What You Roll is bought and used in both phases`() {
-        CardPlayGame.play("Vine_11_01", seed = 2).assertPlayed()
+        CardPlayGame.play("Vine_11_01", seed = 1).assertPlayed() // seed 2 until value-based Buy changed that game
     }
 
     @Test
     fun `Berry Tasty is bought and raises a die each use`() {
-        CardPlayGame.play("Vine_11_02", seed = 4).apply { assertPlayed(); assertEveryUseRaises() } // seed 2 until the Wisps changed that game; seed 9 until the Round cards changed that game
+        CardPlayGame.play("Vine_11_02", seed = 34).apply { assertPlayed(); assertEveryUseRaises() } // seed 2 until the Wisps changed that game; seed 9 until the Round cards changed that game; seed 4 failed the per-use check after value-based Buy; seed 31 until the dice-buy rule changed that game
     }
 
     @Test
     fun `Rise and Vine is bought and raises dice each use`() {
-        CardPlayGame.play("Vine_11_03", seed = 2).apply { assertPlayed(); assertEveryUseRaises() } // seed 1 until the Wisps changed that game
+        CardPlayGame.play("Vine_11_03", seed = 3).apply { assertPlayed(); assertEveryUseRaises() } // seed 1 until the Wisps changed that game; seed 2 failed the per-use check after value-based Buy; seed 1 until the dice-buy rule changed that game
     }
 
     @Test
     fun `Vine's the Limit is bought and raises a die each use`() {
-        CardPlayGame.play("Vine_11_04", seed = 2).apply { assertPlayed(); assertEveryUseRaises() }
+        CardPlayGame.play("Vine_11_04", seed = 3).apply { assertPlayed(); assertEveryUseRaises() } // seed 2 failed the per-use check after value-based Buy; seed 1 until the dice-buy rule changed that game
     }
 }

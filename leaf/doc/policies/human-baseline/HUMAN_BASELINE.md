@@ -290,22 +290,15 @@ doc/policies/human-baseline/HUMAN_BASELINE_BATTLE_PLAN.md
 
 The approved design distinguishes Score Benchmark from Live Threat, uses multiplayer-aware Battle Swing transitions on a 100-point tier scale, uses expectation before RNG and actual values after RNG, and treats Step-5 continuation as “is there still a worthwhile fight/support path?” rather than a flat Support-vs-Final-Main score comparison.
 
-### 3.6 Buy — CERTIFIED
+### 3.6 Buy — CERTIFIED (value-based since 18 Dec 2026)
 
 Implementation:
 
 ```text
-baseline/buy/HumanBaselineBuyStrategy.kt
-```
-
-Supporting priorities include:
-
-```text
-PurchasePriority.kt
-PaymentPriority.kt
-PurchaseThresholdHeuristics.kt
-DevelopmentTargetHeuristics.kt
-ResourceReserveHeuristics.kt
+baseline/buy/HumanBaselineBuyStrategy.kt   choosePurchase, choosePayment
+baseline/buy/HumanBaselineBuyPlanner.kt    plans of up to two purchases
+baseline/buy/PurchaseWorth.kt              what each purchase is worth, in pips
+baseline/scoring/CloseCallChooser.kt       near-equal plans vary
 ```
 
 Buy has **two** strategy hooks:
@@ -318,41 +311,26 @@ Direct tests:
 ```text
 baseline/buy/HumanBaselineBuyStrategyTest.kt
 baseline/buy/PurchasePriorityTest.kt
-baseline/buy/PaymentPriorityTest.kt
+designer/DesignerScenarioTest.kt (ValueBasedBuy)
 ```
 
-#### Certified Human Baseline Buy contract
+#### Human Baseline Buy contract (designer, 18 Dec 2026)
 
-The Buy baseline is intended to model a recognizable ordinary player, not an optimized shopping algorithm. Its accepted behavior is:
+Buy weighs what each purchase does for this player, on the same pip scale as every other Human Baseline choice. The former Plant-or-die coin, random price tier, Critter willingness rolls, overpay ranking and duplicate penalty are gone.
 
-1. **Keep buying while another legal purchase remains.** `BuyCoordinator` loops and regenerates legal options after every committed purchase.
-2. **Choose Plant-vs-die from current development, not round number.** Each grafted Plant counts as 15 development points; dice development is total owned die sides. Equal development is 50/50 and a 3-point imbalance is about 85/15 toward the weaker side. If the Creature has fewer than 2 Plants, the state-based low-Plant safety rule takes precedence at 90% Plant / 10% die.
-3. **Plan short multi-buys, not just the next expensive item.** Human Baseline tries meaningful groups of remaining Hand dice and looks ahead at **no more than two purchases at a time**. It assigns purchases to those groups, projects the second purchase when present, and chooses the plan with the lowest overpay concern. Thus `5 + 5 + 5` may be compared as one buy (`15`) versus two buys (`5 + 10`), but never as a three-buy `5 + 5 + 5` plan. This is what allows `R5 for 5; D10 for 10` to beat `V11 paid with 15`.
-4. **Overpay concern is nonlinear.** The default plan penalty for overpay 0/1/2/3/4 is 0/1/3/7/15. One point is minor; repeated or large overpay becomes rapidly unattractive.
-5. **Die purchases still prefer the largest die their assigned group can buy.** If two complete plans are otherwise equally efficient and the current category is Die, the plan with the larger first die wins. Returned D4s remain real Buy options.
-6. **Plant purchases retain an exponential expensive-tier tendency.** With all normal 5/7/9/11/14/17 tiers available, the raw weights remain roughly 2% / 4% / 7% / 13% / 25% / 48%. The two-purchase overpay planner can nevertheless make a cheaper Plant the sensible first purchase when it produces a cleaner multi-buy sequence.
-7. **Project future graft legality and supply.** The look-ahead sees all still-stocked Grove items, including Plants not legal *yet*. A projected Vine can therefore make a Flower legal later in the same Buy phase. Real coordinator legality is rechecked before every cached step.
-8. **Normally preserve 2 Bees and 1 Worm, but the Bee reserve is soft during Buy.** A Bee may be spent even when the player owns only one or two if it upgrades an otherwise-limited purchase by one useful tier.
-9. **Bee tier-step probability depends on the purchase and Bee count.** With one Bee, die bridges default to about D4→D6 4%, D6→D8 11%, D8→D10 26%, D10→D12 50%. Each additional Bee doubles the odds; with 3 Bees those become about 14%, 32%, 58%, and 80%. D12→D20 is never a Bee bridge.
-10. **Plant Bee bridges use a flat starting willingness.** An eligible Plant bridge starts at 20% with one Bee, about 33% with two, and 50% with three. A Bee may bridge dice-group budgets 5/6→7, 7/8→9, 9/10→11, 12/13→14, and 15/16→17 when that next legal tier exists. Budgets 11, 14, and 17+ have no +2 bridge to another standard tier.
-11. **Worm bridges are rarer and only one point wide.** At least two Worms are required. Default willingness is about 5%/10%/17%/30% with 2/3/4/5 Worms, and the desired purchase must be exactly one point above the dice-group budget.
-12. **Critter willingness is shared across candidate groupings.** The planner samples one Bee willingness roll and one Worm willingness roll before evaluating candidate groupings. Every grouping sees the same roll; candidate branches do not get independent lottery tickets.
-13. **Use effect strength, time-sensitive VP, and diversity inside a chosen Plant cost tier.** The card-specific scorer supplies reusable effect value. Printed/projected VP is deliberately discounted during ordinary engine building, then becomes strongly weighted throughout the final Cultivation block, identified by exactly one Battle remaining in the visible Round Deck. Human Baseline also prefers diversity, but the per-copy duplicate penalty decays exponentially as the card's current effect+VP purchase value rises. Weak cards therefore discourage early duplicates; powerful effects and late-game VP can naturally justify repeat buys without card-name special cases.
-14. **Use strategy RNG only for Human Baseline probabilities.** Category balance, Plant-tier weighting, shared Critter willingness, fallback Critter spending, and Bee-vs-Worm variation never consume mechanical RNG.
+1. **Keep buying while another legal purchase remains.** `BuyCoordinator` loops and regenerates legal options after every purchase. A cached planned step is used while it is still offered and payable; otherwise the planner runs again.
+2. **Plan up to two purchases.** Each purchase is paid by a group of Hand dice that cannot lose a die and still pay; Bees or Worms top it up only when the dice fall short, the cheapest mix by held worth. Hands over 6 dice plan one purchase at a time. A projected Vine can make a Flower legal for the second purchase; a Flower that would take the last growth slot is bought only in the last Cultivation round.
+3. **A plan is worth the sum of its purchases, less the Critters it spends** (`bee.held`, `worm.held` each). Pips left unspent are lost. A purchase worth nothing on its own is never part of a plan; with no plan worth anything, Buy is Done.
+4. **Plant worth** = projected VP × `vp` (`vp.last_cultivation_round` in the last Cultivation round) + gain per use × `buy.plant_uses_per_round` × rounds left, + the change it makes to the gains and VP of Plants already grafted (synergy, measured, not tagged). The gain per use is the card's own play evaluator, every Plant Ready, averaged over 12 fixed typical hands of the player's own dice (not the Hand being spent). Reaching a Growth Pop adds the Plants' average gain × rounds left × `buy.growth_pop_use_share`.
+5. **Die worth** (designer scenarios A–L, 18 Dec): `buy.die_per_lift_pip` (9) per pip the die moves the player's dice average; plus, for a die that raises it, `buy.die_per_pip_below_target` (9) per pip the average falls short of `buy.die_target_average` (5.5); plus, below `buy.dice_minimum` (5) dice, `buy.die_short_per_pip` (8) per pip of its average roll; all × `buy.die_last_battle_share` (0.5) with one Battle left. It does not scale with rounds left: a human looks at the dice they will hold next Battle. A die below the average is not bought by a player with enough dice.
+6. **A Plant's rounds left** are the Cultivation rounds after this one plus each Battle round at `buy.battle_round_factor`.
+7. **Close calls vary.** `CloseCallChooser`: each plan within `buy.close_call_band` of the best gets weight 1 − gap ÷ (band × best); one is drawn by those weights from the strategy RNG. The band is per player (`HumanBaselinePolicy.buyCloseCallBand`); 0 always takes the best.
+8. **Payment follows the plan.** A payment asked for outside a plan (a learned Buy delegates payment here) spends the least Critter worth, then overpays least, then uses fewest dice.
+9. **Traceable.** The chosen plan and up to 12 rivals are recorded with each worth part as a reason (`decisionFamily = buy-plan`).
 
-The cross-cutting tuning values are centralized in `HumanBaselinePolicy`, including Plant-equivalent power, Plant-tier exponential weights, Bee tier-step odds, and overpay penalties. See [`HUMAN_BASELINE_POLICY.md`](HUMAN_BASELINE_POLICY.md) for the tuning/override model.
+`PurchaseScoreModifier` (research card focus) still applies: its points are added to the purchase's worth at 4 points per pip.
 
-#### Buy behavior-contract tests
-
-`HumanBaselineBuyStrategyTest` contains a clearly labeled **Human Baseline Behavior Contract** section. Its tests directly demonstrate category balance, exponential Plant-tier selection, two-purchase look-ahead, exact planned payment groups, future Flower legality after a projected Vine, the reversed Bee/die curve, higher Plant bridge tiers, conservative Worm bridges, one shared Critter willingness roll, Critter reserves, and equal-overpay Bee/Worm fallback behavior. `PurchasePriorityTest` additionally demonstrates ordinary effect-over-VP preference, value-sensitive diversification, and the end-game VP crossover. `BuyCoordinatorTest` proves actual repeated Human Baseline purchases and Grove supply regeneration between purchases.
-
-To run the Buy certification tests directly:
-
-```bash
-./gradlew test --tests 'dugsolutions.leaf.v35.player.decision.baseline.buy.*'
-```
-
-**Certification status:** **certified**. The behavioral contract, implementation, readable unit tests, and designer review agree for this area.
+**Certification status:** **certified**. The value-based model and its scenarios were set by the designer on 18 Dec 2026.
 
 ### 3.7 Butterfly Result — CERTIFIED
 

@@ -22,6 +22,13 @@ class R08RootsCardPlayGameTest {
 
         private fun sides(id: String?): List<Int> = SIDES.findAll(id.orEmpty()).map { it.groupValues[1].toInt() }.toList()
 
+        private fun CardPlayGame.Evidence.assertPlayedIn(phase: String) {
+            assertTrue(offered, "$cardId not offered")
+            assertTrue(bought.sum() > 0, "$cardId bought $bought")
+            assertTrue(resolutions.any { it.phase.name == phase }, "$cardId used in $phase")
+            assertEquals(0, noEffectActivations)
+        }
+
         private fun CardPlayGame.Evidence.assertPlayed() {
             assertTrue(offered, "$cardId not offered")
             assertTrue(bought.sum() > 0, "$cardId bought $bought")
@@ -32,7 +39,7 @@ class R08RootsCardPlayGameTest {
 
     @Test
     fun `Root Transplant never swaps away a Ready card when something else could go`() {
-        val game = CardPlayGame.play("Root_07_03", seed = 3) // seed 3 until R-15 changed that game; seed 1 until the Round cards changed that game
+        val game = CardPlayGame.play("Root_07_03", seed = 174) // seed 3 until R-15 changed that game; seed 1 until the Round cards changed that game; seed 3 until value-based Buy changed that game; seed 13 until the dice-buy rule changed that game
         game.assertPlayed()
         val decisions = game.decisions("TRANSPLANT")
         assertTrue(decisions.isNotEmpty())
@@ -47,12 +54,14 @@ class R08RootsCardPlayGameTest {
     }
 
     @Test
-    fun `Root & Scoot cycles only small Supply dice ahead of big ones`() {
-        val game = CardPlayGame.play("Root_09_01", seed = 1) // seed 14, then 30 (R-11), 15 (R-12), 6 (R-15): card-play changes moved the game; then 1 (Wisps)
-        game.assertPlayed()
-        val decisions = game.decisions("DICE")
-        assertTrue(decisions.isNotEmpty())
-        for (decision in decisions) {
+    fun `Root & Scoot is bought and used in Battle, and cycles only small Supply dice ahead of big ones`() {
+        // Since value-based Buy (18 Dec 2026) no game in seeds 1..300 uses Root & Scoot in Cultivation: the Human
+        // Baseline no longer buys dice below its average, so its Supply rarely has small dice to cycle. This
+        // checks the Battle use. Seed 14, then 30 (R-11), 15 (R-12), 6 (R-15), 1 (Wisps), until value-based Buy.
+        val game = CardPlayGame.play("Root_09_01", seed = 14) // seed 4 until the dice-buy rule changed that game
+        game.assertPlayedIn("BATTLE")
+        // The Supply-dice choice comes with the Cultivation use, so this game may not exercise it.
+        for (decision in game.decisions("DICE")) {
             val legal = decision.legalChoiceIds.flatMap(::sides)
             val chosen = sides(decision.selectedChoiceId)
             val expected = if (legal.none { it >= 8 }) emptyList() else legal.filter { it <= 6 }.sorted().take(3)
@@ -62,7 +71,7 @@ class R08RootsCardPlayGameTest {
 
     @Test
     fun `Root Loot always draws the biggest Supply die`() {
-        val game = CardPlayGame.play("Root_09_03", seed = 1) // seed 14 until R-12 changed that game; seed 15 until the Round cards changed that game
+        val game = CardPlayGame.play("Root_09_03", seed = 29) // seed 14 until R-12 changed that game; seed 15 until the Round cards changed that game; seed 1 until value-based Buy changed that game
         game.assertPlayed()
         val decisions = game.decisions("DIE_SIZE")
         assertEquals(game.resolutions.size, decisions.size)
@@ -75,7 +84,7 @@ class R08RootsCardPlayGameTest {
 
     @Test
     fun `Root Recall always Mulches the biggest Discard die`() {
-        val game = CardPlayGame.play("Root_09_04", seed = 6) // seed 14, then 18 after R-12, then 6 after R-14; then 3 (Wisps); seed 3 until the Round cards changed that game
+        val game = CardPlayGame.play("Root_09_04", seed = 7) // seed 14, then 18 after R-12, then 6 after R-14; then 3 (Wisps); seed 3 until the Round cards changed that game; seed 6 until value-based Buy changed that game; seed 340 until the dice-buy rule changed that game
         game.assertPlayed()
         val decisions = game.decisions("DIE")
         assertTrue(decisions.isNotEmpty())

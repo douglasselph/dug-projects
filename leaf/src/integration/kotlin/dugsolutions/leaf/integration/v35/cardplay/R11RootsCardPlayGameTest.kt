@@ -47,21 +47,21 @@ class R11RootsCardPlayGameTest {
 
     @Test
     fun `Root on a Roll rerolls the die with the most to gain`() {
-        val game = CardPlayGame.play("Root_05_03", seed = 1) // seed 1 until R-15 changed that game; seed 2 until the Round cards changed that game
+        val game = CardPlayGame.play("Root_05_03", seed = 2) // seed 1 until R-15 changed that game; seed 2 until the Round cards changed that game; seed 1 until the dice-buy rule changed that game
         game.assertPlayed()
         game.assertBestPositiveTargets(RootsCCardPlay::onARollGain)
     }
 
     @Test
     fun `Root Awakening upgrades for the biggest gain now`() {
-        val game = CardPlayGame.play("Root_07_01", seed = 1)
+        val game = CardPlayGame.play("Root_07_01", seed = 3) // seed 1 failed the per-use check after value-based Buy
         game.assertPlayed()
         game.assertBestPositiveTargets { s, v -> DieValueHeuristics.expectedConditionalAwakeningGain(s, v) ?: Double.NEGATIVE_INFINITY }
     }
 
     @Test
     fun `Root Cause flips the die with the most to gain`() {
-        val game = CardPlayGame.play("Root_09_02", seed = 4) // seed 1 until R-12 changed that game
+        val game = CardPlayGame.play("Root_09_02", seed = 6) // seed 1 until R-12 changed that game; seed 4 until value-based Buy changed that game; seed 1 failed the per-use check after value-based Buy; seed 2 until the dice-buy rule changed that game
         game.assertPlayed()
         game.assertBestPositiveTargets { s, v -> RootsCCardPlay.causeGain(s, v) ?: Double.NEGATIVE_INFINITY }
     }

@@ -67,6 +67,16 @@ From `data/ai/human-baseline-pip-equivalents.properties`, which documents each o
 | `vp` | 5.0 | 20 |
 | `vp.last_cultivation_round` | 12.0 | 48 |
 | `buy.new_cost_reached` | 3.0 | 12 |
+| `buy.plant_uses_per_round` | 0.4 | 2 |
+| `buy.battle_round_factor` | 1.25 | 5 |
+| `buy.growth_pop_use_share` | 0.5 | 2 |
+| `buy.die_per_lift_pip` | 9.0 | 36 |
+| `buy.die_per_pip_below_target` | 9.0 | 36 |
+| `buy.die_target_average` | 5.5 | 22 |
+| `buy.dice_minimum` | 5.0 | 20 |
+| `buy.die_short_per_pip` | 8.0 | 32 |
+| `buy.die_last_battle_share` | 0.5 | 2 |
+| `buy.close_call_band` | 0.2 | 1 |
 | `water` | 7.0 | 28 |
 | `water.last` | 8.0 | 32 |
 | `mulch.battle_premium` | 3.0 | 12 |

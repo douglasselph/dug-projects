@@ -130,23 +130,17 @@ class BuyCoordinatorTest {
 
     @Test
     fun execute_HumanBaselineCanMakeMultiplePurchasesUntilHandCanNoLongerBuy() {
-        val dieOnlyPolicy = object : HumanBaselinePolicy(lowPlantFloorValue = 0) {
-            override fun buyPlantPriorityPercentage(context: DecisionContext): Int = 0
-        }
-        val baselineBuy = DecisionDirector.humanBaseline(
-            strategyRandomizer = StrategyRandomizer { 0 },
-            policy = dieOnlyPolicy
-        ).buy
-        val buyer = player(1, listOf(die(20, 20), die(10, 10)), baselineBuy)
+        // Two D20s showing 20 beside two D4s: each new D20 lifts the dice average, so both are worth buying,
+        // and the D4s showing 1 then cannot pay for anything.
+        val baselineBuy = DecisionDirector.humanBaseline(strategyRandomizer = StrategyRandomizer { 0 }).buy
+        val buyer = player(1, listOf(die(20, 20), die(20, 20), die(4, 1), die(4, 1)), baselineBuy)
         val fixture = fixture(buyer, player(2, emptyList(), doneStrategy()))
 
         val result = fixture.coordinator.execute(fixture.game)
 
-        val boughtDice = result.purchases
-            .filter { it.playerId == buyer.id }
-            .map { assertIs<BuyItem.Die>(it.item).sides }
-        assertEquals(listOf(DieSides.D20, DieSides.D10), boughtDice)
-        assertTrue(buyer.dice.hand.isEmpty())
+        val bought = result.purchases.filter { it.playerId == buyer.id }.map { it.item }
+        assertEquals(listOf<BuyItem>(BuyItem.Die(DieSides.D20), BuyItem.Die(DieSides.D20)), bought)
+        assertEquals(2, buyer.dice.handSize)
     }
 
     @Test

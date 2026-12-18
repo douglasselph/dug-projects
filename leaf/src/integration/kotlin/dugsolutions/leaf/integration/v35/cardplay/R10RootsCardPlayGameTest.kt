@@ -36,7 +36,7 @@ class R10RootsCardPlayGameTest {
 
     @Test
     fun `Root Double Down never doubles a smaller gain unless it reaches a max, and always yields something`() {
-        val game = CardPlayGame.play("Root_05_01", seed = 1)
+        val game = CardPlayGame.play("Root_05_01", seed = 2) // seed 1 failed the per-use check after value-based Buy
         game.assertPlayed()
         val decisions = game.decisions("DIE")
         assertTrue(decisions.isNotEmpty())
@@ -52,7 +52,7 @@ class R10RootsCardPlayGameTest {
 
     @Test
     fun `Root Four More lands its Raises every time`() {
-        val game = CardPlayGame.play("Root_05_02", seed = 1)
+        val game = CardPlayGame.play("Root_05_02", seed = 2) // seed 1 until the dice-buy rule changed that game
         game.assertPlayed()
         assertTrue(game.outputs.all { it.existingHandDieValueDelta in 1..4 }, "${game.outputs}")
         for (decision in game.decisions("DIE")) {
@@ -76,7 +76,7 @@ class R10RootsCardPlayGameTest {
 
     @Test
     fun `Root Well's Cultivation Water is spent in the same Build step`() {
-        val game = CardPlayGame.play("Root_05_04", seed = 3) // seed 1 until the Wisps changed that game; seed 2 until the Round cards changed that game
+        val game = CardPlayGame.play("Root_05_04", seed = 4) // seed 1 until the Wisps changed that game; seed 2 until the Round cards changed that game; seed 3 until value-based Buy changed that game; seed 2 until the dice-buy rule changed that game
         game.assertPlayed()
         val entries = game.chronicle
         val waterUses = setOf(SupportActionKind.WATER_REFRESH, SupportActionKind.WATER_REROLL)

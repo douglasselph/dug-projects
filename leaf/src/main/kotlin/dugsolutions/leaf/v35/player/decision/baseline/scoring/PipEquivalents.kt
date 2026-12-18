@@ -28,7 +28,9 @@ class PipEquivalents private constructor(private val values: Map<String, Double>
 
         val KEYS: List<String> = listOf(
             "vp", "vp.last_cultivation_round",
-            "buy.new_cost_reached",
+            "buy.new_cost_reached", "buy.plant_uses_per_round", "buy.battle_round_factor", "buy.growth_pop_use_share",
+            "buy.die_per_lift_pip", "buy.die_per_pip_below_target", "buy.die_target_average", "buy.dice_minimum",
+            "buy.die_short_per_pip", "buy.die_last_battle_share", "buy.close_call_band",
             "water", "water.last",
             "mulch.battle_premium",
             "butterfly", "butterfly.refresh_due", "butterfly.rounds_per_use",
