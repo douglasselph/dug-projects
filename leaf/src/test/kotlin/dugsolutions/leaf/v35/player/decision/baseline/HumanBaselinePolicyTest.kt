@@ -126,34 +126,6 @@ class HumanBaselinePolicyTest {
 
 
     @Test
-    fun `default Overgrowth willingness grows with target die size`() {
-        val policy = HumanBaselinePolicy()
-        val context = context()
-
-        assertEquals(5, policy.overgrowthUsePercentage(context, 4))
-        assertEquals(10, policy.overgrowthUsePercentage(context, 6))
-        assertEquals(20, policy.overgrowthUsePercentage(context, 8))
-        assertEquals(40, policy.overgrowthUsePercentage(context, 10))
-        assertEquals(0, policy.overgrowthUsePercentage(context, 12))
-    }
-
-    @Test
-    fun `Overgrowth willingness is configurable per policy`() {
-        val policy = HumanBaselinePolicy(
-            overgrowthD4UsePercentageValue = 1,
-            overgrowthD6UsePercentageValue = 2,
-            overgrowthD8UsePercentageValue = 3,
-            overgrowthD10UsePercentageValue = 90
-        )
-        val context = context()
-
-        assertEquals(1, policy.overgrowthUsePercentage(context, 4))
-        assertEquals(2, policy.overgrowthUsePercentage(context, 6))
-        assertEquals(3, policy.overgrowthUsePercentage(context, 8))
-        assertEquals(90, policy.overgrowthUsePercentage(context, 10))
-    }
-
-    @Test
     fun `default Sunlight willingness is fifty percent`() {
         assertEquals(50, HumanBaselinePolicy().sunlightUsePercentage(context()))
     }
@@ -169,27 +141,6 @@ class HumanBaselinePolicyTest {
         assertEquals(20, policy.mulchUsePercentage(context, 4))
         assertEquals(10, policy.mulchUsePercentage(context, 5))
         assertEquals(8, policy.mulchUsePercentage(context, 6))
-    }
-
-    @Test
-    fun `Pocketed Spark is conservative in Cultivation and much readier in Battle`() {
-        val policy = HumanBaselinePolicy()
-        val cultivation = context()
-        val battle = cultivation.copy(phase = RoundCardType.BATTLE)
-
-        assertEquals(0, policy.pocketedSparkUsePercentage(cultivation, 4))
-        assertEquals(5, policy.pocketedSparkUsePercentage(cultivation, 6))
-        assertEquals(10, policy.pocketedSparkUsePercentage(cultivation, 8))
-        assertEquals(20, policy.pocketedSparkUsePercentage(cultivation, 10))
-        assertEquals(50, policy.pocketedSparkUsePercentage(cultivation, 12))
-        assertEquals(80, policy.pocketedSparkUsePercentage(cultivation, 20))
-
-        assertEquals(5, policy.pocketedSparkUsePercentage(battle, 4))
-        assertEquals(15, policy.pocketedSparkUsePercentage(battle, 6))
-        assertEquals(30, policy.pocketedSparkUsePercentage(battle, 8))
-        assertEquals(50, policy.pocketedSparkUsePercentage(battle, 10))
-        assertEquals(75, policy.pocketedSparkUsePercentage(battle, 12))
-        assertEquals(95, policy.pocketedSparkUsePercentage(battle, 20))
     }
 
     @Test

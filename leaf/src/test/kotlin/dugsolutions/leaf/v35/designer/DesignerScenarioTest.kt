@@ -3,6 +3,7 @@ package dugsolutions.leaf.v35.designer
 import dugsolutions.leaf.v35.cardplay.CardPlayTable
 import dugsolutions.leaf.v35.effect.FixedEffectDie
 import dugsolutions.leaf.v35.effect.GameEffect
+import dugsolutions.leaf.v35.effect.GameEffectConverter
 import dugsolutions.leaf.v35.plant.domain.PlantScoringRule
 import dugsolutions.leaf.v35.plant.domain.PlantType
 import dugsolutions.leaf.v35.player.creature.CreatureCard
@@ -27,6 +28,7 @@ import dugsolutions.leaf.v35.player.decision.context.CreatureCardView
 import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import dugsolutions.leaf.v35.player.decision.context.DieView
 import dugsolutions.leaf.v35.player.decision.context.MulchView
+import dugsolutions.leaf.v35.player.decision.context.OpponentView
 import dugsolutions.leaf.v35.player.decision.context.PlantStackView
 import dugsolutions.leaf.v35.player.decision.support.HandDieChoice
 import dugsolutions.leaf.v35.player.decision.support.SupportAction
@@ -34,6 +36,8 @@ import dugsolutions.leaf.v35.random.die.DieSides
 import dugsolutions.leaf.v35.round.domain.RoundCardType
 import dugsolutions.leaf.v35.tokens.Butterfly
 import dugsolutions.leaf.v35.tokens.Token
+import dugsolutions.leaf.v35.wisp.WispCardRegistry
+import dugsolutions.leaf.v35.player.PlayerId
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import kotlin.test.assertTrue
@@ -657,6 +661,70 @@ class DesignerScenarioTest {
             val flip = vinesB.flipValue(context, owner, owner.board.creature.first { it.name == FOUR_MORE })
             val snip = vinesB.snipValue(context, owner, owner.board.creature.first { it.name == ROOT_CAUSE })
             assertTrue(flip > 0 && snip > flip, "flip $flip vs Snip $snip")
+        }
+    }
+
+    /**
+     * Wisps: a played Wisp gives up its end-game VP. Weights `butterfly.rounds_per_use`, `bee.held`, `worm.held`;
+     * Berry Patient sets no weight but its answer is codified here too.
+     */
+    @Nested
+    inner class Wisps {
+        private val wisps = WispCardRegistry(GameEffectConverter()).also { it.loadFromCsv("data/Wisp_Cards.csv") }
+        private fun wisp(name: String) = SupportAction.PlayWisp(checkNotNull(wisps.getCard(name)))
+
+        /** Ten rounds in all, [roundsLeft] of them left (this one included); the Grove holds every Butterfly and critter. */
+        private fun table(roundsLeft: Int, opponentWisps: List<Int> = listOf(1)): DecisionContext {
+            val base = position()
+            return base.copy(
+                progress = MID_GAME.copy(totalRounds = 10, roundsCompleted = 10 - roundsLeft),
+                grove = base.grove.copy(butterflies = Butterfly.entries.toList(), bees = 6, worms = 6),
+                opponents = opponentWisps.mapIndexed { i, n ->
+                    OpponentView(base.self.board.copy(id = PlayerId(i + 2)), wispCount = n)
+                }
+            )
+        }
+
+        @Test
+        fun `designer scenario - early, a Pollinating Wisp's Butterfly is worth more than its 1 VP`() {
+            val context = table(roundsLeft = 8)
+            val play = support(context, wisp("Wisp_Gain_Red"))
+            assertTrue(play > done(context), "play $play vs keep ${done(context)}")
+        }
+
+        @Test
+        fun `designer scenario - with 2 rounds left, the Pollinating Wisp is kept for its 1 VP`() {
+            val context = table(roundsLeft = 2)
+            val play = support(context, wisp("Wisp_Gain_Red"))
+            assertTrue(play < done(context), "play $play vs keep ${done(context)}")
+        }
+
+        @Test
+        fun `designer scenario - holding no critters, Whispering Wings is played for two Bees`() {
+            val context = table(roundsLeft = 6)
+            val play = support(context, wisp("Wisp_Gain_Critters"))
+            assertTrue(play > done(context), "play $play vs keep ${done(context)}")
+        }
+
+        @Test
+        fun `designer scenario - in a 2-player game, Berry Patient is kept for its 3 VP`() {
+            val context = table(roundsLeft = 6, opponentWisps = listOf(2))
+            val play = support(context, wisp("Wisp_Award_VP2"))
+            assertTrue(play < done(context), "play $play vs keep ${done(context)}")
+        }
+
+        @Test
+        fun `designer scenario - in a 3-player game, Berry Patient is still kept`() {
+            val context = table(roundsLeft = 6, opponentWisps = listOf(2, 2))
+            val play = support(context, wisp("Wisp_Award_VP2"))
+            assertTrue(play < done(context), "play $play vs keep ${done(context)}")
+        }
+
+        @Test
+        fun `designer scenario - in a 4-player game with every opponent holding a Wisp, Berry Patient is played`() {
+            val context = table(roundsLeft = 6, opponentWisps = listOf(1, 1, 1))
+            val play = support(context, wisp("Wisp_Award_VP2"))
+            assertTrue(play > done(context), "play $play vs keep ${done(context)}")
         }
     }
 }

@@ -9,7 +9,7 @@
 
 That is goal A (and B, D) in [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`](doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md). The tasks below are in order, and each is sized for one reviewable change. Finish each with exact commands and results, an entry in [`V39_01_MIGRATION.md`](doc/rules/V39_01_MIGRATION.md), and a ✅ here.
 
-**Where research starts.** Research begins after R-21. Do not start broad balance runs, personality tuning beyond R-08–R-19, or all-36-card screens before then.
+**Where research starts.** Research begins after R-21. Do not start broad balance runs, personality tuning beyond R-08–R-19b, or all-36-card screens before then.
 
 **Renumbered 17 Dec 2026.** A new R-09 (shared Human Baseline settings) was inserted, so the former R-09–R-19 became R-10–R-20, and R-21 was added as a later idea. Migration-record entries written before this date keep the old numbers.
 
@@ -107,11 +107,10 @@ The simulated players must use each card the way a sensible human would, or the 
 - [x] **R-16 · Flowers A:** Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower. Done 17 Dec: on the one value scale; Nectar steals whenever it can; no new weight ([migration](doc/rules/V39_01_MIGRATION.md)).
 - [x] **R-17 · Flowers B:** Bee-loved Bloom, Bloom Backflip, Gust of Petals, Petal To Die 4. Done 17 Dec: on the one value scale; the Bee boost counts only when it reaches a new Buy cost; no new weight ([migration](doc/rules/V39_01_MIGRATION.md)).
 - [x] **R-18 · Flowers C:** Bursting Blossom, Forget-Me-Not, O Edelweiss, Queen's Blossom (draw-or-Vine choice). Done 17 Dec: on the one value scale, so every Plant is now; the chained Vine carries its hold cost; Human Baseline makes the Queen's choice; no new weight ([migration](doc/rules/V39_01_MIGRATION.md)).
-- [ ] **R-19 · Wisps, Round cards and spending a Plant.**
-  - **Wisps:** the 11 playable Wisps (when to play or hold; transfer targets).
-  - **Round cards:** the 12 Round cards (24 slots).
+- [x] **R-19 · Wisps:** the 11 playable Wisps (when to play or hold; transfer targets). Done 17 Dec: on the one value scale, so every card is; a played Wisp gives up its VP; owned-Butterfly and held-critter weights; Overgrowth and Pocketed Spark random gates removed; Berry Patient 2-player card fix left open for the designer ([migration](doc/rules/V39_01_MIGRATION.md)).
+- [ ] **R-19b · Round cards and spending a Plant** (split from R-19 on 17 Dec).
+  - **Round cards:** the 12 Round cards (24 slots), including the Sunlight and Mulch random willingness gates.
   - **No-effect activation:** when Human Baseline should activate a Plant only to spend it, for example to reach the all-Spent Refresh. Then set `considersNoEffectActivations` for Human Baseline.
-  - **Size:** this batch may split into two tasks if the Wisp and Round inventory is large.
 
 ### Phase 3 · Trained players and first pilot
 

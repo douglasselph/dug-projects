@@ -98,7 +98,7 @@ Plant activation begins with the registered card scorer’s Cultivation base plu
 | Sunlight / `RAISE_DIE_PLUS_3` | base 35 | only considered when best actual +3 gain beats expected Draw; actual gain ×5; Buy-tier impact ×10 | Already explicitly compared with Draw in one narrow way |
 | Any other Cultivation Round effect | 45 | no effect-specific Cultivation scoring here | Pure fallback constant; strongest “seemed about right” candidate |
 
-Compost, Mulch, Sunlight, Overgrowth, and Pocketed Spark also have probabilistic willingness gates before score comparison. Those gates are part of Human Baseline behavior and must be calibrated separately from the score itself.
+Compost, Mulch and Sunlight also have probabilistic willingness gates before score comparison (Overgrowth and Pocketed Spark lost theirs on 17 Dec 2026: a Wisp is played when its measured gain beats its VP). Those gates are part of Human Baseline behavior and must be calibrated separately from the score itself.
 
 ### Cultivation Supports
 

@@ -657,11 +657,19 @@ object CardScoringHelpers {
                 )
             }
             GameEffect.GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD -> {
-                val best = context.self.board.discard.maxOfOrNull { it.sides } ?: 0
-                score = score.adjusted(best / 2, "Can store a valuable discard die")
-                if (context.self.board.mulch.size < 2) score = score.adjusted(10, "Below Mulch reserve")
+                // Wisps (17 Dec): the biggest Discard die stored for later, at its average roll.
+                val pips = WispsCardPlay.pocketedSparkPips(context)
+                score = score.adjusted(if (phase == CardPhase.BATTLE) pips.roundToInt() else PipScale.points(pips),
+                    "Biggest Discard die stored on a Mulch for later")
             }
             GameEffect.SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE -> {
+                if (phase == CardPhase.CULTIVATION) {
+                    // Wisps (17 Dec): the best same-size swap: your gain plus deny.share of the opponent's loss.
+                    val best = context.opponents.flatMap { o -> o.board.hand }.flatMap { theirs ->
+                        dice.filter { it.sides == theirs.sides && theirs.value > it.value }.map { (theirs.value - it.value).toDouble() }
+                    }.maxOrNull()
+                    if (best != null) addPips(best * (1 + PipEquivalents.current["deny.share"]), "Best same-size swap, and the opponent's loss")
+                }
                 if (phase == CardPhase.BATTLE) {
                     val tactical = pollenTheftBattleTacticalAdjustment(context)
                     if (tactical != null) {
@@ -689,8 +697,12 @@ object CardScoringHelpers {
                         )
                     }
                 } else {
-                    val smallest = dice.minOfOrNull { it.sides } ?: 4
-                    score = score.adjusted(max(10, 30 - smallest), "Large persistent upgrade on a small die")
+                    // Wisps (17 Dec): the die two sizes up, used now, plus the lasting-upgrade credit (R-12).
+                    val best = dice.maxOfOrNull { DieValueHeuristics.expectedRoll(nextSides(nextSides(it.sides))) - it.value }
+                    if (best != null) {
+                        addPips(best, "Best die two sizes up, used now")
+                        score = score.adjusted(laterRoundsUpgradeCredit(context), "The upgraded die is kept")
+                    }
                 }
             }
             GameEffect.RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW -> {
@@ -703,8 +715,8 @@ object CardScoringHelpers {
                         )
                     } else {
                         score.adjusted(
-                            tactical.currentStrikeVp,
-                            "Immediate Strike VP of B13-selected Resolve row"
+                            (tactical.currentStrikeVp * PipEquivalents.current.vp).roundToInt(),
+                            "Strike VP banked now, at the VP worth"
                         )
                     }
                 }
@@ -822,40 +834,23 @@ object CardScoringHelpers {
         card: WispCard,
         base: Int
     ): PriorityScore {
-        var score = playScore(context, CardPhase.from(context.phase), card.effect, card.name, base)
-        // Current transfers and historical trash effects have distinct ownership rules.
-        // Evaluate target inventory and own losses instead of retaining their old
-        // fixed +1 VP heuristic. This is a baseline heuristic, not balance evidence.
-        when (card.effect) {
-            GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP,
-            GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR -> {
-                val eligible = context.opponents.count { it.wispCount > 0 }
-                val count = if (card.effect == GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP) minOf(1, eligible) else eligible
-                score = score.adjusted(count * 13, "Eligible opponent transfers based on public counts")
-            }
-            GameEffect.CHOOSE_PLAYER_WITH_WISPS_TRASH_ONE -> {
-                val opponentsWithWisps = context.opponents.count { it.wispCount > 0 }
-                score = score.adjusted(
-                    if (opponentsWithWisps > 0) 16 else -20,
-                    if (opponentsWithWisps > 0) "Deny opponent one held Wisp" else "Only self can be targeted"
-                )
-            }
-            GameEffect.EACH_PLAYER_WITH_WISPS_TRASH_ONE -> {
-                val opponentsWithWisps = context.opponents.count { it.wispCount > 0 }
-                val selfOtherWisps = (context.self.wispCount - 1).coerceAtLeast(0)
-                score = score.adjusted(
-                    opponentsWithWisps * 13 - if (selfOtherWisps > 0) 18 else 0,
-                    "Other players lose Wisps; actor may lose another Wisp"
-                )
-            }
-            else -> Unit
+        val phase = CardPhase.from(context.phase)
+        val battle = phase == CardPhase.BATTLE
+        var score = playScore(context, phase, card.effect, card.name, base)
+        // Wisps (designer, 17 Dec): the measured gain against the end-game VP the played Wisp gives up.
+        fun points(pips: Double) = if (battle) pips.roundToInt() else PipScale.points(pips)
+        val gain: Pair<Double, String>? = when {
+            WispsCardPlay.isPollinating(card.effect) -> WispsCardPlay.pollinatingPips(context, card.effect) to
+                "Butterfly gained for the rest of the game, or refreshed"
+            card.effect == GameEffect.GAIN_ANY_TWO_CRITTERS -> WispsCardPlay.critterPips(context) to "Two critters held"
+            card.effect == GameEffect.INSPECT_AND_STEAL_CHOSEN_WISP -> WispsCardPlay.honorPips(context, battle) to
+                "A stolen Wisp's VP (unseen: the deck's average), and the opponent's loss"
+            card.effect == GameEffect.RECEIVE_ONE_WISP_FROM_EACH_DONOR -> WispsCardPlay.berryPips(context, battle) to
+                "1 VP from each opponent holding a Wisp"
+            else -> null
         }
-        if (card.endGameVp > 0) score = score.adjusted(-12 * card.endGameVp, "Preserve unplayed Wisp VP")
-        val pressure = max(0, context.self.wispCount - 3) * 20
-        if (pressure > 0) score = score.adjusted(pressure, "Wisp hand pressure above three")
-        if (card.effect.name.startsWith("GAIN_OR_REFRESH_") && context.self.board.butterflies.all { it.isFaceUp }) {
-            score = score.adjusted(-10, "Butterfly refresh has little immediate value")
-        }
+        if (gain != null) score = score.adjusted(points(gain.first), gain.second)
+        if (card.endGameVp > 0) score = score.adjusted(-points(WispsCardPlay.vpCost(context, card, battle)), "Gives up the Wisp's ${card.endGameVp} VP")
         return score
     }
 

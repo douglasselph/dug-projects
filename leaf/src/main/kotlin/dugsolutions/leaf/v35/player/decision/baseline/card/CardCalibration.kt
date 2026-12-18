@@ -24,7 +24,9 @@ object CardCalibration {
         "Vine_11_01", "Vine_11_02", "Vine_11_03", "Vine_11_04",
         "Flower_11_01", "Flower_11_02", "Flower_11_03", "Flower_11_04",
         "Flower_14_01", "Flower_14_02", "Flower_14_03", "Flower_14_04",
-        "Flower_17_01", "Flower_17_02", "Flower_17_03", "Flower_17_04"
+        "Flower_17_01", "Flower_17_02", "Flower_17_03", "Flower_17_04",
+        "Wisp_Award_VP", "Wisp_Award_VP2", "Wisp_Gain_Critters", "Wisp_Gain_Green", "Wisp_Gain_Purple",
+        "Wisp_Gain_Red", "Wisp_Gain_Yellow", "Wisp_Mulch_Die", "Wisp_Swap_Die", "Wisp_Upgrade_Die", "Wisps_Last_Word"
     )
 
     fun onScale(scorer: HumanBaselineCardScorer): Boolean = scorer.cardNames.any { it in ON_SCALE }

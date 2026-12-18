@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.player.decision.baseline.card
 
+import dugsolutions.leaf.v35.effect.GameEffectConverter
+import dugsolutions.leaf.v35.wisp.WispCardRegistry
 import dugsolutions.leaf.v35.cardplay.CardPlayTable
 import dugsolutions.leaf.v35.effect.FixedEffectDie
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
@@ -16,8 +18,14 @@ class CardCalibrationTest {
     @Test
     fun `every on-scale card starts from the Draw origin`() {
         val onScale = CardPlayTable.REGISTRY.getAllCards().filter { CardCalibration.onScale(scorers.forPlant(it)) }
-        assertEquals(CardCalibration.ON_SCALE, onScale.map { it.name }.toSet())
+        val wisps = WispCardRegistry(GameEffectConverter()).also { it.loadFromCsv("data/Wisp_Cards.csv") }
+            .getAllCards().filter { CardCalibration.onScale(scorers.forWisp(it)) }
+        assertEquals(CardCalibration.ON_SCALE, (onScale.map { it.name } + wisps.map { it.name }).toSet())
         onScale.forEach { assertEquals(PipScale.ORIGIN, scorers.forPlant(it).cultivationPlayBase, it.title) }
+        wisps.forEach {
+            assertEquals(PipScale.ORIGIN, scorers.forWisp(it).cultivationPlayBase, it.title)
+            assertEquals(PipScale.ORIGIN, scorers.forWisp(it).battlePlayBase, it.title)
+        }
     }
 
     @Test

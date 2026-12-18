@@ -8,7 +8,6 @@ import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.PersonalityResource
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardScoringHelpers
-import dugsolutions.leaf.v35.player.decision.baseline.card.wisp.OvergrowthUseHeuristics
 import dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource.*
 import dugsolutions.leaf.v35.player.decision.baseline.context.FutureDiceAvailability
 import dugsolutions.leaf.v35.player.decision.baseline.context.PhaseProximity
@@ -106,18 +105,12 @@ class HumanBaselineCultivationStrategy(
 
         // Ordinary Compost now competes with Draw through the future dice
         // forecast, without a historical willingness gate. Mulch retains its
-        // independent willingness check. Sunlight is a token resource.
-        val overgrowth = applyOvergrowthWillingness(
-            context = request.context,
-            legalChoices = request.legalChoices
-        )
-        val pocketedSpark = applyPocketedSparkWillingness(
-            context = request.context,
-            legalChoices = overgrowth.legalChoices
-        )
+        // independent willingness check (Round cards). Sunlight is a token resource.
+        // Wisps (17 Dec): Overgrowth and Pocketed Spark are played when their gain beats their VP, with no
+        // random willingness gate.
         val mulch = applyMulchWillingness(
             request = request,
-            legalChoices = pocketedSpark.legalChoices
+            legalChoices = request.legalChoices
         )
         val candidates = mulch.legalChoices.map { choice ->
             DecisionCandidate(
@@ -131,10 +124,7 @@ class HumanBaselineCultivationStrategy(
         val selected = scoreEngine.choose(scored)
         SuppressedPlantAlternativeTrace.record(request, scored, selected)
         return attachMulchProbability(
-                selected = attachPocketedSparkProbability(
-                    selected = attachOvergrowthProbability(selected.choice, overgrowth),
-                    gate = pocketedSpark
-                ),
+                selected = selected.choice,
                 request = request,
                 gate = mulch
             )
@@ -246,75 +236,6 @@ class HumanBaselineCultivationStrategy(
         if (request.mainActionsRemaining == 1 && request.context.self.board.hand.size <= 2) {
             influence("compost.repeat_commitment", "Second commitment", ScoreValue.Range(-12, 0))
         }
-    }
-
-    private fun applyOvergrowthWillingness(
-        context: DecisionContext,
-        legalChoices: List<CultivationAction>
-    ): CultivationOvergrowthGate {
-        val overgrowthChoices = legalChoices.filter { choice ->
-            val wisp = (choice as? CultivationAction.Support)?.action as? SupportAction.PlayWisp
-            wisp?.card?.effect == GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW
-        }
-        if (overgrowthChoices.isEmpty()) return CultivationOvergrowthGate(legalChoices)
-
-        val targetSides = OvergrowthUseHeuristics.preferredTargetSides(context)
-            ?: return CultivationOvergrowthGate(legalChoices)
-        val percentage = policy.overgrowthUsePercentage(context, targetSides)
-        val accepted = percentage > 0 && strategyRandomizer.nextInt(100) < percentage
-        if (accepted) {
-            return CultivationOvergrowthGate(
-                legalChoices = legalChoices,
-                acceptedPercentage = percentage
-            )
-        }
-
-        val filtered = legalChoices.filterNot { it in overgrowthChoices }
-        return CultivationOvergrowthGate(
-            legalChoices = filtered.ifEmpty { legalChoices }
-        )
-    }
-
-    private fun attachOvergrowthProbability(
-        selected: CultivationAction,
-        gate: CultivationOvergrowthGate
-    ): CultivationAction {
-        val percent = gate.acceptedPercentage ?: return selected
-        val support = selected as? CultivationAction.Support ?: return selected
-        val wisp = support.action as? SupportAction.PlayWisp ?: return selected
-        if (wisp.card.effect != GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW) return selected
-        return CultivationAction.Support(wisp.withDecisionProbability(percent))
-    }
-
-    private fun applyPocketedSparkWillingness(
-        context: DecisionContext,
-        legalChoices: List<CultivationAction>
-    ): CultivationWispGate {
-        val choices = legalChoices.filter { choice ->
-            val wisp = (choice as? CultivationAction.Support)?.action as? SupportAction.PlayWisp
-            wisp?.card?.effect == GameEffect.GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD
-        }
-        if (choices.isEmpty()) return CultivationWispGate(legalChoices)
-
-        val bestDiscardSides = context.self.board.discard.maxOfOrNull { it.sides }
-            ?: return CultivationWispGate(removeChoices(legalChoices, choices))
-        val percentage = policy.pocketedSparkUsePercentage(context, bestDiscardSides)
-        val accepted = percentage > 0 && strategyRandomizer.nextInt(100) < percentage
-        return CultivationWispGate(
-            legalChoices = if (accepted) legalChoices else removeChoices(legalChoices, choices),
-            acceptedPercentage = if (accepted) percentage else null
-        )
-    }
-
-    private fun attachPocketedSparkProbability(
-        selected: CultivationAction,
-        gate: CultivationWispGate
-    ): CultivationAction {
-        val percent = gate.acceptedPercentage ?: return selected
-        val support = selected as? CultivationAction.Support ?: return selected
-        val wisp = support.action as? SupportAction.PlayWisp ?: return selected
-        if (wisp.card.effect != GameEffect.GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD) return selected
-        return CultivationAction.Support(wisp.withDecisionProbability(percent))
     }
 
     private fun applyMulchWillingness(
@@ -560,7 +481,7 @@ class HumanBaselineCultivationStrategy(
      */
     private fun offScaleAgainstDone(score: PriorityScore, action: SupportAction): PriorityScore {
         val offScale = when (action) {
-            is SupportAction.PlayWisp -> true
+            is SupportAction.PlayWisp -> !CardCalibration.onScale(cardScorers.forWisp(action.card))
             is SupportAction.UseGrowthPop -> !CardCalibration.onScale(cardScorers.forPlant(action.card.card))
             else -> false
         }
@@ -681,15 +602,7 @@ class HumanBaselineCultivationStrategy(
             )
             is SupportAction.UseButterfly -> emptySet()
         }
-    private data class CultivationOvergrowthGate(
-        val legalChoices: List<CultivationAction>,
-        val acceptedPercentage: Int? = null
-    )
 
-    private data class CultivationWispGate(
-        val legalChoices: List<CultivationAction>,
-        val acceptedPercentage: Int? = null
-    )
 
 
     private data class CultivationRoundEffectGate(

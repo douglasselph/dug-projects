@@ -4,7 +4,6 @@ import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
-import dugsolutions.leaf.v35.player.decision.baseline.card.wisp.OvergrowthUseHeuristics
 import dugsolutions.leaf.v35.player.decision.baseline.influence.BaselineInfluenceRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.BaselineScoreEngine
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.DecisionCandidate
@@ -73,12 +72,9 @@ class HumanBaselineBattleStrategy(
     override fun chooseTurnAction(request: ChooseBattleTurnActionRequest): BattleTurnAction {
         if (request.context == DecisionContext.EMPTY) return delegate.chooseTurnAction(request)
 
-        val overgrowth = applyOvergrowthWillingness(request.context, request.legalChoices)
-        val pocketedSpark = applyPocketedSparkWillingness(
-            context = request.context,
-            legalChoices = overgrowth.legalChoices
-        )
-        val legalChoices = pocketedSpark.legalChoices
+        // Wisps (17 Dec): Overgrowth and Pocketed Spark are played when their gain beats their VP, with no
+        // random willingness gate.
+        val legalChoices = request.legalChoices
         val orchestration = turnOrchestrator(
             context = request.context,
             roundCard = request.roundCard,
@@ -96,10 +92,7 @@ class HumanBaselineBattleStrategy(
         }
         if (candidates.isEmpty()) {
             val fallback = legalChoices.firstOrNull() ?: delegate.chooseTurnAction(request)
-            return attachPocketedSparkProbability(
-                attachOvergrowthProbability(fallback, overgrowth),
-                pocketedSpark
-            )
+            return fallback
         }
 
         val selected = scoreEngine.chooseValue(
@@ -148,103 +141,9 @@ class HumanBaselineBattleStrategy(
             },
             influenceRegistry = influenceRegistry
         )
-        return attachPocketedSparkProbability(
-            attachOvergrowthProbability(selected, overgrowth),
-            pocketedSpark
-        )
+        return selected
     }
 
-
-    private fun applyOvergrowthWillingness(
-        context: DecisionContext,
-        legalChoices: List<BattleTurnAction>
-    ): BattleOvergrowthGate {
-        val overgrowthChoices = legalChoices.filter(::isOvergrowthSupport)
-        if (overgrowthChoices.isEmpty()) return BattleOvergrowthGate(legalChoices)
-
-        val targetSides = OvergrowthUseHeuristics.preferredTargetSides(context)
-            ?: return BattleOvergrowthGate(legalChoices)
-        val percentage = policy.overgrowthUsePercentage(context, targetSides)
-        val accepted = percentage > 0 && strategyRandomizer.nextInt(100) < percentage
-        if (accepted) {
-            return BattleOvergrowthGate(
-                legalChoices = legalChoices,
-                acceptedPercentage = percentage
-            )
-        }
-
-        val filtered = legalChoices.filterNot(::isOvergrowthSupport)
-        return BattleOvergrowthGate(
-            legalChoices = filtered.ifEmpty { legalChoices }
-        )
-    }
-
-    private fun attachOvergrowthProbability(
-        selected: BattleTurnAction,
-        gate: BattleOvergrowthGate
-    ): BattleTurnAction {
-        val percent = gate.acceptedPercentage ?: return selected
-        val support = selected as? BattleTurnAction.Support ?: return selected
-        val shared = support.action as? BattleSupportAction.Shared ?: return selected
-        val wisp = shared.action as? SupportAction.PlayWisp ?: return selected
-        if (wisp.card.effect != GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW) return selected
-        return BattleTurnAction.Support(
-            BattleSupportAction.Shared(wisp.withDecisionProbability(percent))
-        )
-    }
-
-    private fun isOvergrowthSupport(choice: BattleTurnAction): Boolean {
-        val support = (choice as? BattleTurnAction.Support)?.action as? BattleSupportAction.Shared
-            ?: return false
-        val wisp = support.action as? SupportAction.PlayWisp ?: return false
-        return wisp.card.effect == GameEffect.UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW
-    }
-
-    private fun applyPocketedSparkWillingness(
-        context: DecisionContext,
-        legalChoices: List<BattleTurnAction>
-    ): BattleWispGate {
-        val choices = legalChoices.filter(::isPocketedSparkSupport)
-        if (choices.isEmpty()) return BattleWispGate(legalChoices)
-
-        val bestDiscardSides = context.self.board.discard.maxOfOrNull { it.sides }
-            ?: return BattleWispGate(removeWispChoices(legalChoices, choices))
-        val percentage = policy.pocketedSparkUsePercentage(context, bestDiscardSides)
-        val accepted = percentage > 0 && strategyRandomizer.nextInt(100) < percentage
-        return BattleWispGate(
-            legalChoices = if (accepted) legalChoices else removeWispChoices(legalChoices, choices),
-            acceptedPercentage = if (accepted) percentage else null
-        )
-    }
-
-    private fun attachPocketedSparkProbability(
-        selected: BattleTurnAction,
-        gate: BattleWispGate
-    ): BattleTurnAction {
-        val percent = gate.acceptedPercentage ?: return selected
-        val support = selected as? BattleTurnAction.Support ?: return selected
-        val shared = support.action as? BattleSupportAction.Shared ?: return selected
-        val wisp = shared.action as? SupportAction.PlayWisp ?: return selected
-        if (wisp.card.effect != GameEffect.GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD) return selected
-        return BattleTurnAction.Support(
-            BattleSupportAction.Shared(wisp.withDecisionProbability(percent))
-        )
-    }
-
-    private fun isPocketedSparkSupport(choice: BattleTurnAction): Boolean {
-        val support = (choice as? BattleTurnAction.Support)?.action as? BattleSupportAction.Shared
-            ?: return false
-        val wisp = support.action as? SupportAction.PlayWisp ?: return false
-        return wisp.card.effect == GameEffect.GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD
-    }
-
-    private fun removeWispChoices(
-        legalChoices: List<BattleTurnAction>,
-        choicesToRemove: List<BattleTurnAction>
-    ): List<BattleTurnAction> {
-        val filtered = legalChoices.filterNot { it in choicesToRemove }
-        return filtered.ifEmpty { legalChoices }
-    }
 
     override fun chooseDiePlacement(request: ChooseBattleDiePlacementRequest): StrikeRow {
         if (request.context == DecisionContext.EMPTY) return delegate.chooseDiePlacement(request)
@@ -289,14 +188,6 @@ class HumanBaselineBattleStrategy(
             GameEffect.GAIN_TWO_WORMS -> setOf(DecisionTag.ACQUIRE_WORM)
             else -> emptySet()
         }
-    private data class BattleOvergrowthGate(
-        val legalChoices: List<BattleTurnAction>,
-        val acceptedPercentage: Int? = null
-    )
 
-    private data class BattleWispGate(
-        val legalChoices: List<BattleTurnAction>,
-        val acceptedPercentage: Int? = null
-    )
 
 }

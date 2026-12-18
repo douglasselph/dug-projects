@@ -44,39 +44,11 @@ open class HumanBaselinePolicy(
     private val cultivationDoneScoreValue: Int = DEFAULT_CULTIVATION_DONE_SCORE,
     private val cultivationReserveSpendPenaltyPerUnitValue: Int =
         DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT,
-    private val overgrowthD4UsePercentageValue: Int = DEFAULT_OVERGROWTH_D4_USE_PERCENTAGE,
-    private val overgrowthD6UsePercentageValue: Int = DEFAULT_OVERGROWTH_D6_USE_PERCENTAGE,
-    private val overgrowthD8UsePercentageValue: Int = DEFAULT_OVERGROWTH_D8_USE_PERCENTAGE,
-    private val overgrowthD10UsePercentageValue: Int = DEFAULT_OVERGROWTH_D10_USE_PERCENTAGE,
     private val sunlightUsePercentageValue: Int = DEFAULT_SUNLIGHT_USE_PERCENTAGE,
     private val mulchValue1UsePercentageValue: Int = DEFAULT_MULCH_VALUE_1_USE_PERCENTAGE,
     private val mulchValue2UsePercentageValue: Int = DEFAULT_MULCH_VALUE_2_USE_PERCENTAGE,
     private val mulchValue3UsePercentageValue: Int = DEFAULT_MULCH_VALUE_3_USE_PERCENTAGE,
     private val mulchValue4UsePercentageValue: Int = DEFAULT_MULCH_VALUE_4_USE_PERCENTAGE,
-    private val pocketedSparkCultivationD4UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_CULTIVATION_D4_USE_PERCENTAGE,
-    private val pocketedSparkCultivationD6UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_CULTIVATION_D6_USE_PERCENTAGE,
-    private val pocketedSparkCultivationD8UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_CULTIVATION_D8_USE_PERCENTAGE,
-    private val pocketedSparkCultivationD10UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_CULTIVATION_D10_USE_PERCENTAGE,
-    private val pocketedSparkCultivationD12UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_CULTIVATION_D12_USE_PERCENTAGE,
-    private val pocketedSparkCultivationD20UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_CULTIVATION_D20_USE_PERCENTAGE,
-    private val pocketedSparkBattleD4UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_BATTLE_D4_USE_PERCENTAGE,
-    private val pocketedSparkBattleD6UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_BATTLE_D6_USE_PERCENTAGE,
-    private val pocketedSparkBattleD8UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_BATTLE_D8_USE_PERCENTAGE,
-    private val pocketedSparkBattleD10UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_BATTLE_D10_USE_PERCENTAGE,
-    private val pocketedSparkBattleD12UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_BATTLE_D12_USE_PERCENTAGE,
-    private val pocketedSparkBattleD20UsePercentageValue: Int =
-        DEFAULT_POCKETED_SPARK_BATTLE_D20_USE_PERCENTAGE,
     private val lowPlantPriorityPercentageValue: Int =
         DEFAULT_LOW_PLANT_PRIORITY_PERCENTAGE,
     private val lowPlantFloorValue: Int =
@@ -155,28 +127,12 @@ open class HumanBaselinePolicy(
         require(cultivationReserveSpendPenaltyPerUnitValue >= 0) {
             "Cultivation reserve-spend penalty cannot be negative"
         }
-        require(overgrowthD4UsePercentageValue in 0..100) { "Overgrowth D4 use percentage must be 0..100" }
-        require(overgrowthD6UsePercentageValue in 0..100) { "Overgrowth D6 use percentage must be 0..100" }
-        require(overgrowthD8UsePercentageValue in 0..100) { "Overgrowth D8 use percentage must be 0..100" }
-        require(overgrowthD10UsePercentageValue in 0..100) { "Overgrowth D10 use percentage must be 0..100" }
         require(sunlightUsePercentageValue in 0..100) { "Sunlight use percentage must be 0..100" }
         require(mulchValue1UsePercentageValue in 0..100) { "Mulch value-1 use percentage must be 0..100" }
         require(mulchValue2UsePercentageValue in 0..100) { "Mulch value-2 use percentage must be 0..100" }
         require(mulchValue3UsePercentageValue in 0..100) { "Mulch value-3 use percentage must be 0..100" }
         require(mulchValue4UsePercentageValue in 0..100) { "Mulch value-4 use percentage must be 0..100" }
         listOf(
-            pocketedSparkCultivationD4UsePercentageValue,
-            pocketedSparkCultivationD6UsePercentageValue,
-            pocketedSparkCultivationD8UsePercentageValue,
-            pocketedSparkCultivationD10UsePercentageValue,
-            pocketedSparkCultivationD12UsePercentageValue,
-            pocketedSparkCultivationD20UsePercentageValue,
-            pocketedSparkBattleD4UsePercentageValue,
-            pocketedSparkBattleD6UsePercentageValue,
-            pocketedSparkBattleD8UsePercentageValue,
-            pocketedSparkBattleD10UsePercentageValue,
-            pocketedSparkBattleD12UsePercentageValue,
-            pocketedSparkBattleD20UsePercentageValue,
             lowPlantPriorityPercentageValue,
             holdForBattlePercentOfBattleValueValue,
             holdForBattleTwoRoundsAwayPercentValue,
@@ -308,16 +264,6 @@ open class HumanBaselinePolicy(
         val DEFAULT_CULTIVATION_RESERVE_SPEND_PENALTY_PER_UNIT: Int get() = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents.current.points("reserve.per_unit")
 
         /**
-         * Default willingness to spend Overgrowth on the best legal target.
-         * These deliberately favor saving the Wisp for a larger die or a later
-         * Battle opportunity instead of immediately consuming it on a D4/D6.
-         */
-        const val DEFAULT_OVERGROWTH_D4_USE_PERCENTAGE: Int = 5
-        const val DEFAULT_OVERGROWTH_D6_USE_PERCENTAGE: Int = 10
-        const val DEFAULT_OVERGROWTH_D8_USE_PERCENTAGE: Int = 20
-        const val DEFAULT_OVERGROWTH_D10_USE_PERCENTAGE: Int = 40
-
-        /**
          * Sunlight is a marginal alternative to drawing a D4. Once the visible
          * +3 can actually beat that expected draw, an ordinary player still
          * chooses the effect only about half the time.
@@ -332,24 +278,6 @@ open class HumanBaselinePolicy(
         const val DEFAULT_MULCH_VALUE_2_USE_PERCENTAGE: Int = 60
         const val DEFAULT_MULCH_VALUE_3_USE_PERCENTAGE: Int = 40
         const val DEFAULT_MULCH_VALUE_4_USE_PERCENTAGE: Int = 20
-
-        /**
-         * Pocketed Spark is normally saved for Battle and/or a large discarded
-         * die. A D6 in Cultivation is deliberately exceptional.
-         */
-        const val DEFAULT_POCKETED_SPARK_CULTIVATION_D4_USE_PERCENTAGE: Int = 0
-        const val DEFAULT_POCKETED_SPARK_CULTIVATION_D6_USE_PERCENTAGE: Int = 5
-        const val DEFAULT_POCKETED_SPARK_CULTIVATION_D8_USE_PERCENTAGE: Int = 10
-        const val DEFAULT_POCKETED_SPARK_CULTIVATION_D10_USE_PERCENTAGE: Int = 20
-        const val DEFAULT_POCKETED_SPARK_CULTIVATION_D12_USE_PERCENTAGE: Int = 50
-        const val DEFAULT_POCKETED_SPARK_CULTIVATION_D20_USE_PERCENTAGE: Int = 80
-
-        const val DEFAULT_POCKETED_SPARK_BATTLE_D4_USE_PERCENTAGE: Int = 5
-        const val DEFAULT_POCKETED_SPARK_BATTLE_D6_USE_PERCENTAGE: Int = 15
-        const val DEFAULT_POCKETED_SPARK_BATTLE_D8_USE_PERCENTAGE: Int = 30
-        const val DEFAULT_POCKETED_SPARK_BATTLE_D10_USE_PERCENTAGE: Int = 50
-        const val DEFAULT_POCKETED_SPARK_BATTLE_D12_USE_PERCENTAGE: Int = 75
-        const val DEFAULT_POCKETED_SPARK_BATTLE_D20_USE_PERCENTAGE: Int = 95
 
         /**
          * Ordinary players strongly prefer to recover to a minimum two-card
@@ -552,27 +480,6 @@ open class HumanBaselinePolicy(
         resource: ReserveResource
     ): Int = cultivationReserveSpendPenaltyPerUnitValue
 
-    /**
-     * Probability that an ordinary Human Baseline player is willing to spend
-     * Overgrowth on the best currently legal target die. StrategyRandomizer
-     * consumes the probability; this policy only supplies the tunable value.
-     *
-     * Keeping this overridable makes player-specific experimental behavior
-     * straightforward later (for example, an enhanced player that saves D8s
-     * more aggressively or spends D10s more readily in Battle).
-     */
-    open fun overgrowthUsePercentage(
-        context: DecisionContext,
-        targetSides: Int
-    ): Int =
-        when (targetSides) {
-            4 -> overgrowthD4UsePercentageValue
-            6 -> overgrowthD6UsePercentageValue
-            8 -> overgrowthD8UsePercentageValue
-            10 -> overgrowthD10UsePercentageValue
-            else -> 0
-        }
-
     /** Willingness to choose a worthwhile Sunlight Round Effect instead of drawing. */
     open fun sunlightUsePercentage(context: DecisionContext): Int =
         sunlightUsePercentageValue
@@ -615,27 +522,6 @@ open class HumanBaselinePolicy(
         // approved human-behavior percentage.
         if (die.sides <= 6 && die.value >= 5) percentage = maxOf(percentage, 10)
         return percentage.coerceIn(0, 100)
-    }
-
-    /**
-     * Willingness to spend Pocketed Spark on the largest die currently in the
-     * player's Discard. Cultivation is intentionally much more conservative
-     * than Battle because the Wisp itself has later Battle timing value.
-     */
-    open fun pocketedSparkUsePercentage(
-        context: DecisionContext,
-        discardSides: Int
-    ): Int {
-        val battle = context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE
-        return when (discardSides) {
-            4 -> if (battle) pocketedSparkBattleD4UsePercentageValue else pocketedSparkCultivationD4UsePercentageValue
-            6 -> if (battle) pocketedSparkBattleD6UsePercentageValue else pocketedSparkCultivationD6UsePercentageValue
-            8 -> if (battle) pocketedSparkBattleD8UsePercentageValue else pocketedSparkCultivationD8UsePercentageValue
-            10 -> if (battle) pocketedSparkBattleD10UsePercentageValue else pocketedSparkCultivationD10UsePercentageValue
-            12 -> if (battle) pocketedSparkBattleD12UsePercentageValue else pocketedSparkCultivationD12UsePercentageValue
-            20 -> if (battle) pocketedSparkBattleD20UsePercentageValue else pocketedSparkCultivationD20UsePercentageValue
-            else -> 0
-        }
     }
 
     /**

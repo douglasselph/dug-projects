@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * Vines A: one fixed-seed Full game per card with the card forced into the Grove (seeds found with
- * CardPlayGame.findSeed as the first in 1..80 using the card in both phases). Each checks that the card is
+ * CardPlayGame.findSeed as the first in 1..80 (1..120 when re-picked after the Wisps) using the card in both phases). Each checks that the card is
  * offered, bought and resolved in both phases with no wasted use (the one value scale, CARD_PLAY_GUIDE.md);
  * Vine Yield in Cultivation only.
  */
@@ -24,12 +24,12 @@ class R13VinesCardPlayGameTest {
 
     @Test
     fun `Shift Happens is bought and used in both phases`() {
-        CardPlayGame.play("Vine_07_01", seed = 29).assertPlayed() // seed 23 until R-14 changed that game
+        CardPlayGame.play("Vine_07_01", seed = 1).assertPlayed() // seed 23 until R-14 changed that game; then 1 (Wisps)
     }
 
     @Test
     fun `Vine and Again is bought and used in both phases`() {
-        CardPlayGame.play("Vine_07_02", seed = 9).assertPlayed() // seed 1, then 13 (R-14), then 9 (R-15)
+        CardPlayGame.play("Vine_07_02", seed = 29).assertPlayed() // seed 1, then 13 (R-14), then 9 (R-15); then 29 (Wisps)
     }
 
     @Test

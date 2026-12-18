@@ -82,7 +82,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: Refresh when valuable Plants are spent; otherwise reroll the two dice furthest below their average, in Battle on Strikes that can change.
 - Avoid: activating with nothing worth refreshing or rerolling.
 
-**Tests.** `R10RootsCardPlayTest` (Refresh of valuable spent Plants at once, no holding cost, and at most one Refresh per Root Well activation; switched off, no Water to spend); `GameFeaturesTest` (the switch); `R10RootsCardPlayGameTest` (seed 1: Cultivation Water spent the same round).
+**Tests.** `R10RootsCardPlayTest` (Refresh of valuable spent Plants at once, no holding cost, and at most one Refresh per Root Well activation; switched off, no Water to spend); `GameFeaturesTest` (the switch); `R10RootsCardPlayGameTest` (seed 2; 1 until the Wisps: Cultivation Water spent the same round).
 
 **Status.** Done.
 
@@ -168,7 +168,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Rules check (16 Dec).** Withdrawing does not lock in a win; the designer confirmed the printed rule.
 
-**Tests.** `R08RootsCardPlayTest` (cycles the small front dice; keeps the Supply with nothing big behind; withdraws from a hopeless Strike; not played when narrowly behind); `R08RootsCardPlayGameTest` (seed 6; seed 14, then 30 after R-11, 15 after R-12, 6 after R-15).
+**Tests.** `R08RootsCardPlayTest` (cycles the small front dice; keeps the Supply with nothing big behind; withdraws from a hopeless Strike; not played when narrowly behind); `R08RootsCardPlayGameTest` (seed 1; 6 until the Wisps; seed 14, then 30 after R-11, 15 after R-12, 6 after R-15).
 
 **Status.** Done.
 
@@ -216,7 +216,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Designer note.** Mulching a small die to thin the dice that cycle is advanced play; the Human Baseline need not do it.
 
-**Tests.** `R08RootsCardPlayTest` (biggest die even when a small die shows low; activation by size); `R08RootsCardPlayGameTest` (seed 6; seed 14, then 18 after R-12).
+**Tests.** `R08RootsCardPlayTest` (biggest die even when a small die shows low; activation by size); `R08RootsCardPlayGameTest` (seed 3; 6 until the Wisps; seed 14, then 18 after R-12).
 
 **Status.** Done.
 
@@ -235,7 +235,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: as scored above; never Shift Happens itself.
 - Avoid: readying a weak card (Root Four More is a toss-up with a D6 Draw; Root on a Roll loses). Randomness between close options is R-23.
 
-**Tests.** `R13VinesCardPlayTest` (readies Root Cause over Four More; flips down the last other Ready Plant; flips down the opponent's Four More in Battle); `DesignerScenarioTest.ShiftReadyLater` (5 scenarios); `R13VinesCardPlayGameTest` (seed 29; seed 23 until R-14).
+**Tests.** `R13VinesCardPlayTest` (readies Root Cause over Four More; flips down the last other Ready Plant; flips down the opponent's Four More in Battle); `DesignerScenarioTest.ShiftReadyLater` (5 scenarios); `R13VinesCardPlayGameTest` (seed 1; 29 until the Wisps; seed 23 until R-14).
 
 **Status.** Done.
 
@@ -251,7 +251,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: that card. Shift Happens, Vine and Again and O Edelweiss count as zero inside each other.
 - Avoid: reusing a card that gains nothing.
 
-**Tests.** `R13VinesCardPlayTest` (reuses Root Cause on D20@2 over Four More; held with none Spent); `R13VinesCardPlayGameTest` (seed 9; seed 1, then 13 after R-14).
+**Tests.** `R13VinesCardPlayTest` (reuses Root Cause on D20@2 over Four More; held with none Spent); `R13VinesCardPlayGameTest` (seed 29; 9 until the Wisps; seed 1, then 13 after R-14).
 
 **Status.** Done.
 
@@ -303,7 +303,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: among dice tied at the lowest value, the one with the most sides (D20@2 over D6@2).
 - Avoid: using it when the lowest die is already at its maximum.
 
-**Tests.** `R14VinesCardPlayTest` (D20@2 over D6@2; held when the lowest die is at max); `R14VinesCardPlayGameTest` (seed 18; every use raises; seed 25 until R-15, 3 until R-17).
+**Tests.** `R14VinesCardPlayTest` (D20@2 over D6@2; held when the lowest die is at max); `R14VinesCardPlayGameTest` (seed 25; 18 until the Wisps; every use raises; seed 25 until R-15, 3 until R-17).
 
 **Status.** Done.
 
@@ -320,7 +320,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: as scored; never Parting Thorn itself.
 - Avoid: flipping a Ready card that does nothing for them while a Snip is available against another opponent.
 
-**Tests.** `R14VinesCardPlayTest` (readies Root Cause; Snips when all are Spent; flips a Ready card); `DesignerScenarioTest.PartingThornWound` (3 scenarios); `R14VinesCardPlayGameTest` (seed 49; seed 50, the game that found the zero-VP Strike crash, until R-15).
+**Tests.** `R14VinesCardPlayTest` (readies Root Cause; Snips when all are Spent; flips a Ready card); `DesignerScenarioTest.PartingThornWound` (3 scenarios); `R14VinesCardPlayGameTest` (seed 25; 49 until the Wisps; seed 50, the game that found the zero-VP Strike crash, until R-15).
 
 **Status.** Done.
 
@@ -354,7 +354,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: the die with the most room; pay a Worm before a Bee.
 - Avoid: paying the only Bee for +5 when a D6 Draw is available (designer scenario).
 
-**Tests.** `R14VinesCardPlayTest` (pays the Worm, D10@3 to 8; held with no critter); `DesignerScenarioTest.VineAndDineCritter` (3 scenarios; the last-round one needed the full hold-for-Battle cap for on-scale cards); `R14VinesCardPlayGameTest` (seed 18; every use raises; seed 10 until R-15, 3 until R-17).
+**Tests.** `R14VinesCardPlayTest` (pays the Worm, D10@3 to 8; held with no critter); `DesignerScenarioTest.VineAndDineCritter` (3 scenarios; the last-round one needed the full hold-for-Battle cap for on-scale cards); `R14VinesCardPlayGameTest` (seed 43; 18 until the Wisps; every use raises; seed 10 until R-15, 3 until R-17).
 
 **Status.** Done.
 
@@ -382,7 +382,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `R15VinesCardPlayTest`; `R15VinesCardPlayGameTest` (seed 2; every use raises).
+**Tests.** `R15VinesCardPlayTest`; `R15VinesCardPlayGameTest` (seed 9; 2 until the Wisps; every use raises).
 
 **Status.** Done.
 
@@ -396,7 +396,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `R15VinesCardPlayTest`; `DesignerScenarioTest.VineRootChainHold` (2 scenarios); `R15VinesCardPlayGameTest` (seed 1; every use raises).
+**Tests.** `R15VinesCardPlayTest`; `DesignerScenarioTest.VineRootChainHold` (2 scenarios); `R15VinesCardPlayGameTest` (seed 2; 1 until the Wisps; every use raises).
 
 **Status.** Done.
 
@@ -422,13 +422,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **v38 notes.** Reuse: `free-bee-butterfly-resource`, `free-expires-and-locks`.
 
-**Human use.** Steal a Butterfly whenever an opponent holds one; otherwise take one from the Grove (designer: "no question steal the butterfly"). A gained Butterfly is worth `butterfly` (3 pips) plus `vp` per Nectar grafted (1 VP per Butterfly at game end); a steal adds `deny.share` of its worth to the owner. Turning own face-down Butterflies up is worth `butterfly` each, nothing when the Refresh is due anyway. Beats a D6 Draw mid-game with no Butterfly held. Battle: the same Butterfly value plus each Ready Butterfly's free keep-the-better reroll on the own Strike die with most to gain. The Butterfly is what counts (designer): it beats a +4 that changes nothing and loses to a +4 that changes a Strike.
+**Human use.** Steal a Butterfly whenever an opponent holds one; otherwise take one from the Grove (designer: "no question steal the butterfly"). A gained Butterfly is worth `butterfly` (3 pips) per use left, one use per `butterfly.rounds_per_use` rounds left (Wisps, 17 Dec: it was one use before), plus `vp` per Nectar grafted (1 VP per Butterfly at game end); a steal adds `deny.share` of its worth to the owner. Turning own face-down Butterflies up is worth `butterfly` each, nothing when the Refresh is due anyway. Beats a D6 Draw mid-game with no Butterfly held. Battle: the same Butterfly value plus each Ready Butterfly's free keep-the-better reroll on the own Strike die with most to gain. The Butterfly is what counts (designer): it beats a +4 that changes nothing and loses to a +4 that changes a Strike.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** `DesignerScenarioTest.AlluringNectarButterfly` (4 scenarios); `R16FlowersCardPlayGameTest` (seed 19).
+**Tests.** `DesignerScenarioTest.AlluringNectarButterfly` (4 scenarios); `R16FlowersCardPlayGameTest` (seed 11; 19 until the Wisps).
 
 **Status.** Done.
 
@@ -444,7 +444,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `R16FlowersCardPlayTest` (+4 on each die with two Flowers; held with every die at max; played in Battle when it wins a Strike); `R16FlowersCardPlayGameTest` (seed 19; every use raises; seed 3 until R-17).
+**Tests.** `R16FlowersCardPlayTest` (+4 on each die with two Flowers; held with every die at max; played in Battle when it wins a Strike); `R16FlowersCardPlayGameTest` (seed 4; 19 until the Wisps; every use raises; seed 3 until R-17).
 
 **Status.** Done.
 
@@ -466,7 +466,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Gain 2 Sunlight (cost 11)
 
-**Human use.** Cultivation: two Sunlight tokens at the designer-set token worth (`sunlight.*`), the second with one more held, as many as the Grove holds; nothing once no Battle remains. Battle: the first token funds the best other Ready Plant now (its Battle score above the origin); the second is kept at the token worth.
+**Human use.** Cultivation: two Sunlight tokens at the designer-set token worth (`sunlight.*`), the second with one more held, as many as the Grove holds; nothing once no Battle remains. Battle: the first token funds the best other Ready Plant now (its Battle score above the origin; never another Sunflower, which made two Ready Sunflowers fund each other without end until 17 Dec); the second is kept at the token worth.
 - Buy:
 - Activate:
 - Target:
@@ -502,7 +502,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `R17FlowersCardPlayTest` (D10@2 to 9 over a D6 Draw; held when no flip gains; played in Battle when the flip wins a Strike); `R17FlowersCardPlayGameTest` (seed 3).
+**Tests.** `R17FlowersCardPlayTest` (D10@2 to 9 over a D6 Draw; held when no flip gains; played in Battle when the flip wins a Strike); `R17FlowersCardPlayGameTest` (seed 4; 3 until the Wisps).
 
 **Status.** Done.
 
@@ -516,7 +516,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `R17FlowersCardPlayTest` (two sizes, two rerolls worth +6, over a D6 Draw; held on high dice); `R17FlowersCardPlayGameTest` (seed 3).
+**Tests.** `R17FlowersCardPlayTest` (two sizes, two rerolls worth +6, over a D6 Draw; held on high dice); `R17FlowersCardPlayGameTest` (seed 4; 3 until the Wisps).
 
 **Status.** Done.
 
@@ -532,7 +532,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `DesignerScenarioTest.FlowersBPetalAndBees` (beats a D6 Draw mid-game); `R17FlowersCardPlayTest` (nothing with no Grove D4; cycles a D4 showing 1 and the new D4 below a Draw, keeps a 4); `R17FlowersCardPlayGameTest` (seed 4; seed 3 until R-18).
+**Tests.** `DesignerScenarioTest.FlowersBPetalAndBees` (beats a D6 Draw mid-game); `R17FlowersCardPlayTest` (nothing with no Grove D4; cycles a D4 showing 1 and the new D4 below a Draw, keeps a 4); `R17FlowersCardPlayGameTest` (seed 1; 4 until the Wisps; seed 3 until R-18).
 
 **Status.** Done.
 
@@ -546,7 +546,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `R18FlowersCardPlayTest` (Low & Behold, then 2 Draws; held with no Vine and no die at max); `R18FlowersCardPlayGameTest` (seed 10).
+**Tests.** `R18FlowersCardPlayTest` (Low & Behold, then 2 Draws; held with no Vine and no die at max); `R18FlowersCardPlayGameTest` (seed 6; 10 until the Wisps).
 
 **Status.** Done.
 
@@ -562,7 +562,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `DesignerScenarioTest.FlowersCChains` (a D20 in the Discard beats a D6 Draw); `R18FlowersCardPlayTest` (takes the D20); `R18FlowersCardPlayGameTest` (seed 21).
+**Tests.** `DesignerScenarioTest.FlowersCChains` (a D20 in the Discard beats a D6 Draw); `R18FlowersCardPlayTest` (takes the D20); `R18FlowersCardPlayGameTest` (seed 112; 21 until the Wisps).
 
 **Status.** Done.
 
@@ -576,7 +576,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `DesignerScenarioTest.FlowersCChains` (flips Root Cause up and plays it; beats a D6 Draw); `R18FlowersCardPlayGameTest` (seed 7).
+**Tests.** `DesignerScenarioTest.FlowersCChains` (flips Root Cause up and plays it; beats a D6 Draw); `R18FlowersCardPlayGameTest` (seed 19; 7 until the Wisps).
 
 **Status.** Done.
 
@@ -590,171 +590,137 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `DesignerScenarioTest.FlowersCChains` (2 scenarios); `R18FlowersCardPlayTest` (two Draws with no Ready Vine); `R18FlowersCardPlayGameTest` (seed 10).
+**Tests.** `DesignerScenarioTest.FlowersCChains` (2 scenarios); `R18FlowersCardPlayTest` (two Draws with no Ready Vine); `R18FlowersCardPlayGameTest` (seed 19; 10 until the Wisps).
 
 **Status.** Done.
 
 ## Wisps
 
+A played Wisp gives up its end-game VP (`vp` pips each, more in the last Cultivation round), so it is played only when its measured gain beats that VP; no random willingness gate. Per-card VP below is what the engine parses from the card's VP icon. Wisp effects resolve through the shared effect handlers, so there is no Wisp `CardPlayGame` test; the decision tests cover them.
+
 ### Wisp of Honor · `Wisp_Award_VP` · R-19
 
-**Text.** Choose 1 player with Wisps. Look at their Wisps, then Steal 1 of your choice. (2 copies, 2 VP)
+**Text.** Choose 1 player with Wisps. Look at their Wisps, then Steal 1 of your choice. (2 copies, 2 VP each)
 
 **v38 notes.** Stale: `wisp-honor-*` describe the v38 trash version; v39 steals a chosen Wisp.
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** The stolen Wisp's VP, unseen until played, at the deck average (36 VP over 32 holdable Wisps) plus the denial (`deny.share` split across opponents); nothing when no opponent holds a Wisp. Against its own 2 VP it is a near miss with one opponent, so it is usually kept.
 
-**Tests.** None yet.
+**Tests.** `R19WispsCardPlayTest`.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Berry Patient · `Wisp_Award_VP2` · R-19
 
-**Text.** Each player with Wisps must give you 1 Wisp of their choice. (1 copy, 1 VP)
+**Text.** Each player with Wisps must give you 1 Wisp of their choice. (1 copy, 3 VP)
 
 **v38 notes.** Stale: `wisp-patient-*` describe the v38 trash version; v39 each player gives you a Wisp.
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** 1 VP from each opponent holding a Wisp (each gives its least useful) plus the denial split across opponents, against its own 3 VP. Kept with 2 or 3 players; played with 4 when every opponent holds a Wisp (designer, 17 Dec). Designer note: with 2 players it is worse than Wisp of Honor, so the card may need a fix; not changed here.
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.Wisps`.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Whispering Wings · `Wisp_Gain_Critters` · R-19
 
-**Text.** Gain any 2 critters (3 copies, 3 VP)
+**Text.** Gain any 2 critters (3 copies, 1 VP each)
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** The two best critters the Grove holds, a held Bee at `bee.held` and a Worm at `worm.held`. With no critters mid-game it is played for two Bees (designer). Which critter is taken is the shared reward choice (the one the player is short of).
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.Wisps`.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Pollinating Wisp · `Wisp_Gain_Green` · R-19
 
-**Text.** Gain or Refresh Green Butterfly (4 copies, 4 VP)
+**Text.** Gain or Refresh Green Butterfly (4 copies, 1 VP each)
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** Gain the Butterfly: worth `butterfly` per use left, one use per `butterfly.rounds_per_use` rounds left (at least one), plus `vp` per Nectar grafted; taken from an opponent, plus `deny.share` of their worth. Owned and face down: one use (Refresh). Owned and Ready: nothing, so it is kept. Early it beats its 1 VP; with about 2 rounds left it is kept.
 
-**Tests.** None yet.
+**Tests.** `R19WispsCardPlayTest`; `DesignerScenarioTest.Wisps`.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Pollinating Wisp · `Wisp_Gain_Purple` · R-19
 
-**Text.** Gain or Refresh Purple Butterfly (2 copies, 2 VP)
+**Text.** Gain or Refresh Purple Butterfly (2 copies, 1 VP each)
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** Gain the Butterfly: worth `butterfly` per use left, one use per `butterfly.rounds_per_use` rounds left (at least one), plus `vp` per Nectar grafted; taken from an opponent, plus `deny.share` of their worth. Owned and face down: one use (Refresh). Owned and Ready: nothing, so it is kept. Early it beats its 1 VP; with about 2 rounds left it is kept.
 
-**Tests.** None yet.
+**Tests.** `R19WispsCardPlayTest`; `DesignerScenarioTest.Wisps`.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Pollinating Wisp · `Wisp_Gain_Red` · R-19
 
-**Text.** Gain or Refresh Red Butterfly (4 copies, 4 VP)
+**Text.** Gain or Refresh Red Butterfly (4 copies, 1 VP each)
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** Gain the Butterfly: worth `butterfly` per use left, one use per `butterfly.rounds_per_use` rounds left (at least one), plus `vp` per Nectar grafted; taken from an opponent, plus `deny.share` of their worth. Owned and face down: one use (Refresh). Owned and Ready: nothing, so it is kept. Early it beats its 1 VP; with about 2 rounds left it is kept.
 
-**Tests.** None yet.
+**Tests.** `R19WispsCardPlayTest`; `DesignerScenarioTest.Wisps`.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Pollinating Wisp · `Wisp_Gain_Yellow` · R-19
 
-**Text.** Gain or Refresh Yellow Butterfly (3 copies, 3 VP)
+**Text.** Gain or Refresh Yellow Butterfly (3 copies, 1 VP each)
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** Gain the Butterfly: worth `butterfly` per use left, one use per `butterfly.rounds_per_use` rounds left (at least one), plus `vp` per Nectar grafted; taken from an opponent, plus `deny.share` of their worth. Owned and face down: one use (Refresh). Owned and Ready: nothing, so it is kept. Early it beats its 1 VP; with about 2 rounds left it is kept.
 
-**Tests.** None yet.
+**Tests.** `R19WispsCardPlayTest`; `DesignerScenarioTest.Wisps`.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Pocketed Spark · `Wisp_Mulch_Die` · R-19
 
-**Text.** Gain Mulch; Store 1 die from your discard on it. (4 copies, 4 VP)
+**Text.** Gain Mulch; Store 1 die from your discard on it. (4 copies, 1 VP each)
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** The biggest Discard die stored for later, at its average roll: a D20 (10.5) is worth the 1 VP, a D6 (3.5) is not.
 
-**Tests.** None yet.
+**Tests.** `R19WispsCardPlayTest`; `HumanBaselineCultivationStrategyTest`.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Wispquake (event, fires on the last Wisp gain) · `Wisp_Quake` · R-19
 
 **Text.** All players reroll their Dice Hand, keeping up to 1 die unchanged (up to 2 for the activating player). (1 copy, 0 VP)
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** Never held. The keep-dice choice is unchanged: keep the dice that reroll worst.
 
-**Tests.** None yet.
+**Tests.** `WispDeckTest` (unchanged).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Pollen Theft · `Wisp_Swap_Die` · R-19
 
-**Text.** Swap one of your dice with an opponent’s same-size die (no re-rolls) (3 copies, 3 VP)
+**Text.** Swap one of your dice with an opponent’s same-size die (no re-rolls) (3 copies, 1 VP each)
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** Cultivation: the best same-size swap, your gain plus `deny.share` of the opponent's loss. Battle: the existing Strike projection of the best swap.
 
-**Tests.** None yet.
+**Tests.** `R19WispsCardPlayTest`.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Overgrowth · `Wisp_Upgrade_Die` · R-19
 
-**Text.** Upgrade +2 steps — skip missing sizes; use gained die now (4 copies, 4 VP)
+**Text.** Upgrade +2 steps — skip missing sizes; use gained die now (4 copies, 1 VP each)
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** Cultivation: the best die two sizes up, used now, plus the lasting-upgrade credit (`upgrade.per_later_round`). A D10 showing 2 is worth it; a D4 showing 4 is not. Battle: the existing Strike projection.
 
-**Tests.** None yet.
+**Tests.** `HumanBaselineCultivationStrategyTest`.
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Wisp's Last Word · `Wisps_Last_Word` · R-19
 
-**Text.** Immediately finish any unresolved Strike: Resolve→Doom→Cleanup (2 copies, 2 VP)
+**Text.** Immediately finish any unresolved Strike: Resolve→Doom→Cleanup (2 copies, 1 VP each)
 
-**Human use.** *To agree in R-19.*
-- Play:
-- Target:
-- Avoid:
+**Human use.** Battle only: the Strike VP banked now at `vp`, through the existing resolve evaluator and its policy gate, against its 1 VP.
 
-**Tests.** None yet.
+**Tests.** `BattleImmediateStrikeResolveEndToEndAlignmentTest`, `WispLastWordEffectTest` (unchanged).
 
-**Status.** Not started.
+**Status.** Done.
 
 ## Round cards
 

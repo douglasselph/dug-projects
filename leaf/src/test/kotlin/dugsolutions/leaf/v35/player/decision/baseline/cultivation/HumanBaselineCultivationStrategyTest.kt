@@ -187,94 +187,36 @@ class HumanBaselineCultivationStrategyTest {
         }
 
 
+        /** Wisps (17 Dec): a Wisp is played when its measured gain beats the VP it gives up; no random gate. */
+        private fun playOrKeep(wisp: dugsolutions.leaf.v35.wisp.domain.WispCard, context: DecisionContext): CultivationAction =
+            choose(
+                context = context,
+                mainActionsRemaining = 0,
+                choices = listOf(CultivationAction.Support(SupportAction.PlayWisp(wisp)), CultivationAction.Done),
+                strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(99))
+            )
+
         @Test
-        fun `Overgrowth is rarely spent on a D4 and uses the five percent boundary`() {
-            val overgrowth = overgrowthWisp()
-            val choices = listOf(
-                CultivationAction.Support(SupportAction.PlayWisp(overgrowth)),
-                CultivationAction.Done
-            )
-            val context = context(
-                hand = listOf(DieView(0, 4, 2)),
-                graftBed = mapOf(DieSides.D6 to 1, DieSides.D8 to 1)
-            )
-
-            val accepts = choose(
-                context = context,
-                mainActionsRemaining = 0,
-                choices = choices,
-                strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(4))
-            )
-            val declines = choose(
-                context = context,
-                mainActionsRemaining = 0,
-                choices = choices,
-                strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(5))
-            )
-
-            val acceptedWisp = assertIs<SupportAction.PlayWisp>(
-                assertIs<CultivationAction.Support>(accepts).action
-            )
-            assertEquals(5, acceptedWisp.decisionProbabilityPercent)
-            assertEquals(CultivationAction.Done, declines)
+        fun `Overgrowth is kept for its VP rather than spent on a D4 showing 4`() {
+            val context = context(hand = listOf(DieView(0, 4, 4)), graftBed = mapOf(DieSides.D6 to 1, DieSides.D8 to 1))
+            assertEquals(CultivationAction.Done, playOrKeep(overgrowthWisp(), context))
         }
 
         @Test
-        fun `Overgrowth D10 willingness uses the forty percent boundary`() {
-            val overgrowth = overgrowthWisp()
-            val choices = listOf(
-                CultivationAction.Support(SupportAction.PlayWisp(overgrowth)),
-                CultivationAction.Done
-            )
-            val context = context(
-                hand = listOf(DieView(0, 10, 2)),
-                graftBed = mapOf(DieSides.D12 to 1, DieSides.D20 to 1)
-            )
-
-            val accepts = choose(
-                context = context,
-                mainActionsRemaining = 0,
-                choices = choices,
-                strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(39))
-            )
-            val declines = choose(
-                context = context,
-                mainActionsRemaining = 0,
-                choices = choices,
-                strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(40))
-            )
-
-            assertIs<SupportAction.PlayWisp>(assertIs<CultivationAction.Support>(accepts).action)
-            assertEquals(CultivationAction.Done, declines)
+        fun `Overgrowth turns a D10 showing 2 into a D20 used now, worth more than its VP`() {
+            val context = context(hand = listOf(DieView(0, 10, 2)), graftBed = mapOf(DieSides.D12 to 1, DieSides.D20 to 1))
+            val wisp = assertIs<SupportAction.PlayWisp>(assertIs<CultivationAction.Support>(playOrKeep(overgrowthWisp(), context)).action)
+            assertEquals(null, wisp.decisionProbabilityPercent)
         }
 
         @Test
-        fun `Pocketed Spark D6 in Cultivation uses the five percent boundary`() {
-            val pocketedSpark = pocketedSparkWisp()
-            val choices = listOf(
-                CultivationAction.Support(SupportAction.PlayWisp(pocketedSpark)),
-                CultivationAction.Done
-            )
-            val context = context(discard = listOf(DieView(0, 6, 1)))
+        fun `Pocketed Spark is kept for its VP when the Discard holds only a D6`() {
+            assertEquals(CultivationAction.Done, playOrKeep(pocketedSparkWisp(), context(discard = listOf(DieView(0, 6, 1)))))
+        }
 
-            val accepts = choose(
-                context = context,
-                mainActionsRemaining = 0,
-                choices = choices,
-                strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(4))
-            )
-            val declines = choose(
-                context = context,
-                mainActionsRemaining = 0,
-                choices = choices,
-                strategy = HumanBaselineCultivationStrategy(strategyRandomizer = FixedRandomizer(5))
-            )
-
-            val acceptedWisp = assertIs<SupportAction.PlayWisp>(
-                assertIs<CultivationAction.Support>(accepts).action
-            )
-            assertEquals(5, acceptedWisp.decisionProbabilityPercent)
-            assertEquals(CultivationAction.Done, declines)
+        @Test
+        fun `Pocketed Spark stores a discarded D20, worth more than its VP`() {
+            assertIs<CultivationAction.Support>(playOrKeep(pocketedSparkWisp(), context(discard = listOf(DieView(0, 20, 1)))))
         }
 
         @Test

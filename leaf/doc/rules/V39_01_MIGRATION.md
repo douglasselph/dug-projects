@@ -27,6 +27,28 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-19 · Wisps
+
+17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md). The 11 playable Wisps are on the one value scale (base 35 in both phases), so all 47 cards are. A played Wisp gives up its end-game VP (`vp` pips each), so each is played only when its measured gain beats that VP. New `WispsCardPlay`. Round cards and no-effect activation move to R-19b.
+
+- **New weights (designer scenarios).** `butterfly.rounds_per_use` 2: an owned Butterfly is worth `butterfly` per use left, one per 2 rounds left. `bee.held` 3 and `worm.held` 2: a held critter.
+- **Butterfly worth corrected (designer).** `butterfly` (3 pips) is one use, not owning a Butterfly. Alluring Nectar now uses the owned worth too, so its Butterfly is worth more early.
+- **Pollinating Wisp (designer scenarios).** The owned Butterfly (plus `vp` per Nectar; a steal adds the denial); refreshing your own face-down one is one use; owning it Ready, nothing. Early it beats its 1 VP; with 2 rounds left it is kept.
+- **Whispering Wings (designer scenario).** The two best Grove critters. With no critters mid-game it is played for two Bees.
+- **Berry Patient (designer scenarios).** 1 VP from each opponent holding a Wisp plus the denial (`deny.share` split across opponents), against its 3 VP: kept with 2 or 3 players, played with 4 when every opponent holds one. **Designer note (open):** with 2 players the card is worse than Wisp of Honor and may need a fix. The card is unchanged.
+- **Wisp of Honor.** The stolen Wisp's VP, unseen, at the deck average (36 VP over 32 holdable Wisps) plus the denial, against its 2 VP: usually kept.
+- **Pocketed Spark, Overgrowth, Pollen Theft.** Cultivation: the biggest Discard die's average roll; the best die two sizes up, used now, plus the lasting-upgrade credit; the best same-size swap plus the denial. Battle keeps the Strike projections. Wisp's Last Word banks its Strike VP at `vp`.
+- **Removed.** The ±13 transfer, −12 per VP, hand-pressure (+20 per Wisp above three; the rules have no hand limit) and Butterfly-refresh heuristics; the Cultivation off-scale Done gap for Wisps; the Overgrowth and Pocketed Spark random willingness gates in both phases, with their 16 policy knobs and `OvergrowthUseHeuristics`. R-23 reviews the remaining random rules.
+- **Bug fixed.** Someday Sunflower in Battle could fund another Ready Sunflower, so two Ready Sunflowers recursed until the stack overflowed. It now funds only a non-Sunflower Plant. Found by the reseed scan; `R16FlowersCardPlayTest` covers it.
+- **Tests.**
+  - New: `R19WispsCardPlayTest` (7) and `DesignerScenarioTest.Wisps` (6).
+  - Updated: the four willingness-gate tests in `HumanBaselineCultivationStrategyTest`, now measured play-or-keep tests; `HumanBaselinePolicyTest` (gate knobs gone); `CardCalibrationTest` and `WispCardScorersTest` (Wisps at the origin).
+  - Game seeds re-picked (searched to 120), because Wisp play and the strategy random stream changed: Root & Scoot 6→1, Root Recall 6→3, Root Well 1→2, Shift Happens 29→1, Vine and Again 9→29, Low & Behold 18→25, Parting Thorn 49→25, Vine and Dine 18→43, Berry Tasty 2→9, Rise and Vine 1→2, Alluring Nectar 19→11, Bloom Backbone 19→4, Bloom Backflip 3→4, Gust of Petals 3→4, Petal To Die 4 4→1, Bursting Blossom 10→6, Forget-Me-Not 21→112, O Edelweiss 7→19, Queen's Blossom 10→19.
+- **Not changed.** The critter reward choice is shared with other effects and still takes the critter the player is short of; Whispering Wings' value assumes Bees first.
+- **Calibration.** 47 of 47 cards are on the scale.
+- **Evidence note.** Wisp play, Butterfly value and the strategy random stream change. Earlier Human Baseline results are not comparable with later ones.
+- **Verification.** `./gradlew runCardPlayInventory`, then `./gradlew test integrationTest simulationTest --continue`: 2223 unit, 127 integration and 331 simulation tests passed, 1 skipped. `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-18 · Flowers C: Bursting Blossom, Forget-Me-Not, O Edelweiss, Queen's Blossom
 
 17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md). All four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`), replacing hand-set bases of 82, 72/82, 85 and 82/104. Every Plant is now on the scale. No new weight. New `FlowersCCardPlay` (Cultivation) and `FlowersCBattlePriority` (Battle); `VinesCCardPlay.chained` serves Roots and Vines.

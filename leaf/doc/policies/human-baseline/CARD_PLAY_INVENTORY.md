@@ -6,7 +6,7 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 
 **Status:** *first legal* = a decision the effect asks for takes the first legal option; *card-specific* = the effect is named in Human Baseline decision logic or its scorer adds influences; *flat score* = only its flat Cultivation / Battle base scores set it apart. *Logic* lists the Human Baseline files naming the effect (a pointer to where card knowledge lives, not a judgment of it).
 
-**Totals:** 60 cards: 0 first legal, 56 card-specific, 4 flat score.
+**Totals:** 60 cards: 0 first legal, 60 card-specific, 0 flat score.
 
 ## Roots
 
@@ -63,18 +63,18 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 
 | Batch | ID | Card | Effect | Flat C / B | Decisions | Status | Logic |
 |---|---|---|---|---|---|---|---|
-| R-19 | `Wisp_Award_VP` | Wisp of Honor | `INSPECT_AND_STEAL_CHOSEN_WISP` | 22 / 22 | player, wisp_to_steal | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-19 | `Wisp_Award_VP2` | Berry Patient | `RECEIVE_ONE_WISP_FROM_EACH_DONOR` | 20 / 20 | wisp_to_give | card-specific | CardScoringHelpers |
-| R-19 | `Wisp_Gain_Critters` | Whispering Wings | `GAIN_ANY_TWO_CRITTERS` | 60 / 60 | reward_critter | card-specific | BattleOEdelweissAnalyzer |
-| R-19 | `Wisp_Gain_Green` | Pollinating Wisp | `GAIN_OR_REFRESH_GREEN_BUTTERFLY` | 58 / 58 | — | flat score | — |
-| R-19 | `Wisp_Gain_Purple` | Pollinating Wisp | `GAIN_OR_REFRESH_PURPLE_BUTTERFLY` | 58 / 58 | — | flat score | — |
-| R-19 | `Wisp_Gain_Red` | Pollinating Wisp | `GAIN_OR_REFRESH_RED_BUTTERFLY` | 58 / 58 | — | flat score | — |
-| R-19 | `Wisp_Gain_Yellow` | Pollinating Wisp | `GAIN_OR_REFRESH_YELLOW_BUTTERFLY` | 58 / 58 | — | flat score | — |
-| R-19 | `Wisp_Mulch_Die` | Pocketed Spark | `GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD` | 72 / 72 | die | card-specific | CardScoringHelpers, HumanBaselineBattleStrategy, HumanBaselineCultivationStrategy |
+| R-19 | `Wisp_Award_VP` | Wisp of Honor | `INSPECT_AND_STEAL_CHOSEN_WISP` | 35 / 35 | player, wisp_to_steal | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-19 | `Wisp_Award_VP2` | Berry Patient | `RECEIVE_ONE_WISP_FROM_EACH_DONOR` | 35 / 35 | wisp_to_give | card-specific | CardScoringHelpers |
+| R-19 | `Wisp_Gain_Critters` | Whispering Wings | `GAIN_ANY_TWO_CRITTERS` | 35 / 35 | reward_critter | card-specific | BattleOEdelweissAnalyzer, CardScoringHelpers |
+| R-19 | `Wisp_Gain_Green` | Pollinating Wisp | `GAIN_OR_REFRESH_GREEN_BUTTERFLY` | 35 / 35 | — | card-specific | WispsCardPlay |
+| R-19 | `Wisp_Gain_Purple` | Pollinating Wisp | `GAIN_OR_REFRESH_PURPLE_BUTTERFLY` | 35 / 35 | — | card-specific | WispsCardPlay |
+| R-19 | `Wisp_Gain_Red` | Pollinating Wisp | `GAIN_OR_REFRESH_RED_BUTTERFLY` | 35 / 35 | — | card-specific | WispsCardPlay |
+| R-19 | `Wisp_Gain_Yellow` | Pollinating Wisp | `GAIN_OR_REFRESH_YELLOW_BUTTERFLY` | 35 / 35 | — | card-specific | WispsCardPlay |
+| R-19 | `Wisp_Mulch_Die` | Pocketed Spark | `GAIN_MULCH_AND_STORE_DIE_FROM_DISCARD` | 35 / 35 | die | card-specific | CardScoringHelpers |
 | R-19 | `Wisp_Quake` | Wispquake | `LAST_WISP_QUAKE_KEEP_TWO_OR_ONE` | 50 / 50 | dice_set, reward_critter | card-specific | HumanBaselineEffectStrategy |
-| R-19 | `Wisp_Swap_Die` | Pollen Theft | `SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE` | 20 / 68 | cross_player_die_swap | card-specific | CardScoringHelpers |
-| R-19 | `Wisp_Upgrade_Die` | Overgrowth | `UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW` | 85 / 85 | die | card-specific | CardScoringHelpers, HumanBaselineBattleStrategy, HumanBaselineCultivationStrategy, HumanBaselineEffectStrategy |
-| R-19 | `Wisps_Last_Word` | Wisp's Last Word | `RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW` | 20 / 75 | strike_row | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-19 | `Wisp_Swap_Die` | Pollen Theft | `SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE` | 35 / 35 | cross_player_die_swap | card-specific | CardScoringHelpers |
+| R-19 | `Wisp_Upgrade_Die` | Overgrowth | `UPGRADE_DIE_TWO_STEPS_SKIP_MISSING_AND_USE_NOW` | 35 / 35 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-19 | `Wisps_Last_Word` | Wisp's Last Word | `RESOLVE_STRIKE_IMMEDIATELY_AND_CLEAR_ROW` | 35 / 35 | strike_row | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 
 ## Round cards
 

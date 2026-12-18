@@ -77,4 +77,11 @@ class R16FlowersCardPlayTest {
             hand = listOf(d(8, 6), d(6, 1), d(4, 1)), opponentHand = listOf(d(8, 7), d(20, 20), d(20, 19)))
         assertEquals(BACKBONE, table.battleChoice().plantName())
     }
+
+    @Test
+    fun `two Ready Someday Sunflowers in Battle are scored without funding each other`() {
+        val table = CardPlayTable(true, listOf(CardPlayTable.Graft(VINE, ready = false), CardPlayTable.Graft(SUNFLOWER),
+            CardPlayTable.Graft(SUNFLOWER)), hand = listOf(d(8, 6), d(6, 1), d(4, 1)), opponentHand = listOf(d(8, 7), d(6, 3), d(4, 2)))
+        table.battleChoice()
+    }
 }

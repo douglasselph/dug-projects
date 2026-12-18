@@ -11,7 +11,7 @@ import dugsolutions.leaf.v35.tokens.Butterfly
 /**
  * Flowers A (designer-agreed 17 Dec 2026, CARD_PLAY_GUIDE.md), in pips.
  *
- * Alluring Nectar: a gained Butterfly is worth `butterfly` (a Ready reroll that returns at each Refresh) plus
+ * Alluring Nectar: a gained Butterfly is worth `butterfly` per use left (a reroll that returns at each Refresh) plus
  * `vp` per Nectar its holder has grafted (1 VP per Butterfly at game end). Stealing also takes `deny.share` of
  * the owner's worth from them, so a steal beats the Grove (designer: "no question steal the butterfly").
  * Someday Sunflower: two Sunlight tokens at the designer-set token worth, the second with one more held.
@@ -22,17 +22,29 @@ object FlowersACardPlay {
     private fun nectars(creature: List<dugsolutions.leaf.v35.player.decision.context.CreatureCardView>) =
         creature.count { it.scoringRule == PlantScoringRule.PerButterfly }
 
-    /** Pips of one Butterfly to a holder with [nectarCount] Nectars grafted. */
-    fun butterflyWorth(nectarCount: Int, weights: PipEquivalents = PipEquivalents.current): Double =
-        weights.butterfly + nectarCount * weights.vp
+    /**
+     * Pips of owning one Butterfly for the rest of the game to a holder with [nectarCount] Nectars grafted:
+     * `butterfly` per use left (Wisps, 17 Dec: it was one use before) plus `vp` per Nectar.
+     */
+    fun butterflyWorth(context: DecisionContext, nectarCount: Int, weights: PipEquivalents = PipEquivalents.current): Double =
+        WispsCardPlay.ownedButterfly(context, weights) + nectarCount * weights.vp
 
-    /** Pips of taking [butterfly] from the Grove ([ownerId] null) or an opponent, or null when it is not there. */
-    fun sourceValue(context: DecisionContext, ownerId: PlayerId?, butterfly: Butterfly, weights: PipEquivalents = PipEquivalents.current): Double? {
-        val mine = butterflyWorth(nectars(context.self.board.creature).coerceAtLeast(1), weights)
+    /**
+     * Pips of taking [butterfly] from the Grove ([ownerId] null) or an opponent, or null when it is not there.
+     * [minNectars] is 1 when Nectar itself takes it (it is grafted), 0 for a Pollinating Wisp.
+     */
+    fun sourceValue(
+        context: DecisionContext,
+        ownerId: PlayerId?,
+        butterfly: Butterfly,
+        weights: PipEquivalents = PipEquivalents.current,
+        minNectars: Int = 1
+    ): Double? {
+        val mine = butterflyWorth(context, nectars(context.self.board.creature).coerceAtLeast(minNectars), weights)
         if (ownerId == null) return if (butterfly in context.grove.butterflies) mine else null
         val owner = context.opponents.firstOrNull { it.id == ownerId } ?: return null
         if (owner.board.butterflies.none { it.butterfly == butterfly }) return null
-        return mine + weights["deny.share"] * butterflyWorth(nectars(owner.board.creature), weights)
+        return mine + weights["deny.share"] * butterflyWorth(context, nectars(owner.board.creature), weights)
     }
 
     /** Pips of turning own face-down Butterflies up (worth nothing extra when the Refresh is due anyway). */

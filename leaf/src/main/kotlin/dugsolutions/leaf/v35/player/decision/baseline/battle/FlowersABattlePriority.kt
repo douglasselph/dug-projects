@@ -45,9 +45,9 @@ class FlowersABattlePriority(
             GameEffect.GAIN_TWO_SUNLIGHT_TOKENS -> {
                 val gained = minOf(2, context.grove.sunlight)
                 if (gained == 0) return BattleProjectedActionScore.fromCompleteProjection(0.0, "No Sunlight left in the Grove")
-                val sourceId = context.self.board.creature.firstOrNull { it.isFaceUp && it.effect == effect }?.id
+                // Funds another Plant, never a Sunflower: with two Ready, each would fund the other without end.
                 val vinesA = VinesABattlePriority(cardScorers)
-                val funded = context.self.board.creature.filter { it.isFaceUp && it.id != sourceId }
+                val funded = context.self.board.creature.filter { it.isFaceUp && it.effect != effect }
                     .mapNotNull { vinesA.effectScore(context, it)?.let { s -> (s.total - origin).coerceAtLeast(0) } }
                     .maxOrNull() ?: 0
                 val kept = if (gained > 1) FlowersACardPlay.sunflowerPips(context) / 2 else 0.0
