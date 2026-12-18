@@ -61,6 +61,33 @@ class BattleDeterministicStrikeRowTargetAnalyzer(
     }
 
     /**
+     * Signed changes to own totals ([own]) and to opponents' totals ([opposing]) in any open Strike Rows,
+     * judged together, as for a flip or reroll of own or opposing dice. Null when a row is unavailable.
+     */
+    fun <T> dieChanges(
+        context: DecisionContext,
+        realization: T,
+        own: Map<StrikeRow, Double>,
+        opposing: Map<StrikeRow, Map<PlayerId, Double>>,
+        mode: BattleAnalysisMode
+    ): BattleActionAnalysis<T>? {
+        val rows = own.keys + opposing.keys
+        if (rows.isEmpty()) return null
+        val changes = rows.map { row ->
+            val before = rowAssessor(context, row)
+            if (!before.available) return null
+            val opponentsAfter = before.participatingOpponentTotals.mapValues { (id, total) ->
+                total.toDouble() + (opposing[row]?.get(id) ?: 0.0)
+            }
+            BattleActionRowChange(
+                before = BattleActionRowState.from(before),
+                after = projectedState(context, row, before.ownTotal.toDouble() + (own[row] ?: 0.0), opponentsAfter, context.self.id)
+            )
+        }
+        return actionAnalyzer(context, BattleActionRealization(realization = realization, mode = mode, rowChanges = changes))
+    }
+
+    /**
      * Withdrawal removes the actor from Strike participation. The comparison keeps
      * the row analysis-shaped so shared Battle Swing can express the opportunity cost
      * of abandoning a win/close contest and the genuine benefit of avoiding a Wound.

@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * Vines B: one fixed-seed Full game per card with the card forced into the Grove (seeds found with
- * CardPlayGame.findSeed as the first in 1..80 where the card is bought and used in both phases; re-picked after R-15 changed those games). Each checks
+ * CardPlayGame.findSeed as the first in 1..80 where the card is bought and used in both phases; re-picked after R-15 and R-17 changed those games). Each checks
  * that the card is offered, bought and resolved in both phases with no wasted use, and that each raise card
  * raises something every time (the one value scale, CARD_PLAY_GUIDE.md).
  */
@@ -28,7 +28,7 @@ class R14VinesCardPlayGameTest {
 
     @Test
     fun `Low & Behold is bought and raises a die each use`() {
-        CardPlayGame.play("Vine_09_01", seed = 3).apply { assertPlayed(); assertEveryUseRaises() }
+        CardPlayGame.play("Vine_09_01", seed = 18).apply { assertPlayed(); assertEveryUseRaises() }
     }
 
     @Test
@@ -38,11 +38,11 @@ class R14VinesCardPlayGameTest {
 
     @Test
     fun `Saplink Trellis is bought and raises dice each use`() {
-        CardPlayGame.play("Vine_09_03", seed = 3).apply { assertPlayed(); assertEveryUseRaises() }
+        CardPlayGame.play("Vine_09_03", seed = 18).apply { assertPlayed(); assertEveryUseRaises() }
     }
 
     @Test
     fun `Vine and Dine is bought and raises a die each use`() {
-        CardPlayGame.play("Vine_09_04", seed = 3).apply { assertPlayed(); assertEveryUseRaises() }
+        CardPlayGame.play("Vine_09_04", seed = 18).apply { assertPlayed(); assertEveryUseRaises() }
     }
 }

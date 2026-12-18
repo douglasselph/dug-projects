@@ -10,9 +10,11 @@ class FlowerCardScorersTest {
     fun `flower base values preserve high value and phase sensitive cards`() {
         assertEquals(85, OEdelweissBaseline.cultivationPlayBase)
         assertEquals(82, QueensBlossomBaseline.cultivationPlayBase)
-        // Flowers A (R-16) are on the one value scale: both bases at the origin, gains measured.
+        // Flowers A and B are on the one value scale: both bases at the origin, gains measured.
         assertEquals(PipScale.ORIGIN, SappingSnapdragonBaseline.battlePlayBase)
         assertEquals(PipScale.ORIGIN, SappingSnapdragonBaseline.cultivationPlayBase)
-        assertTrue(BloomBackflipBaseline.battlePlayBase > BloomBackflipBaseline.cultivationPlayBase)
+        assertEquals(PipScale.ORIGIN, BloomBackflipBaseline.battlePlayBase)
+        assertEquals(PipScale.ORIGIN, BloomBackflipBaseline.cultivationPlayBase)
+        assertTrue(QueensBlossomBaseline.battlePlayBase > QueensBlossomBaseline.cultivationPlayBase)
     }
 }

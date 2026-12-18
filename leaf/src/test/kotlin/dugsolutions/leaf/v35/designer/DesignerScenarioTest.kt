@@ -509,6 +509,58 @@ class DesignerScenarioTest {
     }
 
     /**
+     * Petal To Die 4 (no new weight): the D4 drawn now, `vp` per Petal grafted, the lasting D4 ignored.
+     * Bee-loved Bloom (no new weight): the Bee kept is worth its +2; the +2 per Bee this round counts only when
+     * spending the Bees now reaches a higher cost, else the Bloom is held (designer: "saving that nice +8 is no joke").
+     */
+    @Nested
+    inner class FlowersBPetalAndBees {
+        private val petal = "Flower_14_04"
+        private val beeLoved = "Flower_14_01"
+
+        /** A Spent Low & Behold carries the Flower. */
+        private fun table(flower: String) =
+            CardPlayTable(false, listOf(CardPlayTable.Graft("Vine_09_01", ready = false), CardPlayTable.Graft(flower)),
+                hand = listOf(d(10, 3), d(6, 5)), supply = listOf(d(6, 1)), laterCultivationRounds = 3)
+
+        @Test
+        fun `designer scenario - mid-game, Petal To Die 4 beats a D6 Draw`() {
+            // The Grove's D4 space starts empty; one has been returned to it.
+            val table = table(petal).also { it.game.grove.graftBed.returnD4() }
+            val context = table.context()
+            assertTrue(plant(table, petal, context) > draw(context), "Petal ${plant(table, petal, context)} vs D6 Draw ${draw(context)}")
+        }
+
+        @Test
+        fun `designer scenario - Bee-loved Bloom steals the opponent's Bee rather than take one from the Grove`() {
+            val table = table(beeLoved).also { it.game.grove.critters.add(Critter.BEE); it.opponent.critters.add(Critter.BEE) }
+            table.resolve(beeLoved)
+            assertTrue(table.actor.critters.count(Critter.BEE) == 1 && table.opponent.critters.count(Critter.BEE) == 0,
+                "mine ${table.actor.critters.count(Critter.BEE)}, theirs ${table.opponent.critters.count(Critter.BEE)}")
+        }
+
+        /** Hand 8 plus one held Bee at 2 is 10; the Bloom makes both Bees worth 4, for 16. */
+        private fun bees(costs: List<Int>): DecisionContext {
+            val base = position(hand = listOf(die(0, 10, 3), die(1, 6, 5)), supply = listOf(6), costs = costs)
+            return base.copy(grove = base.grove.copy(bees = 1), self = base.self.copy(board = base.self.board.copy(bees = 1)))
+        }
+
+        @Test
+        fun `designer scenario - holding 1 Bee, Bee-loved Bloom beats a D6 Draw when the boosted Bees reach a higher cost`() {
+            val context = bees(listOf(10, 16))
+            val bloom = effect(context, GameEffect.GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT)
+            assertTrue(bloom > draw(context), "Bee-loved Bloom $bloom vs D6 Draw ${draw(context)}")
+        }
+
+        @Test
+        fun `designer scenario - holding 1 Bee, a D6 Draw beats Bee-loved Bloom when the boosted Bees reach no new cost`() {
+            val context = bees(listOf(10, 20))
+            val bloom = effect(context, GameEffect.GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT)
+            assertTrue(draw(context) > bloom, "Bee-loved Bloom $bloom vs D6 Draw ${draw(context)}")
+        }
+    }
+
+    /**
      * Weight `wound.snip_battle` (and `deny.share`). Parting Thorn against Root Four More's +4 in Raises.
      * A Snip is legal only once all the opponent's Plants are Spent. Battle hands: Top, Middle, Bottom.
      */

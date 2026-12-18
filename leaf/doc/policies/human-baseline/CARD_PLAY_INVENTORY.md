@@ -50,10 +50,10 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 | R-16 | `Flower_11_02` | Bloom Backbone | `RAISE_ALL_TWO_PER_FLOWER` | 35 / 35 | — | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, FlowersABattlePriority |
 | R-16 | `Flower_11_03` | Sapping Snapdragon | `RAISE_AND_REDUCE_TWO_PER_VINE` | 35 / 35 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 | R-16 | `Flower_11_04` | Someday Sunflower | `GAIN_TWO_SUNLIGHT_TOKENS` | 35 / 35 | — | card-specific | CardScoringHelpers, FlowersABattlePriority |
-| R-17 | `Flower_14_01` | Bee-loved Bloom | `GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT` | 68 / 68 | bee_source | card-specific | CardScoringHelpers |
-| R-17 | `Flower_14_02` | Bloom Backflip | `FLIP_OWN_AND_LATER_OPPONENT_DIE` | 35 / 78 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-17 | `Flower_14_03` | Gust of Petals | `REROLL_PER_DISTINCT_SIZE` | 48 / 72 | battle_die, die, reward_critter | card-specific | CardScoringHelpers |
-| R-17 | `Flower_14_04` | Petal To Die 4 | `GAIN_D4_USE_NOW_THEN_CYCLE_D4S` | 65 / 65 | battle_die_placement, dice_set, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-17 | `Flower_14_01` | Bee-loved Bloom | `GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT` | 35 / 35 | bee_source | card-specific | CardScoringHelpers, FlowersBCardPlay |
+| R-17 | `Flower_14_02` | Bloom Backflip | `FLIP_OWN_AND_LATER_OPPONENT_DIE` | 35 / 35 | battle_die, die | card-specific | CardScoringHelpers, FlowersBCardPlay, HumanBaselineEffectStrategy |
+| R-17 | `Flower_14_03` | Gust of Petals | `REROLL_PER_DISTINCT_SIZE` | 35 / 35 | battle_die, die, reward_critter | card-specific | CardScoringHelpers, FlowersBCardPlay |
+| R-17 | `Flower_14_04` | Petal To Die 4 | `GAIN_D4_USE_NOW_THEN_CYCLE_D4S` | 35 / 35 | battle_die_placement, dice_set, reward_critter | card-specific | CardScoringHelpers, FlowersBCardPlay, HumanBaselineEffectStrategy |
 | R-18 | `Flower_17_01` | Bursting Blossom | `ACTIVATE_VINE_DRAW_UP_TO_TWO_MAXIMA` | 82 / 82 | battle_die_placement, plant_effect, reward_critter | card-specific | HumanBaselineContextValues, HumanBaselineEffectStrategy |
 | R-18 | `Flower_17_02` | Forget-Me-Not | `USE_DISCARD_NOW_ACTIVATE_VINE` | 72 / 82 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
 | R-18 | `Flower_17_03` | O Edelweiss | `PLAY_OR_FLIP_ANOTHER_CARD_TWICE` | 85 / 85 | o_edelweiss | card-specific | BattleMainPriority, BattleOEdelweissAnalyzer, CardScoringHelpers, HumanBaselineContextValues, PlantActivationPriority, VinesACardPlay |

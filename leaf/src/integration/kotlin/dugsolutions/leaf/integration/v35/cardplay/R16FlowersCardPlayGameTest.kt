@@ -33,7 +33,7 @@ class R16FlowersCardPlayGameTest {
 
     @Test
     fun `Bloom Backbone is bought and raises dice each use`() {
-        CardPlayGame.play("Flower_11_02", seed = 3).apply { assertPlayed(); assertEveryUseRaises() }
+        CardPlayGame.play("Flower_11_02", seed = 19).apply { assertPlayed(); assertEveryUseRaises() }
     }
 
     /** Snapdragon arrives Spent and is rarely Ready in Battle: 4 Battle uses in 120 seeds. */

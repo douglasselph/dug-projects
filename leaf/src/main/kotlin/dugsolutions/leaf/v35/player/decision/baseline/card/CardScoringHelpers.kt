@@ -362,19 +362,12 @@ object CardScoringHelpers {
                 addPips(FlowersACardPlay.sunflowerPips(context), "Two Sunlight tokens, as many as the Grove holds")
             GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE,
             GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE -> {
+                // Flowers B (17 Dec): Bloom Backflip's own flip; its Battle is FlowersBBattlePriority.
                 val own = revisedRaiseDice.filter { it.sides > 4 && it.value in 1..it.sides }
                     .maxOfOrNull { DieValueHeuristics.flipGain(it.sides, it.value) } ?: 0
                 addBestGain(own.coerceAtLeast(0), "Best own opposite-face Flip")
-                if (phase == CardPhase.BATTLE) {
-                    val need = if (effect == GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE) {
-                        context.battle?.rows.orEmpty().filterNot { it.closed }.drop(1)
-                            .filter { row -> row.players.any { player ->
-                                !player.withdrawn && player.playerId != context.self.id &&
-                                    player.dice.any { it.sides > 4 && it.value in 1..it.sides }
-                            } }
-                            .maxOfOrNull { RowNeedHeuristics.calculate(context, it.row).needScore } ?: 0
-                    } else bestBattleRowNeed(context)
-                    score = score.adjusted(need / 2, "Opponent flip in an eligible Strike")
+                if (phase == CardPhase.BATTLE && effect == GameEffect.FLIP_OWN_DIE_AND_OPPONENT_DIE_IN_BATTLE) {
+                    score = score.adjusted(bestBattleRowNeed(context) / 2, "Opponent flip in an eligible Strike")
                 }
             }
             GameEffect.RAISE_ALL_TWO_PER_FLOWER -> {
@@ -386,10 +379,12 @@ object CardScoringHelpers {
                 val amount = 2 * context.self.board.creature.count { it.type == PlantType.VINE }
                 addBestGain(bestRaise(revisedRaiseDice, amount), "Twice the grafted Vine count on one die")
             }
-            GameEffect.REROLL_PER_DISTINCT_SIZE -> {
-                val best = revisedRaiseDice.maxOfOrNull { DieValueHeuristics.expectedRerollGain(it) } ?: 0.0
-                addBestGain(best.roundToInt(), "First Gust reroll before seeing new results")
-            }
+            GameEffect.REROLL_PER_DISTINCT_SIZE ->
+                // Flowers B (17 Dec): each required reroll on the die with most expected gain.
+                addPips(
+                    FlowersBCardPlay.gustPips(dice.map { it.sides to it.value }, FlowersBCardPlay.gustCount(dice.map { it.sides })),
+                    "One reroll per distinct die size, each on the die with most to gain"
+                )
             GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT -> addBestGain(
                 revisedRaiseDice.filter { it.sides == 8 }.sumOf { DieValueHeuristics.actualRaiseGain(it, 4) },
                 "Capped D8 gain before Root activation"
@@ -522,19 +517,12 @@ object CardScoringHelpers {
                 )
             }
             GameEffect.GAIN_D4_USE_NOW_THEN_CYCLE_D4S -> {
-                // The new card cannot steal a D4: Grove stock is mandatory.
-                // Evaluate the immediate die as a current-round asset, and
-                // retain the option to exchange poor D4 results for fresh draws.
-                val available = (context.grove.graftBed[dugsolutions.leaf.v35.random.die.DieSides.D4] ?: 0) > 0
-                if (available) {
-                    val expected = dugsolutions.leaf.v35.player.decision.baseline.common.DieValueHeuristics.expectedRoll(4)
-                    score = score.adjusted((expected * 3).roundToInt(), "Current D4 roll usable now")
-                    val existing = context.self.board.hand.filter { it.sides == 4 }
-                    val redrawMean = context.self.board.supply.minOfOrNull { it.sides }?.let {
-                        dugsolutions.leaf.v35.player.decision.baseline.common.DieValueHeuristics.expectedRoll(it)
-                    } ?: expected
-                    val cycle = existing.sumOf { max(0.0, redrawMean - it.value) }
-                    score = score.adjusted((cycle * 3).roundToInt(), "Optional D4 cycling")
+                // Flowers B (17 Dec): a D4 drawn and used now, its VP, and D4s below a Draw cycled.
+                // It cannot steal: with no Grove D4 it does nothing. Battle is FlowersBBattlePriority.
+                if ((context.grove.graftBed[dugsolutions.leaf.v35.random.die.DieSides.D4] ?: 0) > 0) {
+                    addDraw(4, "A D4 drawn and used now")
+                    score = score.adjusted(RootsCCardPlay.points(FlowersBCardPlay.petalVpPips(context)), "1 VP per owned D4 for each Petal grafted")
+                    addPips(FlowersBCardPlay.petalCyclePips(context), "D4s below a Draw cycled for one")
                 }
             }
             GameEffect.GAIN_OR_STEAL_D4_THEN_DISCARD_D4S_AND_DRAW,
@@ -574,8 +562,17 @@ object CardScoringHelpers {
                 score = score.adjusted(expectedNextDraw(context).roundToInt() * 3, "Adds an extra die")
                 if (phase == CardPhase.BATTLE) score = score.adjusted(16, "Mandatory swap also raises one swapped die +2")
             }
+            GameEffect.GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT -> {
+                // Flowers B (17 Dec): the Bee gained or stolen; the boost counts only when it reaches a new cost.
+                val source = FlowersBCardPlay.bestBeeSource(context)
+                if (source > 0.0) score = score.adjusted(RootsCCardPlay.points(source - 2.0), "Bee gained or stolen")
+                if (FlowersBCardPlay.beeBoostReachesNewCost(context)) {
+                    addPips(FlowersBCardPlay.beeBoostPower(context).toDouble(), "Bees spent now, boosted, reach a higher cost")
+                } else if (source > 0.0) {
+                    score = score.adjusted(RootsCCardPlay.points(2.0), "The Bee kept for a later +2")
+                }
+            }
             GameEffect.GAIN_OR_STEAL_BEE_AND_BOOST_BEES_THIS_ROUND,
-            GameEffect.GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT,
             GameEffect.GAIN_OR_STEAL_BEE_AND_BOOST_BEES_PLUS_2_THIS_ROUND -> {
                 score = score.adjusted(
                     PlantResourceProjection.beeSequence(context, effect),

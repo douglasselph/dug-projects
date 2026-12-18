@@ -106,7 +106,7 @@ class FirstPlantCalibrationSharedValuesTest {
     fun `holding cost follows the policy settings`() {
         val (weak, cards) = threeReadyWithWeakest()
         val context = context(*cards).let { it.copy(self = it.self.copy(board = it.self.board.copy(sunlight = 1))) }
-        // The percentage applies to off-scale cards; the cap bounds both (the weakest card here is on scale).
+        // The percentage applies to off-scale cards; the cap bounds both (the weakest card here is off scale).
         val none = object : HumanBaselinePolicy() {
             override fun holdForBattlePercentOfBattleValue(context: DecisionContext): Int = 0
             override fun holdForBattleMaxPenalty(context: DecisionContext): Int = 0
@@ -122,9 +122,10 @@ class FirstPlantCalibrationSharedValuesTest {
     private fun threeReadyWithWeakest(): Pair<CreatureCardView, Array<CreatureCardView>> {
         val scorers = dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry()
         val ready = listOf(
-            card(1, "Flower_14_04", GameEffect.GAIN_D4_USE_NOW_THEN_CYCLE_D4S, CreatureCard.Facing.FACE_UP),
-            card(2, "Flower_14_02", GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE, CreatureCard.Facing.FACE_UP),
-            card(3, "Flower_14_03", GameEffect.REROLL_PER_DISTINCT_SIZE, CreatureCard.Facing.FACE_UP)
+            // The cost-17 Flowers are the last off-scale Plants; plain effects keep chain links out of capacity.
+            card(1, "Flower_17_01", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP),
+            card(2, "Flower_17_03", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP),
+            card(3, "Flower_17_04", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP)
         )
         val weak = ready.minBy { scorers.forPlant(it).battlePlayBase }
         check(ready.count { scorers.forPlant(it).battlePlayBase == scorers.forPlant(weak).battlePlayBase } == 1) {

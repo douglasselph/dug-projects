@@ -303,7 +303,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: among dice tied at the lowest value, the one with the most sides (D20@2 over D6@2).
 - Avoid: using it when the lowest die is already at its maximum.
 
-**Tests.** `R14VinesCardPlayTest` (D20@2 over D6@2; held when the lowest die is at max); `R14VinesCardPlayGameTest` (seed 3; every use raises; seed 25 until R-15).
+**Tests.** `R14VinesCardPlayTest` (D20@2 over D6@2; held when the lowest die is at max); `R14VinesCardPlayGameTest` (seed 18; every use raises; seed 25 until R-15, 3 until R-17).
 
 **Status.** Done.
 
@@ -338,7 +338,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: dice with room; in Battle, each +1 by its Strike projection.
 - Avoid: counting Raises that would land on maxed dice.
 
-**Tests.** `R14VinesCardPlayTest` (3 real Raises from 2 pairs; played in Battle when its two Raises tie a Strike); `R14VinesCardPlayGameTest` (seed 3; every use raises; seed 10 until R-15).
+**Tests.** `R14VinesCardPlayTest` (3 real Raises from 2 pairs; played in Battle when its two Raises tie a Strike); `R14VinesCardPlayGameTest` (seed 18; every use raises; seed 10 until R-15, 3 until R-17).
 
 **Status.** Done.
 
@@ -354,7 +354,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: the die with the most room; pay a Worm before a Bee.
 - Avoid: paying the only Bee for +5 when a D6 Draw is available (designer scenario).
 
-**Tests.** `R14VinesCardPlayTest` (pays the Worm, D10@3 to 8; held with no critter); `DesignerScenarioTest.VineAndDineCritter` (3 scenarios; the last-round one needed the full hold-for-Battle cap for on-scale cards); `R14VinesCardPlayGameTest` (seed 3; every use raises; seed 10 until R-15).
+**Tests.** `R14VinesCardPlayTest` (pays the Worm, D10@3 to 8; held with no critter); `DesignerScenarioTest.VineAndDineCritter` (3 scenarios; the last-round one needed the full hold-for-Battle cap for on-scale cards); `R14VinesCardPlayGameTest` (seed 18; every use raises; seed 10 until R-15, 3 until R-17).
 
 **Status.** Done.
 
@@ -410,7 +410,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `R15VinesCardPlayTest`; `DesignerScenarioTest.VineRootChainHold` (1 scenario); `R15VinesCardPlayGameTest` (seed 1; every use raises).
+**Tests.** `R15VinesCardPlayTest`; `DesignerScenarioTest.VineRootChainHold` (1 scenario); `R15VinesCardPlayGameTest` (seed 2; every use raises; seed 1 until R-17).
 
 **Status.** Done.
 
@@ -444,7 +444,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `R16FlowersCardPlayTest` (+4 on each die with two Flowers; held with every die at max; played in Battle when it wins a Strike); `R16FlowersCardPlayGameTest` (seed 3; every use raises).
+**Tests.** `R16FlowersCardPlayTest` (+4 on each die with two Flowers; held with every die at max; played in Battle when it wins a Strike); `R16FlowersCardPlayGameTest` (seed 19; every use raises; seed 3 until R-17).
 
 **Status.** Done.
 
@@ -482,43 +482,43 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **v38 notes.** Reuse: `free-bee-butterfly-resource`, `free-expires-and-locks`.
 
-**Human use.** *To agree in R-17.*
+**Human use.** Steal a Bee whenever an opponent holds one, otherwise take one from the Grove (as with Nectar's Butterfly); a steal adds `deny.share` of the owner's Bee. A Bee kept is worth its +2 later. The +2 on each Bee this round counts only when spending the Bees now, boosted, reaches a higher Buy cost: then Bloom beats a D6 Draw. Otherwise a D6 Draw wins and the Bloom is held for a round where it matters (designer: "saving that nice +8 is no joke"). Battle: the Bee gained, and every Bee placed free at its boosted worth by the Raise planner, less what the Bees held would do anyway.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.FlowersBPetalAndBees` (steal; beats a D6 Draw reaching a new cost; loses to it otherwise); `R17FlowersCardPlayGameTest` (seed 3).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Bloom Backflip · `Flower_14_02` · R-17
 
 **Text.** Flip one of your dice. [battle] Flip an opponent's die in a later strike. (cost 14)
 
-**Human use.** *To agree in R-17.*
+**Human use.** The best own opposite-face flip (never a D4); held when no flip gains. Battle: the best own flip plus the best flip of an opponent's die in a later Strike, each by its Strike projection.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `R17FlowersCardPlayTest` (D10@2 to 9 over a D6 Draw; held when no flip gains; played in Battle when the flip wins a Strike); `R17FlowersCardPlayGameTest` (seed 3).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Gust of Petals · `Flower_14_03` · R-17
 
 **Text.** Reroll 1 die per distinct die size in your Dice Hand. [battle] One reroll may instead target an opposing die of your choice. (cost 14)
 
-**Human use.** *To agree in R-17.*
+**Human use.** One required reroll per distinct die size, each on the die with most expected gain (its average less its face); rerolls left over repeat a rerolled die at no expected change. Held when every die shows above its average. Battle: the same on open Strike dice, by the expected Strike projection; one reroll may instead hit the opposing die showing most above its average.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `R17FlowersCardPlayTest` (two sizes, two rerolls worth +6, over a D6 Draw; held on high dice); `R17FlowersCardPlayGameTest` (seed 3).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Petal To Die 4 · `Flower_14_04` · R-17
 
@@ -526,15 +526,15 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **v38 notes.** Reuse: `now-petal-in-order`, `now-no-space`.
 
-**Human use.** *To agree in R-17.*
+**Human use.** Needs a returned D4 in the Grove (the D4 space starts empty); it cannot steal. The D4 counts as a D4 drawn now, plus `vp` per Petal grafted (1 VP per owned D4); the lasting D4 in the dice is ignored (designer: Petal beats a D6 Draw). Then each D4 showing less than a Draw is cycled for one, the new D4 included. Battle: the D4 placed in its best Strike, its VP, and low D4s cycled.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `DesignerScenarioTest.FlowersBPetalAndBees` (beats a D6 Draw mid-game); `R17FlowersCardPlayTest` (nothing with no Grove D4; cycles a D4 showing 1 and the new D4 below a Draw, keeps a 4); `R17FlowersCardPlayGameTest` (seed 3).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Bursting Blossom · `Flower_17_01` · R-18
 

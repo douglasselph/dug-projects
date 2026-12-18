@@ -4,6 +4,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.card.VinesACardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesCCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.FlowersACardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.card.FlowersBCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleUtilityPolicy
 import dugsolutions.leaf.v35.player.decision.baseline.battle.VinesABattlePriority
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
@@ -557,7 +558,10 @@ class HumanBaselineEffectStrategy(
         return choose(
             request.context,
             request.legalChoices.map { choice ->
-                val score = when (choice) {
+                val score = if (request.effect == FlowersBCardPlay.BEE_LOVED) PriorityScore(
+                    // Flowers B (17 Dec): a steal also takes deny.share of the owner's Bee.
+                    ((FlowersBCardPlay.beeSourceValue(request.context, (choice as? EffectBeeSourceChoice.Opponent)?.playerId) ?: 0.0) * 100).roundToInt()
+                ) else when (choice) {
                     EffectBeeSourceChoice.Grove -> PriorityScore(PlantResourceProjection.beeSource(request.context, null) ?: 0)
                     is EffectBeeSourceChoice.Opponent -> PriorityScore(
                         PlantResourceProjection.beeSource(request.context, choice.playerId) ?: 0
@@ -909,7 +913,12 @@ class HumanBaselineEffectStrategy(
                 PriorityScore(50 + (expectedGain * 5).roundToInt())
                     .adjusted(choice.selected.size, "Evaluate the complete redraw subset")
             }
-            GameEffect.GAIN_D4_USE_NOW_THEN_CYCLE_D4S,
+            GameEffect.GAIN_D4_USE_NOW_THEN_CYCLE_D4S -> {
+                // Flowers B (17 Dec): cycle a D4 only when the Draw replacing it is worth more than its face.
+                val draw = dugsolutions.leaf.v35.player.decision.baseline.card.RootsBCardPlay.drawBonusPips(context)
+                PriorityScore(50 + (choice.selected.sumOf { draw - it.value } * 5).roundToInt())
+                    .adjusted(0, "Cycle D4s showing less than a Draw")
+            }
             GameEffect.GAIN_OR_STEAL_D4_THEN_DISCARD_D4S_AND_DRAW,
             GameEffect.GAIN_OR_STEAL_D4_TO_DISCARD_FROM_HAND_ONLY_THEN_CYCLE_D4S,
             GameEffect.GAIN_OR_STEAL_D4_TO_HAND_FROM_HAND_ONLY_THEN_CYCLE_D4S,

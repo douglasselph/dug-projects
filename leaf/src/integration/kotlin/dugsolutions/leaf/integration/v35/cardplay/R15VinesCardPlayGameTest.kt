@@ -43,6 +43,6 @@ class R15VinesCardPlayGameTest {
 
     @Test
     fun `Vine's the Limit is bought and raises a die each use`() {
-        CardPlayGame.play("Vine_11_04", seed = 1).apply { assertPlayed(); assertEveryUseRaises() }
+        CardPlayGame.play("Vine_11_04", seed = 2).apply { assertPlayed(); assertEveryUseRaises() }
     }
 }

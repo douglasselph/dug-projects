@@ -58,6 +58,7 @@ object BattleMainPriority {
             ?: VinesBBattlePriority(cardScorers).score(context, effectiveEffect)
             ?: VinesCBattlePriority(cardScorers).score(context, effectiveEffect)
             ?: FlowersABattlePriority(cardScorers).score(context, effectiveEffect)
+            ?: FlowersBBattlePriority().score(context, effectiveEffect)
         return if (projected != null) {
             projected
         } else if (sapping.isSapping(effectiveEffect)) {

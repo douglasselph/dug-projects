@@ -27,6 +27,25 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-17 · Flowers B: Bee-loved Bloom, Bloom Backflip, Gust of Petals, Petal To Die 4
+
+17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md). All four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`), replacing hand-set bases of 68, 35/78, 48/72 and 65. No new weight. New `FlowersBCardPlay` (Cultivation) and `FlowersBBattlePriority` (Battle); `BattleDeterministicStrikeRowTargetAnalyzer.dieChanges` projects own and opposing die changes together.
+
+- **Bloom Backflip.** The best own flip. Battle: the own flip plus the best flip of an opponent's die in a later Strike, both by Strike projection, replacing half a row-need score.
+- **Gust of Petals.** One required reroll per distinct die size, each on the die with most expected gain; left-over rerolls gain nothing. Previously only the first reroll counted. Battle: one reroll may hit the opposing die showing most above its average.
+- **Petal To Die 4 (designer scenario).** A D4 drawn now, plus `vp` per Petal grafted. The lasting D4 in the dice is ignored: Petal beats a D6 Draw mid-game. D4s showing less than a Draw are cycled, the new one included. The old cycle choice took every D4, even a 4. It needs a returned D4 in the Grove; the D4 space starts empty.
+- **Bee-loved Bloom (designer scenarios).**
+  - Steals a Bee whenever it can; a steal adds `deny.share` of the owner's Bee.
+  - A Bee kept is worth its +2. The +2 per Bee this round counts only when spending the Bees now reaches a higher Buy cost. Then Bloom beats a D6 Draw; otherwise the Draw wins and the Bloom is held ("saving that nice +8 is no joke").
+  - Battle: every Bee placed free at its boosted worth, less what the Bees held would do anyway. The other Bee effects keep `PlantResourceProjection.beeSequence`.
+- **Tests.**
+  - New: `R17FlowersCardPlayTest` (7), `R17FlowersCardPlayGameTest` (seed 3 for all four) and `DesignerScenarioTest.FlowersBPetalAndBees` (4).
+  - Updated: `FlowerCardScorersTest` (Backflip bases at the origin) and the surplus hold tests, which now use the cost-17 Flowers, the last off-scale Plants.
+  - Game seeds re-picked because these cards changed the games: Low & Behold, Saplink Trellis and Vine and Dine 3→18; Bloom Backbone 3→19; Vine's the Limit 1→2.
+- **Calibration.** 32 of 47 cards are on the scale.
+- **Evidence note.** Bee, D4 and reroll choices change. Earlier Human Baseline results are not comparable with later ones.
+- **Verification.** `./gradlew runCardPlayInventory`, then `./gradlew test integrationTest simulationTest --continue`: 2203 unit, 123 integration and 331 simulation tests passed, 1 skipped. `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-16 · Flowers A: Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower
 
 17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md). All four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`), replacing hand-set bases of 60, 70, 55/82 and 52/42. No new weight.
