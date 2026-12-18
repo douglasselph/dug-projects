@@ -429,10 +429,21 @@ object CardScoringHelpers {
                     }
                 }
             }
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT -> if (phase == CardPhase.CULTIVATION) {
+                // Vines C (17 Dec): the two draws' expected rolls less the discarded face, for the die that loses least.
+                val best = revisedRaiseDice.maxOfOrNull {
+                    ExpectedDrawProjection.forecast(context, count = 2, removeHandDieIndex = it.index).buyingPowerDelta
+                }
+                if (best != null && best > 0.0) addPips(best, "Discard the die that loses least; draw two")
+            } else {
+                val best = revisedRaiseDice.maxOfOrNull {
+                    ExpectedDrawProjection.scoreAdjustment(ExpectedDrawProjection.forecast(context, count = 2, removeHandDieIndex = it.index), true)
+                }
+                if (best != null) score = score.adjusted(best, "Projected discard-and-draw outcome")
+            }
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO_AND_PLACE_DRAWN_DIE_IN_STRIKE_SQUARE,
-            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT,
             GameEffect.DISCARD_ONE_DIE_DRAW_TWO -> {
-                val candidates = (if (effect == GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT) revisedRaiseDice else dice).map { die ->
+                val candidates = dice.map { die ->
                     ExpectedDrawProjection.forecast(context, count = 2, removeHandDieIndex = die.index)
                 }
                 val best = candidates.maxOfOrNull {
@@ -695,6 +706,14 @@ object CardScoringHelpers {
             else -> Unit
         }
 
+        // Vines C (17 Dec): the mandatory chained Ready Root, worth its gain now less its hold-for-Battle cost.
+        if (phase == CardPhase.CULTIVATION && effect in VinesCCardPlay.CHAIN) {
+            val sourceId = context.self.board.creature.firstOrNull { it.isFaceUp && it.effect == effect }?.id
+            VinesCCardPlay.chainedRoot(context, sourceId, HumanBaselineCardScorerRegistry())?.let { (root, value) ->
+                score = score.adjusted(value, "Activates ${root.title}: its gain now less its hold-for-Battle cost")
+            }
+        }
+
         return score
     }
 
@@ -858,6 +877,8 @@ object CardScoringHelpers {
     ): PriorityScore {
         val gain = SharedDieEffectOutcome.projectedPips(effect, die.sides, die.value) ?: when (effect) {
             GameEffect.DOUBLE_ONE_DIE -> minOf(die.sides, die.value * 2) - die.value
+            // Vines C (17 Dec): Reap discards the die that loses least: its face.
+            GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT -> -die.value
             GameEffect.RAISE_DIE_PLUS_4,
             GameEffect.RESEARCH_RAISE_DIE_PLUS_20 -> DieValueHeuristics.actualRaiseGain(
                 die.sides, die.value, requireNotNull(SimpleEffectMagnitude.raiseAmount(effect))

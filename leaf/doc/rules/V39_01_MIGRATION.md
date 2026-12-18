@@ -27,6 +27,29 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## R-15 · Vines C: Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit
+
+17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md). All four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`), replacing hand-set bases of 70, 30, 72 and 70.
+
+- **First steps, measured.**
+  - Berry Tasty: the capped +4 on every D8.
+  - Rise and Vine: the capped +2 on every die.
+  - Vine's the Limit: the best die up to a D12 set to its maximum.
+  - Reap: the two draws' expected rolls less the lowest face it discards. Its Cultivation discard had no rule and fell to a default that discarded a D8 showing 7 over a D6 showing 1; it now discards the lowest face.
+  - Battle: the Raise planner (`RootsBBattlePriority.fourMorePlan`, per-die cap), or the draw projection for Reap.
+- **The chained Root** (mandatory when one can act, per the engine). Cultivation: the Ready Root with the best gain now (Buy cost not counted twice) less its hold-for-Battle cost (`VinesCCardPlay`); Battle: the best Root's own Battle score (`VinesCBattlePriority`). The four effects join the set scored as zero inside each other.
+- **Holding for Battle (designer scenarios).**
+  - Battle next: Draw a D6 rather than Rise and Vine's +4 chained into Four More's +4, and rather than Vine's the Limit's +10 chained into Four More. Each card the chain spends carries the full hold cost.
+  - Two rounds away: play the chain ("a lot can happen in a full extra round"). `DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT` 50 → 0.
+  - On-scale cards are never surplus to Battle's two Main Actions. The surplus ranking used the Battle base, the shared 35, so an on-scale card always looked weakest and cost nothing to spend (the same defect as R-14's hold cost).
+- **Tests.**
+  - New: `R15VinesCardPlayTest` (7), `R15VinesCardPlayGameTest` (Reap 2, Berry 2, Rise 1, Limit 1), and `DesignerScenarioTest.VineRootChainHold` (3 scenarios).
+  - Updated: three `FirstPlantCalibrationSharedValuesTest` hold tests (two rounds away is 0; the surplus test uses off-scale Flowers), and the O Edelweiss choice test (now has a hand on which Reap measurably gains).
+  - Seeds moved because the games changed: Transplant 3 → 1, Root & Scoot 15 → 6, On a Roll 1 → 2, Appreciation 2 → 1, Vine and Again 13 → 9, Vine and Punishment 13 → 27, Vine Yield 1 → 9, Low & Behold 25 → 3, Parting Thorn 50 → 49, Saplink 10 → 3, Vine and Dine 10 → 3. Each was found with the test's own checks.
+- **Calibration.** 24 of 47 cards are on the scale.
+- **Evidence note.** Hold-for-Battle costs change for every card two rounds before a Battle, and for on-scale cards that were surplus. Earlier Human Baseline results are not comparable with later ones.
+- **Verification.** `./gradlew runCardPlayInventory`, then `./gradlew test integrationTest simulationTest --continue`: 2183 unit, 115 integration and 331 simulation tests passed, 1 skipped. `python3 -m unittest discover -s bin/tests -p 'test_*.py'`: 69 OK.
+
 ## R-14 · Vines B: Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine
 
 17 Dec 2026. Human use agreed with the designer (CARD_PLAY_GUIDE.md); all four cards are on the one value scale (base 35, `CardCalibration.ON_SCALE`).

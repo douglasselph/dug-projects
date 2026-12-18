@@ -46,7 +46,12 @@ class HumanBaselineEffectStrategySpecialChoiceAlignmentTest {
     fun `Cultivation O Edelweiss flips up the more useful spent Plant`() {
         val modest = plant(10, "Vine_07_04", GameEffect.RAISE_ANY_DIE_PLUS_1, faceUp = false)
         val useful = plant(11, "Vine_11_01", GameEffect.DISCARD_ONE_DIE_DRAW_TWO, faceUp = false)
-        val context = cultivationContext(creature = listOf(modest, useful))
+        // On the one value scale (R-15): discarding the D6 showing 1 for two D10s gains far more than a +1.
+        val base = cultivationContext(creature = listOf(modest, useful))
+        val context = base.copy(self = base.self.copy(board = base.self.board.copy(
+            hand = listOf(dugsolutions.leaf.v35.player.decision.context.DieView(0, 6, 1), dugsolutions.leaf.v35.player.decision.context.DieView(1, 8, 7)),
+            supply = listOf(dugsolutions.leaf.v35.player.decision.context.DieView(2, 10, 1), dugsolutions.leaf.v35.player.decision.context.DieView(3, 10, 1))
+        )))
         val modestChoice = OEdelweissChoice.Flip(modest.toChoice())
         val usefulChoice = OEdelweissChoice.Flip(useful.toChoice())
 

@@ -37,10 +37,10 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 | R-14 | `Vine_09_02` | Parting Thorn | `FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE` | 35 / 35 | opponent_plant_wound, optional_plant | card-specific | BattleOpponentPlantTargetAnalyzer, CardScoringHelpers, VinesACardPlay, VinesBCardPlay |
 | R-14 | `Vine_09_03` | Saplink Trellis | `RAISE_TWO_DICE_PLUS_1_PER_ROOT_OR_VINE` | 35 / 35 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, VinesBBattlePriority |
 | R-14 | `Vine_09_04` | Vine and Dine | `SPEND_CRITTER_TO_RAISE_FIVE` | 35 / 35 | critter_and_die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, VinesBCardPlay |
-| R-15 | `Vine_11_01` | Reap What You Roll | `DISCARD_DRAW_TWO_ACTIVATE_ROOT` | 70 / 70 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
-| R-15 | `Vine_11_02` | Berry Tasty | `RAISE_D8S_FOUR_ACTIVATE_ROOT` | 30 / 30 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
-| R-15 | `Vine_11_03` | Rise and Vine | `RAISE_ALL_TWO_ACTIVATE_ROOT` | 72 / 72 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
-| R-15 | `Vine_11_04` | Vine's the Limit | `MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT` | 70 / 70 | die, plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy |
+| R-15 | `Vine_11_01` | Reap What You Roll | `DISCARD_DRAW_TWO_ACTIVATE_ROOT` | 35 / 35 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy, VinesACardPlay, VinesCCardPlay |
+| R-15 | `Vine_11_02` | Berry Tasty | `RAISE_D8S_FOUR_ACTIVATE_ROOT` | 35 / 35 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy, VinesACardPlay, VinesCBattlePriority, VinesCCardPlay |
+| R-15 | `Vine_11_03` | Rise and Vine | `RAISE_ALL_TWO_ACTIVATE_ROOT` | 35 / 35 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy, VinesACardPlay, VinesCBattlePriority, VinesCCardPlay |
+| R-15 | `Vine_11_04` | Vine's the Limit | `MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT` | 35 / 35 | die, plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy, VinesACardPlay, VinesCBattlePriority, VinesCCardPlay |
 
 ## Flowers
 

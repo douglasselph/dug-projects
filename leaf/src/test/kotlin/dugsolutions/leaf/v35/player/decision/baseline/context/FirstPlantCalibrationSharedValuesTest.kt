@@ -74,7 +74,7 @@ class FirstPlantCalibrationSharedValuesTest {
     }
 
     @Test
-    fun `holding cost halves two rounds before Battle and with Water, and ends beyond that`() {
+    fun `holding cost halves with Water and ends once Battle is two or more rounds away`() {
         val root = card(1, "Root_05_02", GameEffect.RAISE_DIE_PLUS_4, CreatureCard.Facing.FACE_UP)
         val spent = card(2, "Root_09_02", GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE, CreatureCard.Facing.FACE_DOWN)
         val spent2 = card(3, "Root_07_01", GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE, CreatureCard.Facing.FACE_DOWN)
@@ -93,7 +93,8 @@ class FirstPlantCalibrationSharedValuesTest {
         assertTrue(full < 0)
 
         val twoAway = next.copy(progress = next.progress.copy(upcomingRoundTypes = listOf(RoundCardType.CULTIVATION, RoundCardType.BATTLE)))
-        assertEquals(full / 2, penalty(twoAway))
+        // Designer, 17 Dec (R-15): no holding cost two rounds away; a lot can happen in a full extra round.
+        assertEquals(0, penalty(twoAway))
         val threeAway = next.copy(progress = next.progress.copy(
             upcomingRoundTypes = listOf(RoundCardType.CULTIVATION, RoundCardType.CULTIVATION, RoundCardType.BATTLE)))
         assertEquals(0, penalty(threeAway))
@@ -114,13 +115,16 @@ class FirstPlantCalibrationSharedValuesTest {
         assertEquals(0, preservation.priorityAdjustment(preservation.observe(context, weak), context))
     }
 
-    /** Three Ready Plants and one spent; the first returned is the weakest in Battle. */
+    /**
+     * Three off-scale Ready Plants and one spent; the first returned is the weakest in Battle. Off scale,
+     * since an on-scale card is never surplus (its Battle base is the shared origin; designer, 17 Dec).
+     */
     private fun threeReadyWithWeakest(): Pair<CreatureCardView, Array<CreatureCardView>> {
         val scorers = dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry()
         val ready = listOf(
-            card(1, "Root_05_02", GameEffect.RAISE_DIE_PLUS_4, CreatureCard.Facing.FACE_UP),
-            card(2, "Flower_17_04", GameEffect.DRAW_TWO_DICE, CreatureCard.Facing.FACE_UP),
-            card(3, "Root_05_01", GameEffect.DOUBLE_DIE_DRAW_IF_MAX, CreatureCard.Facing.FACE_UP)
+            card(1, "Flower_14_04", GameEffect.GAIN_D4_USE_NOW_THEN_CYCLE_D4S, CreatureCard.Facing.FACE_UP),
+            card(2, "Flower_14_02", GameEffect.FLIP_OWN_AND_LATER_OPPONENT_DIE, CreatureCard.Facing.FACE_UP),
+            card(3, "Flower_11_03", GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE, CreatureCard.Facing.FACE_UP)
         )
         val weak = ready.minBy { scorers.forPlant(it).battlePlayBase }
         check(ready.count { scorers.forPlant(it).battlePlayBase == scorers.forPlant(weak).battlePlayBase } == 1) {

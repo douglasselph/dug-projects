@@ -64,7 +64,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: the die with the biggest expected gain, any face: D20@5 (+6.5) over D6@2 (+2.5).
 - Avoid: dice at or above their 3+ average.
 
-**Tests.** `R11RootsCardPlayTest` (D20@5 over D6@2; held with every die at or above its average); `R11RootsCardPlayGameTest` (seed 1).
+**Tests.** `R11RootsCardPlayTest` (D20@5 over D6@2; held with every die at or above its average); `R11RootsCardPlayGameTest` (seed 2; seed 1 until R-15).
 
 **Status.** Done.
 
@@ -118,7 +118,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: none.
 - Avoid: activating in Battle with every Strike settled. While it is Ready, a Worm is worth one pip more to gain and one pip more to keep; a Bee (2) is still preferred to a Worm.
 
-**Tests.** `R11RootsCardPlayTest` (worth more with Worms held; Battle scored by the Strike it swings); `RootAppreciationBaselineTest`; `R11RootsCardPlayGameTest` (seed 2; seed 1 until R-14 changed that game).
+**Tests.** `R11RootsCardPlayTest` (worth more with Worms held; Battle scored by the Strike it swings); `RootAppreciationBaselineTest`; `R11RootsCardPlayGameTest` (seed 1; seed 2 between R-14 and R-15).
 
 **Status.** Done.
 
@@ -136,7 +136,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Ruling (16 Dec).** A Transplant reached through Vine and Again may swap the card being reused; Vine and Again's "stays spent" is then skipped and the new card stays face up.
 
-**Tests.** `R08RootsCardPlayTest` (swap a spent card and keep Transplant; swap Transplant rather than a Ready card; activation scores in the last and a non-last Cultivation round; Vine and Again chain); `R08RootsCardPlayGameTest` (seed 3).
+**Tests.** `R08RootsCardPlayTest` (swap a spent card and keep Transplant; swap Transplant rather than a Ready card; activation scores in the last and a non-last Cultivation round; Vine and Again chain); `R08RootsCardPlayGameTest` (seed 1; seed 3 until R-15).
 
 **Status.** Done.
 
@@ -168,7 +168,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Rules check (16 Dec).** Withdrawing does not lock in a win; the designer confirmed the printed rule.
 
-**Tests.** `R08RootsCardPlayTest` (cycles the small front dice; keeps the Supply with nothing big behind; withdraws from a hopeless Strike; not played when narrowly behind); `R08RootsCardPlayGameTest` (seed 15; seed 14, then 30 after R-11, then 15 after R-12).
+**Tests.** `R08RootsCardPlayTest` (cycles the small front dice; keeps the Supply with nothing big behind; withdraws from a hopeless Strike; not played when narrowly behind); `R08RootsCardPlayGameTest` (seed 6; seed 14, then 30 after R-11, 15 after R-12, 6 after R-15).
 
 **Status.** Done.
 
@@ -251,7 +251,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: that card. Shift Happens, Vine and Again and O Edelweiss count as zero inside each other.
 - Avoid: reusing a card that gains nothing.
 
-**Tests.** `R13VinesCardPlayTest` (reuses Root Cause on D20@2 over Four More; held with none Spent); `R13VinesCardPlayGameTest` (seed 13; seed 1 until R-14).
+**Tests.** `R13VinesCardPlayTest` (reuses Root Cause on D20@2 over Four More; held with none Spent); `R13VinesCardPlayGameTest` (seed 9; seed 1, then 13 after R-14).
 
 **Status.** Done.
 
@@ -268,7 +268,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: the die with the most expected gain; in Battle, the row where the reduction does the most to the Strike.
 - Avoid: rerolling a die at or above its average.
 
-**Tests.** `R13VinesCardPlayTest` (rerolls D20@2 over D6@1; held on high dice; reduces the row where −3 turns a loss into a win); `R13VinesCardPlayGameTest` (seed 13).
+**Tests.** `R13VinesCardPlayTest` (rerolls D20@2 over D6@1; held on high dice; reduces the row where −3 turns a loss into a win); `R13VinesCardPlayGameTest` (seed 27; seed 13 until R-15).
 
 **Status.** Done.
 
@@ -287,7 +287,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: none.
 - Avoid: none; it arrives Spent and is often Transplanted before it is Ready.
 
-**Tests.** `R13VinesCardPlayTest` (beats a D6 Draw with a 1, held without; 2 VP from two 1s with a Flower); `DesignerScenarioTest.BattleVp` (3 scenarios); `R13VinesCardPlayGameTest` (seed 1, Cultivation; every use gains VP; no game in seeds 1–60 uses it in Battle, and with no 1 in a Strike it scores below the origin). Official Vine Yield now resolves in `V39ResearchControlTest` (3 times in 30 games) and its three controls are detected; the pins are removed.
+**Tests.** `R13VinesCardPlayTest` (beats a D6 Draw with a 1, held without; 2 VP from two 1s with a Flower); `DesignerScenarioTest.BattleVp` (3 scenarios); `R13VinesCardPlayGameTest` (seed 9, Cultivation; seed 1 until R-15; every use gains VP; no game in seeds 1–60 uses it in Battle, and with no 1 in a Strike it scores below the origin). Official Vine Yield now resolves in `V39ResearchControlTest` (3 times in 30 games) and its three controls are detected; the pins are removed.
 
 **Status.** Done.
 
@@ -303,7 +303,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: among dice tied at the lowest value, the one with the most sides (D20@2 over D6@2).
 - Avoid: using it when the lowest die is already at its maximum.
 
-**Tests.** `R14VinesCardPlayTest` (D20@2 over D6@2; held when the lowest die is at max); `R14VinesCardPlayGameTest` (seed 25; every use raises).
+**Tests.** `R14VinesCardPlayTest` (D20@2 over D6@2; held when the lowest die is at max); `R14VinesCardPlayGameTest` (seed 3; every use raises; seed 25 until R-15).
 
 **Status.** Done.
 
@@ -320,7 +320,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: as scored; never Parting Thorn itself.
 - Avoid: flipping a Ready card that does nothing for them while a Snip is available against another opponent.
 
-**Tests.** `R14VinesCardPlayTest` (readies Root Cause; Snips when all are Spent; flips a Ready card); `DesignerScenarioTest.PartingThornWound` (3 scenarios); `R14VinesCardPlayGameTest` (seed 50, the game that found the zero-VP Strike crash).
+**Tests.** `R14VinesCardPlayTest` (readies Root Cause; Snips when all are Spent; flips a Ready card); `DesignerScenarioTest.PartingThornWound` (3 scenarios); `R14VinesCardPlayGameTest` (seed 49; seed 50, the game that found the zero-VP Strike crash, until R-15).
 
 **Status.** Done.
 
@@ -338,7 +338,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: dice with room; in Battle, each +1 by its Strike projection.
 - Avoid: counting Raises that would land on maxed dice.
 
-**Tests.** `R14VinesCardPlayTest` (3 real Raises from 2 pairs; played in Battle when its two Raises tie a Strike); `R14VinesCardPlayGameTest` (seed 10; every use raises).
+**Tests.** `R14VinesCardPlayTest` (3 real Raises from 2 pairs; played in Battle when its two Raises tie a Strike); `R14VinesCardPlayGameTest` (seed 3; every use raises; seed 10 until R-15).
 
 **Status.** Done.
 
@@ -354,7 +354,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target: the die with the most room; pay a Worm before a Bee.
 - Avoid: paying the only Bee for +5 when a D6 Draw is available (designer scenario).
 
-**Tests.** `R14VinesCardPlayTest` (pays the Worm, D10@3 to 8; held with no critter); `DesignerScenarioTest.VineAndDineCritter` (3 scenarios; the last-round one needed the full hold-for-Battle cap for on-scale cards); `R14VinesCardPlayGameTest` (seed 10; every use raises).
+**Tests.** `R14VinesCardPlayTest` (pays the Worm, D10@3 to 8; held with no critter); `DesignerScenarioTest.VineAndDineCritter` (3 scenarios; the last-round one needed the full hold-for-Battle cap for on-scale cards); `R14VinesCardPlayGameTest` (seed 3; every use raises; seed 10 until R-15).
 
 **Status.** Done.
 
@@ -362,57 +362,57 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Discard 1 die; draw 2. Activate 1 Ready Root. (cost 11)
 
-**Human use.** *To agree in R-15.*
+**Human use.** Discard the die with the lowest face and draw two: worth the two draws' expected rolls less that face. In Battle, the drawn dice go to the Strikes and are scored by projection. Without a die to discard the Root still activates. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score.
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `R15VinesCardPlayTest`; `R15VinesCardPlayGameTest` (seed 2).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Berry Tasty · `Vine_11_02` · R-15
 
 **Text.** Raise all your D8s +4. Activate 1 Ready Root. (cost 11)
 
-**Human use.** *To agree in R-15.*
+**Human use.** The capped +4 on every D8; other sizes unchanged. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score. Holding for Battle: with Battle next, the chain spends two cards and each carries the full hold cost (designer: save both and Draw); two rounds away, no hold cost ("a lot can happen in a full extra round").
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `R15VinesCardPlayTest`; `R15VinesCardPlayGameTest` (seed 2; every use raises).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Rise and Vine · `Vine_11_03` · R-15
 
 **Text.** Raise all your dice +2. Activate 1 Ready Root. (cost 11)
 
-**Human use.** *To agree in R-15.*
+**Human use.** The capped +2 on every die. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score. Holding for Battle: with Battle next, the chain spends two cards and each carries the full hold cost (designer: save both and Draw); two rounds away, no hold cost ("a lot can happen in a full extra round").
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `R15VinesCardPlayTest`; `DesignerScenarioTest.VineRootChainHold` (2 scenarios); `R15VinesCardPlayGameTest` (seed 1; every use raises).
 
-**Status.** Not started.
+**Status.** Done.
 
 ### Vine's the Limit · `Vine_11_04` · R-15
 
 **Text.** Set a die up to a D12 to its maximum value. Activate 1 Ready Root. (cost 11)
 
-**Human use.** *To agree in R-15.*
+**Human use.** Set the die with most room, up to a D12 (never a D20), to its maximum. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score. Holding for Battle: with Battle next, the chain spends two cards and each carries the full hold cost (designer: save both and Draw); two rounds away, no hold cost ("a lot can happen in a full extra round").
 - Buy:
 - Activate:
 - Target:
 - Avoid:
 
-**Tests.** None yet.
+**Tests.** `R15VinesCardPlayTest`; `DesignerScenarioTest.VineRootChainHold` (1 scenario); `R15VinesCardPlayGameTest` (seed 1; every use raises).
 
-**Status.** Not started.
+**Status.** Done.
 
 ## Flowers
 

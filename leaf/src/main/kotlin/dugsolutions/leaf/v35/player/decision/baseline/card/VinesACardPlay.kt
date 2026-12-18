@@ -24,7 +24,10 @@ object VinesACardPlay {
     /** Effects that act on other cards; measured as zero inside each other so scoring never loops. */
     val NESTED: Set<GameEffect> = setOf(
         SHIFT, VINE_AND_AGAIN, GameEffect.PLAY_OR_FLIP_ANOTHER_CARD_TWICE,
-        GameEffect.FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE
+        GameEffect.FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE,
+        // Vines C chain into another Root; scored zero inside each other so chains never loop.
+        GameEffect.DISCARD_DRAW_TWO_ACTIVATE_ROOT, GameEffect.RAISE_D8S_FOUR_ACTIVATE_ROOT,
+        GameEffect.RAISE_ALL_TWO_ACTIVATE_ROOT, GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT
     )
 
     /**

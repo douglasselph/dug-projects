@@ -2,6 +2,7 @@ package dugsolutions.leaf.v35.player.decision.baseline.effect
 
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesACardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.card.VinesBCardPlay
+import dugsolutions.leaf.v35.player.decision.baseline.card.VinesCCardPlay
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleUtilityPolicy
 import dugsolutions.leaf.v35.player.decision.baseline.battle.VinesABattlePriority
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
@@ -690,6 +691,9 @@ class HumanBaselineEffectStrategy(
                     if (request.effect == GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT) {
                         VinesABattlePriority(cardScorers).effectScore(request.context, view) ?: PriorityScore(0)
                     } else enabledPlantAnalyzer(request.context, view).priority
+                } else if (view != null && request.effect in VinesCCardPlay.CHAIN) {
+                    // Vines C (17 Dec): the Root with the best gain now less its hold-for-Battle cost.
+                    PriorityScore(VinesCCardPlay.rootValue(request.context, view, cardScorers, policy))
                 } else if (view != null && request.effect == GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT) {
                     // Vines A (17 Dec): what the reused effect gains now.
                     PriorityScore(VinesACardPlay.measuredGain(request.context, view, cardScorers))

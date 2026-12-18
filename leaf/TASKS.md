@@ -103,7 +103,7 @@ The simulated players must use each card the way a sensible human would, or the 
   - **From R-09:** the treated seat stopped resolving Vine Yield's +20 raise control. Detected again after R-10 and unpinned, but it still rests on few activations; Vine Yield's own play is this batch's job.
 - [x] **R-14 · Vines B:** Low & Behold, Parting Thorn, Saplink Trellis, Vine and Dine. Done 17 Dec: on the one value scale; new weights `wound.snip_battle` and `deny.share` ([migration](doc/rules/V39_01_MIGRATION.md)).
   - **Decided 17 Dec:** every on-scale card costs the full `hold_for_battle.max` to spend before Battle. Later batches: a card's own measured Battle worth would be better, if a reasonable guess at the next Battle hand appears.
-- [ ] **R-15 · Vines C:** Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit.
+- [x] **R-15 · Vines C:** Reap What You Roll, Berry Tasty, Rise and Vine, Vine's the Limit. Done 17 Dec: on the one value scale; the chained Root carries its own hold cost; no hold cost two rounds before Battle ([migration](doc/rules/V39_01_MIGRATION.md)).
 - [ ] **R-16 · Flowers A:** Alluring Nectar, Bloom Backbone, Sapping Snapdragon, Someday Sunflower.
 - [ ] **R-17 · Flowers B:** Bee-loved Bloom, Bloom Backflip, Gust of Petals, Petal To Die 4.
 - [ ] **R-18 · Flowers C:** Bursting Blossom, Forget-Me-Not, O Edelweiss, Queen's Blossom (draw-or-Vine choice).

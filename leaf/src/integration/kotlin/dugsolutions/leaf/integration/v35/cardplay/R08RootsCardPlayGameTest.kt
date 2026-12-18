@@ -32,7 +32,7 @@ class R08RootsCardPlayGameTest {
 
     @Test
     fun `Root Transplant never swaps away a Ready card when something else could go`() {
-        val game = CardPlayGame.play("Root_07_03", seed = 3)
+        val game = CardPlayGame.play("Root_07_03", seed = 1) // seed 3 until R-15 changed that game
         game.assertPlayed()
         val decisions = game.decisions("TRANSPLANT")
         assertTrue(decisions.isNotEmpty())
@@ -48,7 +48,7 @@ class R08RootsCardPlayGameTest {
 
     @Test
     fun `Root & Scoot cycles only small Supply dice ahead of big ones`() {
-        val game = CardPlayGame.play("Root_09_01", seed = 15) // seed 14, then 30 (R-11), then 15 (R-12): card-play changes moved the game
+        val game = CardPlayGame.play("Root_09_01", seed = 6) // seed 14, then 30 (R-11), 15 (R-12), 6 (R-15): card-play changes moved the game
         game.assertPlayed()
         val decisions = game.decisions("DICE")
         assertTrue(decisions.isNotEmpty())

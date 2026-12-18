@@ -259,8 +259,11 @@ open class HumanBaselinePolicy(
         /** In pips: `hold_for_battle.max` in the weights file. */
         val DEFAULT_HOLD_FOR_BATTLE_MAX_PENALTY: Int get() = dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents.current.points("hold_for_battle.max")
 
-        /** Share of the holding cost kept when Battle is two rounds away (a Refresh may come first). */
-        const val DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT: Int = 50
+        /**
+         * Share of the holding cost kept when Battle is two rounds away. Designer, 17 Dec (R-15): none;
+         * a lot can happen in a full extra round.
+         */
+        const val DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT: Int = 0
 
         /** Share of the holding cost kept while holding Water, which can Refresh before or in Battle. */
         const val DEFAULT_HOLD_FOR_BATTLE_WITH_WATER_PERCENT: Int = 50

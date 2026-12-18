@@ -140,7 +140,7 @@ The current shared defaults are:
 | `DEFAULT_BATTLE_IMMEDIATE_RESOLVE_MIN_OPPONENT_SUPPORT` | 3 | minimum live-contender Support capacity for that Wisp |
 | `DEFAULT_HOLD_FOR_BATTLE_PERCENT_OF_BATTLE_VALUE` | 30 | holding cost of spending a Ready Plant in Cultivation before Battle, as a share of its Battle base score (see §3b) |
 | `DEFAULT_HOLD_FOR_BATTLE_MAX_PENALTY` | 30 | cap on that holding cost (weights file `hold_for_battle.max`, 7.5 pips) |
-| `DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT` | 50 | share of the holding cost kept when Battle is two rounds away; none beyond that |
+| `DEFAULT_HOLD_FOR_BATTLE_TWO_ROUNDS_AWAY_PERCENT` | 0 | share of the holding cost kept when Battle is two rounds away. Designer, 17 Dec (R-15): none, "a lot can happen in a full extra round" (was 50). Scenario: Rise and Vine chained into Root Four More beats a D6 Draw two rounds out |
 | `DEFAULT_HOLD_FOR_BATTLE_WITH_WATER_PERCENT` | 50 | share kept while holding Water, which can Refresh |
 | `DEFAULT_GROWTH_POP_PLANT_PRIORITY_PERCENTAGE` | 90 | when a Plant purchase would reach 5 or 8 grafted Plant cards (a Growth Pop), buy a Plant rather than dice 90% of the time |
 
@@ -161,7 +161,7 @@ Card-specific and action-specific values do **not** belong here. For example, th
 Designer direction: a spent Plant stays spent until the all-Spent Refresh or Water, so a sensible human keeps the Plants the coming Battle will use, unless spending one now is clearly worth it. Detailed planning of a particular Battle sequence across turns is left to trained players.
 
 - **Where:** `PhasePreservationValue` (`baseline/context/HumanBaselineContextValues.kt`), applied by `PlantActivationPriority` to Cultivation activations as the adjustment "Hold for Battle".
-- **When it applies:** Battle is next (full cost) or two rounds away (reduced), and this activation does not itself Refresh the Creature.
+- **When it applies:** Battle is next, and this activation does not itself Refresh the Creature (two rounds away the share is 0 since R-15). An on-scale card is never treated as surplus to Battle's Main Actions: its Battle base is the shared origin.
 - **Surplus Plants cost nothing:** Battle can activate only so many Plants: 2 Main Actions, plus held Sunlight, earned Growth Pops and chain links (other Ready Plants whose effect activates a Root or Vine; O Edelweiss counts 2). A Plant is surplus when at least that many other Ready Plants are worth as much or more in Battle.
 - **Reductions:** holding Water halves it; a two-action Refresh opportunity halves it again.
 - **Using it anyway:** the card's own score already includes what this use gains now (for example a better Buy tier), so a strong use still wins.

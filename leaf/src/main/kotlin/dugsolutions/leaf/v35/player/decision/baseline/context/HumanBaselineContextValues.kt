@@ -109,7 +109,11 @@ data class PhasePreservationObservation(
     val onScale: Boolean = false
 ) {
     /** True when enough better Ready Plants would fill every Battle activation anyway. */
-    val surplusForBattle: Boolean get() = strongerOrEqualReadyPlants >= battleActivationCapacity
+    /**
+     * Battle's Main Actions would not reach this Plant. Never for an on-scale card (designer, 17 Dec, R-15):
+     * its Battle base is the shared origin, so ranking by it would always call it the weakest.
+     */
+    val surplusForBattle: Boolean get() = !onScale && strongerOrEqualReadyPlants >= battleActivationCapacity
 }
 
 /**

@@ -412,6 +412,46 @@ class DesignerScenarioTest {
     }
 
     /**
+     * Weight `hold_for_battle.max` and the two-rounds-away share (0). A cost-11 Vine must activate a Ready
+     * Root, so the chain spends two cards; with Battle next each carries the hold cost. Root Kindred stays
+     * Ready and Root Cause Spent, so the chain does not Refresh the Creature.
+     */
+    @Nested
+    inner class VineRootChainHold {
+        private val riseAndVine = "Vine_11_03"
+        private val vinesTheLimit = "Vine_11_04"
+
+        private fun table(vine: String, hand: List<FixedEffectDie>) =
+            CardPlayTable(false, listOf(CardPlayTable.Graft(vine), CardPlayTable.Graft(FOUR_MORE),
+                CardPlayTable.Graft(KINDRED), CardPlayTable.Graft(ROOT_CAUSE, ready = false)),
+                hand = hand, supply = listOf(d(6, 1)), laterCultivationRounds = 2)
+
+        @Test
+        fun `designer scenario - Battle next, Draw a D6 rather than Rise and Vine's +4 chained into Root Four More's +4`() {
+            val table = table(riseAndVine, listOf(d(10, 3), d(8, 2)))
+            val context = battleNext(table.context())
+            assertTrue(draw(context) > plant(table, riseAndVine, context), "Rise and Vine ${plant(table, riseAndVine, context)} vs D6 Draw ${draw(context)}")
+        }
+
+        @Test
+        fun `designer scenario - Battle two rounds away, Rise and Vine chained into Root Four More beats a D6 Draw`() {
+            val table = table(riseAndVine, listOf(d(10, 3), d(8, 2)))
+            val context = twoAway(table.context())
+            assertTrue(plant(table, riseAndVine, context) > draw(context), "Rise and Vine ${plant(table, riseAndVine, context)} vs D6 Draw ${draw(context)}")
+        }
+
+        @Test
+        fun `designer scenario - Battle next, Draw a D6 rather than max a D12 showing 2 and chain Root Four More`() {
+            val table = table(vinesTheLimit, listOf(d(12, 2), d(8, 2)))
+            val context = battleNext(table.context())
+            assertTrue(draw(context) > plant(table, vinesTheLimit, context), "Vine's the Limit ${plant(table, vinesTheLimit, context)} vs D6 Draw ${draw(context)}")
+        }
+
+        private fun twoAway(context: DecisionContext) = context.copy(progress = context.progress.copy(
+            upcomingRoundTypes = listOf(RoundCardType.CULTIVATION, RoundCardType.BATTLE)))
+    }
+
+    /**
      * Weight `wound.snip_battle` (and `deny.share`). Parting Thorn against Root Four More's +4 in Raises.
      * A Snip is legal only once all the opponent's Plants are Spent. Battle hands: Top, Middle, Bottom.
      */
