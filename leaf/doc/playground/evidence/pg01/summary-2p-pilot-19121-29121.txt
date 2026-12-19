@@ -1,0 +1,17 @@
+Leaf & Let Die — Human Baseline smoke run
+Purpose: full-game Human Baseline/Chronicle sanity check; not a balance result
+Mechanical seed: 19121
+Strategy seed: 29121
+Chronicle detail: true
+Players: 2
+Strategy: Human Baseline for every player
+Grove code: 213414324
+Plants: Root_05_02, Root_07_01, Root_09_03, Vine_07_04, Vine_09_01, Vine_11_04, Flower_11_03, Flower_14_02, Flower_17_04
+Round cadence: 3 Cultivation / Battle / 2 Cultivation / Battle / 2 Cultivation / Battle (3/2/2)
+Rounds completed: 10
+Chronicle entries: 1060
+
+Final scores:
+  P1: 44 VP (existing=11, plants=28, wisps=5, graftedPlants=12)
+  P2: 50 VP (existing=11, plants=39, wisps=0, graftedPlants=15)
+Winner(s): P2

@@ -50,3 +50,11 @@ These tracks are selectable. No Meta-Evaluator, neural network or perfect oppone
 ## Completion record
 
 For each completed change append a dated entry here or link its versioned report. Include scope, artifacts, inputs, actual commands, passed/failed/skipped/unrun checks, first divergence, decision and remaining limitations. Check a box only when its exit evidence exists. Update the README when behavior or supported commands change. Use the migration record for rules changes. No task is completed by this planning ZIP.
+
+- **19 Dec 2026 · PG-01 report delivered, box left open.** Report: [BASELINE_REVIEW.md](doc/playground/BASELINE_REVIEW.md). Evidence: [evidence/pg01](doc/playground/evidence/pg01/).
+  - Disposition: **wiring or evidence gap**. Checkout = December source. Replays are identical. No decision change is needed for a stamp or for offline analysis.
+  - Blockers: the candidate script omits the weights file, the card CSVs and the rules properties; inputs load relative to the working directory; traces have no alternatives or RNG draws.
+  - New finding: the twelve-hand Buy measure depends on dice order. It reproduces the R-20b figures exactly.
+  - Not captured: the Root Loot Ready/Spent and held-Growth-Pop fixtures, deferred to PG-02.
+  - Ran: capture test (pass), 2-player pilot game ×2 plus no-detail (identical), `V39AcceptanceGameReplayTest` (30/30), `./gradlew test` (2213, 0 failures).
+  - Not run: `integrationTest`, the full simulation suite, Python. No runtime code changed.

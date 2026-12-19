@@ -1,0 +1,330 @@
+# Human Baseline Buy fixture traces (characterization only; no choice is asserted)
+# weights=data/ai/human-baseline-pip-equivalents.properties band=0.2
+
+## twelve-hand measure: the same dice in a different zone order (round 5, no Plants, empty hand)
+supply order D6 D6 D8 D8 D10 D10: Root Awakening=30.35 Root Four More=20.40 Vine's the Limit=29.07
+supply order D10 D10 D8 D8 D6 D6: Root Awakening=30.35 Root Four More=19.12 Vine's the Limit=27.60
+supply order D8 D6 D10 D8 D6 D10: Root Awakening=29.62 Root Four More=19.12 Vine's the Limit=27.97
+
+## toss-up: round 5, 7 and 5 spendable, D6 D6 D8 D8 D10 D10, no Plants
+hand=D8:7 D6:5 owned=D6 D6 D8 D8 D10 D10 creature=[] bees=0 worms=0 cultivationLeft=4 battleLeft=2 final=false
+roundsLeft=5.50
+[band 0] chosen=Root Awakening paid[D8:7] + Root Four More paid[D6:5] rngDraws=[]
+  plan Root Awakening + Root Four More worth=48.00 closeCallWeight=1.000 SELECTED
+      +40 pts  2 VP at 5.0 pips
+      +73 pts  Effect gains 8.25 pips a use x 2.2 uses left
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+  plan Root Four More + Root Four More worth=39.70 closeCallWeight=0.135
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+  plan Root Loot worth=27.74 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +71 pts  Effect gains 8.06 pips a use x 2.2 uses left
+  plan Vine Yield + Root Four More worth=27.60 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +11 pts  Effect gains 1.25 pips a use x 2.2 uses left
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+  plan Vine's the Limit worth=27.42 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +70 pts  Effect gains 7.92 pips a use x 2.2 uses left
+  plan D12 worth=27.00 closeCallWeight=0.000
+      +72 pts  D12: 2.0 pips against your dice's average of 4.5
+      +36 pts  Your dice average 1.0 pips below 5.5
+  plan Low & Behold worth=25.58 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +62 pts  Effect gains 7.08 pips a use x 2.2 uses left
+  plan D10 worth=18.00 closeCallWeight=0.000
+      +36 pts  D10: 1.0 pips against your dice's average of 4.5
+      +36 pts  Your dice average 1.0 pips below 5.5
+[policy band 0.2 (rng seed 20261219)] chosen=Root Awakening paid[D8:7] + Root Four More paid[D6:5] rngDraws=[503766/1000000]
+
+## toss-up variant: round 5, same dice, hand of three (D10 4, D8 4, D6 4)
+hand=D10:4 D8:4 D6:4 owned=D6 D6 D8 D8 D10 D10 creature=[] bees=0 worms=0 cultivationLeft=4 battleLeft=2 final=false
+roundsLeft=5.50
+[band 0] chosen=Root Awakening paid[D10:4,D8:4] rngDraws=[]
+  plan Root Awakening worth=28.15 closeCallWeight=1.000 SELECTED
+      +40 pts  2 VP at 5.0 pips
+      +73 pts  Effect gains 8.25 pips a use x 2.2 uses left
+  plan Root Loot worth=27.74 closeCallWeight=0.927
+      +40 pts  2 VP at 5.0 pips
+      +71 pts  Effect gains 8.06 pips a use x 2.2 uses left
+  plan Vine's the Limit worth=27.42 closeCallWeight=0.870
+      +40 pts  2 VP at 5.0 pips
+      +70 pts  Effect gains 7.92 pips a use x 2.2 uses left
+  plan D12 worth=27.00 closeCallWeight=0.796
+      +72 pts  D12: 2.0 pips against your dice's average of 4.5
+      +36 pts  Your dice average 1.0 pips below 5.5
+  plan Low & Behold worth=25.58 closeCallWeight=0.544
+      +40 pts  2 VP at 5.0 pips
+      +62 pts  Effect gains 7.08 pips a use x 2.2 uses left
+  plan Root Four More worth=19.85 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+  plan D10 worth=18.00 closeCallWeight=0.000
+      +36 pts  D10: 1.0 pips against your dice's average of 4.5
+      +36 pts  Your dice average 1.0 pips below 5.5
+  plan Vine Yield worth=7.75 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +11 pts  Effect gains 1.25 pips a use x 2.2 uses left
+[policy band 0.2 (rng seed 20261219)] chosen=Low & Behold paid[D10:4,D8:4,D6:4] rngDraws=[503766/1000000]
+
+## three Plants: Four More, Low & Behold, Awakening; round 5, 7 and 5
+hand=D8:7 D6:5 owned=D6 D6 D8 D8 D10 D10 creature=[Root_05_02, Vine_09_01, Root_07_01] bees=0 worms=0 cultivationLeft=4 battleLeft=2 final=false
+roundsLeft=5.50
+[band 0] chosen=Root Awakening paid[D8:7] + Root Four More paid[D6:5] rngDraws=[]
+  plan Root Awakening + Root Four More worth=48.00 closeCallWeight=1.000 SELECTED
+      +40 pts  2 VP at 5.0 pips
+      +73 pts  Effect gains 8.25 pips a use x 2.2 uses left
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+  plan Vine's the Limit worth=41.44 closeCallWeight=0.317
+      +40 pts  2 VP at 5.0 pips
+      +126 pts  Effect gains 14.29 pips a use x 2.2 uses left
+  plan Root Four More + Root Four More worth=39.70 closeCallWeight=0.135
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+  plan Root Loot worth=27.74 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +71 pts  Effect gains 8.06 pips a use x 2.2 uses left
+  plan Vine Yield + Root Four More worth=27.60 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +11 pts  Effect gains 1.25 pips a use x 2.2 uses left
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+  plan D12 worth=27.00 closeCallWeight=0.000
+      +72 pts  D12: 2.0 pips against your dice's average of 4.5
+      +36 pts  Your dice average 1.0 pips below 5.5
+  plan Low & Behold worth=25.58 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +62 pts  Effect gains 7.08 pips a use x 2.2 uses left
+  plan D10 worth=18.00 closeCallWeight=0.000
+      +36 pts  D10: 1.0 pips against your dice's average of 4.5
+      +36 pts  Your dice average 1.0 pips below 5.5
+  plan Sapping Snapdragon worth=13.80 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +35 pts  Effect gains 4.0 pips a use x 2.2 uses left
+[policy band 0.2 (rng seed 20261219)] chosen=Root Awakening paid[D8:7] + Root Four More paid[D6:5] rngDraws=[503766/1000000]
+
+## four Plants: plus Vine Yield; round 5, 7 and 5
+hand=D8:7 D6:5 owned=D6 D6 D8 D8 D10 D10 creature=[Root_05_02, Vine_09_01, Root_07_01, Vine_07_04] bees=0 worms=0 cultivationLeft=4 battleLeft=2 final=false
+roundsLeft=5.50
+[band 0] chosen=Root Awakening paid[D8:7] + Root Four More paid[D6:5] rngDraws=[]
+  plan Root Awakening + Root Four More worth=48.00 closeCallWeight=1.000 SELECTED
+      +40 pts  2 VP at 5.0 pips
+      +73 pts  Effect gains 8.25 pips a use x 2.2 uses left
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+  plan Vine's the Limit worth=41.44 closeCallWeight=0.317
+      +40 pts  2 VP at 5.0 pips
+      +126 pts  Effect gains 14.29 pips a use x 2.2 uses left
+  plan Root Four More + Root Four More worth=39.70 closeCallWeight=0.135
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+  plan Root Loot worth=27.74 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +71 pts  Effect gains 8.06 pips a use x 2.2 uses left
+  plan Vine Yield + Root Four More worth=27.60 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +11 pts  Effect gains 1.25 pips a use x 2.2 uses left
+      +20 pts  1 VP at 5.0 pips
+      +59 pts  Effect gains 6.75 pips a use x 2.2 uses left
+  plan D12 worth=27.00 closeCallWeight=0.000
+      +72 pts  D12: 2.0 pips against your dice's average of 4.5
+      +36 pts  Your dice average 1.0 pips below 5.5
+  plan Low & Behold worth=25.58 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +62 pts  Effect gains 7.08 pips a use x 2.2 uses left
+  plan Sapping Snapdragon worth=24.48 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +58 pts  Effect gains 6.58 pips a use x 2.2 uses left
+  plan D10 worth=18.00 closeCallWeight=0.000
+      +36 pts  D10: 1.0 pips against your dice's average of 4.5
+      +36 pts  Your dice average 1.0 pips below 5.5
+[policy band 0.2 (rng seed 20261219)] chosen=Root Awakening paid[D8:7] + Root Four More paid[D6:5] rngDraws=[503766/1000000]
+
+## seven-die hand (one-step planning): round 5
+hand=D4:2 D4:3 D6:2 D6:4 D8:3 D8:5 D10:6 owned=D4 D4 D6 D6 D8 D8 D10 D10 creature=[] bees=0 worms=0 cultivationLeft=4 battleLeft=2 final=false
+roundsLeft=5.50
+[band 0] chosen=D20 paid[D4:2,D4:3,D6:2,D6:4,D8:3,D10:6] rngDraws=[]
+  plan D20 worth=72.00 closeCallWeight=1.000 SELECTED
+      +234 pts  D20: 6.5 pips against your dice's average of 4.0
+      +54 pts  Your dice average 1.5 pips below 5.5
+  plan D12 worth=36.00 closeCallWeight=0.000
+      +90 pts  D12: 2.5 pips against your dice's average of 4.0
+      +54 pts  Your dice average 1.5 pips below 5.5
+  plan Root Awakening worth=28.88 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +76 pts  Effect gains 8.58 pips a use x 2.2 uses left
+  plan D10 worth=27.00 closeCallWeight=0.000
+      +54 pts  D10: 1.5 pips against your dice's average of 4.0
+      +54 pts  Your dice average 1.5 pips below 5.5
+  plan Vine's the Limit worth=26.50 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +66 pts  Effect gains 7.5 pips a use x 2.2 uses left
+  plan Low & Behold worth=25.77 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +63 pts  Effect gains 7.17 pips a use x 2.2 uses left
+  plan D8 worth=18.00 closeCallWeight=0.000
+      +18 pts  D8: 0.5 pips against your dice's average of 4.0
+      +54 pts  Your dice average 1.5 pips below 5.5
+  plan Root Four More worth=14.90 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +40 pts  Effect gains 4.5 pips a use x 2.2 uses left
+  plan Vine Yield worth=11.42 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +26 pts  Effect gains 2.92 pips a use x 2.2 uses left
+  plan Root Loot worth=10.00 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+[policy band 0.2 (rng seed 20261219)] chosen=D20 paid[D4:2,D4:3,D6:2,D6:4,D8:3,D10:6] rngDraws=[]
+
+## last Cultivation round: round 9, 12 to spend, strong dice
+hand=D10:6 D12:6 owned=D6 D8 D8 D10 D10 D12 creature=[] bees=0 worms=0 cultivationLeft=1 battleLeft=1 final=true
+roundsLeft=1.25
+[band 0] chosen=Root Four More paid[D10:6] + Root Four More paid[D12:6] rngDraws=[]
+  plan Root Four More + Root Four More worth=30.25 closeCallWeight=1.000 SELECTED
+      +48 pts  1 VP at 12.0 pips
+      +13 pts  Effect gains 6.25 pips a use x 0.5 uses left
+      +48 pts  1 VP at 12.0 pips
+      +13 pts  Effect gains 6.25 pips a use x 0.5 uses left
+  plan Vine's the Limit worth=28.04 closeCallWeight=0.635
+      +96 pts  2 VP at 12.0 pips
+      +16 pts  Effect gains 8.08 pips a use x 0.5 uses left
+  plan Root Loot worth=27.79 closeCallWeight=0.593
+      +96 pts  2 VP at 12.0 pips
+      +15 pts  Effect gains 7.58 pips a use x 0.5 uses left
+  plan Low & Behold worth=27.58 closeCallWeight=0.559
+      +96 pts  2 VP at 12.0 pips
+      +14 pts  Effect gains 7.17 pips a use x 0.5 uses left
+  plan Root Awakening worth=27.13 closeCallWeight=0.484
+      +96 pts  2 VP at 12.0 pips
+      +13 pts  Effect gains 6.25 pips a use x 0.5 uses left
+  plan Vine Yield worth=14.00 closeCallWeight=0.000
+      +48 pts  1 VP at 12.0 pips
+      +8 pts  Effect gains 4.0 pips a use x 0.5 uses left
+  plan D12 worth=9.00 closeCallWeight=0.000
+      +27 pts  D12: 1.5 pips against your dice's average of 5.0 x 0.5 (one Battle left)
+      +9 pts  Your dice average 0.5 pips below 5.5 x 0.5 (one Battle left)
+  plan D10 worth=4.50 closeCallWeight=0.000
+      +9 pts  D10: 0.5 pips against your dice's average of 5.0 x 0.5 (one Battle left)
+      +9 pts  Your dice average 0.5 pips below 5.5 x 0.5 (one Battle left)
+[policy band 0.2 (rng seed 20261219)] chosen=Root Loot paid[D10:6,D12:6] rngDraws=[503766/1000000]
+
+## nonpositive plan: round 9, strong dice, 4 to spend
+hand=D4:2 D6:2 owned=D10 D10 D12 D12 D8 D8 creature=[] bees=0 worms=0 cultivationLeft=1 battleLeft=1 final=true
+roundsLeft=1.25
+[band 0] chosen=nothing rngDraws=[]
+  (no plan recorded: nothing worth buying)
+[policy band 0.2 (rng seed 20261219)] chosen=nothing rngDraws=[]
+
+## Critter top-up: round 5, 10 in dice plus 2 Bees and a Worm
+hand=D10:6 D8:4 owned=D6 D6 D8 D8 D10 D10 creature=[] bees=2 worms=1 cultivationLeft=4 battleLeft=2 final=false
+roundsLeft=5.50
+[band 0] chosen=Root Awakening paid[D10:6 | WORM:1] + Root Awakening paid[D8:4 | BEE:2,BEE:2] rngDraws=[]
+  plan Root Awakening + Root Awakening worth=51.97 closeCallWeight=1.000 SELECTED
+      +40 pts  2 VP at 5.0 pips
+      +80 pts  Effect gains 9.08 pips a use x 2.2 uses left
+      -8 pts  Spends 1 worm(s)
+      +40 pts  2 VP at 5.0 pips
+      +80 pts  Effect gains 9.08 pips a use x 2.2 uses left
+      -24 pts  Spends 2 bee(s)
+  plan Root Four More + Root Awakening worth=45.38 closeCallWeight=0.366
+      +20 pts  1 VP at 5.0 pips
+      +62 pts  Effect gains 7.0 pips a use x 2.2 uses left
+      +40 pts  2 VP at 5.0 pips
+      +80 pts  Effect gains 9.08 pips a use x 2.2 uses left
+      -12 pts  Spends 1 bee(s)
+      -8 pts  Spends 1 worm(s)
+  plan Root Loot + Root Four More worth=40.50 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +72 pts  Effect gains 8.23 pips a use x 2.2 uses left
+      -12 pts  Spends 1 bee(s)
+      -8 pts  Spends 1 worm(s)
+      +20 pts  1 VP at 5.0 pips
+      +62 pts  Effect gains 7.0 pips a use x 2.2 uses left
+      -12 pts  Spends 1 bee(s)
+  plan Low & Behold + Root Four More worth=40.18 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +71 pts  Effect gains 8.08 pips a use x 2.2 uses left
+      -12 pts  Spends 1 bee(s)
+      -8 pts  Spends 1 worm(s)
+      +20 pts  1 VP at 5.0 pips
+      +62 pts  Effect gains 7.0 pips a use x 2.2 uses left
+      -12 pts  Spends 1 bee(s)
+  plan Vine Yield + Root Awakening worth=32.48 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +22 pts  Effect gains 2.5 pips a use x 2.2 uses left
+      -8 pts  Spends 1 worm(s)
+      +40 pts  2 VP at 5.0 pips
+      +80 pts  Effect gains 9.08 pips a use x 2.2 uses left
+      -24 pts  Spends 2 bee(s)
+  plan D10 + Root Four More worth=30.40 closeCallWeight=0.000
+      +36 pts  D10: 1.0 pips against your dice's average of 4.5
+      +36 pts  Your dice average 1.0 pips below 5.5
+      -24 pts  Spends 2 bee(s)
+      +20 pts  1 VP at 5.0 pips
+      +62 pts  Effect gains 7.0 pips a use x 2.2 uses left
+      -8 pts  Spends 1 worm(s)
+  plan Vine's the Limit worth=27.43 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +78 pts  Effect gains 8.83 pips a use x 2.2 uses left
+      -8 pts  Spends 1 worm(s)
+  plan D12 worth=24.00 closeCallWeight=0.000
+      +72 pts  D12: 2.0 pips against your dice's average of 4.5
+      +36 pts  Your dice average 1.0 pips below 5.5
+      -12 pts  Spends 1 bee(s)
+  plan Vine Yield + Root Four More worth=22.90 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +22 pts  Effect gains 2.5 pips a use x 2.2 uses left
+      +20 pts  1 VP at 5.0 pips
+      +62 pts  Effect gains 7.0 pips a use x 2.2 uses left
+      -24 pts  Spends 2 bee(s)
+      -8 pts  Spends 1 worm(s)
+[policy band 0.2 (rng seed 20261219)] chosen=Root Awakening paid[D10:6 | WORM:1] + Root Awakening paid[D8:4 | BEE:2,BEE:2] rngDraws=[503766/1000000]
+
+## early: round 2, starting dice, 12 to spend, no Plants
+hand=D6:6 D6:6 owned=D4 D4 D4 D6 D6 D6 creature=[] bees=0 worms=0 cultivationLeft=6 battleLeft=3 final=false
+roundsLeft=8.75
+[band 0] chosen=Root Four More paid[D6:6] + Root Four More paid[D6:6] rngDraws=[]
+  plan Root Four More + Root Four More worth=54.33 closeCallWeight=1.000 SELECTED
+      +20 pts  1 VP at 5.0 pips
+      +89 pts  Effect gains 6.33 pips a use x 3.5 uses left
+      +20 pts  1 VP at 5.0 pips
+      +89 pts  Effect gains 6.33 pips a use x 3.5 uses left
+  plan D6 + Root Four More worth=54.17 closeCallWeight=0.985
+      +18 pts  D6: 0.5 pips against your dice's average of 3.0
+      +90 pts  Your dice average 2.5 pips below 5.5
+      +20 pts  1 VP at 5.0 pips
+      +89 pts  Effect gains 6.33 pips a use x 3.5 uses left
+  plan D12 worth=54.00 closeCallWeight=0.970
+      +126 pts  D12: 3.5 pips against your dice's average of 3.0
+      +90 pts  Your dice average 2.5 pips below 5.5
+  plan D10 worth=45.00 closeCallWeight=0.141
+      +90 pts  D10: 2.5 pips against your dice's average of 3.0
+      +90 pts  Your dice average 2.5 pips below 5.5
+  plan Root Awakening worth=42.96 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +132 pts  Effect gains 9.42 pips a use x 3.5 uses left
+  plan D8 worth=36.00 closeCallWeight=0.000
+      +54 pts  D8: 1.5 pips against your dice's average of 3.0
+      +90 pts  Your dice average 2.5 pips below 5.5
+  plan Root Loot worth=32.31 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +89 pts  Effect gains 6.38 pips a use x 3.5 uses left
+  plan Vine's the Limit worth=29.83 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +79 pts  Effect gains 5.67 pips a use x 3.5 uses left
+  plan Low & Behold worth=29.54 closeCallWeight=0.000
+      +40 pts  2 VP at 5.0 pips
+      +78 pts  Effect gains 5.58 pips a use x 3.5 uses left
+  plan Vine Yield worth=10.83 closeCallWeight=0.000
+      +20 pts  1 VP at 5.0 pips
+      +23 pts  Effect gains 1.67 pips a use x 3.5 uses left
+[policy band 0.2 (rng seed 20261219)] chosen=D6 paid[D6:6] + Root Four More paid[D6:6] rngDraws=[503766/1000000]
