@@ -2,7 +2,24 @@
 
 This repository contains the **analysis-only Kotlin rules engine and research tooling** for the board game **Leaf & Let Die**. It is not a player-facing implementation. Its purpose is to make concrete game-design questions **testable, reproducible, and interpretable**.
 
-## Current status · v39-01 rules migration (Task 17, 16 December 2026)
+## The Playground · December 19, 2026
+
+**Research question** — When does a game element make a meaningful difference, who can exploit it, and what can other players do about it?
+
+We are building a growing collection of named, reproducible players. Keep the collection open to new ideas and freeze the roster for each study. A full challenge puts one candidate against every eligible opponent. A round robin compares all eligible pairs. Report individual matchups and family-level results so a dozen close relatives cannot masquerade as independent confirmation.
+
+**Start with [TASKS.md](TASKS.md), PG-01.** Characterize the current Human Baseline before touching its behavior. The proposed name `HB-2026-12-19-A` is reserved and unpublished. Keep the current weights for the reference. Verify configuration, replay and compatibility before stamping it. If a necessary decision change emerges, defer the stamp and record the change first.
+
+[Playground design and acceptance criteria](doc/playground/DESIGN.md) defines players, rosters, evidence and the offline Meta-Evaluator. [Previous backlog](doc/playground/PRIOR_TASKS.md) preserves the detailed R-series record. No new launch commands, completed research gates or approved players are implied by this plan.
+
+### What already exists and what is planned
+
+- The rules engine, strategy profiles, decision-area replacements, pip settings, trained families and card-question tools provide starting points. The current v1 question schema restricts discovery to Buy with a Human Baseline companion.
+- The plan adds reproducible player identities, a compatible roster and a small comparison run before expanding studies. The pilot retains its controls and independent holdouts. Broad balance conclusions still wait for R-21.
+- The Meta-Evaluator will examine selected decisions offline using the existing rules. It can recommend weights for a descendant. It never silently changes a registered player. A search-enabled live player is a separate design.
+- After the pilot, studying the current roster and developing new opponents are independent lines of work. The next calibration pass does not block a study the present roster can support.
+
+## Rules status · v39-02 and the December migration
 
 The engine implements the **v39-02** rules ([rulebook](doc/rules/Leaf_and_Let_Die_v39-02small.pdf), kept locally because rulebook PDFs are gitignored) with the four official CSV exports. v39-02 changed no engine behavior from v39-01 (R-01 in [TASKS](TASKS.md)). The [migration record](doc/rules/V39_01_MIGRATION.md) is the current status document. It holds the designer decisions of 14 and 16 December, which supersede conflicting provisional interpretations until v39-02. The record also contains the Task 17 acceptance report. The original 17-task plan is in [V39_01_MIGRATION_PLAN.md](doc/rules/V39_01_MIGRATION_PLAN.md).
 
@@ -15,7 +32,7 @@ The engine implements the **v39-02** rules ([rulebook](doc/rules/Leaf_and_Let_Di
 Before proposing code changes or experiments:
 
 1. Read this `README.md`, `AGENTS.md` (Kotlin style) and `CLAUDE.md`.
-2. Read [`TASKS.md`](TASKS.md). The dated v39-01 entries at the top are the active backlog. Material below them is v38-era history unless re-adopted.
+2. Read [`TASKS.md`](TASKS.md). Follow the first eligible open Playground task unless the designer selects another. Read the linked design contract before implementation.
 3. Read the [v39-01 migration record](doc/rules/V39_01_MIGRATION.md) for current engine status and designer decisions.
 4. Read [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`](doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md) for the governing research philosophy and evidence standards.
 5. Read [`doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md`](doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md) before changing launchers, runners, training/evaluation scripts, checkpointing, or long-running experiments.
@@ -56,9 +73,11 @@ See [`doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`](doc/LEAF_RESEARCH_GOALS
 
 ---
 
-## New Human Baseline valuation/personality implementation track (November 16)
+## Historical Build and personality notes · November 16–18
 
-The next staged Human Baseline design track is **shared immediate and future-only pip-equivalent Build valuation plus fixed Water/Sunlight/Mulch personalities**. It is separate from learned/expert policy optimization. See [Build valuation and resource-personality design (including the 36-Plant migration inventory)](doc/policies/human-baseline/HUMAN_BASELINE_BUILD_VALUATION_AND_PERSONALITIES_PLAN.md) and the implementation sequence in [TASKS.md](TASKS.md). **The old-behavior capture passed after its Wisp catalog fix (four seeded games, `PASS_OBSERVATION_ONLY`). Pure immediate/future valuation helpers exist but are not yet used for production Build selection. Ubuntu acceptance for the newer mathematical and personality tests remains pending.**
+The following November notes preserve earlier experiments. See the active backlog for current priorities.
+
+The November Human Baseline design track was **shared immediate and future-only pip-equivalent Build valuation plus fixed Water/Sunlight/Mulch personalities**. It is separate from learned/expert policy optimization. See [Build valuation and resource-personality design (including the 36-Plant migration inventory)](doc/policies/human-baseline/HUMAN_BASELINE_BUILD_VALUATION_AND_PERSONALITIES_PLAN.md) and the [previous task sequence](doc/playground/PRIOR_TASKS.md). **The old-behavior capture passed after its Wisp catalog fix (four seeded games, `PASS_OBSERVATION_ONLY`). Pure immediate/future valuation helpers exist but are not yet used for production Build selection. Ubuntu acceptance for the newer mathematical and personality tests remains pending.**
 
 To capture unchanged Human Baseline Build choices before the new valuation and personality work, run `bin/capture_human_baseline_build`. See [Build Behavior Snapshot](doc/policies/human-baseline/BUILD_BEHAVIOR_SNAPSHOT.md) for the report, seeds and evidence limitations. See [Immediate Pip and Roll Reward Values](doc/policies/human-baseline/IMMEDIATE_PIP_AND_ROLL_REWARD_VALUES.md) for the separate current-round arithmetic and test plan. See [Future Dice Lifetime Forecast](doc/policies/human-baseline/FUTURE_DICE_LIFETIME_FORECAST.md) for the read-only 3/4/5-draw and future upgrade valuation model and its tests. See [Common Build Action Valuation](doc/policies/human-baseline/COMMON_BUILD_ACTION_VALUATION.md) for the read-only immediate-plus-future comparisons, known omissions, and acceptance tests (no production strategy change).
 
@@ -67,7 +86,7 @@ To capture unchanged Human Baseline Build choices before the new valuation and p
 
 **Compost Build-choice A/B verification:** The historical four-game observation (`leaf-human-baseline-build-20261116-214822.tgz`) remains the fixed reference. `bin/compare_human_baseline_build` captures the new policy with matching seeds and compares legal Compost opportunities, actual choices, and scored Draw margins, rejecting mismatched catalogs/seeds. It writes an observational report to `~/Downloads`; it cannot certify same-state optimal decisions. See [Compost Build Decision Comparison](doc/policies/human-baseline/COMPOST_BUILD_DECISION_COMPARISON.md). Real Ubuntu A/B capture is pending.
 
-## Human Baseline resource personalities
+### Human Baseline resource personalities · November record
 
 [Resource Personalities — Configuration and Wiring](doc/policies/human-baseline/RESOURCE_PERSONALITIES_CONFIGURATION.md) explains the four immutable named profiles and per-player policy injection. Configuration **now influences legal Water/Sunlight/Mulch Round resource acquisition**. See [Round Resource Acquisition and Personalities](doc/policies/human-baseline/ROUND_RESOURCE_ACQUISITION_PERSONALITIES.md) for bounded preference rules and focused tests. Resource **spending stays personality-independent**: Water reroll/Refresh, Mulch use and Battle Sunlight continuation use their established tactical and resource-preservation reasoning. The [Resource Spending — Shared Tactical Decisions](doc/policies/human-baseline/RESOURCE_SPENDING_INDEPENDENCE.md) regression verifies this across four personalities (Ubuntu acceptance pending). The shared pip forecast and common Build valuation remain independent of personalities. The forecast now drives **ordinary Round Compost** production selection; the wider common Build-action migration remains pending.
 
@@ -103,7 +122,7 @@ A card can therefore have:
 
 Purchase frequency is evidence, not a verdict. A card is not automatically weak because one limited policy rarely buys it, and not automatically dominant because one learner buys it often.
 
-The current high-priority research direction is an **all-card sanity and pricing audit** that can reliably find both dead/underpowered effects and dominant effects while separately identifying suspicious card pricing. See [`TASKS.md`](TASKS.md).
+The longer-term objective after the pilot is an **all-card sanity and pricing audit** that can reliably find both dead/underpowered effects and dominant effects while separately identifying suspicious card pricing. See [`TASKS.md`](TASKS.md).
 
 ---
 
@@ -128,7 +147,7 @@ Important rules for interpreting evidence:
 
 ---
 
-## Latest card-catalog implementation checkpoint - November 13, 2026
+## Historical card-catalog implementation checkpoint - November 13, 2026
 
 All 16 newly identified effect types from the November 5 official CSV migration now have
 execution handlers, and `CardEffectReadiness.pending` is empty. This is **not** a completed

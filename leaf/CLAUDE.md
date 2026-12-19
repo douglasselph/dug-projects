@@ -6,7 +6,7 @@ Analysis-only Kotlin rules engine and research tooling for the board game *Leaf 
 
 1. `AGENTS.md`: Kotlin member ordering (`companion object` near the top) and the patch-ZIP convention.
 2. `README.md`: purpose, evidence discipline, workflow requirements, sources of truth.
-3. `TASKS.md`: *Road to research* (R-01 to R-21, plus the later ideas R-22 and R-23) at the top is the active, ordered backlog. The dated v39-01 entries below it are migration history, and the November material is v38 history.
+3. `TASKS.md` is the active Playground plan. Read `doc/playground/DESIGN.md` for acceptance contracts. `doc/playground/PRIOR_TASKS.md` is archival only.
 4. `doc/rules/V39_01_MIGRATION.md`: current migration record, newest entry first. Also read the *Designer decisions · 14 December* table, the rule matrix and the card ledger.
 5. `doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`: evidence standards.
 6. Read `doc/engineering/SIMULATION_LAUNCH_ARCHITECTURE.md` before touching launchers, runners or checkpoints.
@@ -14,7 +14,7 @@ Analysis-only Kotlin rules engine and research tooling for the board game *Leaf 
 
 Inspect the current source before claiming a mechanic or effect is implemented. Many `doc/` files are historical (see `doc/README.md`).
 
-## Current state (v39-01 migration)
+## Current state (v39-02 rules)
 
 - Migration Tasks 01–17 are complete and committed (`081b1b29`). The plan was `doc/rules/V39_01_MIGRATION_PLAN.md`.
 - Rules come from `doc/rules/Leaf_and_Let_Die_v39-02small.pdf` (gitignored; SHA-256 `61b6b882c9f4…`) plus designer decisions in `doc/rules/V39_01_MIGRATION.md` that are not yet printed. v39-02 prints the 16 Dec decisions and changed no engine behavior. The general principle: resolve effects in order, skip any part that cannot be performed, and still meet required costs and conditions. Bring genuinely new rules ambiguities to the user; do not decide them silently.
@@ -22,9 +22,9 @@ Inspect the current source before claiming a mechanic or effect is implemented. 
 - `CardEffectReadiness` (`src/main/kotlin/dugsolutions/leaf/v35/effect/`) is a permanent guard with no bypass. It currently blocks nothing. A newly recognized effect goes into `pending` or a family set until its focused tests pass.
 - The Kotlin package `v35` is still the active package. Do not rename it. Extend the existing `ThreeEngagementBattle` path. Do not create a parallel engine.
 - `bin/` is tracked through a `!bin/` negation in `leaf/.gitignore`; the parent repository still ignores `bin/` elsewhere. Obsolete v38 and pre-v39 scripts were removed on 16 Dec 2026 and remain recoverable from commit `6f7c430b`.
-- Human Baseline scoring principle (designer, 17 Dec 2026): every choice is driven by its measured expected gain, on the same scale as drawing a die (worth its average roll); in Battle, by the change in each Strike Square's total and its effect on the Strike. A weight is used only for an effect with no direct pip value and must state its pip equivalent. R-12 brings the remaining cards onto this scale.
+- Human Baseline scoring principle (designer, 17 Dec 2026): every choice is driven by its measured expected gain, on the same scale as drawing a die (worth its average roll); in Battle, by the change in each Strike Square's total and its effect on the Strike. A weight is used only for an effect with no direct pip value and must state its pip equivalent. R-12 brought the remaining cards onto this scale.
 - Human Baseline weights (designer, 17 Dec 2026): a weight for an effect with no direct pip value lives in `data/ai/human-baseline-pip-equivalents.properties`, stated in pips. Its value comes from the designer's answers to concrete choice scenarios (the effect against an option of known pip value). From 17 Dec on, every such scenario is codified as a clearly named test ("designer scenario: ...") that sets up the position and confirms the expected choice. Not retroactive.
-- Next: work through `TASKS.md` *Road to research* in order, one task per change. For R-08 to R-19b, quiz the designer briefly, one question at a time with a recommended default; accept defaults when the answer is "makes sense". Do not start balance research before R-21.
+- Follow the first eligible open task in `TASKS.md` unless directed otherwise. One task per change. Keep the original buyer and weights intact during characterization. The offline Meta-Evaluator is independent of the live Human Baseline. Defer formal registration if an essential decision change is discovered. Preserve the R-21 pilot gate before broad research.
 
 ## Build and verify (run from `leaf/`; the git root is the parent `dug-projects/`)
 
@@ -40,7 +40,7 @@ Inspect the current source before claiming a mechanic or effect is implemented. 
 
 - Report exactly which commands ran and their results. Compiling is not passing. Record unrun gates as open.
 - Preserve seeds, mechanical vs strategy RNG separation, frozen weights, historical evidence and provenance. Keep official data separate from research overrides.
-- After each migration step, add an entry to `doc/rules/V39_01_MIGRATION.md` and tick the task in `TASKS.md`. Follow their existing terse style.
+- For Playground work record evidence and open gates in `TASKS.md` or its linked study record. For a rules migration step, add an entry to `doc/rules/V39_01_MIGRATION.md` and tick the task in `TASKS.md`. Follow their existing terse style.
 - Commit only when asked. Do not create commits or PRs on the user's behalf by default.
 - Commit messages describe only what changed. Never put a task number (such as `R-09`) or a migration task name in a commit message; they mean nothing in git history.
 - Edit files directly in the working tree. Produce a changed-files ZIP only when the user asks for one. Follow the `AGENTS.md` / `README.md` convention: entries relative to `leaf/`, no `leaf/` prefix, and verify the entry list.
