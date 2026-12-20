@@ -10,7 +10,7 @@ Preserve the existing weights. Capture unmodified behavior before any wiring wor
 
 ## A. Establish a trustworthy first opponent
 
-- [ ] **PG-01 — Characterize Human Baseline and decide readiness.** Start with the clean source revision in the actual checkout. Record revision, dirty state, rules, data, active configuration and hashes. Trace the live factory through every decision area. Produce a table of effective inputs, defaults, scope, overrides, hard-coded logic, fallbacks and actual consumers. Include the shared pip loader, resource personalities, score engine and decision RNG. Check whether offline analysis requires any change to live choices.
+- [x] **PG-01 — Characterize Human Baseline and decide readiness.** Start with the clean source revision in the actual checkout. Record revision, dirty state, rules, data, active configuration and hashes. Trace the live factory through every decision area. Produce a table of effective inputs, defaults, scope, overrides, hard-coded logic, fallbacks and actual consumers. Include the shared pip loader, resource personalities, score engine and decision RNG. Check whether offline analysis requires any change to live choices.
   - Deliver a short `doc/playground/BASELINE_REVIEW.md` with a weight coverage map, specific blockers, known strategic quirks and one disposition from the design contract. Confirm whether the checkout still matches the December source. Record discrepancies rather than assuming a match.
   - Capture original decision traces and scores for fixed positions before editing runtime code. Include the examples in the design contract. Reuse the existing replay test and trace tools where possible. Record missing observability separately. No training, reweighting, registration, tag or broad run. **Stop after the report and characterization evidence.**
 - [ ] **PG-02 — Close the R-20b review and preserve reference decisions.** Requires PG-01. Turn representative original traces into stable fixtures with explicit inputs, legal choices, payments, selected actions, RNG and outcomes. Inspect the empty-Creature case and the Root Loot reversal separately. Check reserve differences, unproductive activations, the historical four-player loop report and the fitted dice rule. Classify each as a defect, limitation or research question. Record the selected twelve-hand measurement convention. Keep adverse examples.
@@ -51,10 +51,14 @@ These tracks are selectable. No Meta-Evaluator, neural network or perfect oppone
 
 For each completed change append a dated entry here or link its versioned report. Include scope, artifacts, inputs, actual commands, passed/failed/skipped/unrun checks, first divergence, decision and remaining limitations. Check a box only when its exit evidence exists. Update the README when behavior or supported commands change. Use the migration record for rules changes. No task is completed by this planning ZIP.
 
-- **19 Dec 2026 · PG-01 report delivered, box left open.** Report: [BASELINE_REVIEW.md](doc/playground/BASELINE_REVIEW.md). Evidence: [evidence/pg01](doc/playground/evidence/pg01/).
+- **19 Dec 2026 · PG-01 report delivered.** Report: [BASELINE_REVIEW.md](doc/playground/BASELINE_REVIEW.md). Evidence: [evidence/pg01](doc/playground/evidence/pg01/).
   - Disposition: **wiring or evidence gap**. Checkout = December source. Replays are identical. No decision change is needed for a stamp or for offline analysis.
   - Blockers: the candidate script omits the weights file, the card CSVs and the rules properties; inputs load relative to the working directory; traces have no alternatives or RNG draws.
   - New finding: the twelve-hand Buy measure depends on dice order. It reproduces the R-20b figures exactly.
-  - Not captured: the Root Loot Ready/Spent and held-Growth-Pop fixtures, deferred to PG-02.
+  - Not captured: the Root Loot Ready/Spent fixture and the held-Growth-Pop fixture. **Designer, 19 Dec: PG-01 stays open until the Root Loot case is captured.** The Growth Pop case moves to PG-02.
+  - **19 Dec, box ticked: Root Loot captured.** One real 2-player game on the first-game Grove (seeds 4/5) with an observe-only wrapper. Parity: the same seeds unwrapped give the same purchases and final scores.
+    - Root Loot is never activated on its own in Cultivation. Its Cultivation uses come only through Vine's the Limit. It always targets the biggest Supply die.
+    - Candidate defect for PG-02: as the last Ready Plant with one die size in Supply, Root Loot (67) loses to a Draw of the same D20 (89), although it would also Refresh five Plants.
+    - Ran: `./gradlew integrationTest` (unit 2213, integration 129, 0 failures).
   - Ran: capture test (pass), 2-player pilot game ×2 plus no-detail (identical), `V39AcceptanceGameReplayTest` (30/30), `./gradlew test` (2213, 0 failures).
   - Not run: `integrationTest`, the full simulation suite, Python. No runtime code changed.

@@ -145,11 +145,29 @@ These are part of the code identity. They do not need to be pulled out for a sta
 | Three and four existing Plants, Vine vs pair | Yes (second step visible in plan parts) | same |
 | Seven-die hand, last Cultivation, close call, nonpositive plan, Critter payment | Yes | same |
 | Twelve designer die scenarios A–L | Reused: `DesignerScenarioTest` passes | `./gradlew test` |
-| Root Loot Ready vs Spent (Cleanup, refill, Root target) | **Not captured.** Needs a real-engine Cleanup position. | Deferred to PG-02 |
+| Root Loot Ready vs Spent (Cleanup, refill, Root target) | Yes. One real 2-player game on the first-game Grove (seeds 4 / 5): 44 choices by Root Loot owners (34 Ready, 10 Spent), every scored option, the die drawn, the state after each Cleanup. An observe-only wrapper; the same seeds unwrapped give the same purchases and final scores (P1 49, P2 43). | `root-loot-traces.txt` |
 | A player who already holds a Growth Pop; both branches crossing five | **Not captured.** | Deferred to PG-02 |
 | Full games | Acceptance replay matrix passes. One 2-player pilot-Grove game (seeds 19121 / 29121) run twice: identical chronicle SHA `8f846b96…`. The same game without detail has the same purchases, grafts and final score (P1 44, P2 50). | `chronicle-…`, `summary-…` |
 
-The traces are produced by a new test, `src/test/kotlin/dugsolutions/leaf/v35/playground/BaselineCharacterizationCaptureTest.kt`. It writes `build/playground/pg01-buy-fixture-traces.txt` and asserts only that two captures match.
+### Root Loot in play (seed 4)
+
+Both players grafted Root Loot (P1 in round 2; P2 in rounds 3, 8 and 9). Counting each Cultivation choice an owner faced:
+
+| Root Loot | Supply | Choices | Root Loot score | Taken |
+|---|---|---|---|---|
+| Ready, no Main Action left | any | 15 | not legal | — |
+| Ready | empty | 7 | −65 | never |
+| Ready | two sizes or more | 4 | 53–58 (draws the biggest: +18 to +26, less hold for Battle) | never; a Plant, Growth Pop or Round effect scored higher |
+| Ready | one size | 8 | 20–67 (no draw credit; only Refresh credit or hold cost) | never |
+| Spent | any | 10 | not legal | — |
+
+- **Root Loot was never activated on its own in Cultivation.** Both Cultivation uses came through Vine's the Limit activating it as its Root (rounds 8 and 9). The target was the biggest Supply die each time (D12; D20 over D12). Three Battle uses drew a D20, the only size in Supply.
+- **Cleanup:** a Spent Root Loot came back Ready only through the all-Spent Refresh (P1 round 3, P2 round 4). The Supply was often empty after Cleanup. Root Loot is then still offered, at −65.
+- **Candidate defect, for the designer (PG-02): the last Ready Root Loot loses to a Draw of the same die.** Round 6, the Cultivation right before a Battle: P2 has 1 of 6 Plants Ready (Root Loot), Supply D20 D20. Draw scores 89 (a D20). Root Loot scores 67: origin 35 plus Refresh credit 32, with no credit for the D20 it draws. Activating it would draw the same D20 and also Refresh five Spent Plants, so it is strictly better, yet a Draw was taken. The same happened with the second Main Action (Supply D20).
+  - Cause: R-12 scores Root Loot as "a Draw of the biggest Supply die" only when the biggest beats the smallest. With one size it adds nothing, on the agreed rule "avoid it when a plain Draw does the same".
+  - Not changed: fixing it changes decisions.
+
+The traces are produced by new tests: `src/integration/kotlin/dugsolutions/leaf/integration/v35/playground/RootLootCharacterizationCaptureTest.kt` (writes `build/playground/pg01-root-loot-traces.txt`), and `src/test/kotlin/dugsolutions/leaf/v35/playground/BaselineCharacterizationCaptureTest.kt`. It writes `build/playground/pg01-buy-fixture-traces.txt` and asserts only that two captures match.
 
 ### Commands run (19 Dec 2026, from `leaf/`)
 
@@ -159,11 +177,14 @@ The traces are produced by a new test, `src/test/kotlin/dugsolutions/leaf/v35/pl
 | `bin/baseline-game --detail --players 2 --grove 213414324 19121 29121` (×2) and without `--detail` | Completed; chronicles identical; no-detail outcome identical |
 | `./gradlew simulationTest --tests '*V39AcceptanceGameReplayTest'` | BUILD SUCCESSFUL, 30 tests, 0 failures |
 | `./gradlew test` | BUILD SUCCESSFUL, 2213 tests, 0 failures, 0 skipped |
-| Not run | `integrationTest`, full `simulationTest`, Python suites, catalog audit. No runtime code changed. |
+| `./gradlew integrationTest -x test --tests '*RootLootCharacterizationCaptureTest'` | Passed: two captures identical, parity with the unwrapped game |
+| `./gradlew integrationTest` (includes `test`) | BUILD SUCCESSFUL: unit 2213, integration 129, 0 failures |
+| Not run | full `simulationTest`, Python suites, catalog audit. No runtime code changed. |
 
 ## Next (PG-02 inputs)
 
 - Choose the twelve-hand convention: order-independent or as is.
-- Capture Root Loot and Growth Pop fixtures.
+- Capture the Growth Pop fixture.
+- Decide the Root Loot last-Ready case below.
 - Decide the toss-up uses question and the Critter reserve.
 - Make alternatives and strategy draws observable without changing draws.
