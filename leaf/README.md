@@ -410,6 +410,15 @@ The v39 acceptance replay matrix (Training and Full × 2/3/4 players × Human Ba
 ./gradlew simulationTest --tests '*V39AcceptanceGameReplayTest'
 ```
 
+Human Baseline candidate records (21 Dec 2026). A record binds the player's decision code, build files, card data, weights, Battle-structure setting and per-area wiring to a content ID; the revision and creation time are kept beside it, not in it. Recording needs a clean checkout. Nothing approves, tags or promotes a candidate.
+
+```bash
+bin/human_baseline_freeze_candidate [OUT_DIR]                      # record (default build/reports/human-baseline-candidates)
+python3 bin/human_baseline_candidate.py compare <record folder>   # what the current checkout changes
+python3 bin/human_baseline_candidate.py verify --replay <record folder>   # rebuild in a clean copy and replay the pilot game (~2 min)
+python3 -m unittest discover -s bin/tests -p 'test_human_baseline_candidate.py'
+```
+
 Catalog and Python checks:
 
 ```bash

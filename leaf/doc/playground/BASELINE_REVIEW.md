@@ -90,7 +90,7 @@ These are part of the code identity. They do not need to be pulled out for a sta
 
 ## Blockers for a recoverable stamp
 
-1. **`bin/human_baseline_freeze_candidate` omits effective inputs.**
+1. **`bin/human_baseline_freeze_candidate` omits effective inputs.** *Resolved 21 Dec (PG-03): the script now writes a full candidate record through `bin/human_baseline_candidate.py`; see TASKS.md.*
    - It hashes only `*.kt|*.csv|*.weights|*.json` under `src/…`, `data/research` and `data/ai`.
    - It therefore misses `human-baseline-pip-equivalents.properties`, `game-rules-current.properties` and the **four official CSVs in `data/`**.
    - It names a stale "5B.12" tag.

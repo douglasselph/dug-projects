@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""Human Baseline candidate records: bind a player to everything that decides how it plays.
+
+Three commands, run from anywhere (paths resolve from this file's checkout):
+
+  record   Write an immutable candidate record for the clean checkout.
+  compare  Recompute the current checkout's identity and list what differs from a record.
+  verify   Rebuild the identity from a clean copy of the record's revision, optionally replaying a game there.
+
+Identity versus metadata. ``identity.json`` holds only what decides play: decision code, build files, runtime
+assets, resolved settings, the card catalog, the per-area wiring and the randomness rules. Its SHA-256 is the
+candidate ID, so unchanged inputs give the same ID on any day and from any commit that holds the same content.
+``record.json`` adds what locates and describes it (revision, creation time, evidence, compatibility, status); it is
+written once and never overwritten. Nothing here approves, tags or promotes a candidate.
+
+Fails visibly on: uncommitted or untracked inputs, a missing input file, a missing, unknown, duplicated or
+non-numeric weight, a missing Battle-structure selection (the runtime would silently default it), card data that
+differs from the committed catalog, and per-area wiring that no longer matches the director source.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import hashlib
+import io
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+SCHEMA = "leaf.human-baseline-candidate/1"
+TOOL_VERSION = 1
+DEFAULT_ROOT = Path(__file__).resolve().parents[1]
+
+CODE_DIRS = ("src/main",)
+BUILD_FILES = ("build.gradle.kts", "settings.gradle.kts", "gradle.properties",
+               "gradle/wrapper/gradle-wrapper.properties", "gradle/wrapper/gradle-wrapper.jar", "gradlew")
+CARD_FILES = ("data/Cultivation_Cards - Root.csv", "data/Cultivation_Cards - VF.csv",
+              "data/Wisp_Cards.csv", "data/Round_Cards.csv")
+PIP_FILE = "data/ai/human-baseline-pip-equivalents.properties"
+BATTLE_FILE = "data/research/resync/game-rules-current.properties"
+RUNTIME_ASSETS = CARD_FILES + (PIP_FILE, BATTLE_FILE)
+CATALOG = "doc/rules/V39_01_CATALOG.json"
+PIP_SOURCE = "src/main/kotlin/dugsolutions/leaf/v35/player/decision/baseline/scoring/PipEquivalents.kt"
+BATTLE_SOURCE = "src/main/kotlin/dugsolutions/leaf/v35/game/BattleStructure.kt"
+DIRECTOR_SOURCE = "src/main/kotlin/dugsolutions/leaf/v35/player/decision/baseline/HumanBaselineDecisionDirector.kt"
+RULES_EDITION = "v39-02"
+
+# Each decision area and the class the director builds for it (PG-01 review). Checked against the director source.
+DECISION_AREAS = {
+    "reward": "HumanBaselineRewardStrategy",
+    "wound": "HumanBaselineWoundStrategy",
+    "placement": "HumanBaselineCreaturePlacementStrategy",
+    "cultivation": "HumanBaselineCultivationStrategy",
+    "cultivationMain": "HumanCultivationMainPolicy",
+    "cultivationSupport": "HumanCultivationSupportPolicy",
+    "battle": "HumanBaselineBattleStrategy",
+    "battleMain": "HumanBattleMainPolicy",
+    "battleSupport": "HumanBattleSupportPolicy",
+    "wispPlay": "HumanWispPlayPolicy",
+    "buy": "HumanBaselineBuyStrategy",
+    "support": "HumanBaselineSupportStrategy",
+    "effect": "HumanBaselineEffectStrategy",
+}
+DIRECTOR_FACTS = {
+    "policy": "internal val policy: HumanBaselinePolicy = HumanBaselinePolicy()",
+    "considersNoEffectActivations": "considersNoEffectActivations = true",
+}
+# Read only when a caller opts in, so not part of a Human Baseline game (PG-01 review).
+EXCLUDED = {
+    "data/ai/human-scoring.properties": "read only when GameConfig.humanScoring is set (Compost sweep runners)",
+    "data/ai/decision-experiment.properties": "read only when GameConfig.decisionExperiment is set",
+    "data/research/resync/resync-current.csv": "pre-v39 resync data; not read by v39 Human Baseline games",
+    "data/research/resync/round-resync-current.csv": "pre-v39 resync data; not read by v39 Human Baseline games",
+}
+PLAYER = {
+    "name": "Human Baseline",
+    "family": "human-baseline",
+    "entry": "StrategyProfile.humanBaseline() -> PlayerDecisionFactory.humanBaseline() -> "
+             "DecisionDirector.humanBaseline() -> HumanBaselineDecisionDirector.createDirector()",
+    "policy": "HumanBaselinePolicy() defaults; ResourcePersonality NEUTRAL; no PurchaseScoreModifier",
+    "inherited_companions": "none: every decision area is Human Baseline's own",
+    "randomness": "one StrategyRandomizer per seat from StrategySeedStreams(strategySeed, seat, DECISIONS), "
+                  "separate from mechanical RNG; ties by BaselineScoreEngine; Buy close calls by CloseCallChooser",
+    "search_budget": "none: one-ply scoring; Buy plans at most two purchases (one above six Hand dice)",
+}
+
+
+class CandidateError(Exception):
+    """An input that cannot be bound to a recoverable identity."""
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    return sha256_bytes(path.read_bytes())
+
+
+def canonical(value) -> bytes:
+    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def _require(root: Path, rel: str) -> Path:
+    path = root / rel
+    if not path.is_file():
+        raise CandidateError(f"Missing input file: {rel}")
+    return path
+
+
+def code_files(root: Path) -> dict[str, str]:
+    files = {}
+    for directory in CODE_DIRS:
+        base = root / directory
+        if not base.is_dir():
+            raise CandidateError(f"Missing code directory: {directory}")
+        for path in sorted(p for p in base.rglob("*") if p.is_file()):
+            files[path.relative_to(root).as_posix()] = sha256_file(path)
+    if not files:
+        raise CandidateError("No decision code found under " + ", ".join(CODE_DIRS))
+    return files
+
+
+def parse_properties(text: str, source: str) -> dict[str, str]:
+    """Simple key=value / key: value properties. A repeated key is an error: java.util.Properties keeps the last."""
+    values: dict[str, str] = {}
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line or line[0] in "#!":
+            continue
+        if line.endswith("\\"):
+            raise CandidateError(f"{source}:{number}: line continuations are not supported")
+        match = re.match(r"([^=:\s]+)\s*[=:]\s*(.*)$", line)
+        if not match:
+            raise CandidateError(f"{source}:{number}: not a key=value line: {raw!r}")
+        key, value = match.group(1), match.group(2).strip()
+        if key in values:
+            raise CandidateError(f"{source}:{number}: duplicate key {key!r} (the runtime would silently keep the last)")
+        values[key] = value
+    return values
+
+
+def pip_keys(root: Path) -> list[str]:
+    text = _require(root, PIP_SOURCE).read_text(encoding="utf-8")
+    block = re.search(r"val KEYS: List<String> = listOf\((.*?)\n\s*\)", text, re.S)
+    if not block:
+        raise CandidateError(f"Cannot find the required weight keys (KEYS) in {PIP_SOURCE}")
+    return re.findall(r'"([^"]+)"', block.group(1))
+
+
+def resolve_pips(root: Path) -> dict[str, str]:
+    values = parse_properties(_require(root, PIP_FILE).read_text(encoding="utf-8"), PIP_FILE)
+    keys = pip_keys(root)
+    missing = [k for k in keys if k not in values]
+    unknown = sorted(set(values) - set(keys))
+    if missing or unknown:
+        raise CandidateError(f"{PIP_FILE}: missing keys {missing}, unknown keys {unknown}")
+    for key, value in values.items():
+        try:
+            float(value)
+        except ValueError:
+            raise CandidateError(f"{PIP_FILE}: {key}={value!r} is not a number") from None
+    return {k: values[k] for k in keys}
+
+
+def resolve_battle_structure(root: Path) -> str:
+    allowed = re.search(r"enum class BattleStructure \{([^}]*)\}", _require(root, BATTLE_SOURCE).read_text(encoding="utf-8"))
+    if not allowed:
+        raise CandidateError(f"Cannot find enum BattleStructure in {BATTLE_SOURCE}")
+    options = [o.strip() for o in allowed.group(1).split(",") if o.strip()]
+    values = parse_properties(_require(root, BATTLE_FILE).read_text(encoding="utf-8"), BATTLE_FILE)
+    value = values.get("battle.structure", "")
+    if not value:
+        raise CandidateError(f"{BATTLE_FILE}: battle.structure is not set; the runtime would silently default it, "
+                             "so a candidate must state it")
+    if value not in options:
+        raise CandidateError(f"{BATTLE_FILE}: unsupported battle.structure {value!r} (supported: {options})")
+    return value
+
+
+def resolve_catalog(root: Path) -> dict:
+    committed = json.loads(_require(root, CATALOG).read_text(encoding="utf-8"))
+    expected = committed.get("catalog_sha256") or {}
+    actual = {rel: sha256_file(_require(root, rel)) for rel in CARD_FILES}
+    if set(expected) != set(CARD_FILES):
+        raise CandidateError(f"{CATALOG} lists {sorted(expected)}, expected {sorted(CARD_FILES)}")
+    changed = [rel for rel in CARD_FILES if expected[rel] != actual[rel]]
+    if changed:
+        raise CandidateError(f"Unsupported catalog change: {changed} differ from {CATALOG}. Audit and record the "
+                             "catalog (bin/audit_authoritative_cards.py) before recording a candidate")
+    return {"edition": RULES_EDITION, "catalog_set_fingerprint": committed.get("catalog_set_fingerprint"),
+            "catalog_sha256": actual}
+
+
+def resolve_wiring(root: Path) -> dict:
+    text = _require(root, DIRECTOR_SOURCE).read_text(encoding="utf-8")
+    for area, cls in DECISION_AREAS.items():
+        if not re.search(rf"internal val {re.escape(area)}\b[^=\n]*= {re.escape(cls)}\(", text):
+            raise CandidateError(f"{DIRECTOR_SOURCE}: decision area {area!r} is no longer built as {cls}; "
+                                 "update DECISION_AREAS after review")
+        if not re.search(rf"\b{re.escape(area)} = {re.escape(area)}\b", text):
+            raise CandidateError(f"{DIRECTOR_SOURCE}: decision area {area!r} is not passed to the DecisionDirector")
+    for name, fact in DIRECTOR_FACTS.items():
+        if fact not in text:
+            raise CandidateError(f"{DIRECTOR_SOURCE}: expected {fact!r} ({name}); update DIRECTOR_FACTS after review")
+    return {"decision_areas": DECISION_AREAS, "director": {k: v for k, v in DIRECTOR_FACTS.items()}}
+
+
+def build_identity(root: Path) -> dict:
+    return {
+        "schema": SCHEMA,
+        "player": PLAYER | resolve_wiring(root),
+        "rules": resolve_catalog(root),
+        "settings": {"pip_equivalents": resolve_pips(root), "battle.structure": resolve_battle_structure(root)},
+        "inputs": {
+            "build": {rel: sha256_file(_require(root, rel)) for rel in BUILD_FILES},
+            "runtime_assets": {rel: sha256_file(_require(root, rel)) for rel in RUNTIME_ASSETS},
+            "code": code_files(root),
+        },
+    }
+
+
+def candidate_id(identity: dict) -> str:
+    return sha256_bytes(canonical(identity))
+
+
+# --- git ---------------------------------------------------------------------------------------------------------
+
+def git(root: Path, *args: str, binary: bool = False):
+    result = subprocess.run(["git", *args], cwd=root, capture_output=True)
+    if result.returncode != 0:
+        raise CandidateError(f"git {' '.join(args)} failed: {result.stderr.decode(errors='replace').strip()}")
+    return result.stdout if binary else result.stdout.decode().strip()
+
+
+def require_clean(root: Path, extra: tuple[str, ...] = ()) -> None:
+    """Every input must be committed: tracked, unmodified, with nothing untracked or ignored beside it."""
+    if git(root, "rev-parse", "--is-inside-work-tree") != "true":
+        raise CandidateError("A Git checkout is required")
+    tracked = git(root, "status", "--porcelain", "--untracked-files=no", "--", ".")
+    if tracked:
+        raise CandidateError("Tracked files have uncommitted changes. Commit or revert before recording:\n" + tracked)
+    paths = list(CODE_DIRS) + list(BUILD_FILES) + list(RUNTIME_ASSETS) + [CATALOG] + list(extra)
+    stray = git(root, "status", "--porcelain", "--untracked-files=all", "--ignored", "--", *paths)
+    if stray:
+        raise CandidateError("Inputs not recoverable from the revision (untracked or ignored):\n" + stray)
+
+
+def recovery(root: Path) -> dict:
+    prefix = git(root, "rev-parse", "--show-prefix")
+    commit = git(root, "rev-parse", "HEAD")
+    return {"commit": commit, "path_in_repository": prefix or "./",
+            "tree": git(root, "rev-parse", f"HEAD:{prefix}" if prefix else "HEAD^{tree}"),
+            "branch": git(root, "branch", "--show-current") or "(detached)"}
+
+
+def extract(root: Path, commit: str, prefix: str, target: Path) -> None:
+    tree = f"{commit}:{prefix}" if prefix not in ("", "./") else commit
+    # From a subfolder git archive keeps only that subfolder's paths, so run it from the repository top.
+    top = Path(git(root, "rev-parse", "--show-toplevel"))
+    data = git(top, "archive", "--format=tar", tree, binary=True)
+    if not data.strip(b"\0"):
+        raise CandidateError(f"git archive of {tree} produced no files")
+    with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+        archive.extractall(target, filter="data") if sys.version_info >= (3, 12) else archive.extractall(target)
+
+
+# --- commands ----------------------------------------------------------------------------------------------------
+
+def evidence_reference(root: Path, evidence: str | None) -> dict | None:
+    if not evidence:
+        return None
+    sums = _require(root, f"{evidence}/SHA256SUMS")
+    files = dict(reversed(line.split(None, 1)) for line in sums.read_text().splitlines() if line.strip())
+    return {"folder": evidence, "sha256sums_sha256": sha256_file(sums),
+            "replay": {"command": ["bin/baseline-game", "--detail", "--players", "2", "--grove", "213414324",
+                                   "19121", "29121"],
+                       "chronicle": "output/smoke/human-baseline/2-player-mechanical-19121-strategy-29121/chronicle.txt",
+                       "chronicle_sha256": files.get("chronicle-2p-pilot-19121-29121.txt")}}
+
+
+def toolchain() -> dict:
+    """Not part of the identity: the Gradle wrapper and Kotlin version (build files) are; the JDK is noted here."""
+    try:
+        result = subprocess.run(["java", "-version"], capture_output=True, text=True)
+        java = (result.stderr or result.stdout).splitlines()[0].strip() if result.returncode == 0 else "unavailable"
+    except OSError:
+        java = "unavailable"
+    return {"java": java, "python": sys.version.split()[0]}
+
+
+def record(root: Path, out: Path, evidence: str | None, now: _dt.datetime | None = None) -> tuple[Path, bool]:
+    require_clean(root, (evidence,) if evidence else ())
+    identity = build_identity(root)
+    cid = candidate_id(identity)
+    folder = out / cid
+    identity_bytes = canonical(identity)
+    if (folder / "identity.json").exists():
+        if (folder / "identity.json").read_bytes() != identity_bytes:
+            raise CandidateError(f"{folder}/identity.json exists with different content; a record is never rewritten")
+        return folder, False
+    folder.mkdir(parents=True, exist_ok=False)
+    created = (now or _dt.datetime.now(_dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    meta = {
+        "candidate_id": cid,
+        "status": "draft",
+        "created_utc": created,
+        "tool_version": TOOL_VERSION,
+        "toolchain": toolchain(),
+        "recovery": recovery(root),
+        "excluded_inputs": EXCLUDED,
+        "compatibility": {"rules": [RULES_EDITION], "modes": ["FULL", "TRAINING"], "player_counts_verified": [2],
+                          "player_counts_unverified": [3, 4]},
+        "known_weaknesses": "doc/playground/BASELINE_REVIEW.md (strategic quirks; PG-02 remaining limits)",
+        "runtime_note": "the weights and Battle-structure files load relative to the working directory: run from the "
+                        "reconstructed leaf/ root",
+        "evidence": evidence_reference(root, evidence),
+    }
+    (folder / "identity.json").write_bytes(identity_bytes)
+    (folder / "record.json").write_bytes(canonical(meta))
+    return folder, True
+
+
+def differences(expected: dict, actual: dict, path: str = "") -> list[str]:
+    out: list[str] = []
+    for key in sorted(set(expected) | set(actual)):
+        where = f"{path}.{key}" if path else key
+        if key not in actual:
+            out.append(f"removed {where}")
+        elif key not in expected:
+            out.append(f"added {where}")
+        elif isinstance(expected[key], dict) and isinstance(actual[key], dict):
+            out += differences(expected[key], actual[key], where)
+        elif expected[key] != actual[key]:
+            out.append(f"changed {where}: {expected[key]!r} -> {actual[key]!r}")
+    return out
+
+
+def load_record(folder: Path) -> tuple[dict, dict]:
+    for name in ("identity.json", "record.json"):
+        if not (folder / name).is_file():
+            raise CandidateError(f"Not a candidate record: {folder / name} is missing")
+    identity = json.loads((folder / "identity.json").read_text(encoding="utf-8"))
+    meta = json.loads((folder / "record.json").read_text(encoding="utf-8"))
+    if candidate_id(identity) != meta["candidate_id"] or folder.name != meta["candidate_id"]:
+        raise CandidateError(f"{folder}: identity.json does not hash to its candidate ID; the record was altered")
+    return identity, meta
+
+
+def compare(root: Path, folder: Path) -> list[str]:
+    identity, _ = load_record(folder)
+    return differences(identity, build_identity(root))
+
+
+def verify(root: Path, folder: Path, replay: bool, keep: bool = False) -> dict:
+    identity, meta = load_record(folder)
+    rec = meta["recovery"]
+    work = Path(tempfile.mkdtemp(prefix="leaf-candidate-"))
+    report = {"candidate_id": meta["candidate_id"], "commit": rec["commit"], "location": str(work),
+              "checked_utc": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    try:
+        tree = git(root, "rev-parse", f"{rec['commit']}:{rec['path_in_repository']}"
+                   if rec["path_in_repository"] != "./" else f"{rec['commit']}^{{tree}}")
+        if tree != rec["tree"]:
+            raise CandidateError(f"Revision {rec['commit']} no longer has tree {rec['tree']}")
+        extract(root, rec["commit"], rec["path_in_repository"], work)
+        diffs = differences(identity, build_identity(work))
+        report["identity_matches"] = not diffs
+        report["identity_differences"] = diffs
+        if replay and not diffs:
+            report["replay"] = run_replay(work, meta.get("evidence"))
+    finally:
+        if not keep:
+            shutil.rmtree(work, ignore_errors=True)
+    report["verified"] = report.get("identity_matches", False) and (not replay or report.get("replay", {}).get("matches", False))
+    return report
+
+
+def run_replay(work: Path, evidence: dict | None) -> dict:
+    if not evidence or not evidence.get("replay", {}).get("chronicle_sha256"):
+        raise CandidateError("The record names no replay reference; record it with --evidence")
+    spec = evidence["replay"]
+    result = subprocess.run(spec["command"], cwd=work, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise CandidateError(f"Replay failed in {work}:\n{result.stdout[-2000:]}\n{result.stderr[-2000:]}")
+    chronicle = work / spec["chronicle"]
+    actual = sha256_file(chronicle) if chronicle.is_file() else None
+    return {"command": spec["command"], "expected_chronicle_sha256": spec["chronicle_sha256"],
+            "actual_chronicle_sha256": actual, "matches": actual == spec["chronicle_sha256"]}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="leaf/ checkout (default: this one)")
+    sub = parser.add_subparsers(dest="command", required=True)
+    rec = sub.add_parser("record", help="write an immutable record for the clean checkout")
+    rec.add_argument("--out", type=Path, default=Path("build/reports/human-baseline-candidates"))
+    rec.add_argument("--evidence", default="doc/playground/evidence/pg02-candidate",
+                     help="fixture folder with SHA256SUMS whose chronicle is the replay reference ('' for none)")
+    cmp_ = sub.add_parser("compare", help="list how the current checkout differs from a record")
+    cmp_.add_argument("record", type=Path)
+    ver = sub.add_parser("verify", help="rebuild the identity from a clean copy of the record's revision")
+    ver.add_argument("record", type=Path)
+    ver.add_argument("--replay", action="store_true", help="also build and replay the reference game there")
+    ver.add_argument("--keep", action="store_true", help="keep the clean copy for inspection")
+    ver.add_argument("--report", type=Path, help="write the verification report here (never into the record)")
+    args = parser.parse_args(argv)
+    root = args.root.resolve()
+    try:
+        if args.command == "record":
+            out = args.out if args.out.is_absolute() else root / args.out
+            folder, created = record(root, out, args.evidence or None)
+            meta = json.loads((folder / "record.json").read_text())
+            print(f"{'Recorded' if created else 'Already recorded'} candidate {folder.name}")
+            print(f"  folder:  {folder}")
+            print(f"  status:  {meta['status']} (nothing approved, tagged or promoted)")
+            print(f"  commit:  {meta['recovery']['commit']}  created {meta['created_utc']}")
+        elif args.command == "compare":
+            diffs = compare(root, args.record.resolve())
+            print("No differences: same identity" if not diffs else "\n".join(diffs))
+            return 0 if not diffs else 1
+        else:
+            report = verify(root, args.record.resolve(), args.replay, args.keep)
+            text = json.dumps(report, indent=2)
+            if args.report:
+                args.report.parent.mkdir(parents=True, exist_ok=True)
+                args.report.write_text(text + "\n")
+            print(text)
+            return 0 if report["verified"] else 1
+    except CandidateError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
