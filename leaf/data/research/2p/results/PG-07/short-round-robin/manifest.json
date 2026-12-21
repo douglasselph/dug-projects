@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "id": "2p/results/PG-07/short-round-robin",
+  "players": 2,
+  "study": "PG-07",
+  "run": "short-round-robin",
+  "source": "output/playground",
+  "description": "Short two-player round robin on frozen-v39-02: 10 seed pairs, run interrupted after two chunks and resumed, compared with an uninterrupted run (60/60 identical), two replays. Plumbing check, no balance verdict.",
+  "experiment_revision": "f1bcd8eeb109f282a42493e37ed03983a27fd180 plus the uncommitted challenge code (see doc/playground/CHALLENGE.md)",
+  "published_utc": "2026-12-21T21:13:30.886070+00:00",
+  "checkout_at_publication": "f1bcd8eeb109f282a42493e37ed03983a27fd180",
+  "files": [
+    {
+      "path": "files/pg07-a/challenge.properties",
+      "bytes": 961,
+      "sha256": "050fb4b7703352c2174bd44744b2123712cd329acc8be6b82eed762cabc2e360"
+    },
+    {
+      "path": "files/pg07-a/schedule.tsv",
+      "bytes": 4743,
+      "sha256": "eb2471e8cc02bd74c0ec1f5f916532eb9672c118a611c69de0dd31bcd5dc0e4b"
+    },
+    {
+      "path": "files/pg07-a/sample-000000-000009.complete",
+      "bytes": 251,
+      "sha256": "3cd996eab82c2e194ca5aa7409143ce9c0ca243d19051af6f383437ce84836ed"
+    },
+    {
+      "path": "files/pg07-a/sample-000000-000009.log",
+      "bytes": 260,
+      "sha256": "315b99bc71e2686e052707e366e08e6e497fc4a43322b0840e8e90d702c57fe0"
+    },
+    {
+      "path": "files/pg07-a/sample-000000-000009.tsv",
+      "bytes": 1123,
+      "sha256": "801e7d0c41272b0c93f747f81be500e00596b035b28aa71819621d1f0a6c84ef"
+    },
+    {
+      "path": "files/pg07-a/sample-000010-000019.complete",
+      "bytes": 252,
+      "sha256": "7501400d539b3740d55c0eff93abbe977a02633c37b157f3387feede064cbf20"
+    },
+    {
+      "path": "files/pg07-a/sample-000010-000019.log",
+      "bytes": 260,
+      "sha256": "618ad68218137c60383b2b6f73ed7eff92912b84dc77cfc836ee81a610dafb7f"
+    },
+    {
+      "path": "files/pg07-a/sample-000010-000019.tsv",
+      "bytes": 1133,
+      "sha256": "8d14832e54e07dd20ee7338833103e74b924ad5b97a56183830141da39e597c9"
+    },
+    {
+      "path": "files/pg07-a/sample-000020-000029.complete",
+      "bytes": 252,
+      "sha256": "0b5d5bc40618bd9bc8faf6f96f7c98eeea724123e8eb5039d3c9421f58919abe"
+    },
+    {
+      "path": "files/pg07-a/sample-000020-000029.log",
+      "bytes": 197,
+      "sha256": "ba0ddfcd36b2e72aacd48f448a4b4d2dc49443514a632fc9d7e8d5db923bddce"
+    },
+    {
+      "path": "files/pg07-a/sample-000020-000029.tsv",
+      "bytes": 1133,
+      "sha256": "f81f601a4afa04c844a1cde9deae5b152bec1ba64b2b3f028e6d3e62f8846a5b"
+    },
+    {
+      "path": "files/pg07-a/sample-000030-000039.complete",
+      "bytes": 252,
+      "sha256": "6366dfc4b6e108ed146e569156628af67e6f75c05a07210023908df65ed1ecdd"
+    },
+    {
+      "path": "files/pg07-a/sample-000030-000039.log",
+      "bytes": 197,
+      "sha256": "2e7f9e0cb0a7dbd04be0589282223631491c07bbf522a3e63f84d63a559bc43a"
+    },
+    {
+      "path": "files/pg07-a/sample-000030-000039.tsv",
+      "bytes": 1133,
+      "sha256": "626dd24407e2274256453e225c6f340bb1272cb7ef6dd32ebc625c05bc329e62"
+    },
+    {
+      "path": "files/pg07-a/sample-000040-000049.complete",
+      "bytes": 252,
+      "sha256": "ee66b42d4e3fbe8a11a4da620f52a6e964b17c1d1fe31d02e37694aaba76eefc"
+    },
+    {
+      "path": "files/pg07-a/sample-000040-000049.log",
+      "bytes": 197,
+      "sha256": "6fa5d2ef93e923af502cdde296aa3f4dba36ffa740606011e59c46bd53988d51"
+    },
+    {
+      "path": "files/pg07-a/sample-000040-000049.tsv",
+      "bytes": 1133,
+      "sha256": "50e131f300de28b8f8f82f39304093d448f778a1d8615ae910cf11573dbf20e2"
+    },
+    {
+      "path": "files/pg07-a/sample-000050-000059.complete",
+      "bytes": 252,
+      "sha256": "926a39669bea1476856e0b7264a28c658e9e8301706acfb75df8cc4296890b1f"
+    },
+    {
+      "path": "files/pg07-a/sample-000050-000059.log",
+      "bytes": 197,
+      "sha256": "5f22a255c65c05c517720a3111eb6d806544e7c3e0003c71820d89f6cef08b8b"
+    },
+    {
+      "path": "files/pg07-a/sample-000050-000059.tsv",
+      "bytes": 1133,
+      "sha256": "ad1f889a3f7a4defc948f1e6b0fca7b1adf6c373a465f690c392c533c9f050ed"
+    },
+    {
+      "path": "files/pg07-a/report.md",
+      "bytes": 1982,
+      "sha256": "62f3e4970f20f24ac8569aad9bf14a02ac18234948f861c15ab162b05432939c"
+    },
+    {
+      "path": "files/pg07-a/replay-game-0.txt",
+      "bytes": 82489,
+      "sha256": "03a1f054568045ade697290031b4fed11b2ba892e84138950643e75a8c6f17c0"
+    },
+    {
+      "path": "files/pg07-a/replay-game-59.txt",
+      "bytes": 77697,
+      "sha256": "8da5a67e1eab856bd5e3b83e448c05f2bbbbc43bc01bf4d041ea1a454b5053bf"
+    },
+    {
+      "path": "files/pg07-b/challenge.properties",
+      "bytes": 961,
+      "sha256": "c108afa118f0f6b9d4c8be2b1505bd68f604221ae9fd514386de8199b4fabedd"
+    },
+    {
+      "path": "files/pg07-b/sample-000000-000009.tsv",
+      "bytes": 1123,
+      "sha256": "801e7d0c41272b0c93f747f81be500e00596b035b28aa71819621d1f0a6c84ef"
+    },
+    {
+      "path": "files/pg07-b/sample-000010-000019.tsv",
+      "bytes": 1133,
+      "sha256": "8d14832e54e07dd20ee7338833103e74b924ad5b97a56183830141da39e597c9"
+    },
+    {
+      "path": "files/pg07-b/sample-000020-000029.tsv",
+      "bytes": 1133,
+      "sha256": "f81f601a4afa04c844a1cde9deae5b152bec1ba64b2b3f028e6d3e62f8846a5b"
+    },
+    {
+      "path": "files/pg07-b/sample-000030-000039.tsv",
+      "bytes": 1133,
+      "sha256": "626dd24407e2274256453e225c6f340bb1272cb7ef6dd32ebc625c05bc329e62"
+    },
+    {
+      "path": "files/pg07-b/sample-000040-000049.tsv",
+      "bytes": 1133,
+      "sha256": "50e131f300de28b8f8f82f39304093d448f778a1d8615ae910cf11573dbf20e2"
+    },
+    {
+      "path": "files/pg07-b/sample-000050-000059.tsv",
+      "bytes": 1133,
+      "sha256": "ad1f889a3f7a4defc948f1e6b0fca7b1adf6c373a465f690c392c533c9f050ed"
+    },
+    {
+      "path": "files/pg07-a-run1.log",
+      "bytes": 2259,
+      "sha256": "d5f3c2974e05d052c2b887dd5d17abfc5b06157f130ab026fd904aed9b1b65c1"
+    },
+    {
+      "path": "files/pg07-a-partial-report.log",
+      "bytes": 2091,
+      "sha256": "b82a2d45c76e682ee5eeb2be9191b9a53ca24221f330db00f9b4a9e07d90e288"
+    },
+    {
+      "path": "files/pg07-a-run2.log",
+      "bytes": 5038,
+      "sha256": "0e2a4d9a9e67121f4607fb8e742558e3146560d4675ea0999f972d2d59411de0"
+    },
+    {
+      "path": "files/pg07-b-run.log",
+      "bytes": 5283,
+      "sha256": "2c4385279ab0edca7fb156baaa4e7d9b8d334e54ea567c31bbc28771159a4f0b"
+    },
+    {
+      "path": "files/pg07-a-report.log",
+      "bytes": 2192,
+      "sha256": "846ce267789763bd2c0cf70e8c7f923805a823d74607c5c46814bf36abfa6a34"
+    },
+    {
+      "path": "files/pg07-a-replay-0.log",
+      "bytes": 400,
+      "sha256": "9b2aad73e5e4769c270ea7b7c80f2e55309c5eae00d821e6ae6fbd86c7697e5d"
+    },
+    {
+      "path": "files/pg07-a-replay-59.log",
+      "bytes": 403,
+      "sha256": "1d94c21716f50a77c273092081de3c22005d22189941aa31008588e657e77e0b"
+    }
+  ],
+  "references": []
+}

@@ -23,11 +23,15 @@ case "$task" in
   runTrainWispPolicy) main=dugsolutions.leaf.simulation.v35.learning.wisp.TrainWispPlayPolicyMainKt ;;
   runTrainPlantEffectPolicy) main=dugsolutions.leaf.simulation.v35.learning.plant.TrainPlantEffectPolicyMainKt ;;
   runTrainMulchTargetPolicy) main=dugsolutions.leaf.simulation.v35.learning.mulch.TrainMulchTargetPolicyMainKt ;;
+  runPlaygroundChallenge) main=dugsolutions.leaf.simulation.v35.playground.challenge.PlaygroundChallengeMainKt ;;
   *) echo "Unsupported simulation task: $task" >&2; exit 2 ;;
 esac
 mode="${LEAF_SIM_LAUNCH:-java}"
 case "$mode" in
   gradle)
+    # build.gradle.kts is a recorded input of every reference player, so tasks added after the players were recorded
+    # have no Gradle task; they run only through direct Java.
+    [[ "$task" == runPlaygroundChallenge ]] && { echo "$task runs only with LEAF_SIM_LAUNCH=java" >&2; exit 2; }
     # Gradle's -Pargs convention uses one whitespace-joined property.
     cmd=(./gradlew -q "$task" "-Pargs=$*") ;;
   java)

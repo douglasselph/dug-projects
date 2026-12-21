@@ -1,0 +1,11 @@
+game	matchup	pair	order	seat1	seat2	mechanical_seed	strategy_seed	status	winner	seat1_win_share	seat2_win_share	seat1_vp	seat2_vp	rounds	error
+50	HB-v39-02-C-vs-LB-v39-02-A	8	0	HB-v39-02-C	LB-v39-02-A	270008	370008	ok	seat2	0.0	1.0	29	57	10	
+51	HB-v39-02-C-vs-LB-v39-02-A	8	1	LB-v39-02-A	HB-v39-02-C	270008	370008	ok	seat2	0.0	1.0	25	43	10	
+52	HB-v39-02-D-vs-LB-v39-02-A	8	0	HB-v39-02-D	LB-v39-02-A	270008	370008	ok	seat1	1.0	0.0	35	27	10	
+53	HB-v39-02-D-vs-LB-v39-02-A	8	1	LB-v39-02-A	HB-v39-02-D	270008	370008	ok	seat1	1.0	0.0	53	25	10	
+54	HB-v39-02-C-vs-HB-v39-02-D	9	0	HB-v39-02-C	HB-v39-02-D	270009	370009	ok	seat1	1.0	0.0	47	40	10	
+55	HB-v39-02-C-vs-HB-v39-02-D	9	1	HB-v39-02-D	HB-v39-02-C	270009	370009	ok	seat2	0.0	1.0	20	57	10	
+56	HB-v39-02-C-vs-LB-v39-02-A	9	0	HB-v39-02-C	LB-v39-02-A	270009	370009	ok	seat1	1.0	0.0	53	28	10	
+57	HB-v39-02-C-vs-LB-v39-02-A	9	1	LB-v39-02-A	HB-v39-02-C	270009	370009	ok	seat2	0.0	1.0	29	40	10	
+58	HB-v39-02-D-vs-LB-v39-02-A	9	0	HB-v39-02-D	LB-v39-02-A	270009	370009	ok	seat2	0.0	1.0	28	33	10	
+59	HB-v39-02-D-vs-LB-v39-02-A	9	1	LB-v39-02-A	HB-v39-02-D	270009	370009	ok	seat2	0.0	1.0	28	48	10	

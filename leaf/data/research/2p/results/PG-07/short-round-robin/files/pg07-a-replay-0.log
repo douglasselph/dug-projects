@@ -1,0 +1,3 @@
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/playground/pg07-a-replay-0.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+Replay matches game 0 HB-v39-02-C-vs-HB-v39-02-D pair 0 order 0 (HB-v39-02-C vs HB-v39-02-D, seeds 270000/370000): VP 35-38, 10 rounds; chronicle output/playground/pg07-a/replay-game-0.txt

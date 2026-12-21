@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+#
+# Two-player challenge on a frozen Playground roster: schedule, play, reconcile, compare and replay.
+#
+#   bin/playground_challenge dry-run [--roster PATH] [--format round-robin|challenge] [--candidate NAME]
+#                                    [--pairs N] [--seed N] [--strategy-seed N] [--mirrors]
+#   bin/playground_challenge run     ... --out output/playground/<run> [--chunk N]
+#   bin/playground_challenge report  --out DIR [--compare DIR]
+#   bin/playground_challenge replay  --out DIR --game N [--chronicle FILE]
+#
+# The roster defaults to data/players/rosters/frozen-v39-02.properties and must be frozen. Seeds default to mechanical
+# 270000 and strategy 370000. `run` resumes valid chunks in --out and refuses a changed roster, schedule or
+# participant. Each run is logged under output/logs (the tail -f command is printed first). Compile first after source
+# changes: ./gradlew writeSimulationRuntimeClasspath. See doc/playground/CHALLENGE.md.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+args=("$@")
+if [[ "${1:-}" == run ]] && [[ " $* " != *" --revision "* ]]; then
+  revision="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+  [[ -n "$(git status --porcelain 2>/dev/null)" ]] && revision="$revision+uncommitted"
+  args+=(--revision "$revision")
+fi
+exec bin/lib/run_simulation_task runPlaygroundChallenge "${args[@]}"

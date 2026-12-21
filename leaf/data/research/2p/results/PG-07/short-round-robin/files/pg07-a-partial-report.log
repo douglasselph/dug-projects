@@ -1,0 +1,41 @@
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/playground/pg07-a-partial-report.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+# Playground challenge report
+
+Plumbing check only: no balance verdict.
+
+- Directory: `output/playground/pg07-a`
+- Roster: `frozen-v39-02` `e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac`
+- Schedule: round-robin, 10 seed pairs, mirrors=false, `eb2471e8cc02bd74c0ec1f5f916532eb9672c118a611c69de0dd31bcd5dc0e4b`
+- Seeds: mechanical from 270000, strategy from 370000; pairing unit: one seed pair in both seat orders
+- revision: f1bcd8eeb109f282a42493e37ed03983a27fd180+uncommitted
+
+## Reconciliation
+
+| Scheduled | Completed | OK | Ties | Errors | Missing | Disagree with schedule |
+|---:|---:|---:|---:|---:|---:|---:|
+| 60 | 20 | 20 | 0 | 0 | 40 | 0 |
+
+Missing games: 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, ...
+
+## Matchups
+
+Win share of the first-named player over complete seed pairs; ± is a 95% interval with the seed pair as the unit.
+
+| Matchup | Games | Pairs | First's win share | ± | VP first / second | First in seat 1 / seat 2 | Ties | Errors |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `HB-v39-02-C` vs `HB-v39-02-D` | 8/20 | 4 | 37.5% | 24.5% | 38.50 / 36.50 | 25.0% / 50.0% | 0 | 0 |
+| `HB-v39-02-C` vs `LB-v39-02-A` | 6/20 | 3 | 83.3% | 32.7% | 50.17 / 35.33 | 100.0% / 66.7% | 0 | 0 |
+| `HB-v39-02-D` vs `LB-v39-02-A` | 6/20 | 3 | 83.3% | 32.7% | 48.00 / 35.67 | 100.0% / 66.7% | 0 | 0 |
+
+## Families
+
+Equal weight per matchup against other families. Matchups within a family are relatives and are not counted as independent confirmation.
+
+| Family | Members | Win share vs other families | From matchups |
+|---|---|---:|---|
+| human-baseline | `HB-v39-02-D`, `HB-v39-02-C` | 83.3% | HB-v39-02-C-vs-LB-v39-02-A, HB-v39-02-D-vs-LB-v39-02-A |
+| learned-buy | `LB-v39-02-A` | 16.7% | HB-v39-02-C-vs-LB-v39-02-A, HB-v39-02-D-vs-LB-v39-02-A |
+
+Within-family matchups: `HB-v39-02-C-vs-HB-v39-02-D`
+

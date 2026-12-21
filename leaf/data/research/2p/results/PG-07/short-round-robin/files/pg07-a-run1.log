@@ -1,0 +1,43 @@
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/playground/pg07-a-run1.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+Playground challenge schedule (dry run: no games played)
+roster=frozen-v39-02 status=frozen digest=e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac
+format=round-robin players=2 mode=FULL
+seed pairs=10 games=60 schedule digest=eb2471e8cc02bd74c0ec1f5f916532eb9672c118a611c69de0dd31bcd5dc0e4b
+
+Members:
+  HB-v39-02-C family=human-baseline
+  HB-v39-02-D family=human-baseline relative of HB-v39-02-C
+  LB-v39-02-A family=learned-buy
+Matchups:
+  HB-v39-02-C-vs-HB-v39-02-D: 20 games, HB-v39-02-C in seat 1 10x and seat 2 10x
+  HB-v39-02-C-vs-LB-v39-02-A: 20 games, HB-v39-02-C in seat 1 10x and seat 2 10x
+  HB-v39-02-D-vs-LB-v39-02-A: 20 games, HB-v39-02-D in seat 1 10x and seat 2 10x
+Exclusions: 
+  mechanical-control: diagnostic, outside competitive aggregates
+Checks:
+  [ok] pair count: 3 matchups for round-robin of 3 members (expected 3)
+  [ok] games: 60 = 3 matchups x 10 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 10 seed pairs: mechanical 270000..270009, strategy 370000..370009
+  [ok] exclusions: mechanical-control: diagnostic, outside competitive aggregates
+  [ok] roster digest: frozen-v39-02 e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac
+
+
+================================================================
+Run 1 of 6 starting: samples 0-9
+================================================================
+DONE sample-000000-000009 (10 games)
+
+Previous run took 20s; average 20s/run; estimated remaining 1m 42s; ETA Mon Dec 21 03:10 PM
+
+================================================================
+Run 2 of 6 starting: samples 10-19
+================================================================
+DONE sample-000010-000019 (10 games)
+
+Previous run took 4s; average 12s/run; estimated remaining 49s; ETA Mon Dec 21 03:09 PM
+
+================================================================
+Run 3 of 6 starting: samples 20-29
+================================================================
