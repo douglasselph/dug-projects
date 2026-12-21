@@ -62,3 +62,10 @@ For each completed change append a dated entry here or link its versioned report
     - Ran: `./gradlew integrationTest` (unit 2213, integration 129, 0 failures).
   - Ran: capture test (pass), 2-player pilot game ×2 plus no-detail (identical), `V39AcceptanceGameReplayTest` (30/30), `./gradlew test` (2213, 0 failures).
   - Not run: `integrationTest`, the full simulation suite, Python. No runtime code changed.
+- **20 Dec 2026 · PG-02 review and candidate recorded; box not ticked.** Report: [BASELINE_REVIEW.md § PG-02](doc/playground/BASELINE_REVIEW.md#pg-02--reference-review-and-candidate). Evidence: [evidence/pg02-candidate](doc/playground/evidence/pg02-candidate/); the original stays in `evidence/pg01`.
+  - **R-20b disposition: closed.** Root Loot credited with its die (−1 point tie-break, so a plain Draw wins a tie); twelve hands = the next hand in draw order; Cultivation counts every Critter, as Buy does; toss-up kept and recorded as a disagreement; four-player Sunlight loop fixed in HB scoring; fitted dice rule unchanged (A–L pass).
+  - Further defects fixed: Double Down's Battle draw needs Strike-square room; forced losses (On a Roll, Root Cause, Vine and Punishment) score negative (designer, 20 Dec).
+  - Card-play tests sample a random seed in 1–40 (`-Dleaf.cardplay.seed` replays); `cardPlayExhaustiveTest` plays all 40 (16 min). First run 72 failing games over 14 cards, final run 0. Exemptions and the rulings I extended are listed in the report.
+  - Candidate: source `74315462`, weights unchanged. First changed decision in the pilot game (seeds 19121/29121): round 3, P1 buys Low & Behold instead of Vine's the Limit; final P1 59, P2 33 (original 44/50).
+  - Ran: `test` (2223/0), `integrationTest` (128/0), `cardPlayExhaustiveTest` (36/0), `simulationTest` (332, 1 failed: stale card inventory; regenerated, `CardPlayInventoryTest` 4/4), Python (69, OK), pilot game ×2 identical, `sha256sum -c` both evidence folders.
+  - **Open:** the Growth Pop fixture (a player already holding a Growth Pop) is not captured; chronicles still omit alternatives and strategy draws; Cultivation's Buy reach does not deduct held Critter worth.

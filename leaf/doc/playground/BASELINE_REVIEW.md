@@ -1,4 +1,4 @@
-# Human Baseline readiness review (PG-01)
+# Human Baseline readiness review (PG-01) and reference review (PG-02)
 
 **19 December 2026 · v39-02 · characterization only.** No runtime code, weights or behavior changed. Evidence is in [evidence/pg01/](evidence/pg01/) (hashes in `SHA256SUMS`). Contract: [DESIGN.md](DESIGN.md#readiness-decision).
 
@@ -188,3 +188,72 @@ The traces are produced by new tests: `src/integration/kotlin/dugsolutions/leaf/
 - Decide the Root Loot last-Ready case below.
 - Decide the toss-up uses question and the Critter reserve.
 - Make alternatives and strategy draws observable without changing draws.
+
+---
+
+# PG-02 · Reference review and candidate
+
+**20 December 2026 · v39-02 · approved behavior changes.** The original (PG-01) stays in [evidence/pg01/](evidence/pg01/) as evidence only. The corrected player is a separately identified **candidate**: source `74315462` (branch `card_experiment`), weights `e360c7a2…b2ed` (unchanged), card CSVs and rules properties unchanged. Its fixtures are in [evidence/pg02-candidate/](evidence/pg02-candidate/) (hashes in `SHA256SUMS`). No identity is stamped here (PG-03).
+
+## R-20b disposition: **closed**
+
+Every open R-20b question now has a designer answer, a classification and a named test. The table also covers the other items PG-02 asked to inspect.
+
+| Item | Class | Designer answer (date) | Candidate behavior | Test |
+|---|---|---|---|---|
+| Root Loot reversal: last Ready Root Loot lost to a Draw of the same D20 (89 vs 67) | **Defect, fixed** | Credit the die (19 Dec) | Root Loot always scores as a Draw of the die it takes, minus 1 point so a plain Draw wins a tie. As the last Ready Plant the Refresh credit (+32) makes it beat the Draw. Not last Ready, one Supply size: the Draw still wins. | `DesignerScenarioTest.ReferenceReview` (2), `R08RootsCardPlayTest` "Loot scores as a Draw of the die it takes…" |
+| Twelve-hand measure depended on zone order | **Defect, fixed** (convention chosen) | Next hand only (19 Dec) | All 12 hands are the next dice in draw order (Supply, then Discard); they differ only in hashed faces. The same dice in any Supply order give the same worth (Root Four More 20.40, Vine's the Limit 26.68 in all three orders). | `DesignerScenarioTest.ValueBasedBuy` "…measured on the next hand…", "…different order give a Plant the same worth" |
+| Reserve difference: Buy spent every Critter, Cultivation judged reach with 2 Bees and 1 Worm held back | **Defect, fixed** | Cultivation like Buy (19 Dec) | Cultivation counts every Bee and Worm toward reachable Buy costs, as Buy spends them. | `ReferenceReview` "Cultivation counts every Bee and Worm…", `HumanBaselinePolicyTest` |
+| Empty-Creature toss-up (round 5, 7 and 5 spendable, no Plants): pair beats Vine's the Limit outside the band | **Recorded disagreement** | Keep, record it (19 Dec) | Unchanged: Root Awakening + Root Four More 47.82; Vine's the Limit 26.68. The designer called it a toss-up; per contract no tie was forced. | Buy fixture |
+| Historical four-player loop: in a final Battle HB spent a Sunlight on an extra Main that gained a Sunlight, forever | **Defect, fixed** | Fix HB scoring (19 Dec) | A Sunlight-funded Main that gains a Sunlight funds nothing and is never chosen. The rule is unchanged. | `SunlightBattleSpendingValueTest` designer scenario; `BattlePacingABBatchTest` 4/4 |
+| Fitted dice rule | **As designed** | Scenarios A–L (18 Dec) | Unchanged; all twelve pass. The early three-way near-tie now picks D12 (54.00) over Root Four More + D6 (53.88), inside the band. | `DesignerScenarioTest.ValueBasedBuy` |
+| Unproductive activations (card-play sweep, 72 failing games over 40 seeds) | Mostly **test too strict**; three **defects, fixed** | 17 Dec rules; 19–20 Dec answers below | See *Card play* below. | `cardPlayExhaustiveTest` 36/36 |
+
+## Card play: sampled seeds and the exhaustive check
+
+Fixed per-card seeds were replaced (designer, 19 Dec, "seed range"): a normal run starts each card test at a random seed in 1–40 and moves forward until the card has been bought and used; every use found is checked. A failure names its seed; `-Dleaf.cardplay.seed=N` replays it. `./gradlew cardPlayExhaustiveTest` plays all 40 seeds for every card and writes `build/playground/cardplay-exhaustive/<card>.txt`. No seed was chosen to make a test pass.
+
+**Defects found and fixed (changed decisions):**
+- **Double Down's bonus draw** was valued in Battle when no Strike Square had room, so the engine drew nothing. It now counts only with room.
+- **Forced losses scored zero** (designer, 20 Dec: "should evaluate negatively; it should not bottom out at zero"). On a Roll, Root Cause and Vine and Punishment now score their real expected change. On a Roll with only a D6 showing 6 scores −1.5 pips. Root Cause with a D6 showing 6 and a D10 showing 7 scores −3 pips (seed 32, where HB had activated it as "no loss").
+- **Battle Double Down** was judged by raw pips in the test; by the Strikes, doubling a D8 showing 3 in a tied Strike beats a D20 showing 12 in a Strike already won. HB was right; test corrected (designer, 19 Dec).
+
+**When a use need not gain** (one shared rule, `CardPlayGame.Evidence.mustGain`):
+- the last Ready Plant spent to trigger a Refresh (17 Dec rule; Vine Yield confirmed 19 Dec);
+- a free Growth Pop activation (designer allowed it for Vine Yield; **applied to every card by me**);
+- a use chained from another card, which is judged by that card's choice (**mine**);
+- a Main Action taken when Draw was not legal (designer, 20 Dec). In Double Down seed 5 the Supply was empty and every die at its max: Double Down for nothing (35) beat Mulch (29) and Upgrade (4). The card-play test cannot see Round Effect scores, so the designer scenario guards that case.
+
+**Also extended by me, flagged for review:** the Refresh exemption covers a card whose effect ran but gained nothing, not only one with no performable part; Root Awakening no longer has to gain on the face now (its lasting bigger die is weighed by the 17 Dec rule), but still has to pick the best target. Berry Tasty, Rise and Vine and Vine's the Limit must gain something each use (a raise, a new die, or Mulch stored by the Root they activate). An activation made only to spend a card must be followed by a Refresh.
+
+**Limitations kept:** Forget-Me-Not and Root & Scoot are covered by Battle use only (Forget-Me-Not was used in Cultivation in 0 of 40 seeds; designer, 19 Dec). The card-play checks see outputs, not alternatives.
+
+**Adverse examples kept:** the 72 games of the first exhaustive run, by card and seed, and the probes above (Low & Behold seed 26, 67 vs Draw 59; Saplink Trellis seed 14, 67 vs 51; On a Roll seed 19, 67 vs 51; Root Cause seed 32; Double Down seed 5) are listed in this section and the completion record. The final run's reports show 0 failing games.
+
+## Original vs candidate
+
+| Fixture | Result |
+|---|---|
+| Buy fixtures | Same selections in every position but one: the early three-way near-tie picks D12 instead of Root Four More ×2 (both inside the band). Selected worths move by up to 3.3 (Critter top-up: 51.97 → 48.67, Root Awakening ×2 still chosen). The largest change is an unselected plan: Root Loot in the seven-die hand, 10.0 → 23.15, now that its die counts. |
+| Root Loot game (seeds 4/5) | Recaptured. The capture still matches the same game without the observe-only wrapper. |
+| Pilot game (seeds 19121/29121) | Two runs give an identical chronicle (`c5ff6c4c…`); without detail, the same outcome. **First changed line:** round 1, P2's Draw scores 59 instead of 61 (the Bee just gained now counts toward Buy reach); same choice. **First changed decision:** round 3, P1 with 11 to spend buys Low & Behold instead of Vine's the Limit. Final: P1 59, P2 33 (original P1 44, P2 50). |
+
+## Remaining limits
+
+- **Not captured:** the Growth Pop fixture (a player already holding a Growth Pop; both branches crossing five).
+- Chronicles still omit alternatives and strategy-random draws. The Buy fixtures show both (PG-03 tracing).
+- Cultivation's Buy-reach credit does not deduct the held worth of the Critters it counts (Buy does). Reported, not changed.
+- The Root Loot −1 point tie-break is mine; its size is not from a designer scenario.
+
+### Commands run (20 Dec 2026, from `leaf/`)
+
+| Command | Result |
+|---|---|
+| `./gradlew test` | 2223 tests, 0 failures |
+| `./gradlew integrationTest --continue` | 4m38s: unit 2223, integration 128, 0 failures (sampled seeds) |
+| `./gradlew cardPlayExhaustiveTest --continue` | 16m07s: 36 tests, 0 failures; every report "failing games: 0" |
+| `./gradlew simulationTest --continue` | 10m02s: 332 tests, 1 failed (`CardPlayInventoryTest`: inventory stale), 1 skipped; includes `V39AcceptanceGameReplayTest` |
+| `./gradlew runCardPlayInventory`, then `simulationTest --tests '*CardPlayInventoryTest'` | Only the *Logic* column changed (`SunlightBattleSpendingValue` now names the Sunlight effect); 4/4 pass |
+| `python3 -m unittest discover -s bin/tests -p 'test_*.py'` | 69 tests, OK |
+| `bin/baseline-game --detail --players 2 --grove 213414324 19121 29121` (×2) and without `--detail` | Identical chronicles; same outcome |
+| `sha256sum -c SHA256SUMS` in `evidence/pg01` and `evidence/pg02-candidate` | All OK |

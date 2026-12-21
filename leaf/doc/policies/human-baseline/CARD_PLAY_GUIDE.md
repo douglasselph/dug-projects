@@ -10,7 +10,8 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Tests per card.**
 - *Decision unit tests* with `CardPlayTable` (`src/test/.../v35/cardplay/`): in a set-up position, the real Human Baseline buys, activates or targets as agreed and avoids the agreed mistakes. Effect mechanics stay in the `V39*Test` classes.
-- *One integration test* with `CardPlayGame` (`src/integration/.../support/`): in a fixed-seed Full game with a forced Grove, the card is offered, bought, activated and resolves with real output, with no wasted use. `CardPlayGame.findSeed` picks the seed once; the test pins it.
+- *One integration test* with `CardPlayGame` (`src/integration/.../support/`): in a Full game with a forced Grove, the card is offered, bought, activated and resolves with real output, with no wasted use. Since 20 Dec (PG-02) `CardPlayGame.sweep` starts at a random seed in 1–40 and moves forward until the card is covered, checking every use; a failure names its seed and `-Dleaf.cardplay.seed=N` replays it. `./gradlew cardPlayExhaustiveTest` checks all 40 seeds (about 16 minutes). Seed numbers in the entries below are historical.
+- *A use need not gain* (`CardPlayGame.Evidence.mustGain`) when it is the last Ready Plant spent to trigger a Refresh, a free Growth Pop, a use chained from another card (that card is judged), or a Main Action taken when Draw was not legal. An activation only to spend a card must be followed by a Refresh.
 
 **Status values:** *Not started* · *Agreed* (human use settled, Human Baseline not yet changed) · *Done* (Human Baseline matches; tests pass).
 
@@ -31,8 +32,9 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Activate: when doubling some die gains well, or lands it on its max so the draw follows.
 - Target: the die with the most pips gained plus the draw's value; the draw counts as about one average Supply die (4–5 pips). So D6@3 (+3 and a draw) beats D20@3 (+3), and D20@9 (+9) beats both.
 - Avoid: doubling a low die when a big one gains more; activating for +1 or +2 with no draw.
+- *PG-02, 19–20 Dec.* Battle is judged by the Strikes: a D8@3 in a tied Strike beats a D20@12 in a Strike already won. The draw counts only when a Strike Square has room for the die. With every die at its max and nothing to draw (Draw not legal), activating for nothing (35) beats a Mulch or Upgrade that costs more than it gains.
 
-**Tests.** `R10RootsCardPlayTest` (D6@3 to its max and the draw over D20@3; D20@9 over D6@3 with a draw; held for +1 with no draw; held when every die is at its max with nothing to draw; Battle doubles onto a max); `R10RootsCardPlayGameTest` (seed 1).
+**Tests.** `R10RootsCardPlayTest` (D6@3 to its max and the draw over D20@3; D20@9 over D6@3 with a draw; held for +1 with no draw; held when every die is at its max with nothing to draw; Battle doubles onto a max; designer scenarios: the tied-Strike D8, no draw with full Strike squares, Double Down for nothing over a costly Round Effect); `R10RootsCardPlayGameTest` (sampled seeds).
 
 **Status.** Done.
 
@@ -63,8 +65,9 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Activate: for the expected pips gained, the 3+ average ((3 + max) / 2) minus the die's current face, on the Draw scale; Battle, by the Strike projection over every face it could land on.
 - Target: the die with the biggest expected gain, any face: D20@5 (+6.5) over D6@2 (+2.5).
 - Avoid: dice at or above their 3+ average.
+- *PG-02, 20 Dec (designer).* The reroll is forced, so a loss counts: a D6@6 alone scores −1.5 pips, below doing nothing.
 
-**Tests.** `R11RootsCardPlayTest` (D20@5 over D6@2; held with every die at or above its average); `R11RootsCardPlayGameTest` (seed 2; seed 1 until R-15).
+**Tests.** `R11RootsCardPlayTest` (D20@5 over D6@2; held with every die at or above its average; designer scenario: D6@6 scores a loss); `R11RootsCardPlayGameTest` (seed 2; seed 1 until R-15).
 
 **Status.** Done.
 
@@ -183,8 +186,9 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Activate: for the pips the best flip gains (opposite face minus current), on the Draw scale; Battle, by the Strike projection.
 - Target: the die with the biggest gain (D20@4 to 17); D4s cannot be flipped.
 - Avoid: flipping a die down.
+- *PG-02, 20 Dec (designer).* The flip is forced, so a loss counts: with only a D6@6 or a D10@7 to flip, it scores −3 pips (seed 32, which had activated it as "no loss").
 
-**Tests.** `R11RootsCardPlayTest` (D20@4 to 17, above a Draw; held with no gain); `R11RootsCardPlayGameTest` (seed 4; seed 1 until R-12 changed that game).
+**Tests.** `R11RootsCardPlayTest` (D20@4 to 17, above a Draw; held with no gain; designer scenario: the forced flip scores a loss); `R11RootsCardPlayGameTest` (seed 4; seed 1 until R-12 changed that game).
 
 **Status.** Done.
 
@@ -194,13 +198,13 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Human use.** *Agreed 16 Dec (R-08).*
 - Buy: like any 9-cost Root.
-- Activate: when the biggest Supply die beats the die a plain Draw would take (the smallest).
+- Activate: scored as a Draw of the die it takes, minus 1 point so a plain Draw wins a tie (*PG-02, designer 19 Dec*). As the last Ready Plant its Refresh credit makes it beat a Draw of the same die.
 - Target: the biggest Supply die, in both rounds.
-- Avoid: playing it when the Supply holds only one size, where a plain Draw does the same.
+- Avoid: playing it when the Supply holds only one size and it is not the last Ready Plant, where a plain Draw does the same.
 
 **Designer note.** Activating a Plant just so it is spent before a full Plant refresh going into Battle is common; that is a general consideration, not this card's. See the R-19 section.
 
-**Tests.** `R08RootsCardPlayTest` (draws the biggest; wanted only when it beats a Draw); `R08RootsCardPlayGameTest` (seed 15; seed 14 until R-12 changed that game).
+**Tests.** `R08RootsCardPlayTest` (draws the biggest; scores as a Draw of its die and loses the tie); `DesignerScenarioTest.ReferenceReview` (last Ready Root Loot beats a Draw of the same D20; not last Ready, the Draw wins); `R08RootsCardPlayGameTest` (seed 15; seed 14 until R-12 changed that game).
 
 **Status.** Done.
 
@@ -267,8 +271,9 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Activate (Battle): the Strike-row projection of −3 on every opposing die in the row (never below 1).
 - Target: the die with the most expected gain; in Battle, the row where the reduction does the most to the Strike.
 - Avoid: rerolling a die at or above its average.
+- *PG-02, 20 Dec (designer).* The reroll is forced, so a loss counts: with every die at its max it scores below zero.
 
-**Tests.** `R13VinesCardPlayTest` (rerolls D20@2 over D6@1; held on high dice; reduces the row where −3 turns a loss into a win); `R13VinesCardPlayGameTest` (seed 27; seed 13 until R-15).
+**Tests.** `R13VinesCardPlayTest` (rerolls D20@2 over D6@1; held on high dice; designer scenario: dice at their max score a loss; reduces the row where −3 turns a loss into a win); `R13VinesCardPlayGameTest` (seed 27; seed 13 until R-15).
 
 **Status.** Done.
 
@@ -562,7 +567,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Target:
 - Avoid:
 
-**Tests.** `DesignerScenarioTest.FlowersCChains` (a D20 in the Discard beats a D6 Draw); `R18FlowersCardPlayTest` (takes the D20); `R18FlowersCardPlayGameTest` (seed 112; 21 until the Wisps).
+**Tests.** `DesignerScenarioTest.FlowersCChains` (a D20 in the Discard beats a D6 Draw); `R18FlowersCardPlayTest` (takes the D20); `R18FlowersCardPlayGameTest` (seed 112; 21 until the Wisps). *PG-02, designer 19 Dec:* covered by its Battle use only; Human Baseline used it in Cultivation in 0 of 40 seeds (limitation recorded), and any Cultivation use that does occur is checked.
 
 **Status.** Done.
 
