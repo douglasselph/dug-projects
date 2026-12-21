@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 | `HB-v39-02-A` | **archive-only** | `8d5305ed…` ([record](evidence/pg04/8d5305ede62654e9ae1527d37447844c75709bb7c1b735e07c81e42bd33387de/)) | `b1fe338c` (same content as `8f9f6384`) | The December Human Baseline characterized on 19 Dec (PG-01). Kept as evidence. Its behavior was corrected on 20 Dec, so the corrected player takes the next letter. |
 | `HB-v39-02-B` | **published** (21 Dec 2026) | `5fe07931…` ([record](evidence/pg03/5fe0793131ee9b941606929e15d550c8b1f6dc4aed10a61b759fecb108622e0b/)) | `d416d41a` (same content as `74315462`) | The first reference opponent: Human Baseline with the designer-approved corrections of 19–20 Dec (PG-02). Parent `HB-v39-02-A`. |
+| `HB-v39-02-C` | **provisional** (21 Dec 2026) | `99f0e0c2…` ([record](evidence/pg05/99f0e0c26dfe0828345f95cd18bf3902fe51e236ed3272eed5066ae41e192ed9/)) | `23d64c87` | `HB-v39-02-B`'s play with per-seat settings support ([PLAYER_SETTINGS.md](PLAYER_SETTINGS.md)); identical games under default settings. Differs from B only in Human Baseline code (55 files changed, 2 added). Parent `HB-v39-02-B`. Awaiting the designer's approval to publish. |
 
 Both: family `human-baseline`, rules v39-02, default weights (`e360c7a2…`), evidence for 2 players.
 
@@ -39,7 +40,7 @@ The registry and resolver are outside the candidate's inputs (`src/simulation`, 
 - **Two players only.** The acceptance replay runs Human Baseline at 3 and 4 players, but no fixture or parity check binds the reference there; multiplayer claims wait for PG-15.
 - **The original cannot co-play with the corrected player.** It is archive-only: it replays at its own revision, not in the current checkout. Mixed matches need one compatible runtime.
 - **Parity is by construction.** The named profile uses the same factory as the unmodified path; the six games show the resolution adds no randomness, wrapper or setting. They are not a strength comparison.
-- **Per-seat settings (PG-05, 21 Dec 2026)** are now possible through `PlayerDecisionFactory.humanBaseline(settings)` ([PLAYER_SETTINGS.md](PLAYER_SETTINGS.md)). A registry name still loads with the default settings. The change altered Human Baseline code, so `HB-v39-02-B` no longer loads in the checkout. Its descendant `HB-v39-02-C`, with identical play under default settings, is recorded after the change is committed.
+- **Per-seat settings (PG-05, 21 Dec 2026)** are now possible through `PlayerDecisionFactory.humanBaseline(settings)` ([PLAYER_SETTINGS.md](PLAYER_SETTINGS.md)). A registry name still loads with the default settings. The change altered Human Baseline code, so `HB-v39-02-B` no longer loads in the checkout. Its descendant `HB-v39-02-C` (`99f0e0c2…`, revision `23d64c87`) is registered provisional. A clean-copy `verify --replay` rebuilt its identity and replayed the pilot game to chronicle `c5ff6c4c…`, B's fixture ([report](evidence/pg05/verification-2026-12-21.json)).
 - **The load check reads source and data files from `leaf/`.** It does not inspect compiled classes, so a stale build of changed sources would pass; Gradle rebuilds before running.
 - **Known strategic quirks** are in [BASELINE_REVIEW.md](BASELINE_REVIEW.md): the toss-up disagreement, Forget-Me-Not and Root & Scoot covered in Battle only, Cultivation's Buy reach not deducting held Critter worth, chronicles without alternatives or strategy draws.
 

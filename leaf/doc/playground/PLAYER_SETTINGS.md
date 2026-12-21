@@ -44,7 +44,7 @@ Test setting B changes one policy value and one weight, each with a local effect
 
 ## Effect on the published reference
 
-The change touches Human Baseline code, so the checkout is no longer candidate `5fe07931…`. `HB-v39-02-B` therefore refuses to load here ("incompatible loading") and replays only at its revision. The designer chose (21 Dec 2026) to record the changed code as a new player `HB-v39-02-C`, a descendant of B with identical play under default settings, and to publish it once approved. Recording needs a clean commit, so it follows this change.
+The change touches Human Baseline code, so the checkout is no longer candidate `5fe07931…`. `HB-v39-02-B` therefore refuses to load here ("incompatible loading") and replays only at its revision. The designer chose (21 Dec 2026) to record the changed code as a new player `HB-v39-02-C`, a descendant of B with identical play under default settings, and to publish it once approved. Recorded from a clean worktree of `23d64c87` as `99f0e0c2…`. It differs from B only in Human Baseline code. A clean-copy `verify --replay` replayed the pilot game to chronicle `c5ff6c4c…`, B's fixture. Registered `HB-v39-02-C`, provisional, parent `HB-v39-02-B`.
 
 ## Limits
 

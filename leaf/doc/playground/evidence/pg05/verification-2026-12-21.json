@@ -1,0 +1,24 @@
+{
+  "candidate_id": "99f0e0c26dfe0828345f95cd18bf3902fe51e236ed3272eed5066ae41e192ed9",
+  "commit": "23d64c87af11cabe07377e8648b6bc1b2cba7c0c",
+  "location": "/tmp/leaf-candidate-c8wen493",
+  "checked_utc": "2026-12-21T17:08:56Z",
+  "identity_matches": true,
+  "identity_differences": [],
+  "replay": {
+    "command": [
+      "bin/baseline-game",
+      "--detail",
+      "--players",
+      "2",
+      "--grove",
+      "213414324",
+      "19121",
+      "29121"
+    ],
+    "expected_chronicle_sha256": "c5ff6c4c44efd1ccd7eaeb80521bda26f09c10080bb6fd0812c4bdedd82aa09e",
+    "actual_chronicle_sha256": "c5ff6c4c44efd1ccd7eaeb80521bda26f09c10080bb6fd0812c4bdedd82aa09e",
+    "matches": true
+  },
+  "verified": true
+}

@@ -40,6 +40,7 @@ class ReferencePlayerRegistryTest {
     companion object {
         private const val CANDIDATE = "HB-v39-02-B"
         private const val ORIGINAL = "HB-v39-02-A"
+        private const val DESCENDANT = "HB-v39-02-C"
         /** A test name for a stand-in record of the current checkout. */
         private const val CHECKOUT = "HB-v39-02-T"
         private val REGISTRY = Path.of(ReferencePlayerRegistry.REGISTRY)
@@ -146,6 +147,14 @@ class ReferencePlayerRegistryTest {
         val profile = checkoutRegistry().resolve(CHECKOUT, players = 2, allowProvisional = true)
         assertEquals(CHECKOUT, profile.name)
         assertNotSame(profile.createDirector(), profile.createDirector())
+    }
+
+    @Test
+    fun `HB-v39-02-C, recorded after the per-seat settings change, loads in this checkout`() {
+        val profile = StrategyProfile.named(DESCENDANT, players = 2, allowProvisional = true)
+        assertEquals(DESCENDANT, profile.name)
+        assertNotSame(profile.createDirector(), profile.createDirector())
+        assertEquals(CANDIDATE, ReferencePlayerRegistry().entries.getValue(DESCENDANT).parent)
     }
 
     @Test
