@@ -290,6 +290,35 @@ class CandidateRecordTest(unittest.TestCase):
         with self.assertRaisesRegex(mod.CandidateError, "Unknown resource personality"):
             mod.register(self.leaf, "HB-v39-02-C", folder, "provisional", "neutral", None, "2", personality="neutral")
 
+    def test_a_learned_buyer_binds_its_weights_file_by_digest(self):
+        folder, meta = self.record(out=self.leaf / "records")
+        weights = self.leaf / "data" / "ai" / "2p" / "buy.weights"
+        weights.parent.mkdir(parents=True, exist_ok=True)
+        body = "formatVersion=3\npolicy=buy-v1\ntrainingStatus=trained\nbias=0.5\n"
+        weights.write_text(f"# leaf-weights-v1 rules=v39-02 mode=FULL catalog=abc\n{body}")
+        mod.register(self.leaf, "LB-v39-02-A", folder, "provisional", "learned", None, "2", weights=weights)
+        entry = mod.read_registry(self.leaf)["LB-v39-02-A"]
+        self.assertEqual(("learned-buy", "learned-buy", "data/ai/2p/buy.weights", folder.name),
+                         (entry["family"], entry["implementation"], entry["weights"], entry["candidate"]))
+        self.assertEqual(hashlib.sha256(weights.read_bytes()).hexdigest(), entry["weights_sha256"])
+        with self.assertRaisesRegex(mod.CandidateError, "with weights .* is already registered as LB-v39-02-A"):
+            mod.register(self.leaf, "LB-v39-02-B", folder, "provisional", "again", None, "2", weights=weights)
+        with self.assertRaisesRegex(mod.CandidateError, "takes no personality"):
+            mod.register(self.leaf, "LB-v39-02-B", folder, "provisional", "x", None, "2", weights=weights,
+                         personality="water-keeper")
+        other = self.leaf / "data" / "ai" / "2p" / "old.weights"
+        other.write_text(f"# leaf-weights-v1 rules=v38 mode=FULL catalog=abc\n{body}")
+        with self.assertRaisesRegex(mod.CandidateError, "is not a v39-02 weights file"):
+            mod.register(self.leaf, "LB-v39-02-B", folder, "provisional", "x", None, "2", weights=other)
+        other.write_text("# leaf-weights-v1 rules=v39-02 mode=FULL catalog=abc\npolicy=buy-v1\ntrainingStatus=smoke\n")
+        with self.assertRaisesRegex(mod.CandidateError, "not a trained learned Buy policy"):
+            mod.register(self.leaf, "LB-v39-02-B", folder, "provisional", "x", None, "2", weights=other)
+        scratch = self.leaf / "output" / "buy.weights"
+        scratch.parent.mkdir(parents=True, exist_ok=True)
+        scratch.write_bytes(weights.read_bytes())
+        with self.assertRaisesRegex(mod.CandidateError, "output/ is not tracked"):
+            mod.register(self.leaf, "LB-v39-02-B", folder, "provisional", "x", None, "2", weights=scratch)
+
     def test_archiving_needs_a_reason_and_keeps_the_candidate(self):
         folder, meta = self.record(out=self.leaf / "records")
         mod.register(self.leaf, "HB-v39-02-A", folder, "provisional", "test", None, "2")

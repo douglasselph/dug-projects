@@ -398,7 +398,8 @@ def run_replay(work: Path, evidence: dict | None) -> dict:
 
 REGISTRY = "data/players/reference-players.properties"
 REGISTRY_FIELDS = ("candidate", "record", "revision", "family", "implementation", "status", "rules", "players",
-                   "parent", "purpose", "registered", "approval", "archived", "personality")
+                   "parent", "purpose", "registered", "approval", "archived", "personality", "weights",
+                   "weights_sha256")
 # Named ResourcePersonality ids other than neutral (ResourcePersonality.NAMED in Kotlin; a Kotlin test keeps these equal).
 PERSONALITIES = ("water-keeper", "battle-preparer", "water-mulch-no-sunlight")
 STATUSES = ("provisional", "published", "archive-only", "retired")
@@ -434,8 +435,13 @@ def write_registry(root: Path, entries: dict[str, dict[str, str]]) -> None:
 
 
 def register(root: Path, name: str, folder: Path, status: str, purpose: str, parent: str | None,
-             players: str, today: str | None = None, personality: str | None = None) -> bool:
-    """Bind [name] to the record in [folder]. Returns False when the identical entry already exists."""
+             players: str, today: str | None = None, personality: str | None = None,
+             weights: Path | None = None) -> bool:
+    """Bind [name] to the record in [folder]. Returns False when the identical entry already exists.
+
+    With [weights], a trained learned Buy weights file inside the checkout, the name is a learned-buy player: the
+    record's code in every area except Buy, which the weights decide. The file is bound by its SHA-256.
+    """
     if not NAME_PATTERN.match(name):
         raise CandidateError(f"Invalid name {name!r}: letters, digits and '-' only, starting with a letter")
     if personality is not None and personality not in PERSONALITIES:
@@ -454,21 +460,45 @@ def register(root: Path, name: str, folder: Path, status: str, purpose: str, par
         raise CandidateError(f"The record must live inside the checkout: {folder}") from None
     if not (root / record_path / "identity.json").is_file():
         raise CandidateError(f"Record not found in the checkout: {record_path}")
+    weights_path = weights_sha = None
+    if weights is not None:
+        if personality is not None:
+            raise CandidateError("A learned buyer takes no personality; the personality acts only on the baseline")
+        try:
+            weights_path = weights.resolve().relative_to(root.resolve()).as_posix()
+        except ValueError:
+            raise CandidateError(f"The weights file must live inside the checkout: {weights}") from None
+        if weights_path.startswith("output/"):
+            raise CandidateError(f"Copy the weights under data/ first: output/ is not tracked ({weights_path})")
+        content = (root / weights_path).read_bytes()
+        text = content.decode("utf-8")
+        header = text.splitlines()[0] if text else ""
+        if not header.startswith("# leaf-weights-v1 ") or f" rules={rules} " not in header + " ":
+            raise CandidateError(f"{weights_path} is not a {rules} weights file (header: {header!r})")
+        if "policy=buy-v1" not in text.splitlines() or "trainingStatus=trained" not in text.splitlines():
+            raise CandidateError(f"{weights_path} is not a trained learned Buy policy")
+        weights_sha = hashlib.sha256(content).hexdigest()
     entries = read_registry(root)
     for other, entry in entries.items():
         if (other != name and entry.get("candidate") == meta["candidate_id"]
-                and entry.get("personality") == personality):
+                and entry.get("personality") == personality and entry.get("weights_sha256") == weights_sha):
             settings = f" with personality {personality}" if personality else ""
+            settings += f" with weights {weights_sha[:12]}" if weights_sha else ""
             raise CandidateError(f"Candidate {meta['candidate_id'][:12]}{settings} is already registered as {other}")
     if parent and parent not in entries:
         raise CandidateError(f"Unknown parent {parent!r}")
     entry = {"candidate": meta["candidate_id"], "record": record_path, "revision": meta["recovery"]["commit"],
              "family": identity["player"]["family"], "implementation": identity["player"]["family"],
              "status": status, "rules": rules, "players": players, "purpose": purpose}
+    if weights_sha:
+        entry["family"] = entry["implementation"] = "learned-buy"
     if parent:
         entry["parent"] = parent
     if personality:
         entry["personality"] = personality
+    if weights_sha:
+        entry["weights"] = weights_path
+        entry["weights_sha256"] = weights_sha
     existing = entries.get(name)
     if existing is not None:
         same = {k: v for k, v in existing.items() if k != "registered"} == entry
@@ -539,6 +569,8 @@ def main(argv: list[str] | None = None) -> int:
     reg.add_argument("--players", default="2", help="comma-separated player counts the evidence supports")
     reg.add_argument("--personality", choices=PERSONALITIES,
                      help="play the record's code with this named resource personality (a separate player)")
+    reg.add_argument("--weights", type=Path,
+                     help="a trained learned Buy weights file under data/: a learned-buy player on the record's code")
     pub = sub.add_parser("publish", help="publish a provisional name, on the designer's approval only")
     pub.add_argument("name")
     pub.add_argument("--approval", required=True, help="who approved, when, and what")
@@ -558,7 +590,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  commit:  {meta['recovery']['commit']}  created {meta['created_utc']}")
         elif args.command == "register":
             changed = register(root, args.name, args.record.resolve(), args.status, args.purpose, args.parent,
-                               args.players, personality=args.personality)
+                               args.players, personality=args.personality,
+                               weights=args.weights)
             print(f"{'Registered' if changed else 'Already registered'} {args.name} ({args.status}) in {REGISTRY}")
         elif args.command == "publish":
             publish(root, args.name, args.approval)

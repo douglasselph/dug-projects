@@ -1,5 +1,32 @@
 # Initial roster (PG-06)
 
+**Current roster: [`frozen-v39-02`](../../data/players/rosters/frozen-v39-02.properties)** (SHA-256 `e8b10fd9…`, **frozen** 21 Dec 2026 on the designer's approval):
+- `HB-v39-02-C` and `HB-v39-02-D` (family human-baseline, relatives);
+- `LB-v39-02-A` (family learned-buy);
+- Mechanical Control as a diagnostic.
+
+Every member is published and no slot is empty. Studies cite this roster by its digest.
+
+Two earlier rosters stay unchanged as records:
+- [`learned-buy-v39-02`](../../data/players/rosters/learned-buy-v39-02.properties) (`58c50273…`): the same members, exploratory while `LB-v39-02-A` was provisional;
+- `initial-v39-02` (below): the roster before the learned buyer.
+
+## The learned buyer `LB-v39-02-A`
+
+- **What it is.** `HB-v39-02-C`'s record (`99f0e0c2…`) in every area except Buy. Buy is decided by the trained weights `data/ai/2p/buy-trained-against-HB-v39-02-C.weights`, copied from the bounded run below.
+- **Binding.** The registry binds the weights file by SHA-256 (`0df9a31d…`), and the roster pins the same digest. A changed or missing weights file is refused like any other changed input.
+- **Construction.** Built the same way as the held-out evaluator's learned seat. A test checks that the registered player plays the evaluated seat line for line.
+- **Inherited decisions.** All 12 non-Buy areas, and Buy's payment choices, are C's own. Its weights lineage is the pip file `e360c7a2…` for those areas plus the learned Buy weights.
+- **Not marked a relative of C.** It shares C's companions, but its Buy, the decision under study, is independent. Results for it must still be read knowing that everything else is C.
+
+**Matched opportunities** ([learned-buy-matched.txt](evidence/pg06/learned-buy-matched.txt), seeds 20261261–20261266, both seats):
+- every one of the 12 games departs from C/C at the learned seat's first Buy;
+- usually it takes a cheap Root Plant (`Root_07_xx`) where C buys a die or a pricier Plant.
+
+This matches its held-out profile: fewer dice and more Plant VP.
+
+## Original exploratory roster `initial-v39-02`
+
 **21 December 2026 · v39-02 · exploratory.** Roster file: [`data/players/rosters/initial-v39-02.properties`](../../data/players/rosters/initial-v39-02.properties) (SHA-256 `bed45955…`). Loaded by `ReferenceRoster` (`src/simulation`), which checks every member against the [registry](../../data/players/reference-players.properties) and resolves it. Contract: [DESIGN.md § Roster and study contract](DESIGN.md#roster-and-study-contract).
 
 The roster is **exploratory**, not frozen, because the learned Buy slot is empty. When the file was written `HB-v39-02-D` was also provisional, as its note says; the designer approved publishing it the same day. The note is left as written, because editing a roster file would change its digest.
@@ -89,7 +116,30 @@ The held-out evaluation used the evaluator's default of 1,000 matched samples: 2
 
 At this budget the learned buyer loses to C by about 20 points in both seats. It buys more Plants and keeps fewer dice. The output (`output/pg06-buy/probe.weights`) is not registered and not a roster member.
 
-### Proposed bounded training run (for approval; not run)
+### Bounded run result (21 Dec 2026, designer-approved)
+
+20 generations × 16 candidates × 40 games from zero weights against C: 12,800 games in 57m31s. It used fresh training seeds 63000+ and 73000+. The best training fitness reached 70% by generation 10 and didn't move after. That figure is the best of 16 candidates on the same 40 games, so it overstates strength.
+
+The held-out evaluation used 1,000 matched samples: 2,000 games, seeds 161000–161999.
+
+| | Learned Buy (bounded) | Human Baseline (C) |
+|---|---:|---:|
+| Win share | **53.40%** | 51.70% |
+| Seat 1 / seat 2 | 53.3% / 53.5% | 49.6% / 53.8% |
+| Average VP | 45.2 | 43.3 |
+| Plant VP / Battle VP | 30.0 / 13.8 | 25.3 / 16.9 |
+| Final Plants (printed cost) / dice | 11.8 (109.9) / 2.2 | 11.7 (101.9) / 3.9 |
+
+The +1.7-point difference is within a rough standard error of 1.5–2.2 points, so the learned buyer plays at parity with C, not demonstrably better. It gets there by a different build:
+- about the same number of Plants, but pricier ones;
+- far fewer dice;
+- more Plant VP and less Battle VP.
+
+This makes it a genuinely contrasting member, unlike D, which is C's relative.
+
+The weights are `output/pg06-buy/bounded.weights` (`0df9a31d…`, gitignored). They are not yet registered.
+
+### Proposed bounded training run (approved and run, above)
 
 Costs are timed from the 18 Dec runs: about 0.6 s per training game and 0.8 s per evaluation game, single-threaded.
 

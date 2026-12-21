@@ -1,0 +1,37 @@
+LB-v39-02-A against HB-v39-02-C on matched seeds (2 players, Full)
+seed 20261261 seat 1 line 42
+  C:  01.042  P1 DECISION Buy D8 score=132 (base=0, +54 D8: 1.5 pips against your dice's average of 3.0, +90 Your dice average 2.5 pips below 5.5, -12 Spends 1 bee(s))
+  LB: 01.042  P1 BUY DECISION round=1 cult=1 stage=0 power=8 outcome=PURCHASE selected=Root_07_02
+seed 20261261 seat 2 line 38
+  C:  01.038  P2 DECISION Buy D10 score=168 (base=0, +90 D10: 2.5 pips against your dice's average of 3.0, +90 Your dice average 2.5 pips below 5.5, -12 Spends 1 bee(s))
+  LB: 01.038  P2 BUY DECISION round=1 cult=1 stage=0 power=11 outcome=PURCHASE selected=Root_07_02
+seed 20261262 seat 1 line 53
+  C:  01.053  P1 DECISION Buy Root Awakening score=210 (base=0, +40 2 VP at 5.0 pips, +170 Effect gains 10.92 pips a use x 3.9 uses left)
+  LB: 01.053  P1 BUY DECISION round=1 cult=1 stage=0 power=9 outcome=PURCHASE selected=Root_07_01
+seed 20261262 seat 2 line 47
+  C:  01.047  P2 DECISION Buy Root Awakening score=214 (base=0, +40 2 VP at 5.0 pips, +174 Effect gains 11.17 pips a use x 3.9 uses left)
+  LB: 01.047  P2 BUY DECISION round=1 cult=1 stage=0 power=10 outcome=PURCHASE selected=Root_07_01
+seed 20261263 seat 1 line 39
+  C:  01.039  P1 DECISION Buy Root Double Down + D12 score=359 (base=0, +20 1 VP at 5.0 pips, +135 Effect gains 8.67 pips a use x 3.9 uses left, -12 Spends 1 bee(s), +126 D12: 3.5 pips against your dice's average of 3.0, +90 Your dice average 2.5 pips below 5.5)
+  LB: 01.039  P1 BUY DECISION round=1 cult=1 stage=0 power=18 outcome=PURCHASE selected=Vine_11_02
+seed 20261263 seat 2 line 47
+  C:  01.047  P2 DECISION Buy Root Double Down + D12 score=332 (base=0, +20 1 VP at 5.0 pips, +120 Effect gains 7.67 pips a use x 3.9 uses left, -12 Spends 1 bee(s), +126 D12: 3.5 pips against your dice's average of 3.0, +90 Your dice average 2.5 pips below 5.5, -12 Spends 1 bee(s))
+  LB: 01.047  P2 BUY DECISION round=1 cult=1 stage=0 power=17 outcome=PURCHASE selected=Vine_11_02
+seed 20261264 seat 1 line 50
+  C:  01.050  P1 DECISION Buy Low & Behold + D10 score=299 (base=0, +40 2 VP at 5.0 pips, +103 Effect gains 6.58 pips a use x 3.9 uses left, +78 D10: 2.17 pips against your dice's average of 3.33, +78 Your dice average 2.17 pips below 5.5)
+  LB: 01.050  P1 BUY DECISION round=1 cult=1 stage=0 power=20 outcome=PURCHASE selected=Root_07_04
+seed 20261264 seat 2 line 58
+  C:  01.058  P2 DECISION Buy D6 + D10 score=258 (base=0, +18 D6: 0.5 pips against your dice's average of 3.0, +90 Your dice average 2.5 pips below 5.5, -24 Spends 2 bee(s), +87 D10: 2.43 pips against your dice's average of 3.07, +87 Your dice average 2.43 pips below 5.5)
+  LB: 01.058  P2 BUY DECISION round=1 cult=1 stage=0 power=17 outcome=PURCHASE selected=Root_07_04
+seed 20261265 seat 1 line 51
+  C:  01.051  P1 DECISION Buy Root Loot + D6 score=190 (base=0, +40 2 VP at 5.0 pips, +74 Effect gains 4.75 pips a use x 3.9 uses left, -24 Spends 2 bee(s), -8 Spends 1 worm(s), +18 D6: 0.5 pips against your dice's average of 3.0, +90 Your dice average 2.5 pips below 5.5)
+  LB: 01.051  P1 BUY DECISION round=1 cult=1 stage=0 power=15 outcome=PURCHASE selected=Root_07_04
+seed 20261265 seat 2 line 41
+  C:  01.041  P2 DECISION Buy Shift Happens + Alluring Nectar score=399 (base=0, +40 2 VP at 5.0 pips, +359 Effect gains 23.0 pips a use x 3.9 uses left)
+  LB: 01.041  P2 BUY DECISION round=1 cult=1 stage=0 power=19 outcome=PURCHASE selected=Root_07_04
+seed 20261266 seat 1 line 40
+  C:  01.040  P1 DECISION Buy D10 score=168 (base=0, +90 D10: 2.5 pips against your dice's average of 3.0, +90 Your dice average 2.5 pips below 5.5, -12 Spends 1 bee(s))
+  LB: 01.040  P1 BUY DECISION round=1 cult=1 stage=0 power=10 outcome=PURCHASE selected=Root_07_04
+seed 20261266 seat 2 line 36
+  C:  01.036  P2 DECISION Buy D10 score=180 (base=0, +90 D10: 2.5 pips against your dice's average of 3.0, +90 Your dice average 2.5 pips below 5.5)
+  LB: 01.036  P2 BUY DECISION round=1 cult=1 stage=0 power=10 outcome=PURCHASE selected=Root_07_04

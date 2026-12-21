@@ -1,13 +1,18 @@
 package dugsolutions.leaf.simulation.v35.strategy.registry
 
+import dugsolutions.leaf.simulation.v35.learning.interaction.modularFactory
 import dugsolutions.leaf.simulation.v35.strategy.StrategyLevel
 import dugsolutions.leaf.simulation.v35.strategy.StrategyProfile
+import dugsolutions.leaf.v35.common.CardDataFiles
 import dugsolutions.leaf.v35.game.PlayerDecisionFactory
 import dugsolutions.leaf.v35.player.decision.DecisionArea
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselineSettings
 import dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
+import dugsolutions.leaf.v35.player.decision.learned.buy.LearnedBuyCardCatalog
+import dugsolutions.leaf.v35.player.decision.learned.buy.LearnedBuyWeights
+import dugsolutions.leaf.v35.plant.PlantCardRegistry
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
@@ -25,6 +30,9 @@ import java.security.MessageDigest
  * - Loading is rejected when the record's `identity.json` does not hash to its ID, or any recorded input (decision
  *   code, build files, card data, weights, Battle-structure file) differs from the checkout, including a file added
  *   to or removed from `src/main`, or the player count lies outside the record's evidence.
+ * - A `learned-buy` entry also binds a trained Buy weights file by its SHA-256: it plays the record's code in every
+ *   area except Buy, which the weights decide, exactly as the held-out evaluator builds the learned seat. A changed or
+ *   missing weights file is rejected like any other changed input.
  * - The registry and this resolver sit outside the candidate's inputs, so registering another name never changes an
  *   existing candidate. The profile's factory builds a fresh director per seat.
  *
@@ -37,18 +45,21 @@ class ReferencePlayerRegistry(
     companion object {
         const val REGISTRY = "data/players/reference-players.properties"
         private val FIELDS = setOf("candidate", "record", "revision", "family", "implementation", "status", "rules",
-            "players", "parent", "purpose", "registered", "approval", "archived", "personality")
+            "players", "parent", "purpose", "registered", "approval", "archived", "personality",
+            "weights", "weights_sha256")
         private val REQUIRED = listOf("candidate", "record", "revision", "family", "implementation", "status",
             "rules", "players", "purpose")
         private const val CODE_DIR = "src/main"
+        private const val HUMAN_BASELINE = "human-baseline"
+        private const val LEARNED_BUY = "learned-buy"
 
         /**
          * Implementations a registry entry may name, each building a fresh director per seat. A Human Baseline entry
          * with a [Entry.personality] plays the recorded code with that named resource personality as its own
          * per-seat settings; without one it is the unmodified path.
          */
-        private val IMPLEMENTATIONS: Map<String, (Entry) -> StrategyProfile> = mapOf(
-            "human-baseline" to { entry ->
+        private val IMPLEMENTATIONS: Map<String, (Entry, Path) -> StrategyProfile> = mapOf(
+            HUMAN_BASELINE to { entry, _ ->
                 StrategyProfile(
                     name = entry.name,
                     levels = DecisionArea.entries.associateWith { StrategyLevel.HUMAN_BASELINE },
@@ -58,6 +69,23 @@ class ReferencePlayerRegistry(
                             HumanBaselinePolicy(resourcePersonality = personality)
                         })
                     } ?: PlayerDecisionFactory.humanBaseline()
+                )
+            },
+            // The record's Human Baseline in every area but Buy; the same construction as the held-out evaluator.
+            LEARNED_BUY to { entry, root ->
+                val plants = PlantCardRegistry().apply {
+                    loadFromCsv(root.resolve(CardDataFiles.dataPath(CardDataFiles.ROOT_CARD_LIST)).toString(),
+                        root.resolve(CardDataFiles.dataPath(CardDataFiles.VF_CARD_LIST)).toString())
+                }.getAllCards()
+                val weights = LearnedBuyCardCatalog.prepare(LearnedBuyWeights.load(root.resolve(entry.weights!!)), plants)
+                StrategyProfile(
+                    name = entry.name,
+                    levels = DecisionArea.entries.associateWith {
+                        if (it == DecisionArea.BUY) StrategyLevel.LEARNED_ADAPTIVE else StrategyLevel.HUMAN_BASELINE
+                    },
+                    decisionFactory = modularFactory(buyWeights = weights, cultivationWeights = null,
+                        cultivationSupportWeights = null, wispWeights = null, plantEffectWeights = null,
+                        supportWeights = null, battleMainWeights = null)
                 )
             }
         )
@@ -99,7 +127,10 @@ class ReferencePlayerRegistry(
         val purpose: String,
         val approval: String? = null,
         /** A named [ResourcePersonality] id played as per-seat settings, or null for the unmodified policy. */
-        val personality: String? = null
+        val personality: String? = null,
+        /** For `learned-buy`: the trained Buy weights file, relative to the checkout, and its SHA-256. */
+        val weights: String? = null,
+        val weightsSha256: String? = null
     )
 
     class ReferencePlayerException(message: String) : IllegalStateException(message)
@@ -123,7 +154,7 @@ class ReferencePlayerRegistry(
         verify(entry)
         val build = IMPLEMENTATIONS[entry.implementation]
             ?: throw ReferencePlayerException("$name names unknown implementation '${entry.implementation}'")
-        return build(entry)
+        return build(entry, root)
     }
 
     /** Throws unless the checkout holds exactly the inputs recorded for [entry]. */
@@ -139,8 +170,10 @@ class ReferencePlayerRegistry(
         val identity = RecordJson.parse(String(bytes, Charsets.UTF_8)) as Map<*, *>
         val player = identity["player"] as Map<*, *>
         val rules = identity["rules"] as Map<*, *>
-        if (player["family"] != entry.family || rules["edition"] != entry.rules) throw ReferencePlayerException(
-            "${entry.name}: registry family/rules (${entry.family}/${entry.rules}) disagree with its record " +
+        // A learned buyer's record is the Human Baseline code it plays outside Buy.
+        val recordFamily = if (entry.implementation == LEARNED_BUY) HUMAN_BASELINE else entry.family
+        if (player["family"] != recordFamily || rules["edition"] != entry.rules) throw ReferencePlayerException(
+            "${entry.name}: registry family/rules ($recordFamily/${entry.rules}) disagree with its record " +
                 "(${player["family"]}/${rules["edition"]})")
         val inputs = identity["inputs"] as Map<*, *>
         val recorded = listOf("build", "runtime_assets", "code")
@@ -161,6 +194,13 @@ class ReferencePlayerRegistry(
                 .filter { it !in recorded }
                 .sorted()
                 .forEach { differences += "added $it" }
+        }
+        entry.weights?.let { path ->
+            val file = root.resolve(path)
+            when {
+                !Files.isRegularFile(file) -> differences += "missing weights $path"
+                sha256(Files.readAllBytes(file)) != entry.weightsSha256 -> differences += "changed weights $path"
+            }
         }
         if (differences.isNotEmpty()) throw ReferencePlayerException(
             "${entry.name}: incompatible loading, ${differences.size} input(s) differ from candidate " +
@@ -206,9 +246,21 @@ class ReferencePlayerRegistry(
                 parent = f["parent"],
                 purpose = f.getValue("purpose"),
                 approval = f["approval"],
-                personality = f["personality"]
+                personality = f["personality"],
+                weights = f["weights"],
+                weightsSha256 = f["weights_sha256"]
             ).also {
                 it.personality?.let(::personality)
+                when (it.implementation) {
+                    LEARNED_BUY -> {
+                        if (it.weights == null || it.weightsSha256 == null) throw ReferencePlayerException(
+                            "$registry: $name is a learned buyer without 'weights' and 'weights_sha256'")
+                        if (it.personality != null) throw ReferencePlayerException(
+                            "$registry: $name is a learned buyer; a personality acts only on the baseline")
+                    }
+                    else -> if (it.weights != null || it.weightsSha256 != null) throw ReferencePlayerException(
+                        "$registry: $name binds weights but is not a learned buyer")
+                }
                 if (!Regex("[A-Za-z]+-${Regex.escape(it.rules)}-[A-Z]+").matches(name)) throw ReferencePlayerException(
                     "$registry: $name must carry its rules version and a letter, e.g. HB-${it.rules}-A")
                 if (it.status == Status.PUBLISHED && it.approval.isNullOrBlank()) throw ReferencePlayerException(
@@ -216,10 +268,12 @@ class ReferencePlayerRegistry(
             }
         }
         // A player is its candidate plus its settings: the same code with another personality is another player.
-        entries.groupBy { it.candidate to it.personality }.filterValues { it.size > 1 }.forEach { (key, named) ->
-            throw ReferencePlayerException("$registry: candidate ${key.first.take(12)}" +
-                (key.second?.let { " with personality $it" } ?: "") + " is registered as ${named.map { it.name }}")
-        }
+        entries.groupBy { Triple(it.candidate, it.personality, it.weightsSha256) }.filterValues { it.size > 1 }
+            .forEach { (key, named) ->
+                throw ReferencePlayerException("$registry: candidate ${key.first.take(12)}" +
+                    (key.second?.let { " with personality $it" } ?: "") +
+                    (key.third?.let { " with weights ${it.take(12)}" } ?: "") + " is registered as ${named.map { it.name }}")
+            }
         entries.forEach { entry ->
             if (entry.parent != null && entry.parent !in fields) throw ReferencePlayerException(
                 "$registry: ${entry.name} names unknown parent '${entry.parent}'")

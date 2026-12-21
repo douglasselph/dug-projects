@@ -8,8 +8,8 @@ import java.security.MessageDigest
 import java.util.Properties
 
 /**
- * A frozen roster for one study (Playground PG-06): named competitive members, each pinned to the candidate and
- * personality the registry binds its name to, plus diagnostic players kept outside competitive aggregates and the
+ * A frozen roster for one study (Playground PG-06): named competitive members, each pinned to the candidate,
+ * personality and learned weights digest the registry binds its name to, plus diagnostic players kept outside competitive aggregates and the
  * slots the roster could not fill.
  *
  * Loading checks every member against the registry and resolves it (which re-checks its record against the
@@ -35,7 +35,7 @@ class ReferenceRoster private constructor(
             "mechanical-control" to StrategyProfile::mechanicalControl
         )
 
-        private val MEMBER_FIELDS = setOf("role", "candidate", "family", "personality", "relative")
+        private val MEMBER_FIELDS = setOf("role", "candidate", "family", "personality", "weights_sha256", "relative")
         private val ROSTER_FIELDS = setOf("name", "rules", "players", "mode", "status", "note")
 
         /** Loads and checks the roster at [path]; members resolve through [registry]. */
@@ -61,6 +61,7 @@ class ReferenceRoster private constructor(
                 pinned("candidate", entry.candidate)
                 pinned("family", entry.family)
                 pinned("personality", entry.personality)
+                pinned("weights_sha256", entry.weightsSha256)
                 if (entry.rules != need("rules")) fail("$name plays rules ${entry.rules}, not ${need("rules")}")
                 f["relative"]?.let { if (it !in memberFields) fail("$name: relative $it is not a member") }
                 val allowProvisional = status == Status.EXPLORATORY
