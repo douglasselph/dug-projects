@@ -1,12 +1,12 @@
 # Leaf & Let Die — Playground development plan
 
-**December 19, 2026 · v39-02 · updated 21 December: PG-01 to PG-07a done; next up: PG-08.** Published reference: `HB-v39-02-C` ([REFERENCE_PLAYERS.md](doc/playground/REFERENCE_PLAYERS.md)). Completion entries are at the end. The plan supersedes the ordering in [the prior task record](doc/playground/PRIOR_TASKS.md) and retains its evidence, unresolved issues and research gates.
+**December 19, 2026 · v39-02 · updated 21 December: PG-01 to PG-07a done; next up: PG-07b.1.** Published reference: `HB-v39-02-C` ([REFERENCE_PLAYERS.md](doc/playground/REFERENCE_PLAYERS.md)). Completion entries are at the end. The plan supersedes the ordering in [the prior task record](doc/playground/PRIOR_TASKS.md) and retains its evidence, unresolved issues and research gates.
 
 Read the [design contract](doc/playground/DESIGN.md), [README](README.md), [agent rules](AGENTS.md) and [Claude notes](CLAUDE.md). Keep one reviewable change per task. Split a task further if necessary. Use the dependency notes to resume a study without completing every optional player improvement.
 
 ## Two tracks, one next action
 
-**Continue with PG-08 only unless the designer selects another eligible item.** PG-05 established per-seat settings and the published reference. HB-v39-02-A and HB-v39-02-B are archive-only. Preserve the original PG text and dated records below as evidence of the decisions at the time. Later registration rules and the current registry take precedence over historical proposals.
+**Continue with PG-07b only, starting at PG-07b.1, unless the designer selects another eligible item.** PG-05 established per-seat settings and the published reference. HB-v39-02-A and HB-v39-02-B are archive-only. Preserve the original PG text and dated records below as evidence of the decisions at the time. Later registration rules and the current registry take precedence over historical proposals.
 
 Use the [study contracts](doc/playground/STUDIES.md) for RS work. A PG check means the capability met its exit criteria. An RS check requires a reviewable study report, coverage and a recorded disposition. Never propagate a check automatically from one track to the other. Retain inconclusive outcomes.
 
@@ -32,11 +32,39 @@ Use the [study contracts](doc/playground/STUDIES.md) for RS work. A PG check mea
   - Reconcile scheduled and completed games, scores, ties, errors and missing results. Show each matchup, family summary and identical-roster comparison. Freeze the roster before launch. A changed participant invalidates resume. This is a plumbing check, with no balance verdict.
 - [x] **PG-07a — Observational Playground Diagnostics.** Requires PG-07. Replay and verify the 60 original PG-07 games (`pg07-a`) and measure Growth Pop acquisition and use, Creature development, purchases, dice, Battles and VP by player and matchup. Investigate why `LB-v39-02-A` did poorly. Observational only: no retraining, tuning, rule or setting change, formal Growth Pop experiment or new campaign. Preserve the PG-07 publication. Report: [OBSERVATIONS.md](doc/playground/OBSERVATIONS.md).
 
+### PG-07b — Opening strategy and Growth Pop viability
+
+- [ ] **PG-07b — Can a dice-first opening compete?** Requires PG-07a. Work through the three checks below in order. Keep a separate, reviewable result for each. Stop before PG-08.
+
+**Design question.** Can a competent player invest in dice during Cultivations 1–3, enter Battle 1 without a Growth Pop, earn it before Battle 2 and compete with an opponent pursuing five Plants early? Look for viable alternatives across Groves, including where each plan struggles. Equal win rates are unnecessary. A single winning example rules out inevitability but cannot establish balance.
+
+**Why test this?** In PG-07a all 120 player-games earned a Pop eventually, only 45 before Battle 1. Of 27 games with exactly one early qualifier, the later player won 15. Only five such games were C versus D. Players chose openings in response to circumstances and LB-A often neglected dice. Separate the effect of assigning a buying preference from the circumstances in which a player happened to reach five.
+
+- [ ] **PG-07b.1 — Verify opening measurements against PG-07a.**
+  - Reuse the 60 original games once. Reconcile all results, seats and seeds. Keep the original publications immutable. Publish corrections separately with a link to their sources.
+  - Record actual Creature size immediately after the size change that earned the award. The award can appear before its Graft in the chronicle. Reconcile that event sequence without double counting. Do not substitute the milestone, turn-end count or a blind increment. Flag unresolved evidence. Preserve historical player hashes and replay behavior. Prefer observer-only changes. If direct recording needs frozen input changes, document the versioning decision before changing those inputs.
+  - Check all 221 awards (120 first, 101 second). Test same-turn additional grafts, Snip and recrossing, and no duplicate award. Reconcile Strike VP against Battle rows for the same 40 LB-A games (expected LB-A 7.85, opponents 19.25). Distinguish accumulated VP from final scores including bonuses.
+  - Export opening purchases and upgrades by round, Plant types, costs and amounts paid, dice by size and location, next-draw eligibility, stored dice and actual Battle opening rolls. Separate inventory from what was drawn. Include pre-Battle snapshots, Doom losses, replenishment, milestone timing, Pop uses, Strike and Battle VP and final result. Mark unavailable observations explicitly.
+  - Reproduce the 24 neither / 27 one / 9 both early split. Show all three opening purchase counts and dice histories for games 6 and 7 as one paired example. Keep early, between Battles 1 and 2, later and never distinct. Report how often players bought at least two dice before Battle 1 and earned their first Pop between Battles 1 and 2.
+
+- [ ] **PG-07b.2 — Build and validate three related buying profiles.**
+  - Use unchanged HB-v39-02-C as Balanced. Derive provisional Dice First and Growth First from C using isolated Buy settings where possible. Dice First favors useful dice development in rounds 1–3 and allows catch-up in rounds 5–6. Growth First favors reaching five before Battle 1. Use soft preferences, allow exceptions and return both to C's ordinary buying after Battle 1 so subsequent recovery is comparable. Document exact parameters, timing, fallback and any limitations.
+  - Keep all other decisions, information access and rules identical. No hidden information, extra randomness, forced purchases, training or edits to frozen players. Use a separate experimental roster and reproducible identities. Do not promote profiles or overwrite the PG-07 roster. Reuse the existing challenge runner. If a PG-08 prerequisite is essential, isolate and document only that prerequisite.
+  - Test identical legal choices including the 12-spend Vine versus two Roots, a real choice between dice and a milestone, a depleted pool, an exceptional Plant and an unavailable preferred purchase. Explain each profile's choice. Check seat isolation, unchanged C replay, post-opening parity on identical states and deterministic repeatability.
+  - On separate development seeds verify distinct behavior through dice purchases, dice quality, fifth-Plant timing and exceptions. Set and record behavioral acceptance criteria before evaluation. If profiles behave alike, diagnose that first. Freeze settings and roster digest before evaluating. Never select settings by evaluation wins.
+
+- [ ] **PG-07b.3 — Run a matched opening competition and publish the evidence.**
+  - Two-player Full with official Growth Pops. Primary matchup Dice First versus Growth First. Compare each with Balanced too. No mirrors. Use fresh evaluation seeds disjoint from development, training and reserved holdouts. Match starting Grove, quantities, rules and seed pairs across matchups and both seat orders. Record effective settings, actual Grove and seat mapping. Reject configuration drift on resume.
+  - Dry-run and estimate runtime and storage. Proposed scope is 50 shared seed pairs × 2 seat orders × 3 matchups = 300 games. Verify a small separate smoke run, replay and resume first. Obtain approval before a long run under project rules. Record any revised scope and leave unrun gates open.
+  - Primary analysis includes every scheduled matchup by assigned personality, even when it misses its preferred opening. Report coverage, errors, ties, seat splits, paired win share and VP margins with uncertainty clustered by seed pair. Treat reused seeds and related profiles accordingly. Show direct matchups separately. Never pool these relatives as independent confirmation.
+  - Secondary analysis shows actual openings, both/one/neither early, delayed catch-up, dice quality and opening rolls, Battle progression and Grove dependence. Include denominators and counterexamples. Explain whether results reflect distinct buying behavior, general weakness or a possible dominant opening. Do not infer the causal effect of Growth Pops from this competition. Reserve removal and threshold experiments for PG-10 and RS-02–04.
+  - Publish under `data/research/2p/results/PG-07b/` per [PUBLISHING.md](doc/playground/PUBLISHING.md). Include a readable verdict with limitations, profile definitions, schedule, provenance, per-game and per-round CSVs, Grove and opening data, corrected awards, replay checks and representative chronicles. Verify checksums and normal packed handoff. Keep bulky raw output separate. Record commands, tests, exclusions and open questions. Review with the designer before PG-08. No automatic rules, weight or roster changes.
+
 ## C. Return to the original research question
 
 PG-08 should inventory the actual experiment path for independent feature selection, effective configuration readback, policy compatibility, metrics and resume identity. Record gaps for PG-10 without expanding the card pilot. PG-09 produces the evidence for RS-01 once. Link the same reviewed artifacts from both records.
 
-- [ ] **PG-08 — Verify the question path and controls.** Requires PG-07. Preserve schema v1 behavior. Support a named compatible roster via a validated adapter or an explicit successor schema. Show which policies discover, which play companions and which are held out. Reject unsupported combinations before games start. Verify current market inputs, legacy template references, Python launcher dependencies and the R-05 positive and negative controls.
+- [ ] **PG-08 — Verify the question path and controls.** Requires PG-07b review. Preserve schema v1 behavior. Support a named compatible roster via a validated adapter or an explicit successor schema. Show which policies discover, which play companions and which are held out. Reject unsupported combinations before games start. Verify current market inputs, legacy template references, Python launcher dependencies and the R-05 positive and negative controls.
   - Demonstrate that a known effect change reaches the engine, telemetry and paired report. Distinguish mechanical detection from outcome sensitivity. Test one incompatible policy and one missing control. Document unsupported modes.
 - [ ] **PG-09 — Complete the R-21 pilot.** Requires PG-08 and the recorded R-20b decision. Use the specific conditions in [the pilot contract](doc/playground/DESIGN.md#pilot-contract). Estimate time and obtain approval before long runs. First confirm the proposed player and control matrix. Keep discovery separate from evaluation.
   - Deliver a reproducible report per card, a separate Root Well comparison and a concise recommendation. Record null, adverse and unresolved outcomes. Review with the designer. Do not start the broad screen until R-21 evidence is reviewed and its scope accepted.
@@ -58,7 +86,7 @@ These tracks are selectable. No Meta-Evaluator, neural network or perfect oppone
 
 ## E. Research studies — separate deliverables
 
-**Recommended order** — PG-06 → PG-07 → PG-08 → PG-09 / RS-01 → PG-10 / RS-02. Investigate milestone differences, cheap Roots and core resource behavior before committing to expensive card runs. Use PG-14 when a credible challenger is missing. Reassess dependent studies if the rules change. See [protocols and dependencies](doc/playground/STUDIES.md).
+**Recommended order** — PG-06 → PG-07 → PG-07a → PG-07b → PG-08 → PG-09 / RS-01 → PG-10 / RS-02. Investigate milestone differences, cheap Roots and core resource behavior before committing to expensive card runs. Use PG-14 when a credible challenger is missing. Reassess dependent studies if the rules change. See [protocols and dependencies](doc/playground/STUDIES.md).
 
 - [ ] **RS-01** Pilot assessments and controls. Link PG-09 evidence and record designer review.
 - [ ] **RS-02** Growth Pops on/off in Full. Report development and matchup shifts.
@@ -84,7 +112,7 @@ Update the [coverage register](doc/playground/COVERAGE.md) and link evidence her
 
 ## Evidence preservation across tasks
 
-- PG-07 remains next. Follow [the publication guide](doc/playground/PUBLISHING.md). Import the PG-06 evidence on the original workstation before clearing its output. Verify the published bundle from a clean checkout and record the result. Keep the current approved roster unchanged.
+- For PG-07b follow [the publication guide](doc/playground/PUBLISHING.md). Import the PG-06 evidence on the original workstation before clearing its output. Verify the published bundle from a clean checkout and record the result. Keep the current approved roster unchanged.
 - PG-08 acceptance includes a compact publication from a real diagnostic, checksum verification after removing access to working files, and an archive locator for raw results. Confirm a fresh source handoff contains the publication. This checks preservation only.
 - For PG-09 and later studies, publish selected run evidence and link the interpretation and full archive identity from the study report. A successful copy does not establish scientific validity.
 
@@ -126,7 +154,7 @@ For each completed change append a dated entry here or link its versioned report
   - Anomaly: games 8 = 10 and 9 = 11 were identical (C and D made the same decisions against LB on seed pair 1). LB's 5 wins are 4 distinct games.
   - Tests: `./gradlew simulationTest --tests '*GameObservationTest' --tests '*ChallengeObserverTest'`: 8/0 and 3/0. They cover neither / first / both Pops, unused Pop-rounds, two uses in one round, a Snip below a milestone, normal and lifted Support limits, Cultivation legal options, seat attribution, snapshot checks, denominators, identical-game detection, a tampered row being excluded, and observation leaving play unchanged. `--tests '*ChallengeScheduleTest' --tests '*ChallengeRunTest'`: 4/0 and 4/0. `bin/playground_challenge replay --game 59`: matches. `scripts/check_pg06` and `--head`: 484 inputs match.
   - Published with `scripts/publish_results publish 2 PG-07a observational-diagnostics playground/pg07a-observe …`: 27 files, 1.5 MB, with the representative chronicles; the other 53 chronicles stay in `output/`. `scripts/publish_results verify`: 3 publications verified. Not git-ignored; the `scripts/pack_leaf` selection includes all 30 entries (listed, not packed). PG-07 publication unchanged. Working tree only, not committed.
-  - FULL_SUITE_PG07A
+  - Full `./gradlew simulationTest --continue` after the observation code (12m6s): 383 tests, 0 failures, 1 skipped (11 new).
   - **Limits:** Ready/Spent/Dormant, Battle legal Pop offers, Water acquired, Support displacement and the Grove are not recorded. 60 games, 20 per matchup; C and D are relatives; no intervals for the descriptive splits.
   - **Open, for later study:** the Growth Pops on/off comparison (`GROWTH_POPS.md`); LB on drawn Groves vs its training Grove, with the Grove recorded per game (PG-08 readback); early development within one player on paired seeds; Battle Support offers in the chronicle.
 - **21 Dec 2026 · PG-07 done: short reproducible challenge.** Report: [CHALLENGE.md](doc/playground/CHALLENGE.md).
