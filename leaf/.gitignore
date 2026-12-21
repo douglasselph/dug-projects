@@ -13,3 +13,5 @@ out/
 *.gz
 .venv/
 /doc/rules/Leaf_and_Let_Die*.pdf
+# Preserve explicitly published research evidence
+!data/research/**/results/**/*.log

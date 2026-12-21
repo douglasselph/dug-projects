@@ -1,0 +1,354 @@
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/pg06-buy/train-bounded.log
+Newest runTrainBuyPolicy:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runTrainBuyPolicy.log
+ — Learned Buy Policy Evolution
+input=zeros output=output/pg06-buy/bounded.weights
+generations=20 population=16 games/policy=40 players=2
+training seeds=63000..63039; strategy seeds=73000..73039
+affected learned role rotates across 2 physical seats; opponents=Human Baseline; Grove=FirstGameDefault; rounds=3/2/2
+fitness=affected-role mean win share; identical game/strategy seed cohort for every policy
+surrounding context: Cultivation Main=human; Plant Effect=human; Battle Support=human; all other policies=Human Baseline
+
+PROGRESS candidates=1/320 games=40/12800 elapsed=00:00:16 estRemaining=01:25:04 estimatedFinish=Mon Dec 21 01:50 PM | generation 1/20 candidate 1/16 fitness=17.50%
+PROGRESS candidates=2/320 games=80/12800 elapsed=00:00:26 estRemaining=01:08:54 estimatedFinish=Mon Dec 21 01:34 PM | generation 1/20 candidate 2/16 fitness=17.50%
+PROGRESS candidates=3/320 games=120/12800 elapsed=00:00:40 estRemaining=01:10:26 estimatedFinish=Mon Dec 21 01:36 PM | generation 1/20 candidate 3/16 fitness=0.00%
+PROGRESS candidates=4/320 games=160/12800 elapsed=00:00:50 estRemaining=01:05:50 estimatedFinish=Mon Dec 21 01:31 PM | generation 1/20 candidate 4/16 fitness=20.00%
+PROGRESS candidates=5/320 games=200/12800 elapsed=00:01:00 estRemaining=01:03:00 estimatedFinish=Mon Dec 21 01:29 PM | generation 1/20 candidate 5/16 fitness=15.00%
+PROGRESS candidates=6/320 games=240/12800 elapsed=00:01:12 estRemaining=01:02:48 estimatedFinish=Mon Dec 21 01:29 PM | generation 1/20 candidate 6/16 fitness=0.00%
+PROGRESS candidates=7/320 games=280/12800 elapsed=00:01:22 estRemaining=01:01:06 estimatedFinish=Mon Dec 21 01:27 PM | generation 1/20 candidate 7/16 fitness=20.00%
+PROGRESS candidates=8/320 games=320/12800 elapsed=00:01:31 estRemaining=00:59:09 estimatedFinish=Mon Dec 21 01:25 PM | generation 1/20 candidate 8/16 fitness=13.75%
+PROGRESS candidates=9/320 games=360/12800 elapsed=00:01:41 estRemaining=00:58:10 estimatedFinish=Mon Dec 21 01:25 PM | generation 1/20 candidate 9/16 fitness=32.50%
+PROGRESS candidates=10/320 games=400/12800 elapsed=00:01:50 estRemaining=00:56:50 estimatedFinish=Mon Dec 21 01:23 PM | generation 1/20 candidate 10/16 fitness=15.00%
+PROGRESS candidates=11/320 games=440/12800 elapsed=00:02:03 estRemaining=00:57:35 estimatedFinish=Mon Dec 21 01:24 PM | generation 1/20 candidate 11/16 fitness=2.50%
+PROGRESS candidates=12/320 games=480/12800 elapsed=00:02:12 estRemaining=00:56:28 estimatedFinish=Mon Dec 21 01:23 PM | generation 1/20 candidate 12/16 fitness=2.50%
+PROGRESS candidates=13/320 games=520/12800 elapsed=00:02:24 estRemaining=00:56:40 estimatedFinish=Mon Dec 21 01:24 PM | generation 1/20 candidate 13/16 fitness=0.00%
+PROGRESS candidates=14/320 games=560/12800 elapsed=00:02:33 estRemaining=00:55:44 estimatedFinish=Mon Dec 21 01:23 PM | generation 1/20 candidate 14/16 fitness=12.50%
+PROGRESS candidates=15/320 games=600/12800 elapsed=00:02:42 estRemaining=00:54:54 estimatedFinish=Mon Dec 21 01:22 PM | generation 1/20 candidate 15/16 fitness=2.50%
+PROGRESS candidates=16/320 games=640/12800 elapsed=00:02:53 estRemaining=00:54:47 estimatedFinish=Mon Dec 21 01:22 PM | generation 1/20 candidate 16/16 fitness=27.50%
+generation=1/20 best=32.50% mean=12.42% allTime=32.50% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=17/320 games=680/12800 elapsed=00:03:02 estRemaining=00:54:03 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 1/16 fitness=32.50%
+PROGRESS candidates=18/320 games=720/12800 elapsed=00:03:13 estRemaining=00:53:58 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 2/16 fitness=27.50%
+PROGRESS candidates=19/320 games=760/12800 elapsed=00:03:22 estRemaining=00:53:20 estimatedFinish=Mon Dec 21 01:21 PM | generation 2/20 candidate 3/16 fitness=32.50%
+PROGRESS candidates=20/320 games=800/12800 elapsed=00:03:33 estRemaining=00:53:15 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 4/16 fitness=25.00%
+PROGRESS candidates=21/320 games=840/12800 elapsed=00:03:44 estRemaining=00:53:09 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 5/16 fitness=40.00%
+PROGRESS candidates=22/320 games=880/12800 elapsed=00:03:54 estRemaining=00:52:49 estimatedFinish=Mon Dec 21 01:21 PM | generation 2/20 candidate 6/16 fitness=37.50%
+PROGRESS candidates=23/320 games=920/12800 elapsed=00:04:08 estRemaining=00:53:22 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 7/16 fitness=1.25%
+PROGRESS candidates=24/320 games=960/12800 elapsed=00:04:18 estRemaining=00:53:02 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 8/16 fitness=20.00%
+PROGRESS candidates=25/320 games=1000/12800 elapsed=00:04:29 estRemaining=00:52:54 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 9/16 fitness=22.50%
+PROGRESS candidates=26/320 games=1040/12800 elapsed=00:04:40 estRemaining=00:52:46 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 10/16 fitness=12.50%
+PROGRESS candidates=27/320 games=1080/12800 elapsed=00:04:50 estRemaining=00:52:27 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 11/16 fitness=37.50%
+PROGRESS candidates=28/320 games=1120/12800 elapsed=00:05:00 estRemaining=00:52:08 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 12/16 fitness=22.50%
+PROGRESS candidates=29/320 games=1160/12800 elapsed=00:05:09 estRemaining=00:51:40 estimatedFinish=Mon Dec 21 01:22 PM | generation 2/20 candidate 13/16 fitness=32.50%
+PROGRESS candidates=30/320 games=1200/12800 elapsed=00:05:19 estRemaining=00:51:23 estimatedFinish=Mon Dec 21 01:21 PM | generation 2/20 candidate 14/16 fitness=20.00%
+PROGRESS candidates=31/320 games=1240/12800 elapsed=00:05:29 estRemaining=00:51:07 estimatedFinish=Mon Dec 21 01:21 PM | generation 2/20 candidate 15/16 fitness=12.50%
+PROGRESS candidates=32/320 games=1280/12800 elapsed=00:05:39 estRemaining=00:50:51 estimatedFinish=Mon Dec 21 01:21 PM | generation 2/20 candidate 16/16 fitness=15.00%
+generation=2/20 best=40.00% mean=24.45% allTime=40.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=33/320 games=1320/12800 elapsed=00:05:50 estRemaining=00:50:43 estimatedFinish=Mon Dec 21 01:21 PM | generation 3/20 candidate 1/16 fitness=40.00%
+PROGRESS candidates=34/320 games=1360/12800 elapsed=00:06:00 estRemaining=00:50:28 estimatedFinish=Mon Dec 21 01:21 PM | generation 3/20 candidate 2/16 fitness=37.50%
+PROGRESS candidates=35/320 games=1400/12800 elapsed=00:06:11 estRemaining=00:50:21 estimatedFinish=Mon Dec 21 01:21 PM | generation 3/20 candidate 3/16 fitness=10.00%
+PROGRESS candidates=36/320 games=1440/12800 elapsed=00:06:23 estRemaining=00:50:21 estimatedFinish=Mon Dec 21 01:21 PM | generation 3/20 candidate 4/16 fitness=7.50%
+PROGRESS candidates=37/320 games=1480/12800 elapsed=00:06:34 estRemaining=00:50:13 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 5/16 fitness=55.00%
+PROGRESS candidates=38/320 games=1520/12800 elapsed=00:06:45 estRemaining=00:50:05 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 6/16 fitness=37.50%
+PROGRESS candidates=39/320 games=1560/12800 elapsed=00:06:56 estRemaining=00:49:57 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 7/16 fitness=5.00%
+PROGRESS candidates=40/320 games=1600/12800 elapsed=00:07:08 estRemaining=00:49:56 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 8/16 fitness=0.00%
+PROGRESS candidates=41/320 games=1640/12800 elapsed=00:07:19 estRemaining=00:49:47 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 9/16 fitness=47.50%
+PROGRESS candidates=42/320 games=1680/12800 elapsed=00:07:30 estRemaining=00:49:38 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 10/16 fitness=35.00%
+PROGRESS candidates=43/320 games=1720/12800 elapsed=00:07:40 estRemaining=00:49:23 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 11/16 fitness=40.00%
+PROGRESS candidates=44/320 games=1760/12800 elapsed=00:07:53 estRemaining=00:49:27 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 12/16 fitness=2.50%
+PROGRESS candidates=45/320 games=1800/12800 elapsed=00:08:05 estRemaining=00:49:23 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 13/16 fitness=15.00%
+PROGRESS candidates=46/320 games=1840/12800 elapsed=00:08:16 estRemaining=00:49:14 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 14/16 fitness=10.00%
+PROGRESS candidates=47/320 games=1880/12800 elapsed=00:08:27 estRemaining=00:49:04 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 15/16 fitness=35.00%
+PROGRESS candidates=48/320 games=1920/12800 elapsed=00:08:39 estRemaining=00:49:01 estimatedFinish=Mon Dec 21 01:22 PM | generation 3/20 candidate 16/16 fitness=15.00%
+generation=3/20 best=55.00% mean=24.53% allTime=55.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=49/320 games=1960/12800 elapsed=00:08:49 estRemaining=00:48:45 estimatedFinish=Mon Dec 21 01:22 PM | generation 4/20 candidate 1/16 fitness=55.00%
+PROGRESS candidates=50/320 games=2000/12800 elapsed=00:09:00 estRemaining=00:48:36 estimatedFinish=Mon Dec 21 01:22 PM | generation 4/20 candidate 2/16 fitness=47.50%
+PROGRESS candidates=51/320 games=2040/12800 elapsed=00:09:12 estRemaining=00:48:31 estimatedFinish=Mon Dec 21 01:22 PM | generation 4/20 candidate 3/16 fitness=35.00%
+PROGRESS candidates=52/320 games=2080/12800 elapsed=00:09:25 estRemaining=00:48:31 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 4/16 fitness=0.00%
+PROGRESS candidates=53/320 games=2120/12800 elapsed=00:09:35 estRemaining=00:48:16 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 5/16 fitness=15.00%
+PROGRESS candidates=54/320 games=2160/12800 elapsed=00:09:48 estRemaining=00:48:16 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 6/16 fitness=0.00%
+PROGRESS candidates=55/320 games=2200/12800 elapsed=00:09:59 estRemaining=00:48:06 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 7/16 fitness=35.00%
+PROGRESS candidates=56/320 games=2240/12800 elapsed=00:10:09 estRemaining=00:47:51 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 8/16 fitness=47.50%
+PROGRESS candidates=57/320 games=2280/12800 elapsed=00:10:20 estRemaining=00:47:40 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 9/16 fitness=47.50%
+PROGRESS candidates=58/320 games=2320/12800 elapsed=00:10:33 estRemaining=00:47:39 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 10/16 fitness=0.00%
+PROGRESS candidates=59/320 games=2360/12800 elapsed=00:10:45 estRemaining=00:47:33 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 11/16 fitness=0.00%
+PROGRESS candidates=60/320 games=2400/12800 elapsed=00:10:56 estRemaining=00:47:22 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 12/16 fitness=55.00%
+PROGRESS candidates=61/320 games=2440/12800 elapsed=00:11:06 estRemaining=00:47:07 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 13/16 fitness=22.50%
+PROGRESS candidates=62/320 games=2480/12800 elapsed=00:11:17 estRemaining=00:46:57 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 14/16 fitness=17.50%
+PROGRESS candidates=63/320 games=2520/12800 elapsed=00:11:28 estRemaining=00:46:46 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 15/16 fitness=47.50%
+PROGRESS candidates=64/320 games=2560/12800 elapsed=00:11:39 estRemaining=00:46:36 estimatedFinish=Mon Dec 21 01:23 PM | generation 4/20 candidate 16/16 fitness=55.00%
+generation=4/20 best=55.00% mean=30.00% allTime=55.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=65/320 games=2600/12800 elapsed=00:11:49 estRemaining=00:46:21 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 1/16 fitness=55.00%
+PROGRESS candidates=66/320 games=2640/12800 elapsed=00:12:00 estRemaining=00:46:10 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 2/16 fitness=55.00%
+PROGRESS candidates=67/320 games=2680/12800 elapsed=00:12:11 estRemaining=00:46:00 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 3/16 fitness=47.50%
+PROGRESS candidates=68/320 games=2720/12800 elapsed=00:12:22 estRemaining=00:45:49 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 4/16 fitness=55.00%
+PROGRESS candidates=69/320 games=2760/12800 elapsed=00:12:33 estRemaining=00:45:39 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 5/16 fitness=2.50%
+PROGRESS candidates=70/320 games=2800/12800 elapsed=00:12:44 estRemaining=00:45:28 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 6/16 fitness=12.50%
+PROGRESS candidates=71/320 games=2840/12800 elapsed=00:12:55 estRemaining=00:45:17 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 7/16 fitness=22.50%
+PROGRESS candidates=72/320 games=2880/12800 elapsed=00:13:05 estRemaining=00:45:03 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 8/16 fitness=50.00%
+PROGRESS candidates=73/320 games=2920/12800 elapsed=00:13:16 estRemaining=00:44:53 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 9/16 fitness=47.50%
+PROGRESS candidates=74/320 games=2960/12800 elapsed=00:13:27 estRemaining=00:44:42 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 10/16 fitness=55.00%
+PROGRESS candidates=75/320 games=3000/12800 elapsed=00:13:38 estRemaining=00:44:32 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 11/16 fitness=55.00%
+PROGRESS candidates=76/320 games=3040/12800 elapsed=00:13:48 estRemaining=00:44:18 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 12/16 fitness=55.00%
+PROGRESS candidates=77/320 games=3080/12800 elapsed=00:14:01 estRemaining=00:44:14 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 13/16 fitness=2.50%
+PROGRESS candidates=78/320 games=3120/12800 elapsed=00:14:12 estRemaining=00:44:03 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 14/16 fitness=55.00%
+PROGRESS candidates=79/320 games=3160/12800 elapsed=00:14:25 estRemaining=00:43:58 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 15/16 fitness=2.50%
+PROGRESS candidates=80/320 games=3200/12800 elapsed=00:14:36 estRemaining=00:43:48 estimatedFinish=Mon Dec 21 01:23 PM | generation 5/20 candidate 16/16 fitness=57.50%
+generation=5/20 best=57.50% mean=39.38% allTime=57.50% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=81/320 games=3240/12800 elapsed=00:14:47 estRemaining=00:43:37 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 1/16 fitness=57.50%
+PROGRESS candidates=82/320 games=3280/12800 elapsed=00:14:57 estRemaining=00:43:23 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 2/16 fitness=55.00%
+PROGRESS candidates=83/320 games=3320/12800 elapsed=00:15:09 estRemaining=00:43:15 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 3/16 fitness=2.50%
+PROGRESS candidates=84/320 games=3360/12800 elapsed=00:15:20 estRemaining=00:43:04 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 4/16 fitness=52.50%
+PROGRESS candidates=85/320 games=3400/12800 elapsed=00:15:31 estRemaining=00:42:53 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 5/16 fitness=40.00%
+PROGRESS candidates=86/320 games=3440/12800 elapsed=00:15:43 estRemaining=00:42:45 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 6/16 fitness=5.00%
+PROGRESS candidates=87/320 games=3480/12800 elapsed=00:15:54 estRemaining=00:42:34 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 7/16 fitness=57.50%
+PROGRESS candidates=88/320 games=3520/12800 elapsed=00:16:05 estRemaining=00:42:24 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 8/16 fitness=47.50%
+PROGRESS candidates=89/320 games=3560/12800 elapsed=00:16:16 estRemaining=00:42:13 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 9/16 fitness=47.50%
+PROGRESS candidates=90/320 games=3600/12800 elapsed=00:16:26 estRemaining=00:41:59 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 10/16 fitness=32.50%
+PROGRESS candidates=91/320 games=3640/12800 elapsed=00:16:37 estRemaining=00:41:48 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 11/16 fitness=57.50%
+PROGRESS candidates=92/320 games=3680/12800 elapsed=00:16:48 estRemaining=00:41:38 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 12/16 fitness=47.50%
+PROGRESS candidates=93/320 games=3720/12800 elapsed=00:16:59 estRemaining=00:41:27 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 13/16 fitness=47.50%
+PROGRESS candidates=94/320 games=3760/12800 elapsed=00:17:10 estRemaining=00:41:16 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 14/16 fitness=55.00%
+PROGRESS candidates=95/320 games=3800/12800 elapsed=00:17:21 estRemaining=00:41:05 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 15/16 fitness=2.50%
+PROGRESS candidates=96/320 games=3840/12800 elapsed=00:17:31 estRemaining=00:40:52 estimatedFinish=Mon Dec 21 01:23 PM | generation 6/20 candidate 16/16 fitness=57.50%
+generation=6/20 best=57.50% mean=41.56% allTime=57.50% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=97/320 games=3880/12800 elapsed=00:17:41 estRemaining=00:40:39 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 1/16 fitness=57.50%
+PROGRESS candidates=98/320 games=3920/12800 elapsed=00:17:52 estRemaining=00:40:28 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 2/16 fitness=57.50%
+PROGRESS candidates=99/320 games=3960/12800 elapsed=00:18:02 estRemaining=00:40:15 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 3/16 fitness=2.50%
+PROGRESS candidates=100/320 games=4000/12800 elapsed=00:18:13 estRemaining=00:40:04 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 4/16 fitness=22.50%
+PROGRESS candidates=101/320 games=4040/12800 elapsed=00:18:23 estRemaining=00:39:51 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 5/16 fitness=6.25%
+PROGRESS candidates=102/320 games=4080/12800 elapsed=00:18:33 estRemaining=00:39:38 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 6/16 fitness=57.50%
+PROGRESS candidates=103/320 games=4120/12800 elapsed=00:18:43 estRemaining=00:39:25 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 7/16 fitness=55.00%
+PROGRESS candidates=104/320 games=4160/12800 elapsed=00:18:53 estRemaining=00:39:13 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 8/16 fitness=37.50%
+PROGRESS candidates=105/320 games=4200/12800 elapsed=00:19:04 estRemaining=00:39:02 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 9/16 fitness=57.50%
+PROGRESS candidates=106/320 games=4240/12800 elapsed=00:19:13 estRemaining=00:38:47 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 10/16 fitness=45.00%
+PROGRESS candidates=107/320 games=4280/12800 elapsed=00:19:24 estRemaining=00:38:37 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 11/16 fitness=2.50%
+PROGRESS candidates=108/320 games=4320/12800 elapsed=00:19:35 estRemaining=00:38:26 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 12/16 fitness=20.00%
+PROGRESS candidates=109/320 games=4360/12800 elapsed=00:19:45 estRemaining=00:38:13 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 13/16 fitness=55.00%
+PROGRESS candidates=110/320 games=4400/12800 elapsed=00:19:55 estRemaining=00:38:01 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 14/16 fitness=60.00%
+PROGRESS candidates=111/320 games=4440/12800 elapsed=00:20:06 estRemaining=00:37:50 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 15/16 fitness=45.00%
+PROGRESS candidates=112/320 games=4480/12800 elapsed=00:20:16 estRemaining=00:37:38 estimatedFinish=Mon Dec 21 01:23 PM | generation 7/20 candidate 16/16 fitness=50.00%
+generation=7/20 best=60.00% mean=39.45% allTime=60.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=113/320 games=4520/12800 elapsed=00:20:26 estRemaining=00:37:25 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 1/16 fitness=60.00%
+PROGRESS candidates=114/320 games=4560/12800 elapsed=00:20:37 estRemaining=00:37:15 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 2/16 fitness=57.50%
+PROGRESS candidates=115/320 games=4600/12800 elapsed=00:20:48 estRemaining=00:37:04 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 3/16 fitness=60.00%
+PROGRESS candidates=116/320 games=4640/12800 elapsed=00:20:59 estRemaining=00:36:54 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 4/16 fitness=57.50%
+PROGRESS candidates=117/320 games=4680/12800 elapsed=00:21:10 estRemaining=00:36:43 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 5/16 fitness=27.50%
+PROGRESS candidates=118/320 games=4720/12800 elapsed=00:21:21 estRemaining=00:36:32 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 6/16 fitness=0.00%
+PROGRESS candidates=119/320 games=4760/12800 elapsed=00:21:34 estRemaining=00:36:25 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 7/16 fitness=2.50%
+PROGRESS candidates=120/320 games=4800/12800 elapsed=00:21:44 estRemaining=00:36:13 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 8/16 fitness=65.00%
+PROGRESS candidates=121/320 games=4840/12800 elapsed=00:21:57 estRemaining=00:36:05 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 9/16 fitness=0.00%
+PROGRESS candidates=122/320 games=4880/12800 elapsed=00:22:07 estRemaining=00:35:53 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 10/16 fitness=52.50%
+PROGRESS candidates=123/320 games=4920/12800 elapsed=00:22:21 estRemaining=00:35:47 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 11/16 fitness=0.00%
+PROGRESS candidates=124/320 games=4960/12800 elapsed=00:22:32 estRemaining=00:35:37 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 12/16 fitness=55.00%
+PROGRESS candidates=125/320 games=5000/12800 elapsed=00:22:45 estRemaining=00:35:29 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 13/16 fitness=0.00%
+PROGRESS candidates=126/320 games=5040/12800 elapsed=00:22:58 estRemaining=00:35:21 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 14/16 fitness=0.00%
+PROGRESS candidates=127/320 games=5080/12800 elapsed=00:23:11 estRemaining=00:35:13 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 15/16 fitness=0.00%
+PROGRESS candidates=128/320 games=5120/12800 elapsed=00:23:23 estRemaining=00:35:04 estimatedFinish=Mon Dec 21 01:23 PM | generation 8/20 candidate 16/16 fitness=5.00%
+generation=8/20 best=65.00% mean=27.66% allTime=65.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=129/320 games=5160/12800 elapsed=00:23:34 estRemaining=00:34:53 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 1/16 fitness=65.00%
+PROGRESS candidates=130/320 games=5200/12800 elapsed=00:23:44 estRemaining=00:34:41 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 2/16 fitness=60.00%
+PROGRESS candidates=131/320 games=5240/12800 elapsed=00:23:55 estRemaining=00:34:30 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 3/16 fitness=45.00%
+PROGRESS candidates=132/320 games=5280/12800 elapsed=00:24:06 estRemaining=00:34:19 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 4/16 fitness=57.50%
+PROGRESS candidates=133/320 games=5320/12800 elapsed=00:24:18 estRemaining=00:34:09 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 5/16 fitness=0.00%
+PROGRESS candidates=134/320 games=5360/12800 elapsed=00:24:29 estRemaining=00:33:59 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 6/16 fitness=60.00%
+PROGRESS candidates=135/320 games=5400/12800 elapsed=00:24:39 estRemaining=00:33:46 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 7/16 fitness=67.50%
+PROGRESS candidates=136/320 games=5440/12800 elapsed=00:24:50 estRemaining=00:33:35 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 8/16 fitness=65.00%
+PROGRESS candidates=137/320 games=5480/12800 elapsed=00:25:01 estRemaining=00:33:24 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 9/16 fitness=65.00%
+PROGRESS candidates=138/320 games=5520/12800 elapsed=00:25:11 estRemaining=00:33:12 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 10/16 fitness=40.00%
+PROGRESS candidates=139/320 games=5560/12800 elapsed=00:25:22 estRemaining=00:33:01 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 11/16 fitness=30.00%
+PROGRESS candidates=140/320 games=5600/12800 elapsed=00:25:32 estRemaining=00:32:49 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 12/16 fitness=62.50%
+PROGRESS candidates=141/320 games=5640/12800 elapsed=00:25:43 estRemaining=00:32:38 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 13/16 fitness=60.00%
+PROGRESS candidates=142/320 games=5680/12800 elapsed=00:25:53 estRemaining=00:32:26 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 14/16 fitness=57.50%
+PROGRESS candidates=143/320 games=5720/12800 elapsed=00:26:04 estRemaining=00:32:15 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 15/16 fitness=57.50%
+PROGRESS candidates=144/320 games=5760/12800 elapsed=00:26:14 estRemaining=00:32:03 estimatedFinish=Mon Dec 21 01:23 PM | generation 9/20 candidate 16/16 fitness=65.00%
+generation=9/20 best=67.50% mean=53.59% allTime=67.50% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=145/320 games=5800/12800 elapsed=00:26:25 estRemaining=00:31:52 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 1/16 fitness=67.50%
+PROGRESS candidates=146/320 games=5840/12800 elapsed=00:26:35 estRemaining=00:31:40 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 2/16 fitness=65.00%
+PROGRESS candidates=147/320 games=5880/12800 elapsed=00:26:46 estRemaining=00:31:30 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 3/16 fitness=62.50%
+PROGRESS candidates=148/320 games=5920/12800 elapsed=00:26:56 estRemaining=00:31:18 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 4/16 fitness=60.00%
+PROGRESS candidates=149/320 games=5960/12800 elapsed=00:27:07 estRemaining=00:31:07 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 5/16 fitness=57.50%
+PROGRESS candidates=150/320 games=6000/12800 elapsed=00:27:18 estRemaining=00:30:56 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 6/16 fitness=37.50%
+PROGRESS candidates=151/320 games=6040/12800 elapsed=00:27:29 estRemaining=00:30:45 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 7/16 fitness=2.50%
+PROGRESS candidates=152/320 games=6080/12800 elapsed=00:27:40 estRemaining=00:30:34 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 8/16 fitness=67.50%
+PROGRESS candidates=153/320 games=6120/12800 elapsed=00:27:50 estRemaining=00:30:22 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 9/16 fitness=70.00%
+PROGRESS candidates=154/320 games=6160/12800 elapsed=00:28:01 estRemaining=00:30:11 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 10/16 fitness=62.50%
+PROGRESS candidates=155/320 games=6200/12800 elapsed=00:28:13 estRemaining=00:30:02 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 11/16 fitness=10.00%
+PROGRESS candidates=156/320 games=6240/12800 elapsed=00:28:23 estRemaining=00:29:50 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 12/16 fitness=25.00%
+PROGRESS candidates=157/320 games=6280/12800 elapsed=00:28:34 estRemaining=00:29:39 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 13/16 fitness=67.50%
+PROGRESS candidates=158/320 games=6320/12800 elapsed=00:28:44 estRemaining=00:29:27 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 14/16 fitness=55.00%
+PROGRESS candidates=159/320 games=6360/12800 elapsed=00:28:55 estRemaining=00:29:16 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 15/16 fitness=62.50%
+PROGRESS candidates=160/320 games=6400/12800 elapsed=00:29:05 estRemaining=00:29:05 estimatedFinish=Mon Dec 21 01:23 PM | generation 10/20 candidate 16/16 fitness=57.50%
+generation=10/20 best=70.00% mean=51.88% allTime=70.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=161/320 games=6440/12800 elapsed=00:29:16 estRemaining=00:28:54 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 1/16 fitness=70.00%
+PROGRESS candidates=162/320 games=6480/12800 elapsed=00:29:26 estRemaining=00:28:42 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 2/16 fitness=67.50%
+PROGRESS candidates=163/320 games=6520/12800 elapsed=00:29:37 estRemaining=00:28:31 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 3/16 fitness=67.50%
+PROGRESS candidates=164/320 games=6560/12800 elapsed=00:29:47 estRemaining=00:28:19 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 4/16 fitness=67.50%
+PROGRESS candidates=165/320 games=6600/12800 elapsed=00:29:57 estRemaining=00:28:08 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 5/16 fitness=45.00%
+PROGRESS candidates=166/320 games=6640/12800 elapsed=00:30:08 estRemaining=00:27:57 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 6/16 fitness=70.00%
+PROGRESS candidates=167/320 games=6680/12800 elapsed=00:30:18 estRemaining=00:27:45 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 7/16 fitness=67.50%
+PROGRESS candidates=168/320 games=6720/12800 elapsed=00:30:29 estRemaining=00:27:34 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 8/16 fitness=47.50%
+PROGRESS candidates=169/320 games=6760/12800 elapsed=00:30:40 estRemaining=00:27:24 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 9/16 fitness=52.50%
+PROGRESS candidates=170/320 games=6800/12800 elapsed=00:30:52 estRemaining=00:27:14 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 10/16 fitness=2.50%
+PROGRESS candidates=171/320 games=6840/12800 elapsed=00:31:03 estRemaining=00:27:03 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 11/16 fitness=67.50%
+PROGRESS candidates=172/320 games=6880/12800 elapsed=00:31:13 estRemaining=00:26:51 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 12/16 fitness=65.00%
+PROGRESS candidates=173/320 games=6920/12800 elapsed=00:31:23 estRemaining=00:26:40 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 13/16 fitness=45.00%
+PROGRESS candidates=174/320 games=6960/12800 elapsed=00:31:36 estRemaining=00:26:30 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 14/16 fitness=0.00%
+PROGRESS candidates=175/320 games=7000/12800 elapsed=00:31:46 estRemaining=00:26:19 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 15/16 fitness=50.00%
+PROGRESS candidates=176/320 games=7040/12800 elapsed=00:31:58 estRemaining=00:26:09 estimatedFinish=Mon Dec 21 01:23 PM | generation 11/20 candidate 16/16 fitness=7.50%
+generation=11/20 best=70.00% mean=49.53% allTime=70.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=177/320 games=7080/12800 elapsed=00:32:08 estRemaining=00:25:57 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 1/16 fitness=70.00%
+PROGRESS candidates=178/320 games=7120/12800 elapsed=00:32:19 estRemaining=00:25:46 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 2/16 fitness=70.00%
+PROGRESS candidates=179/320 games=7160/12800 elapsed=00:32:29 estRemaining=00:25:35 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 3/16 fitness=60.00%
+PROGRESS candidates=180/320 games=7200/12800 elapsed=00:32:41 estRemaining=00:25:25 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 4/16 fitness=50.00%
+PROGRESS candidates=181/320 games=7240/12800 elapsed=00:32:52 estRemaining=00:25:14 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 5/16 fitness=70.00%
+PROGRESS candidates=182/320 games=7280/12800 elapsed=00:33:02 estRemaining=00:25:02 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 6/16 fitness=70.00%
+PROGRESS candidates=183/320 games=7320/12800 elapsed=00:33:13 estRemaining=00:24:52 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 7/16 fitness=42.50%
+PROGRESS candidates=184/320 games=7360/12800 elapsed=00:33:23 estRemaining=00:24:40 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 8/16 fitness=42.50%
+PROGRESS candidates=185/320 games=7400/12800 elapsed=00:33:34 estRemaining=00:24:29 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 9/16 fitness=67.50%
+PROGRESS candidates=186/320 games=7440/12800 elapsed=00:33:44 estRemaining=00:24:18 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 10/16 fitness=70.00%
+PROGRESS candidates=187/320 games=7480/12800 elapsed=00:33:55 estRemaining=00:24:07 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 11/16 fitness=67.50%
+PROGRESS candidates=188/320 games=7520/12800 elapsed=00:34:06 estRemaining=00:23:56 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 12/16 fitness=7.50%
+PROGRESS candidates=189/320 games=7560/12800 elapsed=00:34:17 estRemaining=00:23:45 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 13/16 fitness=51.25%
+PROGRESS candidates=190/320 games=7600/12800 elapsed=00:34:27 estRemaining=00:23:34 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 14/16 fitness=27.50%
+PROGRESS candidates=191/320 games=7640/12800 elapsed=00:34:38 estRemaining=00:23:23 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 15/16 fitness=70.00%
+PROGRESS candidates=192/320 games=7680/12800 elapsed=00:34:50 estRemaining=00:23:13 estimatedFinish=Mon Dec 21 01:23 PM | generation 12/20 candidate 16/16 fitness=7.50%
+generation=12/20 best=70.00% mean=52.73% allTime=70.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=193/320 games=7720/12800 elapsed=00:35:00 estRemaining=00:23:01 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 1/16 fitness=70.00%
+PROGRESS candidates=194/320 games=7760/12800 elapsed=00:35:11 estRemaining=00:22:51 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 2/16 fitness=70.00%
+PROGRESS candidates=195/320 games=7800/12800 elapsed=00:35:21 estRemaining=00:22:39 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 3/16 fitness=70.00%
+PROGRESS candidates=196/320 games=7840/12800 elapsed=00:35:32 estRemaining=00:22:28 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 4/16 fitness=40.00%
+PROGRESS candidates=197/320 games=7880/12800 elapsed=00:35:43 estRemaining=00:22:18 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 5/16 fitness=47.50%
+PROGRESS candidates=198/320 games=7920/12800 elapsed=00:35:53 estRemaining=00:22:06 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 6/16 fitness=62.50%
+PROGRESS candidates=199/320 games=7960/12800 elapsed=00:36:04 estRemaining=00:21:55 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 7/16 fitness=52.50%
+PROGRESS candidates=200/320 games=8000/12800 elapsed=00:36:14 estRemaining=00:21:44 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 8/16 fitness=47.50%
+PROGRESS candidates=201/320 games=8040/12800 elapsed=00:36:25 estRemaining=00:21:33 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 9/16 fitness=40.00%
+PROGRESS candidates=202/320 games=8080/12800 elapsed=00:36:35 estRemaining=00:21:22 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 10/16 fitness=70.00%
+PROGRESS candidates=203/320 games=8120/12800 elapsed=00:36:46 estRemaining=00:21:11 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 11/16 fitness=67.50%
+PROGRESS candidates=204/320 games=8160/12800 elapsed=00:36:57 estRemaining=00:21:00 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 12/16 fitness=52.50%
+PROGRESS candidates=205/320 games=8200/12800 elapsed=00:37:07 estRemaining=00:20:49 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 13/16 fitness=47.50%
+PROGRESS candidates=206/320 games=8240/12800 elapsed=00:37:18 estRemaining=00:20:38 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 14/16 fitness=10.00%
+PROGRESS candidates=207/320 games=8280/12800 elapsed=00:37:29 estRemaining=00:20:27 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 15/16 fitness=62.50%
+PROGRESS candidates=208/320 games=8320/12800 elapsed=00:37:39 estRemaining=00:20:16 estimatedFinish=Mon Dec 21 01:23 PM | generation 13/20 candidate 16/16 fitness=60.00%
+generation=13/20 best=70.00% mean=54.37% allTime=70.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=209/320 games=8360/12800 elapsed=00:37:50 estRemaining=00:20:05 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 1/16 fitness=70.00%
+PROGRESS candidates=210/320 games=8400/12800 elapsed=00:38:00 estRemaining=00:19:54 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 2/16 fitness=70.00%
+PROGRESS candidates=211/320 games=8440/12800 elapsed=00:38:10 estRemaining=00:19:42 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 3/16 fitness=70.00%
+PROGRESS candidates=212/320 games=8480/12800 elapsed=00:38:21 estRemaining=00:19:32 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 4/16 fitness=70.00%
+PROGRESS candidates=213/320 games=8520/12800 elapsed=00:38:31 estRemaining=00:19:20 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 5/16 fitness=67.50%
+PROGRESS candidates=214/320 games=8560/12800 elapsed=00:38:42 estRemaining=00:19:10 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 6/16 fitness=47.50%
+PROGRESS candidates=215/320 games=8600/12800 elapsed=00:38:52 estRemaining=00:18:58 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 7/16 fitness=32.50%
+PROGRESS candidates=216/320 games=8640/12800 elapsed=00:39:03 estRemaining=00:18:48 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 8/16 fitness=65.00%
+PROGRESS candidates=217/320 games=8680/12800 elapsed=00:39:16 estRemaining=00:18:38 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 9/16 fitness=0.00%
+PROGRESS candidates=218/320 games=8720/12800 elapsed=00:39:28 estRemaining=00:18:27 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 10/16 fitness=0.00%
+PROGRESS candidates=219/320 games=8760/12800 elapsed=00:39:39 estRemaining=00:18:17 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 11/16 fitness=70.00%
+PROGRESS candidates=220/320 games=8800/12800 elapsed=00:39:51 estRemaining=00:18:06 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 12/16 fitness=7.50%
+PROGRESS candidates=221/320 games=8840/12800 elapsed=00:40:01 estRemaining=00:17:55 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 13/16 fitness=65.00%
+PROGRESS candidates=222/320 games=8880/12800 elapsed=00:40:12 estRemaining=00:17:44 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 14/16 fitness=46.25%
+PROGRESS candidates=223/320 games=8920/12800 elapsed=00:40:22 estRemaining=00:17:33 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 15/16 fitness=55.00%
+PROGRESS candidates=224/320 games=8960/12800 elapsed=00:40:33 estRemaining=00:17:22 estimatedFinish=Mon Dec 21 01:23 PM | generation 14/20 candidate 16/16 fitness=65.00%
+generation=14/20 best=70.00% mean=50.08% allTime=70.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=225/320 games=9000/12800 elapsed=00:40:43 estRemaining=00:17:11 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 1/16 fitness=70.00%
+PROGRESS candidates=226/320 games=9040/12800 elapsed=00:40:54 estRemaining=00:17:00 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 2/16 fitness=70.00%
+PROGRESS candidates=227/320 games=9080/12800 elapsed=00:41:06 estRemaining=00:16:50 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 3/16 fitness=5.00%
+PROGRESS candidates=228/320 games=9120/12800 elapsed=00:41:17 estRemaining=00:16:39 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 4/16 fitness=10.00%
+PROGRESS candidates=229/320 games=9160/12800 elapsed=00:41:27 estRemaining=00:16:28 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 5/16 fitness=70.00%
+PROGRESS candidates=230/320 games=9200/12800 elapsed=00:41:38 estRemaining=00:16:17 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 6/16 fitness=62.50%
+PROGRESS candidates=231/320 games=9240/12800 elapsed=00:41:48 estRemaining=00:16:06 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 7/16 fitness=70.00%
+PROGRESS candidates=232/320 games=9280/12800 elapsed=00:41:59 estRemaining=00:15:55 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 8/16 fitness=67.50%
+PROGRESS candidates=233/320 games=9320/12800 elapsed=00:42:09 estRemaining=00:15:44 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 9/16 fitness=65.00%
+PROGRESS candidates=234/320 games=9360/12800 elapsed=00:42:19 estRemaining=00:15:33 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 10/16 fitness=70.00%
+PROGRESS candidates=235/320 games=9400/12800 elapsed=00:42:30 estRemaining=00:15:22 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 11/16 fitness=60.00%
+PROGRESS candidates=236/320 games=9440/12800 elapsed=00:42:41 estRemaining=00:15:11 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 12/16 fitness=47.50%
+PROGRESS candidates=237/320 games=9480/12800 elapsed=00:42:51 estRemaining=00:15:00 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 13/16 fitness=65.00%
+PROGRESS candidates=238/320 games=9520/12800 elapsed=00:43:02 estRemaining=00:14:49 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 14/16 fitness=65.00%
+PROGRESS candidates=239/320 games=9560/12800 elapsed=00:43:13 estRemaining=00:14:38 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 15/16 fitness=5.00%
+PROGRESS candidates=240/320 games=9600/12800 elapsed=00:43:26 estRemaining=00:14:28 estimatedFinish=Mon Dec 21 01:23 PM | generation 15/20 candidate 16/16 fitness=0.00%
+generation=15/20 best=70.00% mean=50.16% allTime=70.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=241/320 games=9640/12800 elapsed=00:43:36 estRemaining=00:14:17 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 1/16 fitness=70.00%
+PROGRESS candidates=242/320 games=9680/12800 elapsed=00:43:47 estRemaining=00:14:06 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 2/16 fitness=70.00%
+PROGRESS candidates=243/320 games=9720/12800 elapsed=00:43:57 estRemaining=00:13:55 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 3/16 fitness=70.00%
+PROGRESS candidates=244/320 games=9760/12800 elapsed=00:44:10 estRemaining=00:13:45 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 4/16 fitness=2.50%
+PROGRESS candidates=245/320 games=9800/12800 elapsed=00:44:21 estRemaining=00:13:34 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 5/16 fitness=32.50%
+PROGRESS candidates=246/320 games=9840/12800 elapsed=00:44:31 estRemaining=00:13:23 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 6/16 fitness=32.50%
+PROGRESS candidates=247/320 games=9880/12800 elapsed=00:44:43 estRemaining=00:13:12 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 7/16 fitness=0.00%
+PROGRESS candidates=248/320 games=9920/12800 elapsed=00:44:54 estRemaining=00:13:02 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 8/16 fitness=70.00%
+PROGRESS candidates=249/320 games=9960/12800 elapsed=00:45:04 estRemaining=00:12:51 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 9/16 fitness=56.25%
+PROGRESS candidates=250/320 games=10000/12800 elapsed=00:45:15 estRemaining=00:12:40 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 10/16 fitness=57.50%
+PROGRESS candidates=251/320 games=10040/12800 elapsed=00:45:25 estRemaining=00:12:29 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 11/16 fitness=62.50%
+PROGRESS candidates=252/320 games=10080/12800 elapsed=00:45:36 estRemaining=00:12:18 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 12/16 fitness=70.00%
+PROGRESS candidates=253/320 games=10120/12800 elapsed=00:45:48 estRemaining=00:12:07 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 13/16 fitness=0.00%
+PROGRESS candidates=254/320 games=10160/12800 elapsed=00:45:59 estRemaining=00:11:56 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 14/16 fitness=70.00%
+PROGRESS candidates=255/320 games=10200/12800 elapsed=00:46:09 estRemaining=00:11:45 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 15/16 fitness=45.00%
+PROGRESS candidates=256/320 games=10240/12800 elapsed=00:46:20 estRemaining=00:11:35 estimatedFinish=Mon Dec 21 01:23 PM | generation 16/20 candidate 16/16 fitness=62.50%
+generation=16/20 best=70.00% mean=48.20% allTime=70.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=257/320 games=10280/12800 elapsed=00:46:31 estRemaining=00:11:24 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 1/16 fitness=70.00%
+PROGRESS candidates=258/320 games=10320/12800 elapsed=00:46:41 estRemaining=00:11:13 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 2/16 fitness=70.00%
+PROGRESS candidates=259/320 games=10360/12800 elapsed=00:46:53 estRemaining=00:11:02 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 3/16 fitness=0.00%
+PROGRESS candidates=260/320 games=10400/12800 elapsed=00:47:03 estRemaining=00:10:51 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 4/16 fitness=70.00%
+PROGRESS candidates=261/320 games=10440/12800 elapsed=00:47:14 estRemaining=00:10:40 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 5/16 fitness=67.50%
+PROGRESS candidates=262/320 games=10480/12800 elapsed=00:47:25 estRemaining=00:10:29 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 6/16 fitness=65.00%
+PROGRESS candidates=263/320 games=10520/12800 elapsed=00:47:36 estRemaining=00:10:18 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 7/16 fitness=12.50%
+PROGRESS candidates=264/320 games=10560/12800 elapsed=00:47:47 estRemaining=00:10:08 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 8/16 fitness=47.50%
+PROGRESS candidates=265/320 games=10600/12800 elapsed=00:47:58 estRemaining=00:09:57 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 9/16 fitness=10.00%
+PROGRESS candidates=266/320 games=10640/12800 elapsed=00:48:09 estRemaining=00:09:46 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 10/16 fitness=35.00%
+PROGRESS candidates=267/320 games=10680/12800 elapsed=00:48:19 estRemaining=00:09:35 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 11/16 fitness=15.00%
+PROGRESS candidates=268/320 games=10720/12800 elapsed=00:48:30 estRemaining=00:09:24 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 12/16 fitness=70.00%
+PROGRESS candidates=269/320 games=10760/12800 elapsed=00:48:40 estRemaining=00:09:13 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 13/16 fitness=70.00%
+PROGRESS candidates=270/320 games=10800/12800 elapsed=00:48:51 estRemaining=00:09:02 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 14/16 fitness=70.00%
+PROGRESS candidates=271/320 games=10840/12800 elapsed=00:49:01 estRemaining=00:08:51 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 15/16 fitness=47.50%
+PROGRESS candidates=272/320 games=10880/12800 elapsed=00:49:12 estRemaining=00:08:40 estimatedFinish=Mon Dec 21 01:23 PM | generation 17/20 candidate 16/16 fitness=67.50%
+generation=17/20 best=70.00% mean=49.22% allTime=70.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=273/320 games=10920/12800 elapsed=00:49:22 estRemaining=00:08:29 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 1/16 fitness=70.00%
+PROGRESS candidates=274/320 games=10960/12800 elapsed=00:49:32 estRemaining=00:08:18 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 2/16 fitness=70.00%
+PROGRESS candidates=275/320 games=11000/12800 elapsed=00:49:43 estRemaining=00:08:08 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 3/16 fitness=37.50%
+PROGRESS candidates=276/320 games=11040/12800 elapsed=00:49:54 estRemaining=00:07:57 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 4/16 fitness=42.50%
+PROGRESS candidates=277/320 games=11080/12800 elapsed=00:50:04 estRemaining=00:07:46 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 5/16 fitness=70.00%
+PROGRESS candidates=278/320 games=11120/12800 elapsed=00:50:14 estRemaining=00:07:35 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 6/16 fitness=60.00%
+PROGRESS candidates=279/320 games=11160/12800 elapsed=00:50:25 estRemaining=00:07:24 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 7/16 fitness=67.50%
+PROGRESS candidates=280/320 games=11200/12800 elapsed=00:50:35 estRemaining=00:07:13 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 8/16 fitness=25.00%
+PROGRESS candidates=281/320 games=11240/12800 elapsed=00:50:46 estRemaining=00:07:02 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 9/16 fitness=45.00%
+PROGRESS candidates=282/320 games=11280/12800 elapsed=00:50:57 estRemaining=00:06:51 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 10/16 fitness=12.50%
+PROGRESS candidates=283/320 games=11320/12800 elapsed=00:51:07 estRemaining=00:06:40 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 11/16 fitness=70.00%
+PROGRESS candidates=284/320 games=11360/12800 elapsed=00:51:16 estRemaining=00:06:29 estimatedFinish=Mon Dec 21 01:22 PM | generation 18/20 candidate 12/16 fitness=67.50%
+PROGRESS candidates=285/320 games=11400/12800 elapsed=00:51:28 estRemaining=00:06:19 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 13/16 fitness=47.50%
+PROGRESS candidates=286/320 games=11440/12800 elapsed=00:51:38 estRemaining=00:06:08 estimatedFinish=Mon Dec 21 01:23 PM | generation 18/20 candidate 14/16 fitness=52.50%
+PROGRESS candidates=287/320 games=11480/12800 elapsed=00:51:48 estRemaining=00:05:57 estimatedFinish=Mon Dec 21 01:22 PM | generation 18/20 candidate 15/16 fitness=45.00%
+PROGRESS candidates=288/320 games=11520/12800 elapsed=00:51:58 estRemaining=00:05:46 estimatedFinish=Mon Dec 21 01:22 PM | generation 18/20 candidate 16/16 fitness=70.00%
+generation=18/20 best=70.00% mean=53.28% allTime=70.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=289/320 games=11560/12800 elapsed=00:52:08 estRemaining=00:05:35 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 1/16 fitness=70.00%
+PROGRESS candidates=290/320 games=11600/12800 elapsed=00:52:18 estRemaining=00:05:24 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 2/16 fitness=70.00%
+PROGRESS candidates=291/320 games=11640/12800 elapsed=00:52:28 estRemaining=00:05:13 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 3/16 fitness=67.50%
+PROGRESS candidates=292/320 games=11680/12800 elapsed=00:52:38 estRemaining=00:05:02 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 4/16 fitness=70.00%
+PROGRESS candidates=293/320 games=11720/12800 elapsed=00:52:48 estRemaining=00:04:51 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 5/16 fitness=70.00%
+PROGRESS candidates=294/320 games=11760/12800 elapsed=00:52:58 estRemaining=00:04:41 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 6/16 fitness=70.00%
+PROGRESS candidates=295/320 games=11800/12800 elapsed=00:53:09 estRemaining=00:04:30 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 7/16 fitness=7.50%
+PROGRESS candidates=296/320 games=11840/12800 elapsed=00:53:21 estRemaining=00:04:19 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 8/16 fitness=15.00%
+PROGRESS candidates=297/320 games=11880/12800 elapsed=00:53:31 estRemaining=00:04:08 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 9/16 fitness=67.50%
+PROGRESS candidates=298/320 games=11920/12800 elapsed=00:53:41 estRemaining=00:03:57 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 10/16 fitness=38.75%
+PROGRESS candidates=299/320 games=11960/12800 elapsed=00:53:51 estRemaining=00:03:46 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 11/16 fitness=70.00%
+PROGRESS candidates=300/320 games=12000/12800 elapsed=00:54:01 estRemaining=00:03:36 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 12/16 fitness=67.50%
+PROGRESS candidates=301/320 games=12040/12800 elapsed=00:54:11 estRemaining=00:03:25 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 13/16 fitness=60.00%
+PROGRESS candidates=302/320 games=12080/12800 elapsed=00:54:21 estRemaining=00:03:14 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 14/16 fitness=62.50%
+PROGRESS candidates=303/320 games=12120/12800 elapsed=00:54:31 estRemaining=00:03:03 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 15/16 fitness=57.50%
+PROGRESS candidates=304/320 games=12160/12800 elapsed=00:54:42 estRemaining=00:02:52 estimatedFinish=Mon Dec 21 01:22 PM | generation 19/20 candidate 16/16 fitness=70.00%
+generation=19/20 best=70.00% mean=58.36% allTime=70.00% saved=output/pg06-buy/bounded.weights
+PROGRESS candidates=305/320 games=12200/12800 elapsed=00:54:53 estRemaining=00:02:41 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 1/16 fitness=70.00%
+PROGRESS candidates=306/320 games=12240/12800 elapsed=00:55:03 estRemaining=00:02:31 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 2/16 fitness=70.00%
+PROGRESS candidates=307/320 games=12280/12800 elapsed=00:55:14 estRemaining=00:02:20 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 3/16 fitness=57.50%
+PROGRESS candidates=308/320 games=12320/12800 elapsed=00:55:25 estRemaining=00:02:09 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 4/16 fitness=65.00%
+PROGRESS candidates=309/320 games=12360/12800 elapsed=00:55:37 estRemaining=00:01:58 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 5/16 fitness=0.00%
+PROGRESS candidates=310/320 games=12400/12800 elapsed=00:55:47 estRemaining=00:01:47 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 6/16 fitness=57.50%
+PROGRESS candidates=311/320 games=12440/12800 elapsed=00:55:57 estRemaining=00:01:37 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 7/16 fitness=65.00%
+PROGRESS candidates=312/320 games=12480/12800 elapsed=00:56:07 estRemaining=00:01:26 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 8/16 fitness=37.50%
+PROGRESS candidates=313/320 games=12520/12800 elapsed=00:56:18 estRemaining=00:01:15 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 9/16 fitness=35.00%
+PROGRESS candidates=314/320 games=12560/12800 elapsed=00:56:28 estRemaining=00:01:04 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 10/16 fitness=70.00%
+PROGRESS candidates=315/320 games=12600/12800 elapsed=00:56:37 estRemaining=00:00:53 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 11/16 fitness=70.00%
+PROGRESS candidates=316/320 games=12640/12800 elapsed=00:56:47 estRemaining=00:00:43 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 12/16 fitness=70.00%
+PROGRESS candidates=317/320 games=12680/12800 elapsed=00:56:57 estRemaining=00:00:32 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 13/16 fitness=70.00%
+PROGRESS candidates=318/320 games=12720/12800 elapsed=00:57:09 estRemaining=00:00:21 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 14/16 fitness=0.00%
+PROGRESS candidates=319/320 games=12760/12800 elapsed=00:57:21 estRemaining=00:00:10 estimatedFinish=Mon Dec 21 01:22 PM | generation 20/20 candidate 15/16 fitness=0.00%
+PROGRESS candidates=320/320 games=12800/12800 elapsed=00:57:31 estRemaining=00:00:00 estimatedFinish=complete | generation 20/20 candidate 16/16 fitness=70.00%
+generation=20/20 best=70.00% mean=50.47% allTime=70.00% saved=output/pg06-buy/bounded.weights
+
+PROCESS_COMPLETE command=train_buy_policy elapsed=00:57:31
+Training complete. Best candidate written to output/pg06-buy/bounded.weights
+Any --input policy was NOT overwritten; promote the output deliberately after held-out evaluation.

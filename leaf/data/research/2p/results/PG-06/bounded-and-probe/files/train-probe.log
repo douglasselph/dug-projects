@@ -1,0 +1,20 @@
+ — Learned Buy Policy Evolution
+input=zeros output=output/pg06-buy/probe.weights
+generations=5 population=8 games/policy=20 players=2
+training seeds=61000..61019; strategy seeds=71000..71019
+affected learned role rotates across 2 physical seats; opponents=Human Baseline; Grove=FirstGameDefault; rounds=3/2/2
+fitness=affected-role mean win share; identical game/strategy seed cohort for every policy
+surrounding context: Cultivation Main=human; Plant Effect=human; Battle Support=human; all other policies=Human Baseline
+
+generation=1/5 best=45.00% mean=10.00% allTime=45.00% saved=output/pg06-buy/probe.weights
+generation=2/5 best=45.00% mean=15.63% allTime=45.00% saved=output/pg06-buy/probe.weights
+generation=3/5 best=50.00% mean=26.87% allTime=50.00% saved=output/pg06-buy/probe.weights
+generation=4/5 best=50.00% mean=31.88% allTime=50.00% saved=output/pg06-buy/probe.weights
+generation=5/5 best=50.00% mean=26.25% allTime=50.00% saved=output/pg06-buy/probe.weights
+
+Training complete. Best candidate written to output/pg06-buy/probe.weights
+Any --input policy was NOT overwritten; promote the output deliberately after held-out evaluation.
+
+real	3m51.703s
+user	5m41.056s
+sys	0m1.327s

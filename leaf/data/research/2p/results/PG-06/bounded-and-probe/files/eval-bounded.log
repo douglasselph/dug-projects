@@ -1,0 +1,734 @@
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/pg06-buy/eval-bounded.log
+Newest runEvaluateBuyPolicy:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runEvaluateBuyPolicy.log
+Learned Buy Policy Held-Out Evaluation
+policy=output/pg06-buy/bounded.weights
+matched samples=1000; games run=2000; players=2
+evaluation seeds=161000..161999; strategy seeds=171000..171999
+affected role rotates across 2 physical seats; opponents=Human Baseline; Grove=FirstGameDefault; rounds=3/2/2
+CONTROL and LEARNED share the same surrounding policy context; only Buy differs for the affected role
+Cultivation Main policy=human
+Plant Effect policy=human
+Battle Support policy=human
+research environment=default; environment seeds=191000..191999
+Round constraints: include=[<all>] exclude=[]
+Wisp constraints: include=[<all>] exclude=[]
+training fitness recorded in policy=70.00%; evaluation seeds are required not to overlap its recorded training cohorts
+
+resolved research environment sample 0 Round deck=<normal game setup>
+resolved research environment sample 0 Wisp deck=<normal game setup>
+
+Held-out result
+  Control win share: 51.70%
+  Learned win share: 53.40%
+  Win-share delta:   +1.70%
+  Avg VP:             control=43.27 learned=45.16 delta=+1.89
+  Avg final Plants:   control=11.65 learned=11.77 delta=+0.13
+  Avg final Plant printed cost: control=101.92 learned=109.86 delta=+7.94
+  Avg final dice:     control=3.90 learned=2.18
+  Avg die-side power: control=62.25 learned=35.10
+  Avg sides / die:    control=15.96 learned=16.13
+  Avg Plant VP:       control=25.33 learned=30.01
+  Avg Battle VP:      control=16.87 learned=13.78
+  Avg Wounds:         control=2.63 learned=2.99
+  Avg final dice by size:
+    D4: control=0.08 learned=0.03
+    D6: control=0.22 learned=0.09
+    D8: control=0.35 learned=0.13
+    D10: control=0.46 learned=0.34
+    D12: control=0.33 learned=0.20
+    D20: control=2.47 learned=1.38
+
+Affected-role win share by physical seat
+  Seat 1 (n=500): control=49.60% learned=53.30% delta=+3.70%
+  Seat 2 (n=500): control=53.80% learned=53.50% delta=-0.30%
+
+Sunlight / Battle action research (affected role)
+  Sunlight gained/game:              control=0.55 learned=1.24
+  Sunlight spent/game:               control=0.49 learned=0.95
+  Sunlight retained at game end:     control=0.06 learned=0.28
+  Sunlight Support opportunities/game: control=0.00 learned=0.00
+  Sunlight Support uses/game:        control=0.49 learned=0.95
+  Extra Main Actions/game:           control=0.49 learned=0.95
+    Draw:                            control=0.41 learned=0.70
+    Plant:                           control=0.06 learned=0.08
+    Round effect:                    control=0.02 learned=0.17
+  Total Battle Main Actions/game:    control=6.36 learned=6.82
+  Total Battle Support Actions/game: control=13.36 learned=14.02
+  Battle Plant Main Actions/game:    control=1.40 learned=1.36
+  Max in one affected-role game:
+    Sunlight extra Mains: control=4 learned=5
+    Battle Main Actions: control=10 learned=11
+    Battle Support Actions: control=21 learned=25
+  Sunlight-funded Plant activations (totals):
+    Flower_11_03 [RAISE_AND_REDUCE_TWO_PER_VINE]: control=2 learned=9
+    Flower_14_02 [FLIP_OWN_AND_LATER_OPPONENT_DIE]: control=4 learned=0
+    Flower_17_04 [DRAW_THEN_DRAW_OR_ACTIVATE_VINE]: control=2 learned=0
+    Root_05_02 [DISTRIBUTE_FOUR_RAISES]: control=16 learned=0
+    Root_07_01 [UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW]: control=15 learned=32
+    Root_09_03 [DRAW_CHOSEN_SUPPLY_DIE]: control=3 learned=0
+    Vine_09_01 [SET_LOWEST_VALUE_DIE_TO_MAX]: control=4 learned=8
+    Vine_11_04 [MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT]: control=16 learned=32
+SUNLIGHT BATTLE CONTRIBUTION (direct die-effect provenance only)
+  immediate Strike contributions/game: control=0.00 learned=0.00
+  on winning Strikes/game:              control=0.00 learned=0.00
+  individually winner-decisive/game:    control=0.00 learned=0.00
+  individually Wound-decisive/game:     control=0.00 learned=0.00
+  associated Battle VP/game:            control=0.00 learned=0.00
+  Note: this is narrow provenance for immediate die-value effects funded by Sunlight. Sunlight -> Draw -> later die placement is intentionally not attributed here.
+
+TOKEN ECONOMY (whole matched game; finite Grove supplies)
+  Gains are successful physical withdrawals from the Grove; returns are physical components recycled to the Grove after use/spend/cleanup.
+  Failed-empty gains count actual Grove withdrawal attempts that found no component; legality checks that prevent an attempt are not counted here.
+  WATER:
+    starting Grove supply/game: control=9.00 learned=9.00
+    gain attempts/game:         control=7.37 learned=8.27
+    successful gains/game:      control=7.37 learned=8.27
+    spends/uses/game:           control=6.56 learned=6.79
+    returns to Grove/game:      control=6.56 learned=6.79
+    final Grove supply/game:    control=8.19 learned=7.52
+    final held by players/game: control=0.81 learned=1.48
+    avg minimum Grove supply:   control=4.52 learned=4.28
+    lowest Grove supply seen:   control=0 learned=0
+    avg max outside Grove:      control=4.48 learned=4.72
+    max outside Grove seen:     control=9 learned=9
+    games Grove reached zero:   control=1.20% learned=2.30%
+    times supply reached zero:  control=14 learned=26
+    failed gains, empty Grove:  control=0 learned=0
+    empty-supply observations:  control=14 learned=26
+  SUNLIGHT:
+    starting Grove supply/game: control=9.00 learned=9.00
+    gain attempts/game:         control=1.14 learned=1.79
+    successful gains/game:      control=1.14 learned=1.79
+    spends/uses/game:           control=1.00 learned=1.42
+    returns to Grove/game:      control=1.00 learned=1.42
+    final Grove supply/game:    control=8.86 learned=8.63
+    final held by players/game: control=0.14 learned=0.37
+    avg minimum Grove supply:   control=8.08 learned=7.58
+    lowest Grove supply seen:   control=5 learned=1
+    avg max outside Grove:      control=0.92 learned=1.42
+    max outside Grove seen:     control=4 learned=8
+    games Grove reached zero:   control=0.00% learned=0.00%
+    times supply reached zero:  control=0 learned=0
+    failed gains, empty Grove:  control=0 learned=0
+    empty-supply observations:  control=0 learned=0
+  MULCH:
+    starting Grove supply/game: control=9.00 learned=9.00
+    gain attempts/game:         control=2.59 learned=2.66
+    successful gains/game:      control=2.59 learned=2.66
+    spends/uses/game:           control=1.37 learned=1.63
+    returns to Grove/game:      control=1.37 learned=1.63
+    final Grove supply/game:    control=7.78 learned=7.97
+    final held by players/game: control=1.22 learned=1.03
+    avg minimum Grove supply:   control=6.99 learned=7.03
+    lowest Grove supply seen:   control=2 learned=2
+    avg max outside Grove:      control=2.01 learned=1.97
+    max outside Grove seen:     control=7 learned=7
+    games Grove reached zero:   control=0.00% learned=0.00%
+    times supply reached zero:  control=0 learned=0
+    failed gains, empty Grove:  control=0 learned=0
+    empty-supply observations:  control=0 learned=0
+  BEE:
+    starting Grove supply/game: control=9.00 learned=9.00
+    gain attempts/game:         control=14.33 learned=14.34
+    successful gains/game:      control=14.33 learned=14.34
+    spends/uses/game:           control=13.51 learned=13.55
+    returns to Grove/game:      control=13.51 learned=13.55
+    final Grove supply/game:    control=8.19 learned=8.21
+    final held by players/game: control=0.81 learned=0.79
+    avg minimum Grove supply:   control=5.17 learned=5.06
+    lowest Grove supply seen:   control=3 learned=1
+    avg max outside Grove:      control=3.83 learned=3.94
+    max outside Grove seen:     control=6 learned=8
+    games Grove reached zero:   control=0.00% learned=0.00%
+    times supply reached zero:  control=0 learned=0
+    failed gains, empty Grove:  control=0 learned=0
+    empty-supply observations:  control=0 learned=0
+  WORM:
+    starting Grove supply/game: control=9.00 learned=9.00
+    gain attempts/game:         control=2.15 learned=2.57
+    successful gains/game:      control=2.15 learned=2.57
+    spends/uses/game:           control=1.95 learned=2.10
+    returns to Grove/game:      control=1.95 learned=2.10
+    final Grove supply/game:    control=8.80 learned=8.53
+    final held by players/game: control=0.20 learned=0.47
+    avg minimum Grove supply:   control=7.80 learned=7.53
+    lowest Grove supply seen:   control=3 learned=1
+    avg max outside Grove:      control=1.20 learned=1.47
+    max outside Grove seen:     control=6 learned=8
+    games Grove reached zero:   control=0.00% learned=0.00%
+    times supply reached zero:  control=0 learned=0
+    failed gains, empty Grove:  control=0 learned=0
+    empty-supply observations:  control=0 learned=0
+  BUTTERFLY:
+    starting Grove supply/game: control=4.00 learned=4.00
+    gain attempts/game:         control=3.23 learned=3.23
+    successful gains/game:      control=3.23 learned=3.23
+    spends/uses/game:           control=0.00 learned=0.00
+    returns to Grove/game:      control=0.00 learned=0.00
+    final Grove supply/game:    control=0.77 learned=0.77
+    final held by players/game: control=3.23 learned=3.23
+    avg minimum Grove supply:   control=0.77 learned=0.77
+    lowest Grove supply seen:   control=0 learned=0
+    avg max outside Grove:      control=3.23 learned=3.23
+    max outside Grove seen:     control=4 learned=4
+    games Grove reached zero:   control=42.60% learned=41.10%
+    times supply reached zero:  control=426 learned=411
+    failed gains, empty Grove:  control=0 learned=0
+    empty-supply observations:  control=426 learned=411
+
+Buy behavior (affected role; totals across 1000 games)
+  Plant purchases: control=11939 learned=12036; avg/game=11.94 -> 12.04
+  Die purchases:   control=3072 learned=784; avg/game=3.07 -> 0.78
+  Plant purchases by effective cost:
+    5: control=2067 learned=0
+    7: control=3222 learned=4582
+    9: control=2342 learned=820
+    11: control=3523 learned=6634
+    14: control=430 learned=0
+    17: control=355 learned=0
+  Plant purchases by type:
+    FLOWER: control=2244 learned=2292
+    ROOT: control=5558 learned=4306
+    VINE: control=4137 learned=5438
+  Die purchases by size:
+    D10: control=292 learned=0
+    D12: control=385 learned=0
+    D20: control=2059 learned=0
+    D4: control=6 learned=352
+    D6: control=141 learned=432
+    D8: control=189 learned=0
+  Individual Plant acquisitions:
+    Flower_11_03: control=1459 learned=2292
+    Flower_14_02: control=430 learned=0
+    Flower_17_04: control=355 learned=0
+    Root_05_02: control=2067 learned=0
+    Root_07_01: control=2886 learned=3835
+    Root_09_03: control=605 learned=471
+    Vine_07_04: control=336 learned=747
+    Vine_09_01: control=1737 learned=349
+    Vine_11_04: control=2064 learned=4342
+  Plant activations in Cultivation:
+    Flower_11_03: control=130 learned=430
+    Flower_14_02: control=91 learned=0
+    Flower_17_04: control=135 learned=0
+    Root_05_02: control=1710 learned=0
+    Root_07_01: control=4818 learned=7128
+    Root_09_03: control=360 learned=17
+    Vine_07_04: control=20 learned=240
+    Vine_09_01: control=479 learned=278
+    Vine_11_04: control=1630 learned=1810
+  Plant activations in Battle:
+    Flower_11_03: control=101 learned=370
+    Flower_14_02: control=119 learned=0
+    Flower_17_04: control=124 learned=0
+    Root_05_02: control=1901 learned=0
+    Root_07_01: control=2038 learned=3809
+    Root_09_03: control=412 learned=71
+    Vine_07_04: control=1 learned=24
+    Vine_09_01: control=392 learned=232
+    Vine_11_04: control=1949 learned=2619
+
+Buy-phase shape (affected role)
+  Buy phases observed: control=7000 learned=7000
+  Purchases / phase:   control=2.14 learned=1.83
+  Max purchases seen:  control=6 learned=5
+  Starting power:      control=26.75 learned=21.37
+  Power spent:         control=25.82 learned=20.07
+  Power left:          control=0.93 learned=1.31
+  Overpayment / phase: control=3.55 learned=3.44
+  Purchases per Buy phase:
+    0: control=11 (0.16%) learned=128 (1.83%)
+    1: control=1044 (14.91%) learned=1845 (26.36%)
+    2: control=4580 (65.43%) learned=4153 (59.33%)
+    3: control=768 (10.97%) learned=828 (11.83%)
+    4: control=484 (6.91%) learned=45 (0.64%)
+    5: control=111 (1.59%) learned=1 (0.01%)
+    6: control=2 (0.03%) learned=0 (0.00%)
+  By Cultivation stage:
+    Stage 1: purchases/phase 1.82 -> 1.79; Plants/phase 1.58 -> 1.57; dice/phase 0.24 -> 0.21; power spent 14.64 -> 14.01
+    Stage 2: purchases/phase 2.00 -> 1.90; Plants/phase 1.29 -> 1.82; dice/phase 0.71 -> 0.07; power spent 26.87 -> 22.47
+    Stage 3: purchases/phase 2.78 -> 1.84; Plants/phase 2.31 -> 1.84; dice/phase 0.47 -> 0.00; power spent 41.54 -> 26.76
+  Most common purchase-kind sequences:
+    Plant -> Plant: control=2689 (38.41%) learned=3623 (51.76%)
+    Plant: control=551 (7.87%) learned=1835 (26.21%)
+    Plant -> Die: control=1028 (14.69%) learned=530 (7.57%)
+    Plant -> Plant -> Plant: control=455 (6.50%) learned=586 (8.37%)
+    Die -> Plant: control=589 (8.41%) learned=0 (0.00%)
+    Die: control=493 (7.04%) learned=10 (0.14%)
+    Plant -> Plant -> Plant -> Plant: control=421 (6.01%) learned=43 (0.61%)
+    Die -> Die: control=274 (3.91%) learned=0 (0.00%)
+    Plant -> Die -> Plant: control=250 (3.57%) learned=0 (0.00%)
+    Plant -> Plant -> Die: control=2 (0.03%) learned=242 (3.46%)
+    Plant -> Plant -> Plant -> Plant -> Plant: control=111 (1.59%) learned=1 (0.01%)
+    Plant -> Die -> Plant -> Plant: control=57 (0.81%) learned=0 (0.00%)
+  Most common cost/item sequences (P=Plant cost):
+    P7 -> P7: control=538 (7.69%) learned=1214 (17.34%)
+    P11 -> P11: control=208 (2.97%) learned=1433 (20.47%)
+    P11: control=67 (0.96%) learned=1069 (15.27%)
+    P7: control=425 (6.07%) learned=705 (10.07%)
+    P11 -> P9: control=73 (1.04%) learned=463 (6.61%)
+    P11 -> P7: control=63 (0.90%) learned=423 (6.04%)
+    D20: control=399 (5.70%) learned=0 (0.00%)
+    P7 -> P11: control=295 (4.21%) learned=64 (0.91%)
+    P11 -> P11 -> P11: control=50 (0.71%) learned=257 (3.67%)
+    P5 -> P7: control=285 (4.07%) learned=0 (0.00%)
+    P9 -> D20: control=243 (3.47%) learned=0 (0.00%)
+    P5 -> P5: control=237 (3.39%) learned=0 (0.00%)
+  Most common Plant-cost sequences:
+    7 -> 7: control=542 (7.74%) learned=1404 (20.06%)
+    7: control=891 (12.73%) learned=989 (14.13%)
+    11 -> 11: control=228 (3.26%) learned=1473 (21.04%)
+    11: control=363 (5.19%) learned=1315 (18.79%)
+    11 -> 9: control=94 (1.34%) learned=463 (6.61%)
+    11 -> 7: control=78 (1.11%) learned=423 (6.04%)
+    5: control=474 (6.77%) learned=0 (0.00%)
+    9: control=353 (5.04%) learned=61 (0.87%)
+    7 -> 11: control=299 (4.27%) learned=76 (1.09%)
+    11 -> 11 -> 11: control=51 (0.73%) learned=258 (3.69%)
+    5 -> 7: control=286 (4.09%) learned=0 (0.00%)
+    5 -> 5: control=245 (3.50%) learned=0 (0.00%)
+
+Battle dice utilization (affected role)
+  Battle 1: VP 3.63 -> 3.43; wounds 0.54 -> 0.60
+    entering pool: dice 6.63 -> 6.56; avg sides/die 6.46 -> 6.05
+    used on grid:  dice 0.00 -> 0.00; avg sides/die 0.00 -> 0.00
+    pool by size:  D4 2.08 -> 2.33; D6 2.81 -> 2.81; D8 0.83 -> 0.83; D10 0.50 -> 0.38; D12 0.28 -> 0.13; D20 0.13 -> 0.07
+    grid by size:  D4 0.00 -> 0.00; D6 0.00 -> 0.00; D8 0.00 -> 0.00; D10 0.00 -> 0.00; D12 0.00 -> 0.00; D20 0.00 -> 0.00
+  Battle 2: VP 5.85 -> 5.13; wounds 0.93 -> 0.97
+    entering pool: dice 5.87 -> 4.23; avg sides/die 11.29 -> 9.37
+    used on grid:  dice 0.00 -> 0.00; avg sides/die 0.00 -> 0.00
+    pool by size:  D4 0.50 -> 0.37; D6 1.36 -> 1.21; D8 1.02 -> 0.98; D10 0.79 -> 0.74; D12 0.48 -> 0.37; D20 1.71 -> 0.56
+    grid by size:  D4 0.00 -> 0.00; D6 0.00 -> 0.00; D8 0.00 -> 0.00; D10 0.00 -> 0.00; D12 0.00 -> 0.00; D20 0.00 -> 0.00
+  Battle 3: VP 7.39 -> 5.22; wounds 1.16 -> 1.42
+    entering pool: dice 4.74 -> 2.39; avg sides/die 15.02 -> 14.63
+    used on grid:  dice 0.00 -> 0.00; avg sides/die 0.00 -> 0.00
+    pool by size:  D4 0.07 -> 0.01; D6 0.42 -> 0.10; D8 0.59 -> 0.33; D10 0.63 -> 0.54; D12 0.39 -> 0.26; D20 2.63 -> 1.16
+    grid by size:  D4 0.00 -> 0.00; D6 0.00 -> 0.00; D8 0.00 -> 0.00; D10 0.00 -> 0.00; D12 0.00 -> 0.00; D20 0.00 -> 0.00
+
+Strike-row quality, opportunity, and decisiveness (affected role)
+  Winner-vs-loser row comparisons: control=4348 learned=3937
+    superior committed die-side power: control=3279 (75.41%) learned=2928 (74.37%)
+    equal committed die-side power:    control=473 (10.88%) learned=503 (12.78%)
+    inferior committed die-side power: control=596 (13.71%) learned=506 (12.85%)
+  Inferior-side wins:
+    avg side deficit: control=7.23 learned=7.32
+    winner had higher rolled die total: control=487 (81.71%) learned=401 (79.25%)
+    individually decisive Critter present: control=120 (20.13%) learned=114 (22.53%)
+    individually decisive die present: control=568 (95.30%) learned=484 (95.65%)
+    winner used no D10+ on row: control=252 (42.28%) learned=200 (39.53%)
+    Note: Plant/Wisp/Round causality is not reverse-inferred here; the current Strike ledger directly tests final dice and Critters only.
+  High-die opportunity/utilization (dice per Battle entry):
+    D10+ owned incl. Mulch 2.73 -> 1.65; available Supply+Discard 2.52 -> 1.40; placed 2.45 -> 2.19; on winning rows 1.53 -> 1.20; individually decisive 0.99 -> 0.90
+    D12+ owned incl. Mulch 2.04 -> 1.02; available Supply+Discard 1.87 -> 0.85; placed 1.85 -> 1.57; on winning rows 1.19 -> 0.89; individually decisive 0.77 -> 0.69
+    D20 owned incl. Mulch 1.63 -> 0.74; available Supply+Discard 1.49 -> 0.60; placed 1.49 -> 1.26; on winning rows 0.99 -> 0.73; individually decisive 0.64 -> 0.57
+  Winning-row dice by exact quality:
+    D10 committed: control=1006 learned=940; individually decisive control=653 learned=631
+    D12 committed: control=600 learned=488; individually decisive control=402 learned=343
+    D20 committed: control=2976 learned=2175; individually decisive control=1920 learned=1718
+    D8_OR_LOWER committed: control=3628 learned=3231; individually decisive control=2039 learned=1967
+  Battle-entry maximum-die buckets:
+    NO_AVAILABLE_DICE: control[n=5, BattleVP=5.00, rows won=1.00, rows lost=2.00, wounds=1.80, eventual game win share=0.00%] learned[n=77, BattleVP=2.69, rows won=0.71, rows lost=2.29, wounds=2.00, eventual game win share=16.88%]
+    MAX_D8_OR_LOWER: control[n=325, BattleVP=3.29, rows won=1.35, rows lost=1.65, wounds=0.53, eventual game win share=45.23%] learned[n=555, BattleVP=3.26, rows won=1.30, rows lost=1.70, wounds=0.70, eventual game win share=47.66%]
+    MAX_D10: control[n=348, BattleVP=3.78, rows won=1.45, rows lost=1.55, wounds=0.60, eventual game win share=54.02%] learned[n=579, BattleVP=3.89, rows won=1.33, rows lost=1.67, wounds=0.83, eventual game win share=48.88%]
+    MAX_D12: control[n=339, BattleVP=3.88, rows won=1.39, rows lost=1.61, wounds=0.68, eventual game win share=48.82%] learned[n=418, BattleVP=4.72, rows won=1.38, rows lost=1.62, wounds=0.88, eventual game win share=57.06%]
+    HAS_D20: control[n=1983, BattleVP=6.63, rows won=1.48, rows lost=1.52, wounds=1.01, eventual game win share=52.98%] learned[n=1371, BattleVP=5.50, rows won=1.32, rows lost=1.68, wounds=1.17, eventual game win share=58.57%]
+    Bucket 'available' uses the pre-Battle cycling pool (Supply + Discard); 'owned' additionally includes prepared Mulch dice.
+
+ROOT & SCOOT WITHDRAWAL RESEARCH (affected role only; exact pre-withdrawal Strike snapshots)
+  Withdrawals: control=0 learned=0
+  Would otherwise win: control=0 (n/a) learned=0 (n/a)
+  Would otherwise produce everyone-tied/no-winner row: control=0 (n/a) learned=0 (n/a)
+  Would otherwise lose without Wound: control=0 (n/a) learned=0 (n/a)
+  Would otherwise be Wounded: control=0 (n/a) learned=0 (n/a)
+  Total leader VP at withdrawal if resolved immediately without withdrawal: control=0 learned=0
+  Avg dice abandoned / withdrawal: control=0.00 learned=0.00
+  Avg die value abandoned / withdrawal: control=0.00 learned=0.00
+  Avg Critters abandoned / withdrawal: control=0.00 learned=0.00
+  Avg Critter value abandoned / withdrawal: control=0.00 learned=0.00
+  Actual resolved rows with a winner: control=0 learned=0
+  Withdrawals where actual winner set differed from pre-withdrawal counterfactual: control=0 learned=0
+  Counterfactual note: snapshot is captured after Root & Scoot's printed +1 raise and before withdrawal. It therefore answers what the Strike would do if the player stayed at that exact point, assuming no later Battle changes.
+
+Effect and resource utilization (affected role)
+  Plant scale/exposure: final Plants are reported above; Plant-round exposure=66.25 -> 70.81 card-rounds/game; Battle Plant size=7.81 -> 8.23
+  Round card exposure and use:
+    revealed Battle_Barkskin_Swish: control=0.51 learned=0.51 per player-game
+    revealed Battle_Bubble_Burrow: control=0.50 learned=0.50 per player-game
+    revealed Battle_Surge_Bath: control=0.50 learned=0.50 per player-game
+    revealed Battle_Surge_Sunsoak: control=0.49 learned=0.49 per player-game
+    revealed Battle_Swell_Bloom: control=0.50 learned=0.50 per player-game
+    revealed Battle_Swell_Endure: control=0.51 learned=0.51 per player-game
+    revealed Resource_Compost_Mulch: control=1.18 learned=1.18 per player-game
+    revealed Resource_Sunlight_Compost: control=1.18 learned=1.18 per player-game
+    revealed Resource_Sunlight_Mulch: control=1.15 learned=1.15 per player-game
+    revealed Resource_Sunlight_Water: control=1.13 learned=1.13 per player-game
+    revealed Resource_Water_Compost: control=1.17 learned=1.17 per player-game
+    revealed Resource_Water_Mulch: control=1.19 learned=1.19 per player-game
+    Battle_Barkskin_Swish / Effect 1 / BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS:
+      exposures/player-game control=0.51 learned=0.51
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.06 learned=0.11; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Barkskin_Swish / Effect 2 / IGNORE_SUPPORT_LIMIT_THIS_ROUND:
+      exposures/player-game control=0.51 learned=0.51
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.02 learned=0.08; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Bubble_Burrow / Effect 1 / UPGRADE_DISCARD_IN_PLACE:
+      exposures/player-game control=0.50 learned=0.50
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.00 learned=0.00; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Bubble_Burrow / Effect 2 / GAIN_TWO_WORMS:
+      exposures/player-game control=0.50 learned=0.50
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.03 learned=0.18; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Surge_Bath / Effect 1 / GAIN_UP_TO_D12_TO_DISCARD:
+      exposures/player-game control=0.50 learned=0.50
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.01 learned=0.01; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Surge_Bath / Effect 2 / GAIN_WATER_TOKEN:
+      exposures/player-game control=0.50 learned=0.50
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.05 learned=0.22; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Surge_Sunsoak / Effect 1 / GAIN_UP_TO_D12_TO_DISCARD:
+      exposures/player-game control=0.49 learned=0.49
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.01 learned=0.02; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Surge_Sunsoak / Effect 2 / GAIN_SUNLIGHT_TOKEN:
+      exposures/player-game control=0.49 learned=0.49
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.08 learned=0.21; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Swell_Bloom / Effect 1 / GAIN_UP_TO_D10_TO_DISCARD:
+      exposures/player-game control=0.50 learned=0.50
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.00 learned=0.00; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Swell_Bloom / Effect 2 / GAIN_ONE_VP:
+      exposures/player-game control=0.50 learned=0.50
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.03 learned=0.21; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Swell_Endure / Effect 1 / GAIN_UP_TO_D10_TO_DISCARD:
+      exposures/player-game control=0.51 learned=0.51
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.01 learned=0.06; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Battle_Swell_Endure / Effect 2 / SPARE_OWN_DOOMED_DICE:
+      exposures/player-game control=0.51 learned=0.51
+      legal opportunities control=0.00 learned=0.00; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.02 learned=0.10; declines control=0.00 learned=0.00; use/opportunity control=n/a learned=n/a
+    Resource_Compost_Mulch / Effect 1 / UPGRADE_DIE_FROM_HAND:
+      exposures/player-game control=1.18 learned=1.18
+      legal opportunities control=3.05 learned=3.36; illegal decision points control=0.00 learned=0.06; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.02 learned=0.03; declines control=3.04 learned=3.33; use/opportunity control=0.59% learned=0.86%
+    Resource_Compost_Mulch / Effect 2 / MULCH_DIE_FROM_HAND:
+      exposures/player-game control=1.18 learned=1.18
+      legal opportunities control=3.05 learned=3.36; illegal decision points control=0.00 learned=0.06; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.24 learned=0.44; declines control=2.81 learned=2.93; use/opportunity control=7.93% learned=12.96%
+    Resource_Sunlight_Compost / Effect 1 / GAIN_SUNLIGHT_TOKEN:
+      exposures/player-game control=1.18 learned=1.18
+      legal opportunities control=3.05 learned=3.26; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.26 learned=0.61; declines control=2.80 learned=2.65; use/opportunity control=8.35% learned=18.62%
+    Resource_Sunlight_Compost / Effect 2 / UPGRADE_DIE_FROM_HAND:
+      exposures/player-game control=1.18 learned=1.18
+      legal opportunities control=3.05 learned=3.24; illegal decision points control=0.00 learned=0.02; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.02 learned=0.02; declines control=3.04 learned=3.23; use/opportunity control=0.49% learned=0.49%
+    Resource_Sunlight_Mulch / Effect 1 / GAIN_SUNLIGHT_TOKEN:
+      exposures/player-game control=1.15 learned=1.15
+      legal opportunities control=2.92 learned=3.02; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.21 learned=0.42; declines control=2.71 learned=2.60; use/opportunity control=7.22% learned=13.83%
+    Resource_Sunlight_Mulch / Effect 2 / MULCH_DIE_FROM_HAND:
+      exposures/player-game control=1.15 learned=1.15
+      legal opportunities control=2.92 learned=2.99; illegal decision points control=0.00 learned=0.02; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.19 learned=0.24; declines control=2.73 learned=2.76; use/opportunity control=6.54% learned=7.85%
+    Resource_Sunlight_Water / Effect 1 / GAIN_SUNLIGHT_TOKEN:
+      exposures/player-game control=1.13 learned=1.13
+      legal opportunities control=2.77 learned=2.80; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.00 learned=0.00; declines control=2.77 learned=2.80; use/opportunity control=0.00% learned=0.00%
+    Resource_Sunlight_Water / Effect 2 / GAIN_WATER_TOKEN:
+      exposures/player-game control=1.13 learned=1.13
+      legal opportunities control=2.77 learned=2.80; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=1.18 learned=1.39; declines control=1.59 learned=1.41; use/opportunity control=42.67% learned=49.79%
+    Resource_Water_Compost / Effect 1 / GAIN_WATER_TOKEN:
+      exposures/player-game control=1.17 learned=1.17
+      legal opportunities control=2.81 learned=2.88; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=1.22 learned=1.45; declines control=1.59 learned=1.43; use/opportunity control=43.36% learned=50.42%
+    Resource_Water_Compost / Effect 2 / UPGRADE_DIE_FROM_HAND:
+      exposures/player-game control=1.17 learned=1.17
+      legal opportunities control=2.81 learned=2.86; illegal decision points control=0.00 learned=0.02; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.01 learned=0.01; declines control=2.80 learned=2.86; use/opportunity control=0.36% learned=0.17%
+    Resource_Water_Mulch / Effect 1 / GAIN_WATER_TOKEN:
+      exposures/player-game control=1.19 learned=1.19
+      legal opportunities control=2.84 learned=2.89; illegal decision points control=0.00 learned=0.00; shared-resource blocked control=0.00 learned=0.00
+      uses control=1.19 learned=1.42; declines control=1.65 learned=1.47; use/opportunity control=41.80% learned=49.08%
+    Resource_Water_Mulch / Effect 2 / MULCH_DIE_FROM_HAND:
+      exposures/player-game control=1.19 learned=1.19
+      legal opportunities control=2.84 learned=2.86; illegal decision points control=0.00 learned=0.03; shared-resource blocked control=0.00 learned=0.00
+      uses control=0.10 learned=0.06; declines control=2.75 learned=2.80; use/opportunity control=3.38% learned=2.06%
+    Economic categories (decision-point opportunities / uses):
+      Critter gain: control=0.00 / 0.03; learned=0.00 / 0.18
+      Die upgrade: control=8.92 / 0.04; learned=9.47 / 0.05
+      Direct die gain: control=0.00 / 0.03; learned=0.00 / 0.09
+      Mulch: control=8.82 / 0.53; learned=9.22 / 0.73
+      VP: control=0.00 / 0.03; learned=0.00 / 0.21
+    Note: an opportunity is one Main-Action decision point where that Round effect was executable; the same revealed effect can create more than one opportunity if it remains legal across later decisions.
+  GAIN_SUNLIGHT_TOKEN descriptive choice observations (association only; not causal):
+    control: opportunities=8744 uses=466 declines=8278 take-rate=5.33%; avg final VP take=42.67 decline=43.67; win-share take=50.86% decline=52.00%
+    learned: opportunities=9076 uses=1024 declines=8052 take-rate=11.28%; avg final VP take=43.01 decline=45.77; win-share take=46.73% decline=55.20%
+    by Sunlight already held (opportunities / takes):
+      0: control=8327/375 learned=8155/662
+      1: control=384/87 learned=759/287
+      2: control=33/4 learned=137/56
+      3: control=0/0 learned=21/15
+      4: control=0/0 learned=3/3
+      5: control=0/0 learned=1/1
+    by Battles remaining (opportunities / takes):
+      1: control=2767/225 learned=3032/656
+      2: control=2546/160 learned=2570/284
+      3: control=3431/81 learned=3474/84
+    by Battle-next (opportunities / takes):
+      false: control=5269/237 learned=5355/378
+      true: control=3475/229 learned=3721/646
+  GAIN_SUNLIGHT_TOKEN decline selections:
+    DRAW: control=2.84 learned=1.87 per game
+    ACTIVATE_PLANT: control=2.24 learned=2.39 per game
+    SUPPORT_OR_DONE: control=1.81 learned=2.15 per game
+    ROUND_EFFECT_2: control=1.39 learned=1.65 per game
+  GAIN_SUNLIGHT_TOKEN competing legal Main-action sets:
+    ACTIVATE_PLANT+DRAW+ROUND_EFFECT_2: control=5.12 learned=3.66 per game
+    ACTIVATE_PLANT+ROUND_EFFECT_2: control=1.33 learned=3.04 per game
+    DRAW+ROUND_EFFECT_2: control=2.13 learned=2.00 per game
+    ROUND_EFFECT_2: control=0.16 learned=0.34 per game
+    ACTIVATE_PLANT: control=0.00 learned=0.04 per game
+    <none>: control=0.00 learned=0.00 per game
+    ACTIVATE_PLANT+DRAW: control=0.00 learned=0.00 per game
+  Cultivation/Battle round effects actually resolved:
+    Resource_Water_Compost:FIRST: GAIN_WATER_TOKEN: control=1.22 learned=1.45 per game
+    Resource_Water_Mulch:FIRST: GAIN_WATER_TOKEN: control=1.19 learned=1.42 per game
+    Resource_Sunlight_Water:SECOND: GAIN_WATER_TOKEN: control=1.18 learned=1.39 per game
+    Resource_Sunlight_Compost:FIRST: GAIN_SUNLIGHT_TOKEN: control=0.26 learned=0.61 per game
+    Resource_Compost_Mulch:SECOND: MULCH_DIE_FROM_HAND: control=0.24 learned=0.44 per game
+    Resource_Sunlight_Mulch:FIRST: GAIN_SUNLIGHT_TOKEN: control=0.21 learned=0.42 per game
+    Resource_Sunlight_Mulch:SECOND: MULCH_DIE_FROM_HAND: control=0.19 learned=0.24 per game
+    Battle_Surge_Sunsoak:SECOND: GAIN_SUNLIGHT_TOKEN: control=0.08 learned=0.21 per game
+    Battle_Surge_Bath:SECOND: GAIN_WATER_TOKEN: control=0.05 learned=0.22 per game
+    Battle_Swell_Bloom:SECOND: GAIN_ONE_VP: control=0.03 learned=0.21 per game
+    Battle_Bubble_Burrow:SECOND: GAIN_TWO_WORMS: control=0.03 learned=0.18 per game
+    Battle_Barkskin_Swish:FIRST: BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS: control=0.06 learned=0.11 per game
+    Resource_Water_Mulch:SECOND: MULCH_DIE_FROM_HAND: control=0.10 learned=0.06 per game
+    Battle_Swell_Endure:SECOND: SPARE_OWN_DOOMED_DICE: control=0.02 learned=0.10 per game
+    Battle_Barkskin_Swish:SECOND: IGNORE_SUPPORT_LIMIT_THIS_ROUND: control=0.02 learned=0.08 per game
+    Battle_Swell_Endure:FIRST: GAIN_UP_TO_D10_TO_DISCARD: control=0.01 learned=0.06 per game
+    Resource_Compost_Mulch:FIRST: UPGRADE_DIE_FROM_HAND: control=0.02 learned=0.03 per game
+    Battle_Surge_Sunsoak:FIRST: GAIN_UP_TO_D12_TO_DISCARD: control=0.01 learned=0.02 per game
+    Resource_Sunlight_Compost:SECOND: UPGRADE_DIE_FROM_HAND: control=0.02 learned=0.02 per game
+    Resource_Water_Compost:SECOND: UPGRADE_DIE_FROM_HAND: control=0.01 learned=0.01 per game
+    Battle_Surge_Bath:FIRST: GAIN_UP_TO_D12_TO_DISCARD: control=0.01 learned=0.01 per game
+    Battle_Bubble_Burrow:FIRST: UPGRADE_DISCARD_IN_PLACE: control=0.00 learned=0.00 per game
+    Battle_Swell_Bloom:FIRST: GAIN_UP_TO_D10_TO_DISCARD: control=0.00 learned=0.00 per game
+  Battle round effects actually resolved:
+    Battle_Surge_Sunsoak:SECOND: GAIN_SUNLIGHT_TOKEN: control=0.08 learned=0.21 per game
+    Battle_Surge_Bath:SECOND: GAIN_WATER_TOKEN: control=0.05 learned=0.22 per game
+    Battle_Swell_Bloom:SECOND: GAIN_ONE_VP: control=0.03 learned=0.21 per game
+    Battle_Bubble_Burrow:SECOND: GAIN_TWO_WORMS: control=0.03 learned=0.18 per game
+    Battle_Barkskin_Swish:FIRST: BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS: control=0.06 learned=0.11 per game
+    Battle_Swell_Endure:SECOND: SPARE_OWN_DOOMED_DICE: control=0.02 learned=0.10 per game
+    Battle_Barkskin_Swish:SECOND: IGNORE_SUPPORT_LIMIT_THIS_ROUND: control=0.02 learned=0.08 per game
+    Battle_Swell_Endure:FIRST: GAIN_UP_TO_D10_TO_DISCARD: control=0.01 learned=0.06 per game
+    Battle_Surge_Sunsoak:FIRST: GAIN_UP_TO_D12_TO_DISCARD: control=0.01 learned=0.02 per game
+    Battle_Surge_Bath:FIRST: GAIN_UP_TO_D12_TO_DISCARD: control=0.01 learned=0.01 per game
+    Battle_Bubble_Burrow:FIRST: UPGRADE_DISCARD_IN_PLACE: control=0.00 learned=0.00 per game
+    Battle_Swell_Bloom:FIRST: GAIN_UP_TO_D10_TO_DISCARD: control=0.00 learned=0.00 per game
+  Support actions:
+    GROWTH_POP: control=7.18 learned=6.68 per game
+    WISP: control=6.20 learned=6.03 per game
+    BUTTERFLY: control=4.39 learned=4.54 per game
+    WATER_REFRESH: control=2.68 learned=2.66 per game
+    CRITTER_BEE: control=2.48 learned=2.59 per game
+    MULCH: control=0.68 learned=1.03 per game
+    WORM_FLIP: control=0.67 learned=0.90 per game
+    SUNLIGHT: control=0.49 learned=0.95 per game
+    WATER_REROLL: control=0.56 learned=0.83 per game
+    CRITTER_WORM: control=0.02 learned=0.02 per game
+  Compost/other die upgrades by step:
+    D6->D8: control=1.82 learned=2.67 per game
+    D4->D6: control=1.29 learned=1.53 per game
+    D8->D10: control=0.90 learned=1.80 per game
+    D12->D20: control=0.85 learned=1.66 per game
+    D10->D12: control=0.60 learned=1.51 per game
+    D6->D10: control=0.84 learned=1.00 per game
+    D4->D8: control=0.53 learned=0.57 per game
+    D8->D12: control=0.46 learned=0.57 per game
+    D10->D20: control=0.44 learned=0.46 per game
+    D6->D12: control=0.00 learned=0.00 per game
+  Upgrade source:
+    PLANT:Root_07_01: control=6.86 learned=10.94 per game
+    WISP:Wisp_Upgrade_Die: control=0.83 learned=0.78 per game
+    ROUND:Resource_Compost_Mulch:FIRST: control=0.02 learned=0.03 per game
+    ROUND:Resource_Sunlight_Compost:SECOND: control=0.02 learned=0.02 per game
+    ROUND:Resource_Water_Compost:SECOND: control=0.01 learned=0.01 per game
+    ROUND:Battle_Bubble_Burrow:FIRST: control=0.00 learned=0.00 per game
+  Die development provenance (events per player-game):
+  Direct/new die gains by source and resulting size:
+    BUY:D20: control=2.06 learned=0.00 per game
+    BUY:D6: control=0.14 learned=0.43 per game
+    BUY:D12: control=0.39 learned=0.00 per game
+    BUY:D4: control=0.01 learned=0.35 per game
+    BUY:D10: control=0.29 learned=0.00 per game
+    BUY:D8: control=0.19 learned=0.00 per game
+    ROUND:Battle_Swell_Endure:FIRST:D10: control=0.01 learned=0.06 per game
+    ROUND:Battle_Surge_Sunsoak:FIRST:D12: control=0.01 learned=0.02 per game
+    ROUND:Battle_Surge_Bath:FIRST:D12: control=0.01 learned=0.01 per game
+    ROUND:Battle_Swell_Bloom:FIRST:D10: control=0.00 learned=0.00 per game
+  Upgrades by source and transition:
+    PLANT:Root_07_01:D6->D8: control=1.81 learned=2.67 per game
+    PLANT:Root_07_01:D4->D6: control=1.29 learned=1.53 per game
+    PLANT:Root_07_01:D8->D10: control=0.90 learned=1.80 per game
+    PLANT:Root_07_01:D12->D20: control=0.71 learned=1.53 per game
+    PLANT:Root_07_01:D10->D12: control=0.60 learned=1.51 per game
+    PLANT:Root_07_01:D6->D10: control=0.60 learned=0.80 per game
+    PLANT:Root_07_01:D4->D8: control=0.45 learned=0.50 per game
+    PLANT:Root_07_01:D8->D12: control=0.27 learned=0.37 per game
+    PLANT:Root_07_01:D10->D20: control=0.23 learned=0.23 per game
+    WISP:Wisp_Upgrade_Die:D6->D10: control=0.25 learned=0.20 per game
+    WISP:Wisp_Upgrade_Die:D10->D20: control=0.21 learned=0.23 per game
+    WISP:Wisp_Upgrade_Die:D8->D12: control=0.19 learned=0.20 per game
+    WISP:Wisp_Upgrade_Die:D12->D20: control=0.10 learned=0.08 per game
+    WISP:Wisp_Upgrade_Die:D4->D8: control=0.08 learned=0.07 per game
+    COMPOST:Resource_Compost_Mulch:FIRST:D12->D20: control=0.02 learned=0.03 per game
+    COMPOST:Resource_Sunlight_Compost:SECOND:D12->D20: control=0.01 learned=0.02 per game
+    COMPOST:Resource_Water_Compost:SECOND:D12->D20: control=0.01 learned=0.01 per game
+    WISP:Wisp_Upgrade_Die:D10->D12: control=0.00 learned=0.00 per game
+    COMPOST:Resource_Water_Compost:SECOND:D4->D6: control=0.00 learned=0.00 per game
+    COMPOST:Resource_Compost_Mulch:FIRST:D4->D6: control=0.00 learned=0.00 per game
+    COMPOST:Resource_Compost_Mulch:FIRST:D6->D8: control=0.00 learned=0.00 per game
+    COMPOST:Resource_Sunlight_Compost:SECOND:D4->D6: control=0.00 learned=0.00 per game
+    COMPOST:Resource_Sunlight_Compost:SECOND:D6->D8: control=0.00 learned=0.00 per game
+    ROUND:Battle_Bubble_Burrow:FIRST:D12->D20: control=0.00 learned=0.00 per game
+    WISP:Wisp_Upgrade_Die:D6->D12: control=0.00 learned=0.00 per game
+  Die-side power added by development source (sides gained for new dice; incremental sides for upgrades):
+    BUY: control=51.10 learned=4.00 per game
+    COMPOST: control=0.31 learned=0.40 per game
+    PLANT: control=22.45 learned=36.20 per game
+    ROUND: control=0.32 learned=0.92 per game
+    WISP: control=4.96 learned=4.84 per game
+  Note: development power is event-flow accounting, not a claim that all added sides survive to the final pool. Upgrades contribute only their incremental side increase, preventing the replacement die from being double-counted as a new gain.
+  Wisps:
+    roll-reward Wisps gained: control=7.10 learned=6.97 per game
+    immediate Wisps played from roll reward: control=0.00 learned=0.00 per game
+    final unplayed Wisp count: control=0.89 learned=0.91 per game
+    final unplayed Wisp VP: control=1.02 learned=1.05 per game
+  Wisp acquisition triggers:
+    Roll reward: control=7.10 learned=6.97 per game
+  Exact Wisp acquisitions by card:
+    Wisp_Mulch_Die: control=0.99 learned=0.97 per game
+    Wisp_Gain_Green: control=0.94 learned=0.94 per game
+    Wisp_Upgrade_Die: control=0.92 learned=0.90 per game
+    Wisp_Gain_Red: control=0.90 learned=0.91 per game
+    Wisp_Swap_Die: control=0.77 learned=0.76 per game
+    Wisp_Gain_Yellow: control=0.70 learned=0.69 per game
+    Wisp_Gain_Critters: control=0.67 learned=0.66 per game
+    Wisps_Last_Word: control=0.51 learned=0.46 per game
+    Wisp_Gain_Purple: control=0.45 learned=0.44 per game
+    Wisp_Award_VP: control=0.45 learned=0.44 per game
+    Wisp_Award_VP2: control=0.25 learned=0.25 per game
+  Wisp acquisition source and card:
+    ROLL_REWARD:Wisp_Gain_Green: control=0.90 learned=0.91 per game
+    ROLL_REWARD:Wisp_Upgrade_Die: control=0.90 learned=0.88 per game
+    ROLL_REWARD:Wisp_Mulch_Die: control=0.88 learned=0.88 per game
+    ROLL_REWARD:Wisp_Gain_Red: control=0.88 learned=0.87 per game
+    ROLL_REWARD:Wisp_Gain_Yellow: control=0.68 learned=0.68 per game
+    ROLL_REWARD:Wisp_Swap_Die: control=0.66 learned=0.64 per game
+    ROLL_REWARD:Wisp_Gain_Critters: control=0.66 learned=0.64 per game
+    ROLL_REWARD:Wisps_Last_Word: control=0.46 learned=0.41 per game
+    ROLL_REWARD:Wisp_Gain_Purple: control=0.44 learned=0.42 per game
+    ROLL_REWARD:Wisp_Award_VP: control=0.42 learned=0.42 per game
+    ROLL_REWARD:Wisp_Award_VP2: control=0.23 learned=0.23 per game
+    STEAL:Wisp_Award_VP:Wisp_Swap_Die: control=0.07 learned=0.08 per game
+    STEAL:Wisp_Award_VP:Wisp_Mulch_Die: control=0.08 learned=0.05 per game
+    GIFT:Wisp_Award_VP2:Wisp_Swap_Die: control=0.04 learned=0.04 per game
+    STEAL:Wisp_Award_VP:Wisps_Last_Word: control=0.04 learned=0.04 per game
+    GIFT:Wisp_Award_VP2:Wisp_Mulch_Die: control=0.03 learned=0.03 per game
+    STEAL:Wisp_Award_VP:Wisp_Gain_Green: control=0.02 learned=0.03 per game
+    STEAL:Wisp_Award_VP:Wisp_Gain_Red: control=0.02 learned=0.03 per game
+    STEAL:Wisp_Award_VP:Wisp_Award_VP2: control=0.02 learned=0.02 per game
+    STEAL:Wisp_Award_VP:Wisp_Award_VP: control=0.02 learned=0.02 per game
+    STEAL:Wisp_Award_VP:Wisp_Upgrade_Die: control=0.01 learned=0.02 per game
+    STEAL:Wisp_Award_VP:Wisp_Gain_Yellow: control=0.02 learned=0.01 per game
+    GIFT:Wisp_Award_VP2:Wisps_Last_Word: control=0.02 learned=0.01 per game
+    GIFT:Wisp_Award_VP2:Wisp_Gain_Green: control=0.02 learned=0.01 per game
+    STEAL:Wisp_Award_VP:Wisp_Gain_Critters: control=0.01 learned=0.01 per game
+    STEAL:Wisp_Award_VP:Wisp_Gain_Purple: control=0.01 learned=0.01 per game
+    GIFT:Wisp_Award_VP2:Wisp_Gain_Red: control=0.01 learned=0.01 per game
+    GIFT:Wisp_Award_VP2:Wisp_Upgrade_Die: control=0.01 learned=0.01 per game
+    GIFT:Wisp_Award_VP2:Wisp_Gain_Yellow: control=0.00 learned=0.01 per game
+    GIFT:Wisp_Award_VP2:Wisp_Gain_Purple: control=0.00 learned=0.01 per game
+    GIFT:Wisp_Award_VP2:Wisp_Award_VP: control=0.01 learned=0.00 per game
+    GIFT:Wisp_Award_VP2:Wisp_Gain_Critters: control=0.00 learned=0.01 per game
+    Wisp acquisition/use/retention by card (per player-game; use rate is uses / acquisitions):
+      Wisp_Award_VP: control acquired=0.45 used=0.32 rate=71.3% retained=0.10; learned acquired=0.44 used=0.32 rate=72.2% retained=0.09
+      Wisp_Award_VP2: control acquired=0.25 used=0.21 rate=84.6% retained=0.02; learned acquired=0.25 used=0.20 rate=79.8% retained=0.02
+      Wisp_Gain_Critters: control acquired=0.67 used=0.62 rate=92.5% retained=0.03; learned acquired=0.66 used=0.62 rate=94.1% retained=0.02
+      Wisp_Gain_Green: control acquired=0.94 used=0.87 rate=93.0% retained=0.04; learned acquired=0.94 used=0.86 rate=91.2% retained=0.05
+      Wisp_Gain_Purple: control acquired=0.45 used=0.42 rate=93.6% retained=0.02; learned acquired=0.44 used=0.41 rate=92.7% retained=0.02
+      Wisp_Gain_Red: control acquired=0.90 used=0.82 rate=90.6% retained=0.05; learned acquired=0.91 used=0.84 rate=92.4% retained=0.04
+      Wisp_Gain_Yellow: control acquired=0.70 used=0.63 rate=89.9% retained=0.05; learned acquired=0.69 used=0.65 rate=93.2% retained=0.02
+      Wisp_Mulch_Die: control acquired=0.99 used=0.77 rate=78.5% retained=0.11; learned acquired=0.97 used=0.71 rate=73.2% retained=0.16
+      Wisp_Swap_Die: control acquired=0.77 used=0.41 rate=53.0% retained=0.25; learned acquired=0.76 used=0.42 rate=55.9% retained=0.23
+      Wisp_Upgrade_Die: control acquired=0.92 used=0.83 rate=89.6% retained=0.07; learned acquired=0.90 used=0.78 rate=86.9% retained=0.09
+      Wisps_Last_Word: control acquired=0.51 used=0.30 rate=58.4% retained=0.16; learned acquired=0.46 used=0.23 rate=49.9% retained=0.16
+  Wisp effects actually played/resolved (by card):
+    Wisp_Gain_Green: control=0.87 learned=0.86 per game
+    Wisp_Gain_Red: control=0.82 learned=0.84 per game
+    Wisp_Upgrade_Die: control=0.83 learned=0.78 per game
+    Wisp_Mulch_Die: control=0.77 learned=0.71 per game
+    Wisp_Gain_Yellow: control=0.63 learned=0.65 per game
+    Wisp_Gain_Critters: control=0.62 learned=0.62 per game
+    Wisp_Swap_Die: control=0.41 learned=0.42 per game
+    Wisp_Gain_Purple: control=0.42 learned=0.41 per game
+    Wisp_Award_VP: control=0.32 learned=0.32 per game
+    Wisps_Last_Word: control=0.30 learned=0.23 per game
+    Wisp_Award_VP2: control=0.21 learned=0.20 per game
+  Plant effects actually resolved (by card):
+    Root_07_01: control=6.86 learned=10.94 per game
+    Vine_11_04: control=3.58 learned=4.43 per game
+    Root_05_02: control=3.61 learned=0.00 per game
+    Vine_09_01: control=0.87 learned=0.51 per game
+    Flower_11_03: control=0.23 learned=0.80 per game
+    Root_09_03: control=0.77 learned=0.09 per game
+    Vine_07_04: control=0.02 learned=0.26 per game
+    Flower_17_04: control=0.26 learned=0.00 per game
+    Flower_14_02: control=0.21 learned=0.00 per game
+  Note: exact Wisp acquisitions include Roll Rewards, effect draws, and steals. Retained-by-card is the exact final hand snapshot. Existing Upgrade source reporting shows resulting Wisp-driven die upgrades by card.
+  Plant-round exposure sums the player's grafted Plant count at every completed round; it helps distinguish equal resource-use counts applied to differently sized Plant creatures.
+
+VP ledger (affected role; exact reconciliation to FinalScore)
+  Final VP                       control=43.27 learned=45.16 delta=+1.89
+  Battle Strike VP               control=16.87 learned=13.78 delta=-3.09
+  Direct GAIN_ONE_VP effects     control=0.03 learned=0.21 delta=+0.18
+  Other in-play VP               control=0.02 learned=0.12 delta=+0.10
+  Plant end-game VP              control=25.33 learned=30.01 delta=+4.68
+  Unplayed Wisp VP               control=1.02 learned=1.05 delta=+0.03
+  Existing/in-play VP check: control=16.92 learned=14.11 (Battle + direct effects + other in-play)
+  Reconciliation: Final VP = Battle Strike VP + direct GAIN_ONE_VP + other in-play VP + Plant end-game VP + unplayed Wisp VP
+  Direct GAIN_ONE_VP by source:
+    ROUND:Battle_Swell_Bloom:SECOND: control=0.03 learned=0.21 per game
+  Plant end-game VP by card identity:
+    Flower_11_03: control=7.30 learned=11.69 per game
+    Root_07_01: control=5.75 learned=7.65 per game
+    Vine_11_04: control=3.89 learned=8.40 per game
+    Vine_09_01: control=3.31 learned=0.64 per game
+    Root_09_03: control=1.21 learned=0.93 per game
+    Root_05_02: control=2.04 learned=0.00 per game
+    Vine_07_04: control=0.32 learned=0.70 per game
+    Flower_14_02: control=0.83 learned=0.00 per game
+    Flower_17_04: control=0.69 learned=0.00 per game
+  Note: 'Other in-play VP' is the exact FinalScore existing-VP remainder after recorded Battle Strike VP and GAIN_ONE_VP effects; it includes variable VP effects whose awarded amount is not carried by EffectResolved.
+
+Grove sensitivity and notable VP cards
+  Vine_07_04 present (n=1000): win share 51.70% -> 53.40% delta=+1.70%; final copies 318 -> 698; attributed Plant VP 318 -> 698
+  Note: conditional Grove win shares are exploratory associations, not isolated causal effects, because the other eight Grove slots also vary.
+  Attributed Plant VP uses final ownership counts. Legacy summaries without Butterfly counts retain those points in the residual.
+
+Policy provenance
+  trained rounds=3/2/2; Grove=FirstGameDefault; players=2; generations=20; games/policy=40; training fitness=70.00%
+  training mechanical seed start=63000; strategy seed start=73000
+  evaluation mechanical seeds=161000..161999; strategy seeds=171000..171999
+
+Interpretation: this is held-out evidence for this policy with FirstGameDefault and 3/2/2, not evidence for other Grove constraints or round structures.
+Note: a zero-purchase Buy phase means the player made no recorded purchase in that phase; the Chronicle does not distinguish an explicit Done choice from having no legal purchase.
