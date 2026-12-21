@@ -29,7 +29,7 @@ These are approved rules interpretations, not experimental variants. They supers
 
 ## PG-02 · Reference review: Human Baseline corrections
 
-20 Dec 2026. **Candidate recorded; Growth Pop fixture open.** Closes R-20b. Rules and card data unchanged; Human Baseline decisions changed with designer approval. Report: [BASELINE_REVIEW.md § PG-02](../playground/BASELINE_REVIEW.md#pg-02--reference-review-and-candidate).
+20 Dec 2026. **Done: candidate and its fixtures recorded, including Growth Pop positions.** Closes R-20b. Rules and card data unchanged; Human Baseline decisions changed with designer approval. Report: [BASELINE_REVIEW.md § PG-02](../playground/BASELINE_REVIEW.md#pg-02--reference-review-and-candidate).
 
 - **Designer answers (19–20 Dec).** Root Loot scores as a Draw of the die it takes, so the last Ready Root Loot beats a Draw of the same die (its Refresh counts). A Plant's twelve hands are the next hand in draw order. Cultivation counts every Bee and Worm toward Buy reach, as Buy spends them. The toss-up stays and is recorded. A Sunlight-funded Main that gains a Sunlight is worth nothing. A forced loss scores negative, with no floor at zero. A use with no gain is acceptable when Draw is not legal; a Round Effect that costs more than it gains is not preferred.
 - **Changed.** `CardScoringHelpers` (Root Loot as a Draw, −1 tie-break; no zero floor for On a Roll, Root Cause, Vine and Punishment); `PurchaseWorth` (next-hand measure); `HumanBaselinePolicy.normalPurchasingPower` (every Critter); `SunlightBattleSpendingValue`; `RootsBBattlePriority` (Double Down's draw needs Strike-square room).

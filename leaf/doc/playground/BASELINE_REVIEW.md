@@ -206,6 +206,7 @@ Every open R-20b question now has a designer answer, a classification and a name
 | Reserve difference: Buy spent every Critter, Cultivation judged reach with 2 Bees and 1 Worm held back | **Defect, fixed** | Cultivation like Buy (19 Dec) | Cultivation counts every Bee and Worm toward reachable Buy costs, as Buy spends them. | `ReferenceReview` "Cultivation counts every Bee and Worm…", `HumanBaselinePolicyTest` |
 | Empty-Creature toss-up (round 5, 7 and 5 spendable, no Plants): pair beats Vine's the Limit outside the band | **Recorded disagreement** | Keep, record it (19 Dec) | Unchanged: Root Awakening + Root Four More 47.82; Vine's the Limit 26.68. The designer called it a toss-up; per contract no tie was forced. | Buy fixture |
 | Historical four-player loop: in a final Battle HB spent a Sunlight on an extra Main that gained a Sunlight, forever | **Defect, fixed** | Fix HB scoring (19 Dec) | A Sunlight-funded Main that gains a Sunlight funds nothing and is never chosen. The rule is unchanged. | `SunlightBattleSpendingValueTest` designer scenario; `BattlePacingABBatchTest` 4/4 |
+| Growth Pop: three and four Plants, both branches crossing five, a player already holding one | **As designed** | Growth Pop credit (18 Dec) | Captured 20 Dec with Growth Pops on, as in Full games (the earlier fixtures had the switch off). Four Plants, none earned: every Plant gets the credit on the step reaching five; the pair 65.37 still beats Vine's the Limit 61.77, now inside the band (weight 0.725). Three Plants: only a pair's second purchase reaches five (pair 68.03; Vine's the Limit 41.08, no credit). Five already earned and held: no credit, worths equal the switch-off fixture (47.82 / 41.08). Seven Plants, five held: the purchase reaching eight gets the credit (Vine's the Limit 36.91). | Buy fixture (four Growth Pop sections) |
 | Fitted dice rule | **As designed** | Scenarios A–L (18 Dec) | Unchanged; all twelve pass. The early three-way near-tie now picks D12 (54.00) over Root Four More + D6 (53.88), inside the band. | `DesignerScenarioTest.ValueBasedBuy` |
 | Unproductive activations (card-play sweep, 72 failing games over 40 seeds) | Mostly **test too strict**; three **defects, fixed** | 17 Dec rules; 19–20 Dec answers below | See *Card play* below. | `cardPlayExhaustiveTest` 36/36 |
 
@@ -240,7 +241,7 @@ Fixed per-card seeds were replaced (designer, 19 Dec, "seed range"): a normal ru
 
 ## Remaining limits
 
-- **Not captured:** the Growth Pop fixture (a player already holding a Growth Pop; both branches crossing five).
+- With Growth Pops on, the four-Plant toss-up becomes a real close call (Vine's the Limit weight 0.725), so the designer's toss-up view and HB now partly agree there; with three Plants or Pops off, the pair wins outright.
 - Chronicles still omit alternatives and strategy-random draws. The Buy fixtures show both (PG-03 tracing).
 - Cultivation's Buy-reach credit does not deduct the held worth of the Critters it counts (Buy does). Reported, not changed.
 - The Root Loot −1 point tie-break is mine; its size is not from a designer scenario.
@@ -249,7 +250,7 @@ Fixed per-card seeds were replaced (designer, 19 Dec, "seed range"): a normal ru
 
 | Command | Result |
 |---|---|
-| `./gradlew test` | 2223 tests, 0 failures |
+| `./gradlew test` | 2223 tests, 0 failures; after adding the Growth Pop positions, 2224, 0 failures |
 | `./gradlew integrationTest --continue` | 4m38s: unit 2223, integration 128, 0 failures (sampled seeds) |
 | `./gradlew cardPlayExhaustiveTest --continue` | 16m07s: 36 tests, 0 failures; every report "failing games: 0" |
 | `./gradlew simulationTest --continue` | 10m02s: 332 tests, 1 failed (`CardPlayInventoryTest`: inventory stale), 1 skipped; includes `V39AcceptanceGameReplayTest` |

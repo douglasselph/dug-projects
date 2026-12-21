@@ -34,7 +34,8 @@ import org.junit.jupiter.api.Test
  * Playground characterization (19 Dec 2026): records what the unmodified Human Baseline Buy planner decides at
  * fixed positions, with its legal plans, worths, score parts, payments and strategy-RNG draws. Two captures must
  * match each other and the stored 19 Dec reference. The trace goes to build/playground/ for review and for
- * turning into reference fixtures. Positions use the first-game Grove of the pilot contract.
+ * turning into reference fixtures. Positions use the first-game Grove of the pilot contract. The Growth Pop positions
+ * (20 Dec 2026) turn the switch on, as in Full games, and show the credit on the step that reaches five or eight.
  */
 class BaselineCharacterizationCaptureTest {
     companion object {
@@ -60,7 +61,11 @@ class BaselineCharacterizationCaptureTest {
         val owned: List<Int>,
         val creature: List<String> = emptyList(),
         val bees: Int = 0,
-        val worms: Int = 0
+        val worms: Int = 0,
+        /** Full games play with Growth Pops on; the earlier fixtures leave the switch off, as captured on 19 Dec. */
+        val growthPops: Boolean = false,
+        /** Growth Pop thresholds already earned; each is also held (not yet spent). */
+        val earnedPops: List<Int> = emptyList()
     )
 
     private val fixtures = listOf(
@@ -83,7 +88,21 @@ class BaselineCharacterizationCaptureTest {
         Fixture("Critter top-up: round 5, 10 in dice plus 2 Bees and a Worm", 5,
             hand = listOf(10 to 6, 8 to 4), owned = listOf(6, 6, 8, 8, 10, 10), bees = 2, worms = 1),
         Fixture("early: round 2, starting dice, 12 to spend, no Plants", 2,
-            hand = listOf(6 to 6, 6 to 6), owned = listOf(4, 4, 4, 6, 6, 6))
+            hand = listOf(6 to 6, 6 to 6), owned = listOf(4, 4, 4, 6, 6, 6)),
+        Fixture("Growth Pops on, four Plants, none earned: every Plant purchase reaches five; round 5, 7 and 5", 5,
+            hand = listOf(8 to 7, 6 to 5), owned = listOf(6, 6, 8, 8, 10, 10),
+            creature = listOf("Root_05_02", "Vine_09_01", "Root_07_01", "Vine_07_04"), growthPops = true),
+        Fixture("Growth Pops on, three Plants: only a pair's second purchase reaches five; round 5, 7 and 5", 5,
+            hand = listOf(8 to 7, 6 to 5), owned = listOf(6, 6, 8, 8, 10, 10),
+            creature = listOf("Root_05_02", "Vine_09_01", "Root_07_01"), growthPops = true),
+        Fixture("Growth Pops on, four Plants, the Growth Pop at five already earned and held; round 5, 7 and 5", 5,
+            hand = listOf(8 to 7, 6 to 5), owned = listOf(6, 6, 8, 8, 10, 10),
+            creature = listOf("Root_05_02", "Vine_09_01", "Root_07_01", "Vine_07_04"), growthPops = true,
+            earnedPops = listOf(5)),
+        Fixture("Growth Pops on, seven Plants, five already earned and held: a purchase reaches eight; round 8, 12 to spend", 8,
+            hand = listOf(10 to 6, 12 to 6), owned = listOf(6, 8, 8, 10, 10, 12),
+            creature = listOf("Root_05_02", "Vine_09_01", "Root_07_01", "Vine_07_04", "Root_09_03", "Vine_11_04", "Flower_11_03"),
+            growthPops = true, earnedPops = listOf(5))
     )
 
     @Test
@@ -119,7 +138,8 @@ class BaselineCharacterizationCaptureTest {
             appendLine("hand=${fixture.hand.joinToString(" ") { "D${it.first}:${it.second}" }} owned=${fixture.owned.joinToString(" ") { "D$it" }}" +
                 " creature=${fixture.creature} bees=${fixture.bees} worms=${fixture.worms}" +
                 " cultivationLeft=${context.progress.cultivationRoundsRemaining} battleLeft=${context.progress.battleRoundsRemaining}" +
-                " final=${context.progress.isFinalCultivationRound}")
+                " final=${context.progress.isFinalCultivationRound}" +
+                if (fixture.growthPops) " growthPops=on earned=${fixture.earnedPops} held=${fixture.earnedPops}" else "")
             val worth = PurchaseWorth(context, SCORERS, HumanBaselinePolicy())
             appendLine("roundsLeft=${"%.2f".format(worth.roundsLeft(context))}")
             listOf(0.0, null).forEach { band ->
@@ -167,14 +187,17 @@ class BaselineCharacterizationCaptureTest {
                 isFinalCultivationRound = cultivation == 1),
             grove = base.grove.copy(
                 plantStacks = CARDS.map { PlantStackView(it.name, it.title, it.type, it.cost, it.effect, it.scoringRule, 4) },
-                graftBed = DieSides.entries.associateWith { 4 }
+                graftBed = DieSides.entries.associateWith { 4 },
+                growthPopsEnabled = fixture.growthPops
             ),
             self = base.self.copy(board = base.self.board.copy(
                 hand = hand,
                 supply = rest.mapIndexed { i, sides -> DieView(hand.size + i, sides, 1) },
                 creature = fixture.creature.mapIndexed { i, id -> grafted(id, i + 1) },
                 bees = fixture.bees,
-                worms = fixture.worms
+                worms = fixture.worms,
+                earnedGrowthPops = fixture.earnedPops,
+                availableGrowthPops = fixture.earnedPops
             ))
         )
     }
