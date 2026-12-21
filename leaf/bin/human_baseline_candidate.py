@@ -398,7 +398,9 @@ def run_replay(work: Path, evidence: dict | None) -> dict:
 
 REGISTRY = "data/players/reference-players.properties"
 REGISTRY_FIELDS = ("candidate", "record", "revision", "family", "implementation", "status", "rules", "players",
-                   "parent", "purpose", "registered", "approval", "archived")
+                   "parent", "purpose", "registered", "approval", "archived", "personality")
+# Named ResourcePersonality ids other than neutral (ResourcePersonality.NAMED in Kotlin; a Kotlin test keeps these equal).
+PERSONALITIES = ("water-keeper", "battle-preparer", "water-mulch-no-sunlight")
 STATUSES = ("provisional", "published", "archive-only", "retired")
 NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9-]*$")
 REGISTRY_HEADER = """# Named reference players. Written by bin/human_baseline_candidate.py register|publish; read by
@@ -432,10 +434,13 @@ def write_registry(root: Path, entries: dict[str, dict[str, str]]) -> None:
 
 
 def register(root: Path, name: str, folder: Path, status: str, purpose: str, parent: str | None,
-             players: str, today: str | None = None) -> bool:
+             players: str, today: str | None = None, personality: str | None = None) -> bool:
     """Bind [name] to the record in [folder]. Returns False when the identical entry already exists."""
     if not NAME_PATTERN.match(name):
         raise CandidateError(f"Invalid name {name!r}: letters, digits and '-' only, starting with a letter")
+    if personality is not None and personality not in PERSONALITIES:
+        raise CandidateError(f"Unknown resource personality {personality!r}; named: {', '.join(PERSONALITIES)} "
+                             "(leave it out for the unmodified, neutral player)")
     if status not in ("provisional", "archive-only"):
         raise CandidateError("A new name starts provisional or archive-only; publishing needs the designer's approval")
     identity, meta = load_record(folder)
@@ -451,8 +456,10 @@ def register(root: Path, name: str, folder: Path, status: str, purpose: str, par
         raise CandidateError(f"Record not found in the checkout: {record_path}")
     entries = read_registry(root)
     for other, entry in entries.items():
-        if other != name and entry.get("candidate") == meta["candidate_id"]:
-            raise CandidateError(f"Candidate {meta['candidate_id'][:12]} is already registered as {other}")
+        if (other != name and entry.get("candidate") == meta["candidate_id"]
+                and entry.get("personality") == personality):
+            settings = f" with personality {personality}" if personality else ""
+            raise CandidateError(f"Candidate {meta['candidate_id'][:12]}{settings} is already registered as {other}")
     if parent and parent not in entries:
         raise CandidateError(f"Unknown parent {parent!r}")
     entry = {"candidate": meta["candidate_id"], "record": record_path, "revision": meta["recovery"]["commit"],
@@ -460,6 +467,8 @@ def register(root: Path, name: str, folder: Path, status: str, purpose: str, par
              "status": status, "rules": rules, "players": players, "purpose": purpose}
     if parent:
         entry["parent"] = parent
+    if personality:
+        entry["personality"] = personality
     existing = entries.get(name)
     if existing is not None:
         same = {k: v for k, v in existing.items() if k != "registered"} == entry
@@ -528,6 +537,8 @@ def main(argv: list[str] | None = None) -> int:
     reg.add_argument("--purpose", required=True)
     reg.add_argument("--parent")
     reg.add_argument("--players", default="2", help="comma-separated player counts the evidence supports")
+    reg.add_argument("--personality", choices=PERSONALITIES,
+                     help="play the record's code with this named resource personality (a separate player)")
     pub = sub.add_parser("publish", help="publish a provisional name, on the designer's approval only")
     pub.add_argument("name")
     pub.add_argument("--approval", required=True, help="who approved, when, and what")
@@ -547,7 +558,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  commit:  {meta['recovery']['commit']}  created {meta['created_utc']}")
         elif args.command == "register":
             changed = register(root, args.name, args.record.resolve(), args.status, args.purpose, args.parent,
-                               args.players)
+                               args.players, personality=args.personality)
             print(f"{'Registered' if changed else 'Already registered'} {args.name} ({args.status}) in {REGISTRY}")
         elif args.command == "publish":
             publish(root, args.name, args.approval)

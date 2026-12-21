@@ -1,0 +1,92 @@
+PG-06 matched opportunities: HB-v39-02-D (water-mulch-no-sunlight) against HB-v39-02-C, 2 players, Full
+Seeds 20261241..20261252 (strategy seed = seed + 10000). Each seed played C/C, then
+neutral-settings/C and C/neutral-settings (control: all identical to C/C), then D/C and C/D. The first line
+where a D game departs from C/C follows identical positions; later decisions are no longer matched.
+A personality can also change an option D did not choose, which changes tie-breaking draws without a
+printed difference; those departures appear later and are classed as after a resource opportunity.
+
+Neutral control: 24 games identical to the reference.
+D games: 24; identical to C/C: 0 []
+  3  personality changed the choice
+  21  personality changed the score, same choice
+  0  after an earlier resource opportunity (unprinted tie or draw)
+
+seed 20261241, D in seat 1: personality changed the score, same choice
+  C: P1 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P1 DECISION Main(RoundEffect2) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261241, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P2 DECISION Main(RoundEffect2) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261242, D in seat 1: personality changed the choice
+  C: P1 DECISION Main(RoundEffect2) score=64 (base=59, +17 Upgrade D4 to D6 versus Draw: 0.33333333333333215 vs -4.041666666666657 modeled current/future pip-equivalents (current loss 2, future spending 4.0, future rewards -1.6666666666666679), -12 Same-round affordable Buy tiers lost: 11, 12)
+  D: P1 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261242, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect2) score=65 (base=35, +34 Mulch token: the D10's average roll plus the Mulch premium, -4 Gives up the 1 showing now, +0 Buy cost lost this round)
+  D: P2 DECISION Main(RoundEffect2) score=75 (base=35, +34 Mulch token: the D10's average roll plus the Mulch premium, -4 Gives up the 1 showing now, +0 Buy cost lost this round, +10 Personality likes Mulch: 0 held; soft aim 2)
+seed 20261243, D in seat 1: personality changed the score, same choice
+  C: P1 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P1 DECISION Main(RoundEffect2) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261243, D in seat 2: personality changed the choice
+  C: P2 DECISION Main(ActivatePlant(Vine_07_02#1/FACE_UP)) score=67 (base=35, +0 Best Spent Root or Vine effect, used now, +32 Shared Creature Refresh Value)
+  D: P2 DECISION Main(RoundEffect2) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261244, D in seat 1: personality changed the score, same choice
+  C: P1 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P1 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261244, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P2 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261245, D in seat 1: personality changed the score, same choice
+  C: P1 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P1 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261245, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P2 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261246, D in seat 1: personality changed the score, same choice
+  C: P1 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P1 DECISION Main(RoundEffect2) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261246, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P2 DECISION Main(RoundEffect2) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261247, D in seat 1: personality changed the score, same choice
+  C: P1 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P1 DECISION Main(RoundEffect2) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261247, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P2 DECISION Main(RoundEffect2) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261248, D in seat 1: personality changed the choice
+  C: P1 DECISION Main(Draw) score=54 (base=35, +10 D4: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=8, avgSides=5.25, rollRewardChance=0.500, cultivationRoundsRemaining=5, buyPower=15, affordableTier=14, +9 Chance the drawn die reaches a new Buy cost)
+  D: P1 DECISION Main(RoundEffect2) score=63 (base=35, +22 Mulch token: the D4's average roll plus the Mulch premium, -4 Gives up the 1 showing now, +0 Buy cost lost this round, +10 Personality likes Mulch: 0 held; soft aim 2)
+seed 20261248, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P2 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261249, D in seat 1: personality changed the score, same choice
+  C: P1 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P1 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261249, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P2 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261250, D in seat 1: personality changed the score, same choice
+  C: P1 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P1 DECISION Main(RoundEffect2) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261250, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P2 DECISION Main(RoundEffect2) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261251, D in seat 1: personality changed the score, same choice
+  C: P1 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P1 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261251, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P2 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261252, D in seat 1: personality changed the score, same choice
+  C: P1 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P1 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+seed 20261252, D in seat 2: personality changed the score, same choice
+  C: P2 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+  D: P2 DECISION Main(RoundEffect1) score=73 (base=35, +28 Gain a Water, worth a kept Water, +10 Personality likes Water: 0 held; soft aim 2)
+
+Personality adjustments printed anywhere in the D games (descriptive; games differ after the first departure):
+  19  Personality likes Mulch
+  1  Personality likes Mulch but its soft aim 2 is met
+  66  Personality likes Water
+  26  Personality likes Water but its soft aim 2 is met
+  4  Personality tends to avoid Sunlight (not forbidden

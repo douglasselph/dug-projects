@@ -275,6 +275,21 @@ class CandidateRecordTest(unittest.TestCase):
         self.assertTrue(mod.compare(self.leaf, folder))
         self.assertEqual(folder.name, mod.read_registry(self.leaf)["HB-v39-02-A"]["candidate"])
 
+    def test_a_personality_makes_a_separate_player_of_the_same_record(self):
+        folder, _ = self.record(out=self.leaf / "records")
+        mod.register(self.leaf, "HB-v39-02-A", folder, "provisional", "reference", None, "2")
+        mod.register(self.leaf, "HB-v39-02-B", folder, "provisional", "variant", "HB-v39-02-A", "2",
+                     personality="water-mulch-no-sunlight")
+        entries = mod.read_registry(self.leaf)
+        self.assertNotIn("personality", entries["HB-v39-02-A"])
+        self.assertEqual("water-mulch-no-sunlight", entries["HB-v39-02-B"]["personality"])
+        self.assertEqual(entries["HB-v39-02-A"]["candidate"], entries["HB-v39-02-B"]["candidate"])
+        with self.assertRaisesRegex(mod.CandidateError, "with personality water-mulch-no-sunlight is already"):
+            mod.register(self.leaf, "HB-v39-02-C", folder, "provisional", "again", None, "2",
+                         personality="water-mulch-no-sunlight")
+        with self.assertRaisesRegex(mod.CandidateError, "Unknown resource personality"):
+            mod.register(self.leaf, "HB-v39-02-C", folder, "provisional", "neutral", None, "2", personality="neutral")
+
     def test_archiving_needs_a_reason_and_keeps_the_candidate(self):
         folder, meta = self.record(out=self.leaf / "records")
         mod.register(self.leaf, "HB-v39-02-A", folder, "provisional", "test", None, "2")

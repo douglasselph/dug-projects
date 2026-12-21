@@ -4,6 +4,10 @@ import dugsolutions.leaf.simulation.v35.strategy.StrategyLevel
 import dugsolutions.leaf.simulation.v35.strategy.StrategyProfile
 import dugsolutions.leaf.v35.game.PlayerDecisionFactory
 import dugsolutions.leaf.v35.player.decision.DecisionArea
+import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
+import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselineSettings
+import dugsolutions.leaf.v35.player.decision.baseline.ResourcePersonality
+import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipEquivalents
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
@@ -12,9 +16,9 @@ import java.security.MessageDigest
  * Resolves a named reference player (Playground PG-04) to a [StrategyProfile], verifying on every load that the
  * running checkout still holds exactly the inputs of the candidate record the name is bound to.
  *
- * - The registry ([REGISTRY]) binds a name to one candidate ID and record folder, written by
- *   `bin/human_baseline_candidate.py register`. A repeated field, a second name for one candidate, or an unknown
- *   field is an error: a name is never reused for different contents.
+ * - The registry ([REGISTRY]) binds a name to one candidate ID and record folder, plus an optional named resource
+ *   personality, written by `bin/human_baseline_candidate.py register`. A repeated field, a second name for one
+ *   candidate and personality, or an unknown field is an error: a name is never reused for different contents.
  * - Only a published name resolves by default. A provisional name (awaiting the designer's approval) resolves only
  *   with `allowProvisional`. An archive-only or retired name never resolves here: it replays at its own revision
  *   (`bin/human_baseline_candidate.py verify --replay`).
@@ -33,21 +37,40 @@ class ReferencePlayerRegistry(
     companion object {
         const val REGISTRY = "data/players/reference-players.properties"
         private val FIELDS = setOf("candidate", "record", "revision", "family", "implementation", "status", "rules",
-            "players", "parent", "purpose", "registered", "approval", "archived")
+            "players", "parent", "purpose", "registered", "approval", "archived", "personality")
         private val REQUIRED = listOf("candidate", "record", "revision", "family", "implementation", "status",
             "rules", "players", "purpose")
         private const val CODE_DIR = "src/main"
 
-        /** Implementations a registry entry may name, each building a fresh director per seat. */
-        private val IMPLEMENTATIONS: Map<String, (String) -> StrategyProfile> = mapOf(
-            "human-baseline" to { name ->
+        /**
+         * Implementations a registry entry may name, each building a fresh director per seat. A Human Baseline entry
+         * with a [Entry.personality] plays the recorded code with that named resource personality as its own
+         * per-seat settings; without one it is the unmodified path.
+         */
+        private val IMPLEMENTATIONS: Map<String, (Entry) -> StrategyProfile> = mapOf(
+            "human-baseline" to { entry ->
                 StrategyProfile(
-                    name = name,
+                    name = entry.name,
                     levels = DecisionArea.entries.associateWith { StrategyLevel.HUMAN_BASELINE },
-                    decisionFactory = PlayerDecisionFactory.humanBaseline()
+                    decisionFactory = entry.personality?.let { id ->
+                        val personality = personality(id)
+                        PlayerDecisionFactory.humanBaseline(HumanBaselineSettings.of(PipEquivalents.file()) {
+                            HumanBaselinePolicy(resourcePersonality = personality)
+                        })
+                    } ?: PlayerDecisionFactory.humanBaseline()
                 )
             }
         )
+
+        /** A named resource personality other than neutral (an entry without one is already neutral). */
+        private fun personality(id: String): ResourcePersonality {
+            val personality = ResourcePersonality.NAMED.firstOrNull { it.id == id }
+                ?: throw ReferencePlayerException("Unknown resource personality '$id'; named: " +
+                    ResourcePersonality.NAMED.map { it.id })
+            if (personality == ResourcePersonality.NEUTRAL) throw ReferencePlayerException(
+                "personality=neutral is the unmodified player; leave the field out")
+            return personality
+        }
 
         private fun sha256(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
@@ -74,7 +97,9 @@ class ReferencePlayerRegistry(
         val players: Set<Int>,
         val parent: String?,
         val purpose: String,
-        val approval: String? = null
+        val approval: String? = null,
+        /** A named [ResourcePersonality] id played as per-seat settings, or null for the unmodified policy. */
+        val personality: String? = null
     )
 
     class ReferencePlayerException(message: String) : IllegalStateException(message)
@@ -98,7 +123,7 @@ class ReferencePlayerRegistry(
         verify(entry)
         val build = IMPLEMENTATIONS[entry.implementation]
             ?: throw ReferencePlayerException("$name names unknown implementation '${entry.implementation}'")
-        return build(name)
+        return build(entry)
     }
 
     /** Throws unless the checkout holds exactly the inputs recorded for [entry]. */
@@ -180,17 +205,20 @@ class ReferencePlayerRegistry(
                 }.toSet(),
                 parent = f["parent"],
                 purpose = f.getValue("purpose"),
-                approval = f["approval"]
+                approval = f["approval"],
+                personality = f["personality"]
             ).also {
+                it.personality?.let(::personality)
                 if (!Regex("[A-Za-z]+-${Regex.escape(it.rules)}-[A-Z]+").matches(name)) throw ReferencePlayerException(
                     "$registry: $name must carry its rules version and a letter, e.g. HB-${it.rules}-A")
                 if (it.status == Status.PUBLISHED && it.approval.isNullOrBlank()) throw ReferencePlayerException(
                     "$registry: $name is published without a recorded approval")
             }
         }
-        entries.groupBy { it.candidate }.filterValues { it.size > 1 }.forEach { (candidate, named) ->
-            throw ReferencePlayerException(
-                "$registry: candidate ${candidate.take(12)} is registered as ${named.map { it.name }}")
+        // A player is its candidate plus its settings: the same code with another personality is another player.
+        entries.groupBy { it.candidate to it.personality }.filterValues { it.size > 1 }.forEach { (key, named) ->
+            throw ReferencePlayerException("$registry: candidate ${key.first.take(12)}" +
+                (key.second?.let { " with personality $it" } ?: "") + " is registered as ${named.map { it.name }}")
         }
         entries.forEach { entry ->
             if (entry.parent != null && entry.parent !in fields) throw ReferencePlayerException(
