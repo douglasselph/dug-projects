@@ -8,6 +8,7 @@ import dugsolutions.leaf.v35.player.decision.MechanicalControl
 import dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer
 import dugsolutions.leaf.simulation.v35.strategy.planned.CreaturePlan
 import dugsolutions.leaf.simulation.v35.strategy.planned.PlannedBaselineStrategy
+import dugsolutions.leaf.simulation.v35.strategy.registry.ReferencePlayerRegistry
 
 /**
  * Named simulation strategy configuration.
@@ -82,6 +83,13 @@ class StrategyProfile(
                 },
                 decisionFactory = PlayerDecisionFactory.humanBaseline()
             )
+
+        /**
+         * A named reference player from the registry, verified against its candidate record on load; see
+         * [ReferencePlayerRegistry]. Only published names resolve unless [allowProvisional].
+         */
+        fun named(name: String, players: Int, allowProvisional: Boolean = false): StrategyProfile =
+            ReferencePlayerRegistry().resolve(name, players, allowProvisional)
 
         /** Canonical shorthand for simulation callers. */
         fun baseline(): StrategyProfile =

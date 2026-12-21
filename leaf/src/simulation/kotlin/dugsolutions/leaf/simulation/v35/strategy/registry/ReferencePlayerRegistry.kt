@@ -1,0 +1,194 @@
+package dugsolutions.leaf.simulation.v35.strategy.registry
+
+import dugsolutions.leaf.simulation.v35.strategy.StrategyLevel
+import dugsolutions.leaf.simulation.v35.strategy.StrategyProfile
+import dugsolutions.leaf.v35.game.PlayerDecisionFactory
+import dugsolutions.leaf.v35.player.decision.DecisionArea
+import java.nio.file.Files
+import java.nio.file.Path
+import java.security.MessageDigest
+
+/**
+ * Resolves a named reference player (Playground PG-04) to a [StrategyProfile], verifying on every load that the
+ * running checkout still holds exactly the inputs of the candidate record the name is bound to.
+ *
+ * - The registry ([REGISTRY]) binds a name to one candidate ID and record folder, written by
+ *   `bin/human_baseline_candidate.py register`. A repeated field, a second name for one candidate, or an unknown
+ *   field is an error: a name is never reused for different contents.
+ * - Only a published name resolves by default. A provisional name (awaiting the designer's approval) resolves only
+ *   with `allowProvisional`. An archive-only or retired name never resolves here: it replays at its own revision
+ *   (`bin/human_baseline_candidate.py verify --replay`).
+ * - Loading is rejected when the record's `identity.json` does not hash to its ID, or any recorded input (decision
+ *   code, build files, card data, weights, Battle-structure file) differs from the checkout, including a file added
+ *   to or removed from `src/main`, or the player count lies outside the record's evidence.
+ * - The registry and this resolver sit outside the candidate's inputs, so registering another name never changes an
+ *   existing candidate. The profile's factory builds a fresh director per seat.
+ *
+ * Paths are relative to [root], the `leaf/` checkout, as every runtime input is.
+ */
+class ReferencePlayerRegistry(
+    private val root: Path = Path.of(""),
+    private val registry: Path = root.resolve(REGISTRY)
+) {
+    companion object {
+        const val REGISTRY = "data/players/reference-players.properties"
+        private val FIELDS = setOf("candidate", "record", "revision", "family", "implementation", "status", "rules",
+            "players", "parent", "purpose", "registered", "approval")
+        private val REQUIRED = listOf("candidate", "record", "revision", "family", "implementation", "status",
+            "rules", "players", "purpose")
+        private const val CODE_DIR = "src/main"
+
+        /** Implementations a registry entry may name, each building a fresh director per seat. */
+        private val IMPLEMENTATIONS: Map<String, (String) -> StrategyProfile> = mapOf(
+            "human-baseline" to { name ->
+                StrategyProfile(
+                    name = name,
+                    levels = DecisionArea.entries.associateWith { StrategyLevel.HUMAN_BASELINE },
+                    decisionFactory = PlayerDecisionFactory.humanBaseline()
+                )
+            }
+        )
+
+        private fun sha256(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    }
+
+    enum class Status(val label: String) {
+        PROVISIONAL("provisional"), PUBLISHED("published"), ARCHIVE_ONLY("archive-only"), RETIRED("retired");
+
+        companion object {
+            fun of(label: String): Status =
+                entries.firstOrNull { it.label == label } ?: throw ReferencePlayerException("Unknown status '$label'")
+        }
+    }
+
+    data class Entry(
+        val name: String,
+        val candidate: String,
+        val record: String,
+        val revision: String,
+        val family: String,
+        val implementation: String,
+        val status: Status,
+        val rules: String,
+        val players: Set<Int>,
+        val parent: String?,
+        val purpose: String
+    )
+
+    class ReferencePlayerException(message: String) : IllegalStateException(message)
+
+    val entries: Map<String, Entry> by lazy { read() }
+
+    /** The profile for [name], after checking its status, the player count and every recorded input. */
+    fun resolve(name: String, players: Int, allowProvisional: Boolean = false): StrategyProfile {
+        val entry = entries[name]
+            ?: throw ReferencePlayerException("Unknown reference player '$name'; registered: ${entries.keys.sorted()}")
+        when (entry.status) {
+            Status.PUBLISHED -> Unit
+            Status.PROVISIONAL -> if (!allowProvisional) throw ReferencePlayerException(
+                "$name is provisional: not published until the designer approves it")
+            Status.ARCHIVE_ONLY, Status.RETIRED -> throw ReferencePlayerException(
+                "$name is ${entry.status.label}: it replays only at revision ${entry.revision} " +
+                    "(python3 bin/human_baseline_candidate.py verify --replay ${entry.record})")
+        }
+        if (players !in entry.players) throw ReferencePlayerException(
+            "$name has evidence for ${entry.players.sorted()} players, not $players")
+        verify(entry)
+        val build = IMPLEMENTATIONS[entry.implementation]
+            ?: throw ReferencePlayerException("$name names unknown implementation '${entry.implementation}'")
+        return build(name)
+    }
+
+    /** Throws unless the checkout holds exactly the inputs recorded for [entry]. */
+    fun verify(entry: Entry) {
+        val folder = root.resolve(entry.record)
+        val identityFile = folder.resolve("identity.json")
+        if (!Files.isRegularFile(identityFile)) throw ReferencePlayerException(
+            "${entry.name}: record not found at ${entry.record}")
+        val bytes = Files.readAllBytes(identityFile)
+        val id = sha256(bytes)
+        if (id != entry.candidate || folder.fileName.toString() != entry.candidate) throw ReferencePlayerException(
+            "${entry.name}: record ${entry.record} does not hash to candidate ${entry.candidate}")
+        val identity = RecordJson.parse(String(bytes, Charsets.UTF_8)) as Map<*, *>
+        val player = identity["player"] as Map<*, *>
+        val rules = identity["rules"] as Map<*, *>
+        if (player["family"] != entry.family || rules["edition"] != entry.rules) throw ReferencePlayerException(
+            "${entry.name}: registry family/rules (${entry.family}/${entry.rules}) disagree with its record " +
+                "(${player["family"]}/${rules["edition"]})")
+        val inputs = identity["inputs"] as Map<*, *>
+        val recorded = listOf("build", "runtime_assets", "code")
+            .flatMap { group -> (inputs[group] as Map<*, *>).map { (path, hash) -> path as String to hash as String } }
+            .toMap()
+        val differences = mutableListOf<String>()
+        recorded.forEach { (path, hash) ->
+            val file = root.resolve(path)
+            when {
+                !Files.isRegularFile(file) -> differences += "missing $path"
+                sha256(Files.readAllBytes(file)) != hash -> differences += "changed $path"
+            }
+        }
+        val codeRoot = root.resolve(CODE_DIR)
+        if (Files.isDirectory(codeRoot)) Files.walk(codeRoot).use { paths ->
+            paths.filter { Files.isRegularFile(it) }
+                .map { root.relativize(it).toString().replace('\\', '/') }
+                .filter { it !in recorded }
+                .sorted()
+                .forEach { differences += "added $it" }
+        }
+        if (differences.isNotEmpty()) throw ReferencePlayerException(
+            "${entry.name}: incompatible loading, ${differences.size} input(s) differ from candidate " +
+                "${entry.candidate.take(12)} (revision ${entry.revision.take(8)}): " +
+                differences.take(5).joinToString("; ") + if (differences.size > 5) "; ..." else "")
+    }
+
+    private fun read(): Map<String, Entry> {
+        if (!Files.isRegularFile(registry)) return emptyMap()
+        val fields = LinkedHashMap<String, MutableMap<String, String>>()
+        Files.readAllLines(registry).forEachIndexed { index, raw ->
+            val line = raw.trim()
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith("!")) return@forEachIndexed
+            val split = line.indexOf('=')
+            if (split <= 0) throw ReferencePlayerException("$registry:${index + 1}: not a key=value line")
+            val key = line.substring(0, split).trim()
+            val value = line.substring(split + 1).trim()
+            val dot = key.indexOf('.')
+            if (dot <= 0) throw ReferencePlayerException("$registry:${index + 1}: key '$key' has no field")
+            val name = key.substring(0, dot)
+            val field = key.substring(dot + 1)
+            if (field !in FIELDS) throw ReferencePlayerException("$registry:${index + 1}: unknown field '$field'")
+            val entry = fields.getOrPut(name) { LinkedHashMap() }
+            if (entry.put(field, value) != null) throw ReferencePlayerException(
+                "$registry:${index + 1}: $key is repeated; a name is never reused for different contents")
+        }
+        val entries = fields.map { (name, f) ->
+            REQUIRED.firstOrNull { it !in f }?.let {
+                throw ReferencePlayerException("$registry: $name has no '$it'")
+            }
+            Entry(
+                name = name,
+                candidate = f.getValue("candidate"),
+                record = f.getValue("record"),
+                revision = f.getValue("revision"),
+                family = f.getValue("family"),
+                implementation = f.getValue("implementation"),
+                status = Status.of(f.getValue("status")),
+                rules = f.getValue("rules"),
+                players = f.getValue("players").split(',').map {
+                    it.trim().toIntOrNull() ?: throw ReferencePlayerException("$registry: $name players '$it'")
+                }.toSet(),
+                parent = f["parent"],
+                purpose = f.getValue("purpose")
+            )
+        }
+        entries.groupBy { it.candidate }.filterValues { it.size > 1 }.forEach { (candidate, named) ->
+            throw ReferencePlayerException(
+                "$registry: candidate ${candidate.take(12)} is registered as ${named.map { it.name }}")
+        }
+        entries.forEach { entry ->
+            if (entry.parent != null && entry.parent !in fields) throw ReferencePlayerException(
+                "$registry: ${entry.name} names unknown parent '${entry.parent}'")
+        }
+        return entries.associateBy { it.name }
+    }
+}

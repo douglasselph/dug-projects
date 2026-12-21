@@ -8,7 +8,7 @@ This repository contains the **analysis-only Kotlin rules engine and research to
 
 We are building a growing collection of named, reproducible players. Keep the collection open to new ideas and freeze the roster for each study. A full challenge puts one candidate against every eligible opponent. A round robin compares all eligible pairs. Report individual matchups and family-level results so a dozen close relatives cannot masquerade as independent confirmation.
 
-**Start with [TASKS.md](TASKS.md), PG-01.** Characterize the current Human Baseline before touching its behavior. The proposed name `HB-2026-12-19-A` is reserved and unpublished. Keep the current weights for the reference. Verify configuration, replay and compatibility before stamping it. If a necessary decision change emerges, defer the stamp and record the change first.
+**Start with [TASKS.md](TASKS.md), PG-01.** Characterize the current Human Baseline before touching its behavior. `HB-2026-12-19-A` now names the December original (archive-only); the corrected player is registered as the provisional `HB-2026-12-20-A`, unpublished until the designer approves it ([REFERENCE_PLAYERS.md](doc/playground/REFERENCE_PLAYERS.md)). Keep the current weights for the reference. Verify configuration, replay and compatibility before stamping it. If a necessary decision change emerges, defer the stamp and record the change first.
 
 [Playground design and acceptance criteria](doc/playground/DESIGN.md) defines players, rosters, evidence and the offline Meta-Evaluator. [Previous backlog](doc/playground/PRIOR_TASKS.md) preserves the detailed R-series record. No new launch commands, completed research gates or approved players are implied by this plan.
 
@@ -416,8 +416,12 @@ Human Baseline candidate records (21 Dec 2026). A record binds the player's deci
 bin/human_baseline_freeze_candidate [OUT_DIR]                      # record (default build/reports/human-baseline-candidates)
 python3 bin/human_baseline_candidate.py compare <record folder>   # what the current checkout changes
 python3 bin/human_baseline_candidate.py verify --replay <record folder>   # rebuild in a clean copy and replay the pilot game (~2 min)
+python3 bin/human_baseline_candidate.py register NAME <record folder> --purpose "..."   # provisional (or --status archive-only)
+python3 bin/human_baseline_candidate.py publish NAME --approval "..."   # only on the designer's approval
 python3 -m unittest discover -s bin/tests -p 'test_human_baseline_candidate.py'
 ```
+
+A registered name loads with `StrategyProfile.named(name, players)`; it re-checks the record against the checkout on every load and refuses drift, unpublished and archive-only names (`ReferencePlayerRegistryTest`).
 
 Catalog and Python checks:
 

@@ -393,6 +393,97 @@ def run_replay(work: Path, evidence: dict | None) -> dict:
     return {"command": spec["command"], "expected_chronicle_sha256": spec["chronicle_sha256"],
             "actual_chronicle_sha256": actual, "matches": actual == spec["chronicle_sha256"]}
 
+# --- named references (registry) -----------------------------------------------------------------------------------
+
+REGISTRY = "data/players/reference-players.properties"
+REGISTRY_FIELDS = ("candidate", "record", "revision", "family", "implementation", "status", "rules", "players",
+                   "parent", "purpose", "registered", "approval")
+STATUSES = ("provisional", "published", "archive-only", "retired")
+NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9-]*$")
+REGISTRY_HEADER = """# Named reference players. Written by bin/human_baseline_candidate.py register|publish; read by
+# ReferencePlayerRegistry (src/simulation). A name is bound to one candidate forever: never edit an entry to point
+# elsewhere. Status: provisional (awaiting designer approval), published, archive-only (replays only at its
+# revision), retired (kept for historical replay). Not a player input: adding a name changes no candidate identity.
+"""
+
+
+def read_registry(root: Path) -> dict[str, dict[str, str]]:
+    path = root / REGISTRY
+    if not path.exists():
+        return {}
+    entries: dict[str, dict[str, str]] = {}
+    for key, value in parse_properties(path.read_text(encoding="utf-8"), REGISTRY).items():
+        name, _, field = key.partition(".")
+        if field not in REGISTRY_FIELDS:
+            raise CandidateError(f"{REGISTRY}: unknown field {key!r}")
+        entries.setdefault(name, {})[field] = value
+    return entries
+
+
+def write_registry(root: Path, entries: dict[str, dict[str, str]]) -> None:
+    lines = [REGISTRY_HEADER]
+    for name in sorted(entries):
+        lines += [f"{name}.{field}={entries[name][field]}" for field in REGISTRY_FIELDS if field in entries[name]]
+        lines.append("")
+    path = root / REGISTRY
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def register(root: Path, name: str, folder: Path, status: str, purpose: str, parent: str | None,
+             players: str, today: str | None = None) -> bool:
+    """Bind [name] to the record in [folder]. Returns False when the identical entry already exists."""
+    if not NAME_PATTERN.match(name):
+        raise CandidateError(f"Invalid name {name!r}: letters, digits and '-' only, starting with a letter")
+    if status not in ("provisional", "archive-only"):
+        raise CandidateError("A new name starts provisional or archive-only; publishing needs the designer's approval")
+    identity, meta = load_record(folder)
+    try:
+        record_path = folder.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        raise CandidateError(f"The record must live inside the checkout: {folder}") from None
+    if not (root / record_path / "identity.json").is_file():
+        raise CandidateError(f"Record not found in the checkout: {record_path}")
+    entries = read_registry(root)
+    for other, entry in entries.items():
+        if other != name and entry.get("candidate") == meta["candidate_id"]:
+            raise CandidateError(f"Candidate {meta['candidate_id'][:12]} is already registered as {other}")
+    if parent and parent not in entries:
+        raise CandidateError(f"Unknown parent {parent!r}")
+    entry = {"candidate": meta["candidate_id"], "record": record_path, "revision": meta["recovery"]["commit"],
+             "family": identity["player"]["family"], "implementation": identity["player"]["family"],
+             "status": status, "rules": identity["rules"]["edition"], "players": players, "purpose": purpose}
+    if parent:
+        entry["parent"] = parent
+    existing = entries.get(name)
+    if existing is not None:
+        same = {k: v for k, v in existing.items() if k != "registered"} == entry
+        if same:
+            return False
+        if existing.get("candidate") != entry["candidate"]:
+            raise CandidateError(f"{name} is already bound to candidate {existing.get('candidate', '?')[:12]}; "
+                                 "a name is never reused for different contents")
+        raise CandidateError(f"{name} already exists with different details; registry entries are not edited")
+    entry["registered"] = today or _dt.date.today().isoformat()
+    entries[name] = entry
+    write_registry(root, entries)
+    return True
+
+
+def publish(root: Path, name: str, approval: str) -> None:
+    """Publish a provisional name. Run only on the designer's explicit approval, which is recorded verbatim."""
+    entries = read_registry(root)
+    entry = entries.get(name)
+    if entry is None:
+        raise CandidateError(f"Unknown name {name!r}")
+    if entry["status"] != "provisional":
+        raise CandidateError(f"{name} is {entry['status']}; only a provisional name can be published")
+    if not approval.strip():
+        raise CandidateError("Publishing needs the designer's approval text")
+    entry["status"] = "published"
+    entry["approval"] = approval.strip().replace("\n", " ")
+    write_registry(root, entries)
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -409,6 +500,16 @@ def main(argv: list[str] | None = None) -> int:
     ver.add_argument("--replay", action="store_true", help="also build and replay the reference game there")
     ver.add_argument("--keep", action="store_true", help="keep the clean copy for inspection")
     ver.add_argument("--report", type=Path, help="write the verification report here (never into the record)")
+    reg = sub.add_parser("register", help="bind a name to a record (provisional or archive-only)")
+    reg.add_argument("name")
+    reg.add_argument("record", type=Path)
+    reg.add_argument("--status", default="provisional", choices=("provisional", "archive-only"))
+    reg.add_argument("--purpose", required=True)
+    reg.add_argument("--parent")
+    reg.add_argument("--players", default="2", help="comma-separated player counts the evidence supports")
+    pub = sub.add_parser("publish", help="publish a provisional name, on the designer's approval only")
+    pub.add_argument("name")
+    pub.add_argument("--approval", required=True, help="who approved, when, and what")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     try:
@@ -420,6 +521,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  folder:  {folder}")
             print(f"  status:  {meta['status']} (nothing approved, tagged or promoted)")
             print(f"  commit:  {meta['recovery']['commit']}  created {meta['created_utc']}")
+        elif args.command == "register":
+            changed = register(root, args.name, args.record.resolve(), args.status, args.purpose, args.parent,
+                               args.players)
+            print(f"{'Registered' if changed else 'Already registered'} {args.name} ({args.status}) in {REGISTRY}")
+        elif args.command == "publish":
+            publish(root, args.name, args.approval)
+            print(f"Published {args.name} in {REGISTRY}")
         elif args.command == "compare":
             diffs = compare(root, args.record.resolve())
             print("No differences: same identity" if not diffs else "\n".join(diffs))

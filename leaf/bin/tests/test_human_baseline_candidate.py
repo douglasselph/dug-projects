@@ -235,5 +235,74 @@ class CandidateRecordTest(unittest.TestCase):
                          evidence["replay"]["command"])
 
 
+    # Named references
+
+    def registered(self):
+        folder, _ = self.record(out=self.leaf / "records")
+        mod.register(self.leaf, "HB-T-A", folder, "provisional", "test", None, "2", today="2026-12-21")
+        return folder
+
+    def second_record(self):
+        self.write(mod.PIP_FILE, "vp=6.0\nbee.held=3\n")
+        self.commit("descendant weights")
+        folder, _ = self.record(out=self.leaf / "records")
+        return folder
+
+    def test_register_binds_a_name_once_and_repeats_are_no_ops(self):
+        folder = self.registered()
+        self.assertFalse(mod.register(self.leaf, "HB-T-A", folder, "provisional", "test", None, "2"))
+        entry = mod.read_registry(self.leaf)["HB-T-A"]
+        self.assertEqual(folder.name, entry["candidate"])
+        self.assertEqual("provisional", entry["status"])
+        self.assertEqual("2026-12-21", entry["registered"])
+
+    def test_a_name_is_never_reused_for_different_contents(self):
+        self.registered()
+        other = self.second_record()
+        with self.assertRaisesRegex(mod.CandidateError, "never reused"):
+            mod.register(self.leaf, "HB-T-A", other, "provisional", "test", None, "2")
+
+    def test_one_candidate_cannot_carry_two_names(self):
+        folder = self.registered()
+        with self.assertRaisesRegex(mod.CandidateError, "already registered as HB-T-A"):
+            mod.register(self.leaf, "HB-T-B", folder, "provisional", "test", None, "2")
+
+    def test_registering_another_name_changes_no_identity(self):
+        folder = self.registered()
+        other = self.second_record()
+        mod.register(self.leaf, "HB-T-B", other, "provisional", "descendant", "HB-T-A", "2")
+        self.assertEqual([], mod.compare(self.leaf, other))
+        self.assertTrue(mod.compare(self.leaf, folder))
+        self.assertEqual(folder.name, mod.read_registry(self.leaf)["HB-T-A"]["candidate"])
+
+    def test_a_new_name_cannot_start_published_and_publishing_needs_approval(self):
+        folder, _ = self.record(out=self.leaf / "records")
+        with self.assertRaisesRegex(mod.CandidateError, "approval"):
+            mod.register(self.leaf, "HB-T-A", folder, "published", "test", None, "2")
+        mod.register(self.leaf, "HB-T-A", folder, "provisional", "test", None, "2")
+        with self.assertRaisesRegex(mod.CandidateError, "approval text"):
+            mod.publish(self.leaf, "HB-T-A", "  ")
+        mod.publish(self.leaf, "HB-T-A", "designer, 22 Dec 2026: approved")
+        entry = mod.read_registry(self.leaf)["HB-T-A"]
+        self.assertEqual(("published", "designer, 22 Dec 2026: approved"), (entry["status"], entry["approval"]))
+        with self.assertRaisesRegex(mod.CandidateError, "only a provisional name"):
+            mod.publish(self.leaf, "HB-T-A", "again")
+
+    def test_a_record_outside_the_checkout_cannot_be_registered(self):
+        folder, _ = self.record()
+        with self.assertRaisesRegex(mod.CandidateError, "inside the checkout"):
+            mod.register(self.leaf, "HB-T-A", folder, "provisional", "test", None, "2")
+
+    def test_registry_rejects_bad_names_unknown_parents_and_repeated_fields(self):
+        folder, _ = self.record(out=self.leaf / "records")
+        with self.assertRaisesRegex(mod.CandidateError, "Invalid name"):
+            mod.register(self.leaf, "HB T", folder, "provisional", "test", None, "2")
+        with self.assertRaisesRegex(mod.CandidateError, "Unknown parent"):
+            mod.register(self.leaf, "HB-T-A", folder, "provisional", "test", "HB-none", "2")
+        self.write(mod.REGISTRY, "HB-X.status=provisional\nHB-X.status=published\n")
+        with self.assertRaisesRegex(mod.CandidateError, "duplicate key"):
+            mod.read_registry(self.leaf)
+
+
 if __name__ == "__main__":
     unittest.main()
