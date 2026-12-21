@@ -73,7 +73,8 @@ class ReferencePlayerRegistry(
         val rules: String,
         val players: Set<Int>,
         val parent: String?,
-        val purpose: String
+        val purpose: String,
+        val approval: String? = null
     )
 
     class ReferencePlayerException(message: String) : IllegalStateException(message)
@@ -178,8 +179,14 @@ class ReferencePlayerRegistry(
                     it.trim().toIntOrNull() ?: throw ReferencePlayerException("$registry: $name players '$it'")
                 }.toSet(),
                 parent = f["parent"],
-                purpose = f.getValue("purpose")
-            )
+                purpose = f.getValue("purpose"),
+                approval = f["approval"]
+            ).also {
+                if (!Regex("[A-Za-z]+-${Regex.escape(it.rules)}-[A-Z]+").matches(name)) throw ReferencePlayerException(
+                    "$registry: $name must carry its rules version and a letter, e.g. HB-${it.rules}-A")
+                if (it.status == Status.PUBLISHED && it.approval.isNullOrBlank()) throw ReferencePlayerException(
+                    "$registry: $name is published without a recorded approval")
+            }
         }
         entries.groupBy { it.candidate }.filterValues { it.size > 1 }.forEach { (candidate, named) ->
             throw ReferencePlayerException(

@@ -38,8 +38,8 @@ import kotlin.test.assertNotSame
  */
 class ReferencePlayerRegistryTest {
     companion object {
-        private const val CANDIDATE = "HB-2026-12-20-A"
-        private const val ORIGINAL = "HB-2026-12-19-A"
+        private const val CANDIDATE = "HB-v39-02-B"
+        private const val ORIGINAL = "HB-v39-02-A"
         private val REGISTRY = Path.of(ReferencePlayerRegistry.REGISTRY)
 
         private fun sha256(bytes: ByteArray): String =
@@ -111,14 +111,28 @@ class ReferencePlayerRegistryTest {
 
     @Test
     fun `the corrected player resolves by name and builds a fresh director per seat`() {
-        val profile = StrategyProfile.named(CANDIDATE, players = 2, allowProvisional = true)
+        val profile = StrategyProfile.named(CANDIDATE, players = 2)
         assertEquals(CANDIDATE, profile.name)
         assertNotSame(profile.createDirector(), profile.createDirector())
     }
 
     @Test
+    fun `the corrected player is published with the designer's recorded approval`() {
+        val entry = ReferencePlayerRegistry().entries.getValue(CANDIDATE)
+        assertEquals(ReferencePlayerRegistry.Status.PUBLISHED, entry.status)
+        assertContains(entry.approval!!, "Designer approved")
+        val record = alteredRecord("data/ai/human-baseline-pip-equivalents.properties")
+        val unapproved = registryWith(*entryLines("HB-v39-02-U", record, status = "published"))
+        assertContains(assertFailsWith<ReferencePlayerException> { unapproved.entries }.message!!,
+            "published without a recorded approval")
+    }
+
+    @Test
     fun `a provisional name is not published until the designer approves it`() {
-        val error = assertFailsWith<ReferencePlayerException> { StrategyProfile.named(CANDIDATE, players = 2) }
+        val record = alteredRecord("data/ai/human-baseline-pip-equivalents.properties")
+        val error = assertFailsWith<ReferencePlayerException> {
+            registryWith(*entryLines("HB-v39-02-V", record)).resolve("HB-v39-02-V", players = 2)
+        }
         assertContains(error.message!!, "provisional")
     }
 
@@ -136,7 +150,7 @@ class ReferencePlayerRegistryTest {
         assertContains(assertFailsWith<ReferencePlayerException> { StrategyProfile.named("HB-nope", 2) }.message!!,
             "Unknown reference player")
         assertContains(assertFailsWith<ReferencePlayerException> {
-            StrategyProfile.named(CANDIDATE, players = 4, allowProvisional = true)
+            StrategyProfile.named(CANDIDATE, players = 4)
         }.message!!, "evidence for [2] players")
     }
 
@@ -151,8 +165,18 @@ class ReferencePlayerRegistryTest {
     @Test
     fun `one candidate cannot carry two names`() {
         val entry = ReferencePlayerRegistry().entries.getValue(CANDIDATE)
-        val registry = registryWith(*entryLines("HB-alias", Path.of(entry.record)))
+        val registry = registryWith(*entryLines("HB-v39-02-L", Path.of(entry.record)))
         assertContains(assertFailsWith<ReferencePlayerException> { registry.entries }.message!!, "registered as")
+    }
+
+    @Test
+    fun `designer naming rule - a reference name carries its rules version and a letter`() {
+        val record = alteredRecord("data/ai/human-baseline-pip-equivalents.properties")
+        listOf("HB-2026-12-20-C", "HB-v39-01-C", "HB-v39-02").forEach { name ->
+            assertContains(assertFailsWith<ReferencePlayerException> {
+                registryWith(*entryLines(name, record)).entries
+            }.message!!, "must carry its rules version")
+        }
     }
 
     // Incompatible loading
@@ -160,15 +184,15 @@ class ReferencePlayerRegistryTest {
     @Test
     fun `loading is refused when a recorded input differs from the checkout`() {
         val weights = alteredRecord("data/ai/human-baseline-pip-equivalents.properties")
-        val registry = registryWith(*entryLines("HB-test-weights", weights))
+        val registry = registryWith(*entryLines("HB-v39-02-W", weights))
         val error = assertFailsWith<ReferencePlayerException> {
-            registry.resolve("HB-test-weights", players = 2, allowProvisional = true)
+            registry.resolve("HB-v39-02-W", players = 2, allowProvisional = true)
         }
         assertContains(error.message!!, "incompatible loading")
         assertContains(error.message!!, "changed data/ai/human-baseline-pip-equivalents.properties")
         val policy = alteredRecord("src/main/kotlin/dugsolutions/leaf/v35/player/decision/baseline/HumanBaselinePolicy.kt")
         val error2 = assertFailsWith<ReferencePlayerException> {
-            registryWith(*entryLines("HB-test-policy", policy)).resolve("HB-test-policy", 2, allowProvisional = true)
+            registryWith(*entryLines("HB-v39-02-P", policy)).resolve("HB-v39-02-P", 2, allowProvisional = true)
         }
         assertContains(error2.message!!, "HumanBaselinePolicy.kt")
     }
@@ -176,11 +200,11 @@ class ReferencePlayerRegistryTest {
     @Test
     fun `a record that does not hash to its candidate ID is refused`() {
         val entry = ReferencePlayerRegistry().entries.getValue(CANDIDATE)
-        val registry = registryWith(*entryLines("HB-test-id", Path.of(entry.record)).map {
-            if (it.startsWith("HB-test-id.candidate=")) "HB-test-id.candidate=${"2".repeat(64)}" else it
+        val registry = registryWith(*entryLines("HB-v39-02-I", Path.of(entry.record)).map {
+            if (it.startsWith("HB-v39-02-I.candidate=")) "HB-v39-02-I.candidate=${"2".repeat(64)}" else it
         }.toTypedArray())
         val error = assertFailsWith<ReferencePlayerException> {
-            registry.resolve("HB-test-id", players = 2, allowProvisional = true)
+            registry.resolve("HB-v39-02-I", players = 2, allowProvisional = true)
         }
         assertContains(error.message!!, "does not hash")
     }
@@ -189,7 +213,7 @@ class ReferencePlayerRegistryTest {
 
     @Test
     fun `the named reference plays the same games as the unmodified Human Baseline`() {
-        val named = StrategyProfile.named(CANDIDATE, players = 2, allowProvisional = true).decisionFactory
+        val named = StrategyProfile.named(CANDIDATE, players = 2).decisionFactory
         listOf(GameMode.FULL, GameMode.TRAINING).forEach { mode ->
             listOf(20261221L, 20261222L, 20261223L).forEach { seed ->
                 val reference = play(PlayerDecisionFactory.humanBaseline(), mode, seed)
@@ -204,14 +228,14 @@ class ReferencePlayerRegistryTest {
 
     @Test
     fun `a registered player replays unchanged after another candidate is added`() {
-        val before = registryWith().resolve(CANDIDATE, players = 2, allowProvisional = true)
+        val before = registryWith().resolve(CANDIDATE, players = 2)
         val first = play(before.decisionFactory, GameMode.FULL, 20261224L)
         val descendant = alteredRecord("data/ai/human-baseline-pip-equivalents.properties")
-        val after = registryWith(*entryLines("HB-test-descendant", descendant))
-        val again = play(after.resolve(CANDIDATE, players = 2, allowProvisional = true).decisionFactory,
+        val after = registryWith(*entryLines("HB-v39-02-D", descendant))
+        val again = play(after.resolve(CANDIDATE, players = 2).decisionFactory,
             GameMode.FULL, 20261224L)
         assertEquals(first.chronicle, again.chronicle)
         assertEquals(after.entries.getValue(CANDIDATE), registryWith().entries.getValue(CANDIDATE))
-        assertFailsWith<ReferencePlayerException> { after.resolve("HB-test-descendant", 2, allowProvisional = true) }
+        assertFailsWith<ReferencePlayerException> { after.resolve("HB-v39-02-D", 2, allowProvisional = true) }
     }
 }

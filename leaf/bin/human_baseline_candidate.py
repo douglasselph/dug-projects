@@ -438,6 +438,10 @@ def register(root: Path, name: str, folder: Path, status: str, purpose: str, par
     if status not in ("provisional", "archive-only"):
         raise CandidateError("A new name starts provisional or archive-only; publishing needs the designer's approval")
     identity, meta = load_record(folder)
+    rules = identity["rules"]["edition"]
+    if not re.fullmatch(rf"[A-Za-z]+-{re.escape(rules)}-[A-Z]+", name):
+        raise CandidateError(f"Invalid name {name!r}: a reference name carries its rules version and a letter, "
+                             f"e.g. HB-{rules}-A")
     try:
         record_path = folder.resolve().relative_to(root.resolve()).as_posix()
     except ValueError:
@@ -452,7 +456,7 @@ def register(root: Path, name: str, folder: Path, status: str, purpose: str, par
         raise CandidateError(f"Unknown parent {parent!r}")
     entry = {"candidate": meta["candidate_id"], "record": record_path, "revision": meta["recovery"]["commit"],
              "family": identity["player"]["family"], "implementation": identity["player"]["family"],
-             "status": status, "rules": identity["rules"]["edition"], "players": players, "purpose": purpose}
+             "status": status, "rules": rules, "players": players, "purpose": purpose}
     if parent:
         entry["parent"] = parent
     existing = entries.get(name)

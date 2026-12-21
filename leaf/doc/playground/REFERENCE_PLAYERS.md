@@ -1,13 +1,13 @@
 # Named reference players (PG-04)
 
-**21 December 2026 · v39-02 · for designer review.** Nothing is published until the designer approves it. Registry: [`data/players/reference-players.properties`](../../data/players/reference-players.properties). Contract: [DESIGN.md § A player is a recoverable bundle](DESIGN.md#a-player-is-a-recoverable-bundle).
+**21 December 2026 · v39-02 · approved and published.** The designer approved the name and publication on 21 Dec 2026; the approval is recorded word for word in the registry. Registry: [`data/players/reference-players.properties`](../../data/players/reference-players.properties). Contract: [DESIGN.md § A player is a recoverable bundle](DESIGN.md#a-player-is-a-recoverable-bundle).
 
 ## Entries
 
 | Name | Status | Candidate | Revision | What it is |
 |---|---|---|---|---|
-| `HB-2026-12-19-A` | **archive-only** | `8d5305ed…` ([record](evidence/pg04/8d5305ede62654e9ae1527d37447844c75709bb7c1b735e07c81e42bd33387de/)) | `b1fe338c` (same content as `8f9f6384`) | The December Human Baseline characterized on 19 Dec (PG-01), the name reserved for it. Kept as evidence. Its behavior was corrected on 20 Dec, so the name is not used for the corrected player. |
-| `HB-2026-12-20-A` | **provisional** (proposed name) | `5fe07931…` ([record](evidence/pg03/5fe0793131ee9b941606929e15d550c8b1f6dc4aed10a61b759fecb108622e0b/)) | `d416d41a` (same content as `74315462`) | The first reference opponent: Human Baseline with the designer-approved corrections of 19–20 Dec (PG-02). Parent `HB-2026-12-19-A`. |
+| `HB-v39-02-A` | **archive-only** | `8d5305ed…` ([record](evidence/pg04/8d5305ede62654e9ae1527d37447844c75709bb7c1b735e07c81e42bd33387de/)) | `b1fe338c` (same content as `8f9f6384`) | The December Human Baseline characterized on 19 Dec (PG-01). Kept as evidence. Its behavior was corrected on 20 Dec, so the corrected player takes the next letter. |
+| `HB-v39-02-B` | **published** (21 Dec 2026) | `5fe07931…` ([record](evidence/pg03/5fe0793131ee9b941606929e15d550c8b1f6dc4aed10a61b759fecb108622e0b/)) | `d416d41a` (same content as `74315462`) | The first reference opponent: Human Baseline with the designer-approved corrections of 19–20 Dec (PG-02). Parent `HB-v39-02-A`. |
 
 Both: family `human-baseline`, rules v39-02, default weights (`e360c7a2…`), evidence for 2 players.
 
@@ -17,9 +17,10 @@ Both: family `human-baseline`, rules v39-02, default weights (`e360c7a2…`), ev
 
 1. finds the entry (a repeated field, an unknown field, or one candidate under two names is an error);
 2. refuses an archive-only or retired name, pointing at its revision and the replay command; refuses a provisional name unless the caller allows it; refuses a player count outside the record's evidence;
-3. checks that the record's `identity.json` hashes to the registered candidate ID;
-4. hashes every recorded input in the checkout (all of `src/main`, the build and wrapper files, the four card CSVs, the weights file and the Battle-structure file) and refuses on any change, missing file or file added to `src/main`;
-5. returns a profile whose factory builds a fresh Human Baseline director per seat.
+3. refuses a published entry with no recorded approval;
+4. checks that the record's `identity.json` hashes to the registered candidate ID;
+5. hashes every recorded input in the checkout (all of `src/main`, the build and wrapper files, the four card CSVs, the weights file and the Battle-structure file) and refuses on any change, missing file or file added to `src/main`;
+6. returns a profile whose factory builds a fresh Human Baseline director per seat.
 
 The registry and resolver are outside the candidate's inputs (`src/simulation`, `data/players`), so adding a name never changes an existing candidate. Names are written by `bin/human_baseline_candidate.py register` (provisional or archive-only only) and published by `publish NAME --approval "…"`, which records the approval verbatim. Neither runs on its own.
 
@@ -27,11 +28,11 @@ The registry and resolver are outside the candidate's inputs (`src/simulation`, 
 
 | Check | Result |
 |---|---|
-| Parity: `HB-2026-12-20-A` by name vs the unmodified `PlayerDecisionFactory.humanBaseline()`, identical seeds and settings | 6 two-player games (Full and Training × seeds 20261221–23): identical chronicles and summaries |
-| Stable original after another candidate is added | `HB-2026-12-20-A` replays the same game after a descendant entry joins the registry; the descendant (altered weights) is refused |
-| Clean reconstruction of `HB-2026-12-20-A` | `verify --replay` (PG-03): identity matches; pilot game chronicle `c5ff6c4c…` equals the PG-02 fixture |
-| Clean reconstruction of `HB-2026-12-19-A` | `verify --replay` at `b1fe338c`: identity matches; pilot game chronicle `8f846b96…` equals the PG-01 fixture ([report](evidence/pg04/verification-original-2026-12-21.json)) |
-| Refusals | unpublished, archive-only, unknown, 4 players, reused name, second name for a candidate, altered weights, altered policy file, record not matching its ID: each refused (`ReferencePlayerRegistryTest`, 10 tests) |
+| Parity: `HB-v39-02-B` by name vs the unmodified `PlayerDecisionFactory.humanBaseline()`, identical seeds and settings | 6 two-player games (Full and Training × seeds 20261221–23): identical chronicles and summaries |
+| Stable original after another candidate is added | `HB-v39-02-B` replays the same game after a descendant entry joins the registry; the descendant (altered weights) is refused |
+| Clean reconstruction of `HB-v39-02-B` | `verify --replay` (PG-03): identity matches; pilot game chronicle `c5ff6c4c…` equals the PG-02 fixture |
+| Clean reconstruction of `HB-v39-02-A` | `verify --replay` at `b1fe338c`: identity matches; pilot game chronicle `8f846b96…` equals the PG-01 fixture ([report](evidence/pg04/verification-original-2026-12-21.json)) |
+| Refusals | unpublished, published without approval, archive-only, unknown, 4 players, reused name, second name for a candidate, altered weights, altered policy file, record not matching its ID: each refused; a name without its rules version refused (`ReferencePlayerRegistryTest`, 12 tests) |
 
 ## Limitations
 
@@ -42,7 +43,6 @@ The registry and resolver are outside the candidate's inputs (`src/simulation`, 
 - **The load check reads source and data files from `leaf/`.** It does not inspect compiled classes, so a stale build of changed sources would pass; Gradle rebuilds before running.
 - **Known strategic quirks** are in [BASELINE_REVIEW.md](BASELINE_REVIEW.md): the toss-up disagreement, Forget-Me-Not and Root & Scoot covered in Battle only, Cultivation's Buy reach not deducting held Critter worth, chronicles without alternatives or strategy draws.
 
-## For the designer
+## Designer decision · 21 Dec 2026
 
-1. Is `HB-2026-12-20-A` the right name for the first reference, with `HB-2026-12-19-A` kept for the December original?
-2. Approve publishing it? Publishing makes it resolve by default for research tools; it changes no behavior.
+A reference name carries the rules version it was recorded under, not a date: `<family>-<rules>-<letter>`, one letter per player under those rules (A, B, …). So the December original is `HB-v39-02-A` and the corrected player `HB-v39-02-B`. They were first registered under dated names (`HB-2026-12-19-A`, `HB-2026-12-20-A`), never published, and renamed before publication. `register` and the loader refuse a name in any other form (test: *designer naming rule - a reference name carries its rules version and a letter*). Publication of `HB-v39-02-B` approved. Published with `python3 bin/human_baseline_candidate.py publish HB-v39-02-B --approval "Designer approved 21 Dec 2026: publish HB-v39-02-B as the first reference player; names carry the rules version (v39-02) and a letter per player under those rules"`. It now resolves by default (`StrategyProfile.named("HB-v39-02-B", 2)`); behavior is unchanged.
