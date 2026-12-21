@@ -74,6 +74,21 @@ Two trained v39 Buy files exist. Both come from the trainer defaults: 5 generati
 
 Neither has been evaluated against C. Either would also need a registry entry that binds its weights file before it could join a roster.
 
+### Probe result (21 Dec 2026, designer-approved)
+
+Trainer defaults against the current Human Baseline (C), from zero weights: 800 games in 3m52s. Best training fitness rose from 45% to 50%, and the population mean from 10% to 32%.
+
+The held-out evaluation used the evaluator's default of 1,000 matched samples: 2,000 games, seeds 161000–161999, 12m20s.
+
+| | Learned Buy probe | Human Baseline (C) |
+|---|---:|---:|
+| Win share | **31.85%** | 51.70% |
+| Seat 1 / seat 2 | 29.5% / 34.2% | 49.6% / 53.8% |
+| Average VP | 36.8 | 43.3 |
+| Final Plants / dice | 13.0 / 2.3 | 11.7 / 3.9 |
+
+At this budget the learned buyer loses to C by about 20 points in both seats. It buys more Plants and keeps fewer dice. The output (`output/pg06-buy/probe.weights`) is not registered and not a roster member.
+
 ### Proposed bounded training run (for approval; not run)
 
 Costs are timed from the 18 Dec runs: about 0.6 s per training game and 0.8 s per evaluation game, single-threaded.
@@ -87,7 +102,7 @@ Costs are timed from the 18 Dec runs: about 0.6 s per training game and 0.8 s pe
    `bin/evaluate_buy_policy --weights output/pg06-buy/probe.weights`
 
    That's 200 matched samples, 400 games, seeds 161000–161199. Training uses seeds from 61000, so the sets don't overlap. This shows whether a learning signal exists against C at all.
-2. **Bounded run, about 2 hours 10 minutes.** Only if the probe is worth extending:
+2. **Bounded run, about 1 hour 15 minutes** at the probe's measured 0.29 s per training game (12,800 games), plus about 12 minutes for the 2,000-game evaluation. Only if the probe is worth extending:
 
    `--generations 20 --population 16 --games 40`
 

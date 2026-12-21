@@ -77,9 +77,18 @@ class InitialRosterTest {
         }
         refused("unknown diagnostic") { it.replace("diagnostic.mechanical-control.", "diagnostic.random-control.") }
         refused("role is competitive") { it.replace("member.$REFERENCE.role=competitive", "member.$REFERENCE.role=diagnostic") }
-        refused("only an exploratory roster") {
+        // A frozen roster takes only published members: try one whose member is provisional in the registry.
+        val provisional = Files.readString(REGISTRY).replace("$VARIANT.status=published", "$VARIANT.status=provisional")
+            .replace(Regex("(?m)^$VARIANT\\.approval=.*\n"), "")
+        val provisionalRegistry = temp.resolve("provisional.properties").also { Files.writeString(it, provisional) }
+        val frozen = rosterWith {
             it.replace("roster.status=exploratory", "roster.status=frozen").replace(Regex("(?m)^gap\\..*$"), "")
         }
+        assertContains(assertFailsWith<ReferencePlayerException> {
+            ReferenceRoster.load(frozen, ReferencePlayerRegistry(registry = provisionalRegistry))
+        }.message!!, "only an exploratory roster")
+        // With every member published and no gap, the same roster may be frozen.
+        assertEquals(ReferenceRoster.Status.FROZEN, ReferenceRoster.load(frozen).status)
         refused("unfilled slots is exploratory") {
             it.replace("roster.status=exploratory", "roster.status=frozen").replace(Regex("(?m)^member\\.$VARIANT\\..*$"), "")
         }

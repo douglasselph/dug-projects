@@ -288,12 +288,12 @@ class ReferencePlayerRegistryTest {
         val before = checkoutRegistry().resolve(CHECKOUT, players = 2, allowProvisional = true)
         val first = play(before.decisionFactory, GameMode.FULL, 20261224L)
         val descendant = alteredRecord("data/ai/human-baseline-pip-equivalents.properties")
-        val after = checkoutRegistry(*entryLines("HB-v39-02-D", descendant))
+        val after = checkoutRegistry(*entryLines("HB-v39-02-Y", descendant))
         val again = play(after.resolve(CHECKOUT, players = 2, allowProvisional = true).decisionFactory,
             GameMode.FULL, 20261224L)
         assertEquals(first.chronicle, again.chronicle)
         assertEquals(after.entries.getValue(CHECKOUT), checkoutRegistry().entries.getValue(CHECKOUT))
         assertEquals(after.entries.getValue(CANDIDATE), registryWith().entries.getValue(CANDIDATE))
-        assertFailsWith<ReferencePlayerException> { after.resolve("HB-v39-02-D", 2, allowProvisional = true) }
+        assertFailsWith<ReferencePlayerException> { after.resolve("HB-v39-02-Y", 2, allowProvisional = true) }
     }
 }
