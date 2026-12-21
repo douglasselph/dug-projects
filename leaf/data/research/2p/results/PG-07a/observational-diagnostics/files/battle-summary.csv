@@ -1,0 +1,361 @@
+game,matchup,seat,player,opponent,battle,round,card,support_limit_lifted,vp_before,vp_after,vp_gained,strikes_won,strike_vp,snipped,flipped,pop_uses,pops_owned,other_supports,supports,plants_before,dice_before,mean_die_before,doom_lost
+0,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,4,4,2,4,0,0,1,1,7,butterfly=4 critter_bee=1 growth_pop=1 wisp=2,5,7,6,1
+0,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,5,10,5,1,5,0,2,2,2,3,butterfly=1 critter_bee=1 growth_pop=2 wisp=1,9,6,6.3333,2
+0,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Barkskin_Swish,false,10,15,5,1,5,0,1,2,2,3,butterfly=2 critter_bee=1 growth_pop=2,10,6,11,2
+0,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,0,0,0,0,0,0,1,1,1,butterfly=1 growth_pop=1,5,6,6.3333,2
+0,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,0,7,7,2,7,0,0,1,1,3,butterfly=2 growth_pop=1 mulch=1,7,5,8.4,1
+0,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Barkskin_Swish,false,7,18,11,2,11,1,0,2,2,1,growth_pop=2 wisp=1,12,5,13.2,1
+1,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,3,3,1,3,0,1,0,0,4,butterfly=2 critter_bee=1 wisp=1,4,7,6,4
+1,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,3,12,9,2,9,0,1,1,1,3,butterfly=1 growth_pop=1 mulch=1 water_reroll=1,6,4,13,0
+1,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Barkskin_Swish,false,12,12,0,0,0,0,1,2,2,2,critter_bee=1 growth_pop=2 wisp=1,9,5,15.6,2
+1,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,5,5,2,5,0,0,1,1,3,critter_bee=2 growth_pop=1 sunlight=1,5,6,6.3333,2
+1,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,5,10,5,1,5,0,1,2,2,4,butterfly=4 growth_pop=2,8,5,11.6,3
+1,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Barkskin_Swish,false,10,26,16,3,16,0,0,2,2,1,growth_pop=2 wisp=1,9,4,14.5,1
+2,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,6,6,2,6,1,0,1,1,5,butterfly=3 critter_bee=1 growth_pop=1 wisp=1,5,7,6,0
+2,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,6,13,7,3,7,0,0,2,2,2,butterfly=1 growth_pop=2 wisp=1,9,7,6.2857,1
+2,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Barkskin_Swish,false,13,24,11,2,11,0,1,2,2,3,butterfly=1 growth_pop=2 wisp=2,14,6,8,2
+2,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,2,2,1,2,0,2,0,0,5,critter_bee=3 water_reroll=1 wisp=1,4,6,5,4
+2,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,2,2,0,0,0,0,2,1,1,0,growth_pop=1,6,2,7,2
+2,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Barkskin_Swish,false,2,4,2,1,2,0,2,1,2,2,critter_bee=2 growth_pop=1,8,1,12,1
+3,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,4,4,2,4,0,1,0,0,5,butterfly=2 critter_bee=1 water_reroll=1 wisp=1,3,8,5.25,4
+3,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,4,8,4,1,4,0,1,1,1,2,critter_bee=1 growth_pop=1 water_reroll=1,5,4,8,2
+3,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Barkskin_Swish,true,8,8,0,0,0,0,1,0,1,5,butterfly=1 critter_bee=1 sunlight=2 wisp=1,6,2,8,1
+3,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,2,2,1,2,0,0,1,1,4,butterfly=1 critter_bee=2 growth_pop=1 wisp=1,5,7,6.5714,1
+3,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,2,8,6,2,6,0,0,2,2,5,butterfly=3 critter_bee=1 growth_pop=2 wisp=1,9,6,7.3333,1
+3,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Barkskin_Swish,false,8,19,11,3,11,0,0,1,2,1,growth_pop=1 sunlight=1,13,6,10.3333,2
+4,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,3,3,1,3,0,1,0,0,6,butterfly=2 critter_bee=2 mulch=1 wisp=1,4,7,6,3
+4,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,3,15,12,3,12,0,0,1,1,3,critter_bee=2 growth_pop=1 wisp=1,6,6,10.6667,2
+4,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Barkskin_Swish,false,15,28,13,3,13,0,0,1,2,2,growth_pop=1 mulch=1 sunlight=1,10,4,14,0
+4,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,3,3,1,3,0,1,0,0,5,critter_bee=1 water_reroll=2 wisp=2,3,6,5.6667,1
+4,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,3,3,0,0,0,0,3,1,1,1,growth_pop=1 worm_flip=1,6,5,6,2
+4,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Barkskin_Swish,true,3,3,0,0,0,0,3,1,2,4,butterfly=1 critter_bee=1 growth_pop=1 sunlight=1 wisp=1,10,3,6.6667,3
+5,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,4,4,2,4,0,1,0,0,5,butterfly=2 critter_bee=1 water_reroll=1 wisp=1,3,8,5.25,4
+5,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,4,7,3,1,3,0,1,1,1,2,growth_pop=1 mulch=1 wisp=1,6,4,7,0
+5,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Barkskin_Swish,false,7,9,2,1,2,1,1,2,2,2,growth_pop=2 sunlight=2,10,4,8,1
+5,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,2,2,1,2,0,0,1,1,4,butterfly=1 critter_bee=2 growth_pop=1 wisp=1,5,7,6.5714,1
+5,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,2,9,7,2,7,0,0,2,2,3,butterfly=1 critter_bee=1 growth_pop=2 mulch=1,9,6,8,3
+5,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Barkskin_Swish,false,10,21,11,2,11,0,0,2,2,2,butterfly=1 growth_pop=2 sunlight=1,11,5,13.2,2
+6,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,4,4,2,4,0,0,1,1,5,critter_bee=2 growth_pop=1 water_reroll=1 wisp=1 worm_flip=1,5,6,6,2
+6,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,4,13,9,2,9,0,0,0,2,6,butterfly=1 sunlight=2 water_reroll=1 wisp=2,8,6,12,2
+6,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,13,13,0,0,0,0,0,1,2,5,butterfly=1 growth_pop=1 mulch=3 wisp=1,8,6,16,3
+6,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,3,3,1,3,0,1,0,0,6,butterfly=1 critter_bee=2 water_reroll=1 wisp=2,3,8,7.75,2
+6,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,3,6,3,1,3,2,0,0,1,6,butterfly=2 wisp=4,5,9,12.4444,1
+6,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,6,13,7,2,7,0,0,1,2,5,critter_bee=1 growth_pop=1 mulch=2 wisp=2,10,8,14.5,0
+7,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,4,4,2,4,0,0,1,1,5,critter_bee=2 growth_pop=1 water_reroll=1 wisp=1 worm_flip=1,5,6,6,2
+7,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,4,9,5,1,5,2,0,1,2,5,critter_bee=2 growth_pop=1 sunlight=2 water_reroll=1,8,5,10.4,1
+7,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,9,10,1,1,1,0,2,1,2,5,butterfly=1 growth_pop=1 wisp=3 worm_flip=1,8,5,15.2,0
+7,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,3,3,1,3,0,1,0,0,6,butterfly=1 critter_bee=2 water_reroll=1 wisp=2,3,8,7.75,2
+7,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,3,11,8,2,8,1,0,0,1,4,butterfly=1 wisp=3,7,8,12,0
+7,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,11,22,11,2,11,0,0,2,2,3,butterfly=1 growth_pop=2 mulch=1 wisp=1,14,8,14.75,3
+8,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,3,3,1,3,0,0,1,1,3,critter_bee=1 growth_pop=1 water_reroll=1 wisp=1,6,6,6,2
+8,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,3,14,11,2,11,0,0,2,2,1,growth_pop=2 sunlight=1,9,6,13.3333,0
+8,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,14,27,13,2,13,0,1,2,2,1,growth_pop=2 sunlight=1,11,8,17,1
+8,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,4,4,2,4,0,1,1,1,5,butterfly=1 critter_bee=1 growth_pop=1 water_reroll=1 wisp=2,5,6,6.3333,1
+8,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,4,7,3,1,3,1,1,2,2,4,butterfly=1 growth_pop=2 mulch=1 wisp=2,10,6,10.3333,3
+8,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,7,13,6,1,6,0,1,2,2,4,butterfly=1 growth_pop=2 mulch=2 sunlight=1,11,3,17.3333,2
+9,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,2,2,1,2,0,0,1,1,5,butterfly=1 critter_bee=2 growth_pop=1 water_reroll=1 wisp=1,6,6,6,3
+9,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,2,18,16,3,16,0,0,2,2,4,butterfly=2 critter_bee=2 growth_pop=2,10,3,12,0
+9,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,18,24,6,1,6,0,1,2,2,4,butterfly=1 growth_pop=2 mulch=2 sunlight=1,13,3,20,3
+9,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,4,4,2,4,0,0,0,0,6,butterfly=1 critter_bee=1 water_reroll=1 wisp=2 worm_flip=1,3,8,7.75,0
+9,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,4,4,0,0,0,2,1,1,1,5,critter_bee=1 growth_pop=1 mulch=1 wisp=2 worm_flip=1,7,9,10,3
+9,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,4,13,9,2,9,0,0,2,2,2,growth_pop=2 mulch=1 wisp=1,10,7,14.5714,3
+10,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,3,3,1,3,0,0,1,1,3,critter_bee=1 growth_pop=1 water_reroll=1 wisp=1,6,6,6,2
+10,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,3,14,11,2,11,0,0,2,2,1,growth_pop=2 sunlight=1,9,6,13.3333,0
+10,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,14,27,13,2,13,0,1,2,2,1,growth_pop=2 sunlight=1,11,8,17,1
+10,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,4,4,2,4,0,1,1,1,5,butterfly=1 critter_bee=1 growth_pop=1 water_reroll=1 wisp=2,5,6,6.3333,1
+10,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,4,7,3,1,3,1,1,2,2,4,butterfly=1 growth_pop=2 mulch=1 wisp=2,10,6,10.3333,3
+10,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,7,13,6,1,6,0,1,2,2,4,butterfly=1 growth_pop=2 mulch=2 sunlight=1,11,3,17.3333,2
+11,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,2,2,1,2,0,0,1,1,5,butterfly=1 critter_bee=2 growth_pop=1 water_reroll=1 wisp=1,6,6,6,3
+11,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,2,18,16,3,16,0,0,2,2,4,butterfly=2 critter_bee=2 growth_pop=2,10,3,12,0
+11,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,18,24,6,1,6,0,1,2,2,4,butterfly=1 growth_pop=2 mulch=2 sunlight=1,13,3,20,3
+11,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,4,4,2,4,0,0,0,0,6,butterfly=1 critter_bee=1 water_reroll=1 wisp=2 worm_flip=1,3,8,7.75,0
+11,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,4,4,0,0,0,2,1,1,1,5,critter_bee=1 growth_pop=1 mulch=1 wisp=2 worm_flip=1,7,9,10,3
+11,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,4,13,9,2,9,0,0,2,2,2,growth_pop=2 mulch=1 wisp=1,10,7,14.5714,3
+12,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Bubble_Burrow,false,0,5,5,2,5,0,1,1,1,3,butterfly=1 critter_bee=2 growth_pop=1,5,6,7.6667,2
+12,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,5,10,5,1,5,1,0,1,2,5,butterfly=1 growth_pop=1 wisp=4,9,5,12.4,3
+12,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Swell_Bloom,false,10,18,8,2,8,0,0,1,2,13,butterfly=9 growth_pop=1 mulch=1 sunlight=2 wisp=1,10,2,20,0
+12,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Bubble_Burrow,false,0,4,4,1,4,0,1,1,1,0,growth_pop=1,5,7,5.4286,2
+12,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,4,13,9,2,9,0,1,1,1,5,butterfly=1 critter_bee=1 growth_pop=1 water_reroll=3,6,7,10.5714,1
+12,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Swell_Bloom,false,13,13,0,0,0,0,2,2,2,2,critter_bee=2 growth_pop=2,12,7,13.7143,4
+13,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Bubble_Burrow,false,0,5,5,2,5,0,0,1,1,4,critter_bee=2 growth_pop=1 mulch=1 wisp=1,6,6,6,3
+13,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,5,13,8,2,8,0,0,2,2,2,butterfly=1 growth_pop=2 wisp=1,9,4,13,1
+13,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Swell_Bloom,false,13,19,6,1,6,0,2,2,2,2,growth_pop=2 wisp=2,13,5,17.2,2
+13,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Bubble_Burrow,false,0,2,2,1,2,0,0,1,1,5,butterfly=2 growth_pop=1 wisp=3,6,6,6.3333,0
+13,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,2,4,2,1,2,0,2,2,2,2,growth_pop=2 wisp=2,9,6,8,2
+13,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Swell_Bloom,false,4,13,9,2,9,0,1,2,2,4,growth_pop=2 mulch=1 sunlight=2 wisp=1,13,4,11,1
+14,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Bubble_Burrow,false,0,3,3,1,3,0,1,1,1,3,butterfly=1 critter_bee=1 growth_pop=1 wisp=1,5,6,6.6667,1
+14,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,3,6,3,1,3,1,0,1,2,5,critter_bee=1 growth_pop=1 wisp=3 worm_flip=1,9,5,9.2,2
+14,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Swell_Bloom,false,6,14,8,2,8,0,1,2,2,4,butterfly=1 growth_pop=2 sunlight=2 wisp=1,12,3,11.3333,1
+14,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Bubble_Burrow,false,0,2,2,1,2,0,1,1,1,1,growth_pop=1 wisp=1,5,7,6,2
+14,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,2,8,6,2,6,0,1,2,2,4,growth_pop=2 water_refresh=1 wisp=3,9,5,8.8,1
+14,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Swell_Bloom,false,8,14,6,1,5,0,1,2,2,2,growth_pop=2 mulch=1 sunlight=1,12,4,14,2
+15,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Bubble_Burrow,false,0,3,3,1,3,0,1,1,1,3,butterfly=1 growth_pop=1 wisp=2,6,6,7.3333,1
+15,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,3,7,4,1,4,0,1,2,2,4,critter_bee=2 growth_pop=2 mulch=1 water_reroll=1,9,5,9.2,3
+15,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Swell_Bloom,false,7,17,10,2,8,0,0,1,2,4,growth_pop=1 sunlight=3 wisp=1,13,2,20,0
+15,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Bubble_Burrow,false,0,5,5,2,5,0,1,1,1,3,critter_bee=1 growth_pop=1 wisp=2,6,6,5.6667,2
+15,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,5,11,6,2,6,0,1,2,2,4,butterfly=2 critter_bee=1 growth_pop=2 wisp=1,9,5,9.6,1
+15,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Swell_Bloom,false,11,16,5,1,5,0,2,2,2,4,butterfly=1 growth_pop=2 mulch=1 sunlight=1 wisp=1,13,5,15.6,3
+16,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Bubble_Burrow,false,0,5,5,2,5,0,0,1,1,5,critter_bee=2 growth_pop=1 mulch=1 wisp=2,6,6,6,2
+16,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,5,16,11,3,11,0,0,1,2,3,butterfly=2 growth_pop=1 wisp=1,8,6,13.6667,2
+16,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Swell_Bloom,false,16,22,6,2,6,0,0,1,2,5,growth_pop=1 mulch=1 sunlight=2 wisp=2,11,5,17.2,3
+16,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Bubble_Burrow,false,0,2,2,1,2,0,0,1,1,3,butterfly=1 critter_bee=1 growth_pop=1 wisp=1,6,6,6.3333,3
+16,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,2,2,0,0,0,1,2,2,2,0,growth_pop=2,9,3,8.6667,2
+16,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Swell_Bloom,false,2,10,8,1,6,0,1,2,2,3,growth_pop=2 sunlight=3,12,2,20,0
+17,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Bubble_Burrow,false,0,2,2,1,2,0,1,1,1,3,critter_bee=2 growth_pop=1 wisp=1,6,6,7,2
+17,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,2,11,9,2,9,0,1,1,2,1,growth_pop=1 water_reroll=1,10,4,11.5,1
+17,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Swell_Bloom,false,11,16,5,0,0,0,3,0,2,4,critter_bee=1 sunlight=3,14,3,15.3333,2
+17,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Bubble_Burrow,false,0,4,4,2,4,0,0,1,1,2,growth_pop=1 mulch=1 wisp=1,5,7,5.4286,1
+17,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,4,7,3,1,3,0,2,2,2,8,butterfly=4 critter_bee=1 growth_pop=2 wisp=3,9,6,6.6667,3
+17,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Swell_Bloom,false,7,20,13,3,13,0,0,0,2,2,critter_bee=1 sunlight=1,11,5,17.6,1
+18,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,0,0,0,0,0,0,0,0,5,critter_bee=3 water_reroll=1 wisp=1,2,8,8,2
+18,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Bloom,false,0,3,3,1,3,0,1,1,1,3,butterfly=1 critter_bee=1 growth_pop=1 wisp=1,5,8,11.75,4
+18,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,3,16,13,2,13,0,1,1,1,2,butterfly=1 growth_pop=1 wisp=1,7,6,14.3333,0
+18,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,9,9,3,9,0,0,0,0,6,critter_bee=2 water_reroll=1 wisp=2 worm_flip=1,3,9,7.5556,1
+18,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Bloom,false,9,15,6,2,6,1,0,0,1,3,butterfly=1 critter_bee=1 wisp=1,6,9,9.3333,0
+18,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,15,20,5,1,5,2,0,2,2,4,critter_bee=1 growth_pop=2 wisp=3,10,10,10.4,3
+19,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,3,3,1,3,0,1,0,0,4,critter_bee=3 wisp=1,2,8,8,3
+19,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Bloom,false,3,17,14,3,14,0,0,1,1,2,growth_pop=1 wisp=2,5,7,12.8571,1
+19,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,17,33,16,3,16,0,0,2,2,4,critter_bee=2 growth_pop=2 wisp=2,12,6,14,0
+19,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,5,5,2,5,0,0,0,0,3,critter_bee=1 wisp=2,3,9,8,1
+19,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Bloom,false,5,5,0,0,0,0,3,1,1,3,critter_bee=1 growth_pop=1 wisp=2,6,9,9.7778,2
+19,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,5,5,0,0,0,2,1,1,2,4,butterfly=1 critter_bee=1 growth_pop=1 mulch=1 wisp=1,14,8,11.5,3
+20,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,4,4,1,4,0,0,0,0,3,butterfly=1 critter_bee=1 water_reroll=1,2,8,7.5,3
+20,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Bloom,false,4,14,10,3,10,0,0,1,1,4,critter_bee=1 growth_pop=1 wisp=3,5,7,12.2857,2
+20,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,14,28,14,3,14,0,0,1,1,2,growth_pop=1 sunlight=1 wisp=1,5,7,16.2857,1
+20,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,4,4,2,4,0,1,1,1,5,butterfly=1 critter_bee=1 growth_pop=1 wisp=3,5,6,8,2
+20,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Bloom,false,4,4,0,0,0,0,3,0,2,2,butterfly=1 critter_bee=1,9,4,10,2
+20,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,4,4,0,0,0,0,3,2,2,3,critter_bee=1 growth_pop=2 mulch=1 sunlight=1,11,2,8,2
+21,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,0,0,0,0,0,0,0,0,5,butterfly=1 critter_bee=2 water_reroll=1 wisp=1,3,6,5.6667,3
+21,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Bloom,false,0,1,1,0,0,1,2,1,1,2,butterfly=1 growth_pop=1 mulch=1,6,3,6.6667,1
+21,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,1,1,0,0,0,0,3,1,1,1,growth_pop=1 sunlight=1,5,2,8,1
+21,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,5,5,2,5,0,0,0,0,4,butterfly=1 critter_bee=1 water_reroll=2,3,9,8,1
+21,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Bloom,false,5,16,11,3,11,0,0,2,2,1,butterfly=1 growth_pop=2,8,8,8.75,2
+21,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,16,27,11,3,11,0,0,2,2,3,growth_pop=2 wisp=3,14,7,11.4286,3
+22,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,4,4,1,4,0,0,0,0,3,butterfly=1 critter_bee=1 water_reroll=1,2,8,7.5,3
+22,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Bloom,false,4,14,10,3,10,0,0,1,1,4,critter_bee=1 growth_pop=1 wisp=3,5,7,12.2857,2
+22,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,14,27,13,3,13,0,0,1,1,2,growth_pop=1 sunlight=1 wisp=1,5,7,16.2857,1
+22,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,4,4,2,4,0,1,1,1,5,butterfly=1 critter_bee=1 growth_pop=1 wisp=3,5,6,8,2
+22,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Bloom,false,4,4,0,0,0,0,3,0,2,2,butterfly=1 critter_bee=1,9,4,10,2
+22,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,4,4,0,0,0,0,3,2,2,3,critter_bee=1 growth_pop=2 mulch=1 sunlight=1,11,2,8,2
+23,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,3,3,1,3,0,2,0,0,4,critter_bee=3 wisp=1,4,6,5.6667,2
+23,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Bloom,false,3,6,3,1,2,0,1,1,1,5,growth_pop=1 mulch=1 water_reroll=1 wisp=3,6,4,6,1
+23,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,6,8,2,1,2,0,2,2,2,2,critter_bee=1 growth_pop=2 wisp=1,9,3,6.6667,2
+23,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,7,7,2,7,0,1,0,0,4,butterfly=1 critter_bee=1 wisp=2,3,9,8.4444,1
+23,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Bloom,false,7,13,6,2,5,0,0,1,1,5,butterfly=1 critter_bee=1 growth_pop=1 mulch=1 wisp=2,6,9,10,2
+23,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,13,22,9,2,9,0,1,1,2,1,growth_pop=1 wisp=1,14,7,12,2
+24,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Swell_Bloom,false,0,3,3,1,3,0,1,0,0,5,butterfly=1 critter_bee=3 wisp=1,3,9,5.7778,3
+24,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Bubble_Burrow,false,3,9,6,2,6,0,0,1,1,3,butterfly=2 growth_pop=1 wisp=1,7,6,7.3333,1
+24,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Surge_Sunsoak,false,9,13,4,1,4,0,0,2,2,3,butterfly=2 growth_pop=2 wisp=1,11,6,8.3333,0
+24,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Swell_Bloom,false,0,3,3,2,3,0,0,0,0,2,butterfly=1 wisp=1,2,9,6.6667,1
+24,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Bubble_Burrow,false,3,5,2,1,2,0,0,0,0,6,butterfly=1 critter_bee=1 mulch=1 water_reroll=2 wisp=1,4,9,8.4444,2
+24,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Surge_Sunsoak,false,5,11,6,2,6,0,1,1,1,4,critter_bee=1 growth_pop=1 mulch=1 water_reroll=1 wisp=1,7,7,8.5714,3
+25,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Swell_Bloom,false,0,2,2,1,2,0,1,0,0,8,butterfly=3 critter_bee=3 critter_worm=1 wisp=1,3,9,5.5556,3
+25,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Bubble_Burrow,false,2,5,3,1,3,0,0,1,1,5,butterfly=1 critter_bee=1 growth_pop=1 wisp=3,6,7,8.8571,1
+25,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Surge_Sunsoak,false,5,7,2,1,2,0,1,2,2,8,butterfly=4 critter_bee=2 growth_pop=2 water_reroll=1 wisp=1,10,6,9,1
+25,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Swell_Bloom,false,0,3,3,2,3,0,0,0,0,2,butterfly=1 wisp=1,2,9,6.6667,1
+25,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Bubble_Burrow,false,3,8,5,2,5,0,1,1,1,5,butterfly=1 critter_bee=1 growth_pop=1 sunlight=1 wisp=1 worm_flip=1,5,8,7,3
+25,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Surge_Sunsoak,false,8,15,7,2,7,0,0,2,2,3,critter_worm=2 growth_pop=2 water_reroll=1,8,6,8.6667,2
+26,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Swell_Bloom,false,0,0,0,0,0,0,0,0,0,4,butterfly=1 critter_bee=2 wisp=1,3,9,5.7778,3
+26,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Bubble_Burrow,false,0,5,5,2,5,0,1,1,1,4,butterfly=2 growth_pop=1 wisp=2,5,7,7.4286,0
+26,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Surge_Sunsoak,false,5,13,8,3,8,0,0,2,2,2,critter_bee=1 growth_pop=2 wisp=1,8,7,7.4286,1
+26,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Swell_Bloom,false,0,5,5,2,5,0,0,0,0,6,butterfly=1 critter_bee=3 water_reroll=1 wisp=1,4,6,5,0
+26,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Bubble_Burrow,false,5,7,2,1,2,0,1,0,1,6,butterfly=2 critter_bee=1 sunlight=1 water_reroll=1 wisp=1,6,6,5,3
+26,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Surge_Sunsoak,false,7,7,0,0,0,0,1,2,2,4,butterfly=1 growth_pop=2 water_reroll=2 worm_flip=1,9,3,5.3333,2
+27,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Swell_Bloom,false,0,0,0,0,0,0,0,0,0,6,butterfly=2 critter_bee=2 sunlight=1 wisp=1,3,8,5.25,4
+27,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Bubble_Burrow,false,0,3,3,1,3,0,1,0,1,6,butterfly=2 critter_bee=1 sunlight=1 water_reroll=1 wisp=1,7,4,6.5,2
+27,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Surge_Sunsoak,false,3,3,0,0,0,0,1,1,2,6,growth_pop=1 water_reroll=2 wisp=2 worm_flip=2,9,2,8,1
+27,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Swell_Bloom,false,0,4,4,2,4,0,0,0,0,2,critter_bee=1 water_reroll=1,3,8,6,0
+27,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Bubble_Burrow,false,4,9,5,2,5,0,1,1,1,3,butterfly=1 growth_pop=1 sunlight=1 wisp=1,5,9,6.4444,2
+27,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Surge_Sunsoak,false,9,15,6,3,6,0,0,2,2,2,critter_bee=1 growth_pop=2 mulch=1,9,7,6.8571,3
+28,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Swell_Bloom,false,0,3,3,1,3,0,0,0,0,4,butterfly=1 critter_bee=2 wisp=1,3,9,5.5556,3
+28,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Bubble_Burrow,false,3,8,5,2,5,0,0,1,1,3,butterfly=2 growth_pop=1 wisp=1,5,7,7.7143,0
+28,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Surge_Sunsoak,false,8,16,8,3,8,0,0,2,2,4,critter_bee=1 growth_pop=2 wisp=3,9,7,7.7143,2
+28,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Swell_Bloom,false,0,2,2,1,2,0,0,0,0,6,butterfly=1 critter_bee=3 water_reroll=1 wisp=1,4,6,5,1
+28,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Bubble_Burrow,false,2,2,0,0,0,0,1,0,1,6,butterfly=1 critter_bee=2 water_reroll=1 wisp=2,6,5,5.2,3
+28,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Surge_Sunsoak,false,2,2,0,0,0,0,2,1,1,7,critter_bee=2 growth_pop=1 sunlight=2 water_reroll=1 worm_flip=2,7,2,6,1
+29,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Swell_Bloom,false,0,0,0,0,0,0,0,0,0,6,butterfly=2 critter_bee=2 sunlight=1 wisp=1,3,8,5.25,4
+29,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Bubble_Burrow,false,0,3,3,1,3,0,1,0,1,6,critter_bee=3 sunlight=1 water_reroll=1 wisp=1,7,4,6.5,4
+29,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Surge_Sunsoak,false,3,3,0,0,0,0,2,0,1,1,critter_bee=1,7,0,,0
+29,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Swell_Bloom,false,0,4,4,2,4,0,0,0,0,2,critter_bee=1 water_reroll=1,3,8,6,0
+29,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Bubble_Burrow,false,4,11,7,2,7,0,1,1,1,3,butterfly=1 critter_bee=1 growth_pop=1 wisp=1,6,8,6,0
+29,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Surge_Sunsoak,false,11,16,5,2,5,0,0,2,2,3,butterfly=1 critter_bee=1 growth_pop=2 wisp=1,8,9,6.6667,3
+30,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,4,4,2,4,0,0,0,0,6,critter_bee=1 sunlight=2 wisp=3,1,11,6.3636,4
+30,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Bloom,false,4,6,2,1,1,1,0,1,1,4,butterfly=1 critter_bee=1 growth_pop=1 mulch=1 wisp=1,5,7,7.1429,1
+30,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Surge_Sunsoak,false,6,11,5,2,5,1,0,1,1,3,critter_bee=2 growth_pop=1 wisp=1,7,7,8.2857,2
+30,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,2,2,1,2,0,0,0,0,6,butterfly=3 critter_bee=2 wisp=1,3,8,6.25,1
+30,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Bloom,false,2,9,7,2,7,0,0,1,1,8,butterfly=4 critter_bee=1 growth_pop=1 mulch=1 wisp=2,7,7,6.5714,2
+30,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Surge_Sunsoak,false,9,15,6,1,6,0,1,2,2,2,growth_pop=2 wisp=2,12,5,9.6,3
+31,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,2,2,1,2,0,0,0,0,6,critter_bee=2 wisp=4,2,10,6,1
+31,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Bloom,false,2,5,3,1,3,0,1,1,1,3,critter_bee=2 growth_pop=1 water_reroll=1,6,9,7.5556,4
+31,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Surge_Sunsoak,false,5,11,6,2,6,0,0,2,2,4,butterfly=1 growth_pop=2 water_reroll=1 wisp=2,9,5,9.6,2
+31,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,4,4,2,4,0,1,0,0,6,butterfly=1 critter_bee=2 sunlight=1 wisp=1 worm_flip=1,3,8,6,4
+31,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Bloom,false,4,12,8,2,8,0,1,1,1,5,butterfly=4 growth_pop=1 wisp=1,7,4,7,1
+31,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Surge_Sunsoak,false,12,13,1,1,1,0,1,2,2,3,butterfly=1 growth_pop=2 sunlight=1 water_reroll=1,10,4,7.5,2
+32,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,5,5,2,5,0,1,0,0,6,butterfly=1 critter_bee=1 wisp=4,2,10,6,3
+32,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Bloom,false,5,8,3,1,3,1,0,1,1,3,butterfly=2 critter_bee=1 growth_pop=1,5,8,7,2
+32,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Surge_Sunsoak,false,8,20,12,3,12,0,0,1,1,3,butterfly=1 critter_bee=1 growth_pop=1 sunlight=1,5,8,8.75,2
+32,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,2,2,1,2,1,0,1,1,5,critter_bee=2 growth_pop=1 wisp=3,7,6,5,3
+32,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Bloom,false,2,7,5,2,5,0,1,1,1,3,growth_pop=1 mulch=2 wisp=1,7,4,5.5,2
+32,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Surge_Sunsoak,false,7,7,0,0,0,0,3,1,2,1,critter_bee=1 growth_pop=1,9,2,8,2
+33,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,0,0,0,0,0,0,1,1,5,critter_bee=3 growth_pop=1 sunlight=2,6,6,5,2
+33,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Bloom,false,0,6,6,2,6,0,1,1,2,3,critter_bee=1 growth_pop=1 mulch=1 wisp=1,8,5,6,3
+33,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Surge_Sunsoak,false,6,6,0,0,0,0,2,1,2,0,growth_pop=1,10,2,8,2
+33,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,4,4,2,4,0,0,0,0,6,butterfly=3 critter_bee=2 sunlight=1,3,8,6,2
+33,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Bloom,false,4,6,2,1,2,0,1,1,1,5,butterfly=3 growth_pop=1 mulch=1 wisp=1,6,7,6.5714,2
+33,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Surge_Sunsoak,false,6,15,9,2,9,0,0,2,2,2,butterfly=1 growth_pop=2 sunlight=1,11,6,11,2
+34,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,5,5,2,5,0,1,0,0,6,butterfly=1 critter_bee=1 wisp=4,2,10,6,3
+34,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Bloom,false,5,8,3,1,3,0,1,1,1,2,butterfly=2 growth_pop=1,5,8,7.5,0
+34,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Surge_Sunsoak,false,8,18,10,2,10,0,0,2,2,6,butterfly=4 critter_bee=1 growth_pop=2 wisp=1,9,9,8.8889,3
+34,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,2,2,1,2,1,0,1,1,5,critter_bee=2 growth_pop=1 wisp=3,7,6,5,3
+34,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Bloom,false,2,8,6,2,5,0,1,0,1,4,butterfly=1 mulch=2 water_reroll=1,7,4,6.5,3
+34,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Surge_Sunsoak,false,8,10,2,1,2,0,2,0,2,3,critter_bee=1 sunlight=1 water_reroll=1,9,1,10,0
+35,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,5,5,2,5,0,0,1,1,5,critter_bee=1 growth_pop=1 sunlight=2 wisp=2,6,6,5,2
+35,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Bloom,false,5,9,4,1,3,0,2,1,2,4,growth_pop=1 mulch=1 wisp=3,8,4,4.5,0
+35,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Surge_Sunsoak,false,9,14,5,2,5,0,0,1,2,5,critter_bee=1 growth_pop=1 mulch=1 sunlight=2 wisp=1,11,4,5.5,2
+35,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,2,2,1,2,0,1,0,0,6,butterfly=4 critter_bee=2,3,8,6.25,1
+35,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Bloom,false,2,7,5,2,5,0,0,1,1,4,butterfly=4 growth_pop=1,7,7,6.5714,4
+35,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Surge_Sunsoak,false,7,11,4,1,4,0,0,2,2,8,butterfly=5 critter_bee=1 growth_pop=2 water_reroll=1 wisp=1,9,5,7.2,1
+36,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Swell_Bloom,false,0,5,5,2,5,0,0,0,0,2,butterfly=1 critter_bee=1,4,7,6,2
+36,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,5,8,3,2,3,0,1,1,1,3,butterfly=1 growth_pop=1 wisp=2,7,5,6.8,0
+36,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,8,8,0,0,0,0,3,2,2,5,butterfly=4 critter_bee=1 growth_pop=2,11,5,6.8,3
+36,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Swell_Bloom,false,0,3,3,1,3,0,1,1,1,6,butterfly=3 growth_pop=1 water_reroll=2 wisp=1,5,6,5,2
+36,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,3,8,5,1,5,0,1,0,1,3,butterfly=3,6,7,13.4286,3
+36,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,8,25,17,3,17,0,0,2,2,1,butterfly=1 growth_pop=2,13,5,20,0
+37,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Swell_Bloom,false,0,5,5,2,5,0,0,0,0,2,butterfly=1 critter_bee=1,4,7,6,2
+37,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,5,11,6,2,6,0,1,1,1,4,butterfly=1 growth_pop=1 wisp=3,5,6,9,1
+37,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,11,11,0,0,0,3,0,1,2,2,critter_bee=1 growth_pop=1 mulch=1,8,6,11.3333,3
+37,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Swell_Bloom,false,0,3,3,1,3,0,1,1,1,6,butterfly=3 growth_pop=1 water_reroll=2 wisp=1,5,6,5,2
+37,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,3,8,5,1,5,0,1,1,1,3,butterfly=2 critter_bee=1 growth_pop=1,6,7,13.4286,3
+37,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,8,28,20,3,20,0,0,2,2,6,butterfly=4 growth_pop=2 wisp=2,15,4,20,0
+38,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Swell_Bloom,false,0,3,3,1,3,0,0,0,0,6,critter_bee=1 water_reroll=2 wisp=3,4,7,6,2
+38,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,3,9,6,2,6,0,1,1,2,1,growth_pop=1 wisp=1,8,5,8,3
+38,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,9,27,18,3,18,0,0,1,2,0,growth_pop=1,9,5,17.2,0
+38,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Swell_Bloom,false,0,5,5,2,5,0,0,0,0,4,butterfly=2 critter_bee=2,3,7,5.1429,1
+38,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,5,7,2,1,2,0,1,1,1,1,growth_pop=1 wisp=1,6,6,5.3333,0
+38,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,7,7,0,0,0,0,3,2,2,4,critter_bee=1 growth_pop=2 wisp=3,10,6,5.3333,3
+39,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Swell_Bloom,false,0,2,2,1,2,0,1,0,0,2,butterfly=1 critter_bee=1,4,7,5.1429,3
+39,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,2,2,0,0,0,0,1,1,1,3,critter_bee=1 growth_pop=1 wisp=2,6,4,6.5,3
+39,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,2,2,0,0,0,1,1,2,2,2,growth_pop=2 sunlight=1 worm_flip=1,9,1,6,1
+39,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Swell_Bloom,false,0,5,5,2,5,0,0,1,1,5,butterfly=1 critter_bee=2 growth_pop=1 wisp=2,5,6,5,0
+39,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,5,12,7,2,7,0,0,2,2,2,critter_bee=1 growth_pop=2 wisp=1,8,7,7.7143,2
+39,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,12,24,12,3,12,0,0,2,2,0,growth_pop=2,13,6,11,2
+40,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Swell_Bloom,false,0,2,2,1,2,1,1,0,0,6,mulch=1 water_reroll=2 wisp=3,4,7,6,3
+40,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,2,15,13,3,13,0,0,1,1,1,growth_pop=1 wisp=1,5,6,11,1
+40,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,15,28,13,3,13,0,0,1,2,4,butterfly=1 growth_pop=1 mulch=1 wisp=1 worm_flip=1,11,6,13.6667,2
+40,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Swell_Bloom,false,0,5,5,2,5,0,0,0,0,5,butterfly=3 critter_bee=2,3,7,5.1429,0
+40,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,5,5,0,0,0,1,2,1,1,5,butterfly=3 critter_bee=2 growth_pop=1,6,7,5.1429,3
+40,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,5,5,0,0,0,2,1,2,2,6,critter_bee=2 growth_pop=2 sunlight=1 wisp=1 worm_flip=2,10,4,5.5,1
+41,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Swell_Bloom,false,0,2,2,1,2,0,1,0,0,2,butterfly=1 critter_bee=1,4,7,5.1429,3
+41,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,2,2,0,0,0,0,1,1,1,3,critter_bee=1 growth_pop=1 wisp=2,6,4,6.5,3
+41,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,2,2,0,0,0,1,1,2,2,2,growth_pop=2 sunlight=1 worm_flip=1,9,1,6,1
+41,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Swell_Bloom,false,0,5,5,2,5,0,0,1,1,5,butterfly=1 critter_bee=2 growth_pop=1 wisp=2,5,6,5,0
+41,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,5,12,7,2,7,0,0,2,2,2,critter_bee=1 growth_pop=2 wisp=1,8,7,7.7143,2
+41,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,12,24,12,3,12,0,0,2,2,0,growth_pop=2,13,6,11,2
+42,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,3,3,1,3,0,0,0,0,6,butterfly=1 wisp=5,2,9,6.2222,1
+42,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,3,8,5,2,5,0,0,1,1,3,critter_bee=2 growth_pop=1 mulch=1,5,9,7.3333,2
+42,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,8,15,7,3,7,0,0,2,2,4,critter_bee=2 growth_pop=2 wisp=2,9,7,8,0
+42,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,1,1,1,1,1,0,0,0,4,butterfly=1 critter_bee=2 wisp=1,3,7,5.4286,2
+42,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,1,2,1,1,1,0,1,0,0,4,butterfly=2 wisp=2,4,6,6,1
+42,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,2,2,0,0,0,0,1,1,1,3,butterfly=1 critter_bee=1 growth_pop=1 wisp=1,7,6,7.3333,3
+43,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,6,6,2,6,0,0,0,0,10,butterfly=5 mulch=1 wisp=4,2,8,6.25,1
+43,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,6,9,3,1,3,0,0,0,0,7,butterfly=4 wisp=3,3,8,7,1
+43,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,9,13,4,2,4,0,1,1,1,6,butterfly=3 critter_bee=1 growth_pop=1 mulch=1 wisp=1,7,7,6.2857,3
+43,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,1,1,1,1,0,0,0,0,7,butterfly=1 critter_bee=2 sunlight=1 water_reroll=2 wisp=1,2,9,6.4444,2
+43,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,1,5,4,2,4,0,1,1,1,1,butterfly=1 growth_pop=1,5,7,6,3
+43,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,5,11,6,1,6,0,2,2,2,2,critter_bee=1 growth_pop=2 wisp=1,8,4,7.5,0
+44,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,2,2,1,2,0,2,0,0,6,butterfly=2 sunlight=1 water_reroll=1 wisp=2,2,8,6.25,2
+44,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,2,7,5,2,5,0,0,1,1,11,butterfly=9 growth_pop=1 wisp=2,5,8,8,1
+44,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,7,13,6,3,6,0,0,2,2,4,butterfly=3 growth_pop=2 wisp=1,9,7,8.5714,1
+44,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,6,6,2,6,0,1,1,1,4,critter_bee=2 growth_pop=1 sunlight=1 wisp=1,5,6,5.6667,1
+44,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,6,8,2,1,2,0,2,1,1,2,butterfly=1 growth_pop=1 wisp=1,7,6,5.6667,3
+44,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,8,8,0,0,0,0,1,2,2,1,growth_pop=2 sunlight=1,11,3,6.6667,2
+45,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Surge_Bath,false,0,0,0,0,0,1,1,0,0,6,butterfly=2 sunlight=1 wisp=3,4,7,5.1429,3
+45,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,0,2,2,1,2,0,1,1,1,5,growth_pop=1 water_reroll=2 wisp=2 worm_flip=1,5,4,6,1
+45,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,2,4,2,1,2,0,0,1,1,5,critter_bee=1 growth_pop=1 mulch=1 sunlight=2 water_reroll=1,7,3,6,2
+45,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,7,7,3,7,0,0,0,0,3,critter_bee=2 sunlight=1,2,9,6.4444,1
+45,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,7,12,5,2,5,0,0,1,1,9,butterfly=6 critter_bee=2 growth_pop=1 water_reroll=1,5,8,6.75,1
+45,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,12,18,6,2,6,0,0,1,2,5,butterfly=1 critter_bee=2 growth_pop=1 mulch=1 wisp=1,10,7,6,4
+46,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,3,3,1,3,0,0,0,0,6,critter_bee=1 mulch=1 wisp=4,2,8,6.25,3
+46,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,3,11,8,3,8,0,0,0,0,6,butterfly=1 mulch=1 wisp=4,4,6,8,1
+46,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,11,22,11,3,11,0,0,2,2,2,butterfly=1 critter_bee=1 growth_pop=2,9,6,11,2
+46,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,5,5,2,5,0,1,0,1,6,butterfly=1 critter_bee=2 sunlight=1 water_reroll=1 wisp=1,5,6,5.6667,2
+46,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,5,5,0,0,0,0,2,1,1,1,critter_bee=1 growth_pop=1,7,4,4.5,2
+46,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,5,5,0,0,0,0,2,2,2,2,growth_pop=2 sunlight=2,9,2,5,2
+47,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Surge_Bath,false,0,2,2,1,2,0,0,0,1,5,butterfly=1 critter_bee=1 wisp=3,5,6,5.6667,2
+47,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,2,6,4,1,4,0,1,1,1,4,butterfly=1 growth_pop=1 water_reroll=2 wisp=1,7,5,6.4,3
+47,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,6,6,0,0,0,0,2,2,2,2,growth_pop=2 sunlight=2,10,2,13,1
+47,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Surge_Bath,false,0,3,3,2,3,0,1,0,0,6,butterfly=1 critter_bee=2 water_reroll=1 wisp=2,3,7,5.4286,3
+47,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,3,7,4,2,4,0,1,0,0,10,butterfly=6 critter_bee=2 wisp=2,3,6,7,0
+47,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,7,14,7,3,7,0,0,1,1,5,butterfly=3 critter_bee=1 growth_pop=1 wisp=1,7,6,7,2
+48,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Surge_Sunsoak,false,0,2,2,1,2,0,1,0,0,2,butterfly=1 wisp=1,2,9,5.5556,3
+48,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Bubble_Burrow,false,2,5,3,1,3,0,2,0,0,3,butterfly=1 critter_bee=1 wisp=1,2,8,6.25,1
+48,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Swell_Endure,false,5,14,9,3,9,0,0,1,1,8,critter_bee=2 critter_worm=2 growth_pop=1 mulch=1 water_reroll=1 wisp=1 worm_flip=1,5,7,6.5714,1
+48,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Surge_Sunsoak,false,0,6,6,2,6,0,0,0,0,2,butterfly=1 wisp=1,2,9,5.7778,1
+48,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Bubble_Burrow,false,6,13,7,2,7,0,1,1,1,3,butterfly=1 critter_bee=1 growth_pop=1 wisp=1,6,8,7.25,2
+48,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Swell_Endure,false,13,13,0,0,0,0,0,2,2,4,growth_pop=2 water_reroll=1 wisp=3,10,6,8,2
+49,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Surge_Sunsoak,false,0,2,2,1,2,0,1,0,0,2,butterfly=1 wisp=1,4,7,6,1
+49,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Bubble_Burrow,false,2,7,5,2,5,0,0,1,1,5,butterfly=1 critter_bee=2 growth_pop=1 mulch=1 wisp=1,5,8,7.5,1
+49,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Swell_Endure,false,7,7,0,0,0,1,2,2,2,2,butterfly=1 growth_pop=2 worm_flip=1,10,7,8,2
+49,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Surge_Sunsoak,false,0,6,6,2,6,0,0,0,0,6,butterfly=2 critter_bee=1 water_reroll=1 wisp=2,3,8,5.75,2
+49,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Bubble_Burrow,false,6,6,0,0,0,0,1,1,1,3,critter_bee=1 growth_pop=1 wisp=2,5,7,6.8571,3
+49,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Swell_Endure,false,6,19,13,3,13,0,0,1,1,3,growth_pop=1 mulch=1 water_reroll=1 wisp=1,7,6,12,2
+50,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Surge_Sunsoak,false,0,5,5,2,5,0,0,0,0,4,wisp=4,2,9,5.5556,3
+50,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Bubble_Burrow,false,5,11,6,2,6,0,0,1,1,3,butterfly=2 critter_bee=1 growth_pop=1,5,7,7.1429,1
+50,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Swell_Endure,false,11,11,0,0,0,0,2,2,2,5,butterfly=1 growth_pop=2 mulch=1 wisp=2 worm_flip=1,9,6,7.3333,2
+50,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Surge_Sunsoak,false,0,1,1,1,1,1,1,1,1,1,butterfly=1 growth_pop=1,5,6,5,0
+50,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Bubble_Burrow,false,1,2,1,1,1,0,1,2,2,4,butterfly=1 growth_pop=2 wisp=3,8,7,6,2
+50,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Swell_Endure,false,2,12,10,3,10,0,0,2,2,6,butterfly=1 critter_bee=1 critter_worm=2 growth_pop=2 mulch=1 wisp=1,13,5,6.8,2
+51,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Surge_Sunsoak,false,0,2,2,1,2,0,0,0,0,6,butterfly=1 critter_bee=2 wisp=3,4,6,5,2
+51,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Bubble_Burrow,false,2,6,4,2,4,0,0,1,1,5,butterfly=1 critter_bee=1 growth_pop=1 wisp=2 worm_flip=1,6,4,6.5,0
+51,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Swell_Endure,false,6,6,0,0,0,0,2,2,2,1,critter_bee=1 growth_pop=2,10,4,6.5,2
+51,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Surge_Sunsoak,false,0,5,5,2,5,0,0,0,0,1,butterfly=1,2,8,6.5,1
+51,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Bubble_Burrow,false,5,8,3,1,3,0,1,0,0,4,water_reroll=4,4,8,7.5,3
+51,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Swell_Endure,false,8,17,9,3,9,0,0,2,2,2,critter_bee=1 growth_pop=2 wisp=1,9,5,8.8,1
+52,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Surge_Sunsoak,false,0,4,4,2,4,0,0,0,0,4,butterfly=1 critter_bee=2 wisp=1,2,8,6.75,1
+52,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Bubble_Burrow,false,4,9,5,2,5,0,1,1,1,3,butterfly=2 growth_pop=1 mulch=1,6,8,7.75,1
+52,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Swell_Endure,false,9,15,6,3,6,0,0,2,2,5,butterfly=1 critter_bee=1 critter_worm=2 growth_pop=2 wisp=1,10,7,8,3
+52,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Surge_Sunsoak,false,0,3,3,1,3,0,1,1,1,5,critter_worm=1 growth_pop=1 sunlight=1 water_reroll=2 wisp=1,5,6,5,2
+52,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Bubble_Burrow,false,3,5,2,1,2,0,2,1,1,3,critter_bee=1 growth_pop=1 water_reroll=1 wisp=1,7,4,5,2
+52,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Swell_Endure,false,5,5,0,0,0,0,2,2,2,2,growth_pop=2 wisp=2,10,2,5,2
+53,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Surge_Sunsoak,false,0,2,2,1,2,0,0,0,0,5,butterfly=1 critter_bee=2 wisp=2,4,6,5,2
+53,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Bubble_Burrow,false,2,5,3,1,3,0,2,2,2,4,butterfly=1 growth_pop=2 sunlight=1 wisp=1 worm_flip=1,8,5,7.2,2
+53,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Swell_Endure,false,5,12,7,2,7,0,1,2,2,4,butterfly=1 growth_pop=2 mulch=1 wisp=2,13,3,9.3333,0
+53,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Surge_Sunsoak,false,0,5,5,2,5,0,0,0,0,1,butterfly=1,2,9,5.7778,1
+53,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Bubble_Burrow,false,5,11,6,2,6,0,1,0,0,3,butterfly=1 wisp=2,2,10,7.2,1
+53,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Swell_Endure,false,11,14,3,1,3,0,1,1,1,5,critter_bee=1 growth_pop=1 mulch=1 wisp=3,6,9,7.3333,4
+54,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,6,6,2,6,0,1,0,0,2,butterfly=2,3,7,7.7143,0
+54,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,6,12,6,2,6,0,1,1,1,5,butterfly=1 critter_bee=2 growth_pop=1 sunlight=1 wisp=1,6,8,9.25,2
+54,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,12,12,0,0,0,0,3,2,2,4,butterfly=1 critter_bee=2 growth_pop=2 wisp=1,12,6,10.6667,3
+54,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,3,3,1,3,0,2,0,0,6,critter_bee=2 mulch=2 water_reroll=1 worm_flip=1,2,8,8.75,3
+54,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,3,7,4,1,4,0,1,1,1,2,critter_bee=2 growth_pop=1,6,6,12.3333,1
+54,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,7,19,12,3,12,0,0,2,2,2,growth_pop=2 wisp=2,11,5,13.6,1
+55,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,7,7,3,7,0,0,0,0,2,butterfly=2,3,7,7.7143,0
+55,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,2,7,Battle_Swell_Endure,false,7,9,2,1,2,2,0,1,1,5,butterfly=1 growth_pop=1 water_reroll=2 wisp=2,7,7,7.7143,3
+55,HB-v39-02-C-vs-HB-v39-02-D,1,HB-v39-02-D,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,9,9,0,0,0,2,1,1,1,5,butterfly=2 critter_bee=1 growth_pop=1 mulch=1 wisp=1,7,5,7.2,3
+55,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,0,0,0,0,0,0,0,0,5,butterfly=1 critter_bee=3 mulch=1,2,9,8.6667,5
+55,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,2,7,Battle_Swell_Endure,false,0,10,10,2,10,0,0,2,2,0,growth_pop=2,8,5,14.8,1
+55,HB-v39-02-C-vs-HB-v39-02-D,2,HB-v39-02-C,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,10,24,14,3,14,0,0,2,2,2,butterfly=1 growth_pop=2 wisp=1,13,5,17.6,0
+56,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,5,5,2,5,0,0,0,0,3,butterfly=3,3,7,7.7143,1
+56,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,5,11,6,2,6,0,0,1,1,3,butterfly=2 growth_pop=1 wisp=1,7,6,8.3333,1
+56,HB-v39-02-C-vs-LB-v39-02-A,1,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,11,17,6,2,6,0,0,2,2,3,critter_bee=1 growth_pop=2 wisp=2,12,5,9.2,1
+56,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,2,2,1,2,0,0,1,1,4,butterfly=1 critter_bee=2 growth_pop=1 water_reroll=1,5,7,5.7143,4
+56,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,2,5,3,1,3,0,1,2,2,4,butterfly=1 critter_bee=1 growth_pop=2 sunlight=2,8,4,7,2
+56,HB-v39-02-C-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,5,6,1,1,1,0,2,2,2,4,butterfly=1 critter_bee=1 growth_pop=2 mulch=1 wisp=1,11,3,7.3333,2
+57,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,1,4,Battle_Barkskin_Swish,false,0,2,2,1,2,0,1,1,1,5,butterfly=3 critter_bee=1 growth_pop=1 wisp=1,6,6,5.6667,0
+57,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,2,7,Battle_Swell_Endure,false,2,6,4,1,4,0,2,1,2,5,critter_bee=2 growth_pop=1 sunlight=1 wisp=2,8,6,5.6667,3
+57,HB-v39-02-C-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-C,3,10,Battle_Bubble_Burrow,false,6,6,0,0,0,0,3,2,2,3,growth_pop=2 mulch=1 wisp=1 worm_flip=1,11,3,7.3333,2
+57,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,6,6,2,6,0,0,0,0,6,critter_bee=1 mulch=1 sunlight=2 water_reroll=2,2,8,8.75,3
+57,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,2,7,Battle_Swell_Endure,false,6,14,8,2,8,0,1,1,1,5,critter_bee=2 growth_pop=1 sunlight=1 wisp=2,5,5,11.2,1
+57,HB-v39-02-C-vs-LB-v39-02-A,2,HB-v39-02-C,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,14,27,13,3,13,0,0,1,1,5,butterfly=1 critter_bee=1 growth_pop=1 mulch=1 wisp=2,7,6,12.3333,1
+58,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,5,5,2,5,0,0,0,0,3,butterfly=3,3,7,7.7143,1
+58,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,5,7,2,1,2,1,0,1,1,5,butterfly=1 critter_bee=2 growth_pop=1 wisp=2,6,6,8.3333,1
+58,HB-v39-02-D-vs-LB-v39-02-A,1,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,7,11,4,1,4,1,0,2,2,4,butterfly=2 growth_pop=2 mulch=1 wisp=1,9,6,11,2
+58,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,2,2,1,2,0,0,1,1,4,butterfly=1 critter_bee=2 growth_pop=1 water_reroll=1,5,7,5.7143,4
+58,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,2,10,8,2,8,0,0,2,2,4,butterfly=1 critter_bee=1 growth_pop=2 sunlight=2,8,4,7,2
+58,HB-v39-02-D-vs-LB-v39-02-A,2,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,10,12,2,1,2,0,1,2,2,4,critter_bee=1 growth_pop=2 mulch=2 wisp=1,11,3,8.6667,1
+59,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,1,4,Battle_Barkskin_Swish,false,0,5,5,2,5,0,0,1,1,5,butterfly=2 critter_bee=2 growth_pop=1 wisp=1,6,6,5.6667,2
+59,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,2,7,Battle_Swell_Endure,false,5,5,0,0,0,0,1,2,2,3,butterfly=1 critter_bee=1 growth_pop=2 wisp=1,9,5,6.4,3
+59,HB-v39-02-D-vs-LB-v39-02-A,1,LB-v39-02-A,HB-v39-02-D,3,10,Battle_Bubble_Burrow,false,5,6,1,1,1,0,2,2,2,2,growth_pop=2 wisp=2,11,2,5,0
+59,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,1,4,Battle_Barkskin_Swish,false,0,2,2,1,2,0,0,0,0,4,critter_bee=1 mulch=1 water_reroll=2,3,8,8.75,1
+59,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,2,7,Battle_Swell_Endure,false,2,13,11,3,11,0,0,2,2,3,critter_bee=2 growth_pop=2 mulch=1,9,7,9.1429,1
+59,HB-v39-02-D-vs-LB-v39-02-A,2,HB-v39-02-D,LB-v39-02-A,3,10,Battle_Bubble_Burrow,false,13,18,5,2,5,0,0,2,2,0,growth_pop=2,15,6,10,3

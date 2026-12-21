@@ -1,0 +1,9 @@
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/logs/pg07a-observe.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+observed 10/60 games
+observed 20/60 games
+observed 30/60 games
+observed 40/60 games
+observed 50/60 games
+observed 60/60 games
+Observed 60 of 60 games in 111s; 0 excluded; tables output/playground/pg07a-observe/measured-tables.md

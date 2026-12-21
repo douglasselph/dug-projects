@@ -1,20 +1,13 @@
 package dugsolutions.leaf.simulation.v35.playground.challenge
 
-import dugsolutions.leaf.simulation.v35.analysis.GameSummaryExtractor
 import dugsolutions.leaf.simulation.v35.experiment.baseline.BaselineChunkCheckpoint
 import dugsolutions.leaf.simulation.v35.experiment.orchestration.ChunkCoordinator
 import dugsolutions.leaf.simulation.v35.experiment.orchestration.ExperimentChunk
 import dugsolutions.leaf.simulation.v35.experiment.orchestration.ExperimentConfig
 import dugsolutions.leaf.simulation.v35.experiment.orchestration.ExperimentRunner
-import dugsolutions.leaf.simulation.v35.learning.cultivation.loadCultivationResearchCards
 import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.v35.common.ResearchIdentity
-import dugsolutions.leaf.v35.di.appModules
-import dugsolutions.leaf.v35.game.GameConfig
 import dugsolutions.leaf.v35.game.GameMode
-import dugsolutions.leaf.v35.game.GameRunner
-import dugsolutions.leaf.v35.game.di.GameFactory
-import org.koin.dsl.koinApplication
 import java.io.File
 import java.io.PrintWriter
 import java.nio.channels.FileChannel
@@ -113,6 +106,24 @@ class ChallengeRun(
                 "A changed participant invalidates resume; use a fresh directory.")
     }
 
+    /**
+     * For replay and observation of a finished run: the roster, schedule and every member identity must be those the
+     * run recorded. Unlike [requireResumable] this ignores the runner code and chunk size; replayed results are
+     * compared with the recorded ones instead.
+     */
+    fun requireSameParticipants() {
+        val file = File(directory, IDENTITY)
+        if (!file.exists()) throw ChallengeException("$directory has no $IDENTITY")
+        val stored = Properties().apply { file.inputStream().use(::load) }
+        val expected = identity()
+        val keys = listOf("roster.digest", "schedule.digest") +
+            (expected.keys + stored.stringPropertyNames()).filter { it.startsWith("member.") }.distinct()
+        val differences = keys.filter { stored.getProperty(it) != expected[it] }
+        if (differences.isNotEmpty()) throw ChallengeException(
+            "$directory was played with a different roster, schedule or participant " +
+                "(${differences.joinToString { key -> "$key: ${stored.getProperty(key) ?: "-"} -> ${expected[key] ?: "-"}" }})")
+    }
+
     private fun identity(): Map<String, String> = linkedMapOf(
         "roster.name" to schedule.roster.name,
         "roster.digest" to schedule.roster.digest,
@@ -144,17 +155,11 @@ class ChallengeRun(
         }
         check(File(directory, SCHEDULE).readText() == schedule.tsv) { "$SCHEDULE differs from the schedule" }
 
-        val mode = GameMode.valueOf(schedule.roster.mode)
-        val profiles = schedule.roster.members.associate { it.name to it.profile.decisionFactory }
-        val application = koinApplication { modules(appModules) }
+        val session = ChallengeSession(schedule.roster)
         var writer: PrintWriter? = null
         var current: ExperimentChunk? = null
         var played = 0
         try {
-            val koin = application.koin
-            loadCultivationResearchCards(koin.get(), koin.get(), koin.get(), koin.get(), koin.get(), koin.get())
-            val factory = koin.get<GameFactory>()
-            val runner = koin.get<GameRunner>()
             ExperimentRunner(ExperimentConfig(0, schedule.games.size, chunkSize)).run(
                 isComplete = { chunk ->
                     checkpoint.requireCompatibleMarker(chunk)
@@ -171,14 +176,7 @@ class ChallengeRun(
                 runSample = { index ->
                     val game = schedule.games[index]
                     val row = try {
-                        val config = GameConfig(
-                            playerDecisionFactories = listOf(profiles.getValue(game.seat1), profiles.getValue(game.seat2)),
-                            seed = game.mechanicalSeed,
-                            strategySeed = game.strategySeed,
-                            gameMode = mode
-                        )
-                        val played = factory(config)
-                        val summary = GameSummaryExtractor.extract(played, runner.run(played))
+                        val summary = session.play(game).summary
                         val (one, two) = summary.players.sortedBy { it.seat }
                         val winner = when {
                             summary.winnerIds.size > 1 -> "tie"
@@ -219,7 +217,7 @@ class ChallengeRun(
             throw failure
         } finally {
             writer?.close()
-            application.close()
+            session.close()
         }
         return played
     }

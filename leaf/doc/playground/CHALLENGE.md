@@ -10,7 +10,10 @@ bin/playground_challenge dry-run                     # frozen-v39-02, round robi
 bin/playground_challenge run --out output/playground/<run>
 bin/playground_challenge report --out output/playground/<run> [--compare output/playground/<other>]
 bin/playground_challenge replay --out output/playground/<run> --game N [--chronicle FILE]
+bin/playground_challenge observe --out output/playground/<run> --into output/playground/<dir> [--games N,N]
 ```
+
+`observe` replays and verifies every recorded game and writes observational diagnostics; see [OBSERVATIONS.md](OBSERVATIONS.md). Run, replay and observe build games through one `ChallengeSession`, so they cannot drift apart.
 
 Options for `dry-run` and `run`:
 - `--roster PATH` (default `data/players/rosters/frozen-v39-02.properties`);

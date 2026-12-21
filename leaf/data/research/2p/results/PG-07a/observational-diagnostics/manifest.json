@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "id": "2p/results/PG-07a/observational-diagnostics",
+  "players": 2,
+  "study": "PG-07a",
+  "run": "observational-diagnostics",
+  "source": "output/playground/pg07a-observe",
+  "description": "Observational diagnostics of the 60 PG-07 games (pg07-a): every game replayed and verified, Growth Pop, development, purchase and Battle measurements, learned-buyer comparison. Exploratory; no causal claims, no balance verdict, no rule recommendation.",
+  "experiment_revision": "b59bc10c plus the uncommitted observation code (playground/observe, ChallengeSession, ReplayCheck, ObserveCommand)",
+  "published_utc": "2026-12-21T22:07:00.165215+00:00",
+  "checkout_at_publication": "b59bc10ccb3b4ef2d602458c664824d533129439",
+  "files": [
+    {
+      "path": "files/REPORT.md",
+      "bytes": 10775,
+      "sha256": "6ae7a6b4f3baf3e4f7803d6ac9746dcf519fe0cbbd4abbb111691cf764a6da73"
+    },
+    {
+      "path": "files/measured-tables.md",
+      "bytes": 13862,
+      "sha256": "b435a2d74ddfc5b6d72ca8fefbe8e2838bf21f2bf38ea365fdca3c981b6db42d"
+    },
+    {
+      "path": "files/measurement-definitions.md",
+      "bytes": 4700,
+      "sha256": "546a2bce5ae02993321d087a5ce8d6e781cedd76bbd244dc989970d0fefcf2b2"
+    },
+    {
+      "path": "files/provenance.md",
+      "bytes": 1758,
+      "sha256": "a9df0035d26c1c826be56f674817b34a990f75aad1ac95027561dea9ba99f1fd"
+    },
+    {
+      "path": "files/observe-console.log",
+      "bytes": 432,
+      "sha256": "58ec22e1176aaef1a5c2bfe44d697a10791cbe996b6d31c7cabf895ec5b9ae3d"
+    },
+    {
+      "path": "files/game-player-results.csv",
+      "bytes": 39346,
+      "sha256": "e397ddc8aa6ce6b9adcd6c544faab4a906c73f3126c99b41a301353e31a84ace"
+    },
+    {
+      "path": "files/round-player-results.csv",
+      "bytes": 220747,
+      "sha256": "dd3a79b6fd0aa996e440f8fb842e6fc3911e403370aa1493a2300ea4d4246e9b"
+    },
+    {
+      "path": "files/growth-pop-events.csv",
+      "bytes": 79893,
+      "sha256": "56eb0df96a38481da8e5a1d2fa87d0918d2029f569a629e1ea8e8760077fe1ce"
+    },
+    {
+      "path": "files/plant-purchases.csv",
+      "bytes": 112411,
+      "sha256": "efc953346757b0f2837a10bc09e7de3856285c812175170d85a561c9e891ac0d"
+    },
+    {
+      "path": "files/die-purchases.csv",
+      "bytes": 20172,
+      "sha256": "3a5b835114cb082f86b8a9b3a1385263d5eb925dce58c7631708ba667fd25599"
+    },
+    {
+      "path": "files/plant-activations.csv",
+      "bytes": 147406,
+      "sha256": "d2971ef5f5531cb173a20ab03ee407bbaa931f877a463d69d151b1873341fbbe"
+    },
+    {
+      "path": "files/battle-summary.csv",
+      "bytes": 56144,
+      "sha256": "3251163bb77f90797472f30b6e432393945ef95f0cd836dd1e667e551756cddd"
+    },
+    {
+      "path": "files/player-summary.csv",
+      "bytes": 2481,
+      "sha256": "ac360be724c2d610dc1e35b42e5fbfae81879a40a3128db9b3f4595e809a880d"
+    },
+    {
+      "path": "files/matchup-summary.csv",
+      "bytes": 3550,
+      "sha256": "b14381e88740782871818f460fe39ff143c0065ae4d53ef1b6874b893a53d459"
+    },
+    {
+      "path": "files/replay-verification.csv",
+      "bytes": 6746,
+      "sha256": "e947342947755d9e1604c5fbe6fd09b44fa7872cd744f88919f934389aa102e8"
+    },
+    {
+      "path": "files/identical-games.csv",
+      "bytes": 26,
+      "sha256": "6af9747683ff799ffe48d7f1aef5d262a8d1d02252a17c04cc9490b84afdd3d7"
+    },
+    {
+      "path": "files/examples.tsv",
+      "bytes": 392,
+      "sha256": "b48e69eed94fe38a36b6cd9d9b1aae20cbcc95f8942cd8d585329ff768bfde5e"
+    },
+    {
+      "path": "files/chronicles/game-000.txt",
+      "bytes": 82489,
+      "sha256": "03a1f054568045ade697290031b4fed11b2ba892e84138950643e75a8c6f17c0"
+    },
+    {
+      "path": "files/chronicles/game-002.txt",
+      "bytes": 85933,
+      "sha256": "d0537462072e7ef7fae9c296ae7f480315402b21bf19f7e4916be506c67d3bb8"
+    },
+    {
+      "path": "files/chronicles/game-006.txt",
+      "bytes": 84545,
+      "sha256": "3324a03f8399fa8d319e4b659a91090fc37002c76c331c7aa59bbe46773f9d28"
+    },
+    {
+      "path": "files/chronicles/game-007.txt",
+      "bytes": 93400,
+      "sha256": "ea82b5bd50ba171204abf55ed78b2c82be4f89d218f1f2b4f04a55811f97bd91"
+    },
+    {
+      "path": "files/chronicles/game-009.txt",
+      "bytes": 89627,
+      "sha256": "687ae72db5155de4319ee2b18d9f90ac6eb874ce26a0bc1f1d891874eddd9856"
+    },
+    {
+      "path": "files/chronicles/game-011.txt",
+      "bytes": 89627,
+      "sha256": "687ae72db5155de4319ee2b18d9f90ac6eb874ce26a0bc1f1d891874eddd9856"
+    },
+    {
+      "path": "files/chronicles/game-013.txt",
+      "bytes": 88472,
+      "sha256": "48c43a4995cd18473ad642e057624ca090a19b88b02162132051f6d804a1634f"
+    },
+    {
+      "path": "files/chronicles/game-047.txt",
+      "bytes": 69634,
+      "sha256": "fa4a734d2ca6cff8c495a507d2880d2e0c77de5e80b20e85deca109e9414185f"
+    },
+    {
+      "path": "files/chronicles/game-050.txt",
+      "bytes": 78896,
+      "sha256": "23ef1d5151fca353f6473e3ffdfbe79c7b604ba4c4c14028989486560c8cbfd6"
+    }
+  ],
+  "references": []
+}

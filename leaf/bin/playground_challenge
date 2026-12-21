@@ -7,6 +7,7 @@
 #   bin/playground_challenge run     ... --out output/playground/<run> [--chunk N]
 #   bin/playground_challenge report  --out DIR [--compare DIR]
 #   bin/playground_challenge replay  --out DIR --game N [--chronicle FILE]
+#   bin/playground_challenge observe --out DIR --into DIR [--games N,N,...]   (replay all games and write diagnostics)
 #
 # The roster defaults to data/players/rosters/frozen-v39-02.properties and must be frozen. Seeds default to mechanical
 # 270000 and strategy 370000. `run` resumes valid chunks in --out and refuses a changed roster, schedule or

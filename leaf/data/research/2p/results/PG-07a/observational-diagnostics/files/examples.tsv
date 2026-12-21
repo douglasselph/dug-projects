@@ -1,0 +1,8 @@
+label	game
+Largest learned-player victory (margin 28)	50
+Largest learned-player defeat (margin -40)	2
+Early first Growth Pop, then defeat (`HB-v39-02-D`, margin -27)	7
+Winner with fewer Growth Pop uses (`HB-v39-02-D` 2 vs 8)	47
+Close Human Baseline contest (margin 3)	0
+Growth Pop used below its milestone after a Snip (`HB-v39-02-D`)	6
+Most Growth Pop uses in one game (`HB-v39-02-D` 12)	13

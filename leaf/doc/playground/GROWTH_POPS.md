@@ -6,6 +6,14 @@
 
 Current crossing, Training, Battle accounting, feature-switch and purchase fixtures address implementation and policy recognition. They cannot answer competitive impact. The baseline scores 65.37 versus 61.77 from the four-Plant fixture are purchasing estimates only. This is a prospective protocol.
 
+**Preliminary observation, 21 Dec 2026 (PG-07a, not RS-02 evidence).** These figures come from the 60 PG-07 games with Growth Pops always on ([OBSERVATIONS.md](OBSERVATIONS.md)).
+- Every player-game earned the first Pop.
+- Pops caused 40% of Plant activations.
+- Early 5-Plant development went with fewer dice before Battle 1 and more inexpensive Roots.
+- Uses after a Snip below the milestone were rare: 7 of 729.
+
+Without a Growth Pops-off condition these figures cannot show what the rule changes. The measurement code (`bin/playground_challenge observe`) can serve the RS-02 measurement sheet.
+
 ## RS-02 · What changes when the rule is present?
 
 Start after PG-09 review, using PG-10 to validate the route. Keep two-player Full, the same rules, Three Engagements, Grove, quantities, player pair, seat schedule and other features. Never use Training as the off condition.

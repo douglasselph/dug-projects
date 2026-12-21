@@ -1,15 +1,7 @@
 package dugsolutions.leaf.simulation.v35.playground.challenge
 
-import dugsolutions.leaf.simulation.v35.analysis.GameSummaryExtractor
-import dugsolutions.leaf.simulation.v35.learning.cultivation.loadCultivationResearchCards
 import dugsolutions.leaf.simulation.v35.strategy.registry.ReferenceRoster
 import dugsolutions.leaf.v35.chronicle.ChronicleTextRenderer
-import dugsolutions.leaf.v35.di.appModules
-import dugsolutions.leaf.v35.game.GameConfig
-import dugsolutions.leaf.v35.game.GameMode
-import dugsolutions.leaf.v35.game.GameRunner
-import dugsolutions.leaf.v35.game.di.GameFactory
-import org.koin.dsl.koinApplication
 import java.io.File
 import java.nio.file.Path
 import kotlin.system.exitProcess
@@ -21,6 +13,8 @@ import kotlin.system.exitProcess
  * - `run`: play the schedule into `--out`, resuming any valid chunks there; writes `report.md` when done.
  * - `report`: reconcile and summarize `--out`, optionally `--compare` with another run on the identical roster.
  * - `replay`: replay one scheduled game and confirm it matches the recorded row; `--chronicle` writes its chronicle.
+ * - `observe` (PG-07a): replay every recorded game of `--out`, verify each against its row, and write observational
+ *   diagnostics into `--into` (see [ChallengeObserver]). Exit 1 if any game disagreed or was missing.
  */
 fun main(args: Array<String>) {
     try {
@@ -38,7 +32,8 @@ object PlaygroundChallenge {
     private const val USAGE = """playground_challenge dry-run|run [--roster PATH] [--format round-robin|challenge] [--candidate NAME]
                      [--pairs N] [--seed N] [--strategy-seed N] [--mirrors] [--chunk N] [--out DIR] [--revision TEXT]
 playground_challenge report --out DIR [--compare DIR]
-playground_challenge replay --out DIR --game N [--chronicle FILE]"""
+playground_challenge replay --out DIR --game N [--chronicle FILE]
+playground_challenge observe --out DIR --into DIR [--games N,N,...]"""
 
     fun main(args: List<String>): Int {
         val command = args.firstOrNull() ?: return usage()
@@ -80,6 +75,14 @@ playground_challenge replay --out DIR --game N [--chronicle FILE]"""
                 println(outcome.message)
                 if (outcome.matches) 0 else 1
             }
+            "observe" -> {
+                val out = File(options["out"] ?: throw ChallengeException("observe needs --out DIR"))
+                val into = File(options["into"] ?: throw ChallengeException("observe needs --into DIR"))
+                if (into.canonicalFile == out.canonicalFile) throw ChallengeException("--into must differ from --out")
+                val only = options["games"]?.split(',')?.map { it.trim().toInt() }?.toSet()
+                val result = ObserveCommand.run(out, into, only)
+                if (result) 0 else 1
+            }
             else -> usage()
         }
     }
@@ -97,7 +100,7 @@ playground_challenge replay --out DIR --game N [--chronicle FILE]"""
             out[key] = args.getOrNull(i + 1) ?: throw ChallengeException("$arg needs a value")
             i += 2
         }
-        val known = setOf("roster", "format", "candidate", "pairs", "seed", "strategy-seed", "mirrors", "chunk", "out",
+        val known = setOf("roster", "format", "candidate", "pairs", "seed", "strategy-seed", "mirrors", "chunk", "out", "into", "games",
             "revision", "compare", "game", "chronicle")
         (out.keys - known).takeIf { it.isNotEmpty() }?.let { throw ChallengeException("Unknown option(s) $it\n$USAGE") }
         return out
@@ -123,8 +126,30 @@ playground_challenge replay --out DIR --game N [--chronicle FILE]"""
      */
     fun replay(directory: File, index: Int, chronicle: File? = null): Replay {
         val report = ChallengeReport.load(directory)
+        val schedule = recordedSchedule(directory, report)
+        val game = schedule.games.getOrNull(index) ?: throw ChallengeException("No game $index in the schedule")
+        val recorded = report.results[index] ?: throw ChallengeException("Game $index has no recorded result in $directory")
+        ChallengeSession(schedule.roster).use { session ->
+            val played = session.play(game)
+            chronicle?.writeText(ChronicleTextRenderer.render(played.game.chronicle.entries, detail = true))
+            val differences = ReplayCheck.differences(recorded, played.summary)
+            val (one, two) = played.summary.players.sortedBy { it.seat }
+            val label = "game $index ${game.matchup} pair ${game.pair} order ${game.order} (${game.seat1} vs ${game.seat2}, " +
+                "seeds ${game.mechanicalSeed}/${game.strategySeed})"
+            return if (differences.isEmpty()) Replay(true, "Replay matches $label: VP ${one.totalVp}-${two.totalVp}, " +
+                "${played.summary.roundsCompleted} rounds" + (chronicle?.let { "; chronicle ${it.path}" } ?: ""))
+            else Replay(false, "Replay DIFFERS for $label: " +
+                differences.entries.joinToString { "${it.key} recorded ${it.value.first} replayed ${it.value.second}" })
+        }
+    }
+
+    /**
+     * The schedule a finished run in [directory] recorded, rebuilt from its identity on the current checkout and
+     * checked to have the same roster, schedule and participants.
+     */
+    fun recordedSchedule(directory: File, report: ChallengeReport = ChallengeReport.load(directory)): ChallengeSchedule {
         val identity = report.identity
-        // A roster file is named after its roster, so the recorded name finds it; the digest check below confirms it.
+        // A roster file is named after its roster, so the recorded name finds it; the digest check confirms it.
         val roster = ReferenceRoster.load(Path.of(rosterPathByName(identity.getProperty("roster.name"))))
         val schedule = ChallengeSchedule.build(ChallengeSpec(
             format = ChallengeFormat.of(identity.getProperty("format")),
@@ -134,34 +159,8 @@ playground_challenge replay --out DIR --game N [--chronicle FILE]"""
             strategySeed = identity.getProperty("strategy_seed").toLong(),
             mirrors = identity.getProperty("mirrors").toBoolean()
         ), roster)
-        ChallengeRun(directory, schedule, identity.getProperty("chunk").toInt()).requireResumable()
-        val game = schedule.games.getOrNull(index) ?: throw ChallengeException("No game $index in the schedule")
-        val recorded = report.results[index] ?: throw ChallengeException("Game $index has no recorded result in $directory")
-        val profiles = roster.members.associate { it.name to it.profile.decisionFactory }
-        val application = koinApplication { modules(appModules) }
-        try {
-            val koin = application.koin
-            loadCultivationResearchCards(koin.get(), koin.get(), koin.get(), koin.get(), koin.get(), koin.get())
-            val played = koin.get<GameFactory>()(GameConfig(
-                playerDecisionFactories = listOf(profiles.getValue(game.seat1), profiles.getValue(game.seat2)),
-                seed = game.mechanicalSeed, strategySeed = game.strategySeed, gameMode = GameMode.valueOf(roster.mode)
-            ))
-            val summary = GameSummaryExtractor.extract(played, koin.get<GameRunner>().run(played))
-            chronicle?.writeText(ChronicleTextRenderer.render(played.chronicle.entries, detail = true))
-            val (one, two) = summary.players.sortedBy { it.seat }
-            val replayed = mapOf("seat1_vp" to one.totalVp.toString(), "seat2_vp" to two.totalVp.toString(),
-                "seat1_win_share" to one.winShare.toString(), "seat2_win_share" to two.winShare.toString(),
-                "rounds" to summary.roundsCompleted.toString())
-            val differences = replayed.filter { (k, v) -> recorded[k] != v }
-            val label = "game $index ${game.matchup} pair ${game.pair} order ${game.order} (${game.seat1} vs ${game.seat2}, " +
-                "seeds ${game.mechanicalSeed}/${game.strategySeed})"
-            return if (differences.isEmpty()) Replay(true, "Replay matches $label: VP ${one.totalVp}-${two.totalVp}, " +
-                "${summary.roundsCompleted} rounds" + (chronicle?.let { "; chronicle ${it.path}" } ?: ""))
-            else Replay(false, "Replay DIFFERS for $label: " +
-                differences.entries.joinToString { "${it.key} recorded ${recorded[it.key]} replayed ${it.value}" })
-        } finally {
-            application.close()
-        }
+        ChallengeRun(directory, schedule, identity.getProperty("chunk").toInt()).requireSameParticipants()
+        return schedule
     }
 
     private fun rosterPathByName(name: String) = "${ReferenceRoster.DIRECTORY}/$name.properties"
