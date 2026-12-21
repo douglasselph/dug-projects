@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "2p/results/PG-07b/opening-measurements",
+  "players": 2,
+  "study": "PG-07b",
+  "run": "opening-measurements",
+  "source": "output/playground/pg07b1-observe",
+  "description": "Opening measurements of the 60 PG-07 games and corrections to PG-07a: award Creature size after the earning Graft (221 awards), LB-v39-02-A opponents' Strike VP 19.25 (not 17.4). Observational; PG-07 and PG-07a publications unchanged.",
+  "experiment_revision": "4319d31f plus the uncommitted observer changes (award reconciliation, opening measurements)",
+  "published_utc": "2026-12-21T23:10:44.889672+00:00",
+  "checkout_at_publication": "4319d31f674dc7a422e37f4f09ed39d62064c921",
+  "files": [
+    {
+      "path": "files/REPORT.md",
+      "bytes": 7767,
+      "sha256": "0a39f4903ba35716e8d1627b38db2ef7531f746faee48ec50aea2624ce34f04f"
+    },
+    {
+      "path": "files/opening-tables.md",
+      "bytes": 8482,
+      "sha256": "5324baeabeda45b8ab618bebaeb6fdec7c075a25f1f9f6b5eebcca6fe4dd6f30"
+    },
+    {
+      "path": "files/provenance.md",
+      "bytes": 2279,
+      "sha256": "4b2df6bbd88f236545a24ec00c32afe917bb2b3ae06611be117c619f217aa9d8"
+    },
+    {
+      "path": "files/observe-console.log",
+      "bytes": 434,
+      "sha256": "662c2963f0cc5742dd1da9444e562e90ce7637a877f4b11ef57d5f720fa64b7a"
+    },
+    {
+      "path": "files/awards.csv",
+      "bytes": 23904,
+      "sha256": "75326272cdca33a6bca4edb74edb0336c7d52297f119ec799215ecfcab7398c3"
+    },
+    {
+      "path": "files/growth-pop-events.csv",
+      "bytes": 79893,
+      "sha256": "3f58a1ee2e09c3358d496db13acafee5bcd084d7ac5cc9cb406e2ffdf547706d"
+    },
+    {
+      "path": "files/strike-vp-reconciliation.csv",
+      "bytes": 25520,
+      "sha256": "6e4bbcb2a67a301e349d47f538654c61c62b08b071bdb55b4d88af9785398f1a"
+    },
+    {
+      "path": "files/opening-player-results.csv",
+      "bytes": 59528,
+      "sha256": "5abb56afc02a071d5c4ec714bce0f03aec89f52f27b8ebed7240efe2831febf3"
+    },
+    {
+      "path": "files/battle-openings.csv",
+      "bytes": 29323,
+      "sha256": "899cd68daf015933d9c1da6dca23b367b5329366da9e502bee60c0afd6b3e208"
+    },
+    {
+      "path": "files/dice-events.csv",
+      "bytes": 74507,
+      "sha256": "8430895d743cddd572d7c259de5e3817490203f0586bd02a2b7d2beac1d6e472"
+    },
+    {
+      "path": "files/round-dice.csv",
+      "bytes": 76521,
+      "sha256": "f485191586e2c3d8f6f97f5a2fa004cf5b0b37bf077155ee51b37d78fe9289d8"
+    },
+    {
+      "path": "files/plant-purchases.csv",
+      "bytes": 112411,
+      "sha256": "efc953346757b0f2837a10bc09e7de3856285c812175170d85a561c9e891ac0d"
+    },
+    {
+      "path": "files/replay-verification.csv",
+      "bytes": 6746,
+      "sha256": "e947342947755d9e1604c5fbe6fd09b44fa7872cd744f88919f934389aa102e8"
+    },
+    {
+      "path": "files/chronicles/game-006.txt",
+      "bytes": 84545,
+      "sha256": "3324a03f8399fa8d319e4b659a91090fc37002c76c331c7aa59bbe46773f9d28"
+    },
+    {
+      "path": "files/chronicles/game-007.txt",
+      "bytes": 93400,
+      "sha256": "ea82b5bd50ba171204abf55ed78b2c82be4f89d218f1f2b4f04a55811f97bd91"
+    }
+  ],
+  "references": []
+}

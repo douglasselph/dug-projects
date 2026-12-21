@@ -1,6 +1,11 @@
 package dugsolutions.leaf.simulation.v35.playground.observe
 
 import dugsolutions.leaf.v35.chronicle.domain.ChroniclePhase
+import dugsolutions.leaf.v35.chronicle.domain.ChronicleRollRewardPolicy
+import dugsolutions.leaf.v35.chronicle.domain.DoomDieSnapshot
+import dugsolutions.leaf.v35.chronicle.domain.RollReason
+import dugsolutions.leaf.v35.chronicle.domain.TrashDestination
+import dugsolutions.leaf.v35.chronicle.domain.UpgradeDestination
 import dugsolutions.leaf.v35.chronicle.domain.EffectSourceKind
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.chronicle.domain.GraftedPlantSnapshot
@@ -9,6 +14,7 @@ import dugsolutions.leaf.v35.chronicle.domain.PlayerRoundSummarySnapshot
 import dugsolutions.leaf.v35.chronicle.domain.PurchaseKind
 import dugsolutions.leaf.v35.chronicle.domain.SupportActionKind
 import dugsolutions.leaf.v35.chronicle.domain.WoundKind
+import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.plant.domain.PlantType
 import dugsolutions.leaf.v35.player.PlayerId
@@ -38,6 +44,9 @@ class GameObservationTest {
         private var seq = 0L
         private val plants = mutableMapOf(A to mutableListOf<String>(), B to mutableListOf())
         private val vp = mutableMapOf(A to 0, B to 0)
+        val supply = mutableMapOf(A to listOf(DieSides.D6, DieSides.D8), B to listOf(DieSides.D6, DieSides.D8))
+        val discard = mutableMapOf(A to listOf(DieSides.D4), B to listOf(DieSides.D4))
+        val mulch = mutableMapOf<PlayerId, List<DieSides?>>(A to emptyList(), B to emptyList())
         fun next() = ++seq
 
         fun round(n: Int, battle: Boolean = false, card: String = "Card$n") {
@@ -57,6 +66,23 @@ class GameObservationTest {
         }
 
         fun award(id: PlayerId, milestone: Int) { entries += GameEntry.GrowthPop(next(), id, milestone) }
+
+        /** The engine's order: the award is recorded inside the size change, before the Graft entry. */
+        fun awardThenGraft(id: PlayerId, milestone: Int, plant: String) {
+            award(id, milestone)
+            graft(id, plant)
+        }
+
+        fun battleOpening(id: PlayerId, vararg rolls: Pair<Int, Int>, declared: Int = rolls.size) {
+            rolls.forEach { (sides, value) ->
+                entries += GameEntry.DieRolled(next(), id, sides, value, ChronicleRollRewardPolicy.NORMAL, RollReason.DRAW)
+            }
+            entries += GameEntry.OpeningDrawCompleted(next(), ChroniclePhase.BATTLE, id, declared)
+        }
+
+        fun strike(winner: PlayerId, vp: Int) {
+            entries += GameEntry.StrikeResolved(next(), StrikeRow.values().first(), emptyList(), null, listOf(winner), emptyList(), vp)
+        }
 
         /** A Growth Pop Support activating [plant], recorded as the chronicle nests it, then the Pop's target entry. */
         fun popUse(id: PlayerId, milestone: Int, plant: String, phase: ChroniclePhase) {
@@ -89,7 +115,7 @@ class GameObservationTest {
             entries += GameEntry.RoundCompleted(next(), n, "Card$n", RoundCardType.CULTIVATION, listOf(A, B).map { id ->
                 PlayerRoundSummarySnapshot(id, vp.getValue(id),
                     plants.getValue(id).map { GraftedPlantSnapshot(PlantType.from(it.substringBefore('_')) ?: PlantType.ROOT, 7) },
-                    listOf(DieSides.D6, DieSides.D8), listOf(DieSides.D4), 0, 0, 1, emptyList(), 0, emptyList())
+                    supply.getValue(id), discard.getValue(id), 0, 0, 1, mulch.getValue(id), 0, emptyList())
             })
         }
 
@@ -229,6 +255,133 @@ class GameObservationTest {
         assertFailsWith<IllegalArgumentException> {
             GameObservation.extract(c.entries, listOf(A, PlayerId(9)), listOf("Alpha", "Beta"), ::info)
         }
+    }
+
+    @Test
+    fun `an award recorded before its Graft takes the Creature size after that Graft`() {
+        val c = Chronicle()
+        c.round(1)
+        c.graft(A, "Root", 4)
+        c.awardThenGraft(A, 5, "Vine_09_01")
+        c.complete(1)
+        c.finish(A)
+        val o = c.observe()
+        val award = o.awards.single()
+        assertEquals("resolved", award.status)
+        assertEquals("award_first", award.order)
+        assertEquals("Vine_09_01", award.plant)
+        assertEquals(4, award.sizeBefore)
+        assertEquals(5, award.sizeAfter)
+        assertEquals(0, award.entriesBetween)
+        assertEquals(5, o.growthPopEvents.single { it.kind == "award" }.creatureSize)
+        assertEquals(mapOf(5 to 1), o.players[0].awards)
+    }
+
+    @Test
+    fun `same-turn extra Grafts after the crossing are not attributed to the award`() {
+        val c = Chronicle()
+        c.round(2)
+        c.graft(A, "Root", 4)
+        c.awardThenGraft(A, 5, "Root_x")
+        c.graft(A, "Vine_y")
+        c.graft(A, "Vine_z")
+        c.complete(2)
+        c.finish(A)
+        val award = c.observe().awards.single()
+        assertEquals("Root_x", award.plant)
+        assertEquals(5, award.sizeAfter)
+        // Graft-first order is matched once, to the crossing Graft, not to a later one.
+        val d = Chronicle()
+        d.round(1); d.graft(A, "Root", 5); d.award(A, 5); d.graft(A, "Vine_y"); d.complete(1); d.finish(A)
+        val other = d.observe().awards.single()
+        assertEquals("graft_first", other.order)
+        assertEquals("Root_4", other.plant)
+        assertEquals(5, other.sizeAfter)
+    }
+
+    @Test
+    fun `a Snip and recrossing give no second award, and a duplicate or missing award is flagged`() {
+        val c = Chronicle()
+        c.round(1); c.graft(A, "Root", 4); c.awardThenGraft(A, 5, "Root_a"); c.complete(1)
+        c.round(2, battle = true); c.snip(A); c.complete(2)
+        c.round(3); c.graft(A, "Root_b"); c.complete(3)
+        c.finish(A)
+        val clean = c.observe()
+        assertEquals(listOf("resolved"), clean.awards.map { it.status })
+        assertEquals(emptyList(), clean.creatureMismatches)
+
+        val dup = Chronicle()
+        dup.round(1); dup.graft(A, "Root", 4); dup.awardThenGraft(A, 5, "Root_a"); dup.complete(1)
+        dup.round(2, battle = true); dup.snip(A); dup.complete(2)
+        dup.round(3); dup.awardThenGraft(A, 5, "Root_b"); dup.complete(3)
+        dup.finish(A)
+        val flagged = dup.observe()
+        assertEquals(listOf("resolved", "duplicate"), flagged.awards.map { it.status })
+        assertEquals(mapOf(5 to 1), flagged.players[0].awards, "the duplicate does not move the award round")
+
+        val missing = Chronicle()
+        missing.round(1); missing.graft(B, "Root", 5); missing.complete(1); missing.finish(A)
+        assertEquals(listOf("missing"), missing.observe().awards.map { it.status })
+    }
+
+    @Test
+    fun `an award with no Graft is left unresolved rather than given a size`() {
+        val c = Chronicle()
+        c.round(1); c.graft(A, "Root", 4); c.award(A, 5); c.complete(1)
+        c.finish(A)
+        val award = c.observe().awards.first()
+        assertEquals("unresolved", award.status)
+        assertNull(award.sizeAfter)
+        assertNull(c.observe().growthPopEvents.single { it.kind == "award" }.creatureSize)
+    }
+
+    @Test
+    fun `Battle opening draws are kept apart from inventory and compared with the predicted next draw`() {
+        val c = Chronicle()
+        c.supply[A] = listOf(DieSides.D10, DieSides.D4)
+        c.discard[A] = listOf(DieSides.D8, DieSides.D6)
+        c.mulch[A] = listOf(DieSides.D20)
+        c.round(1); c.complete(1)
+        c.round(2, battle = true)
+        c.battleOpening(A, 4 to 3, 10 to 7, 6 to 2)
+        c.battleOpening(B, 6 to 6, declared = 3)
+        c.complete(2)
+        c.finish(A)
+        val o = c.observe()
+        val snap = o.players[0].beforeBattle(1)!!
+        assertEquals(listOf(4, 10), snap.supply)
+        assertEquals(listOf(6, 8), snap.discard)
+        assertEquals(listOf(20), snap.mulch)
+        assertEquals(listOf(4, 10, 6), snap.nextDraw(3), "Supply lowest first, then Discard; Mulch never")
+        val a = o.battleOpenings.single { it.seat == 1 }
+        assertEquals(listOf(4 to 3, 10 to 7, 6 to 2), a.drawn)
+        assertEquals(snap.nextDraw(3), a.drawn.map { it.first })
+        val b = o.battleOpenings.single { it.seat == 2 }
+        assertEquals(1, b.drawn.size)
+        assertEquals(3, b.declared)
+    }
+
+    @Test
+    fun `dice events count each Doom loss once and keep buys, upgrades, gains and storage`() {
+        val c = Chronicle()
+        c.round(1)
+        c.buy(A, "D8", 3, PurchaseKind.DIE)
+        c.entries += GameEntry.Upgrade(c.next(), A, DieSides.D4, DieSides.D6, UpgradeDestination.HAND)
+        c.entries += GameEntry.DieGained(c.next(), A, DieSides.D12)
+        c.entries += GameEntry.MulchStored(c.next(), A, DieSides.D6, 4, fromDiscard = true)
+        c.complete(1)
+        c.round(2, battle = true)
+        c.entries += GameEntry.Doom(c.next(), listOf(DoomDieSnapshot(A, StrikeRow.values().first(), DieSides.D6, 1, false)))
+        c.entries += GameEntry.TrashDie(c.next(), A, DieSides.D6, TrashDestination.OUT_OF_GAME, hierarchyDepth = 1)
+        c.entries += GameEntry.TrashDie(c.next(), A, DieSides.D4, TrashDestination.OUT_OF_GAME)
+        c.strike(A, 3)
+        c.complete(2, gain = mapOf(A to 3))
+        c.finish(A)
+        val o = c.observe()
+        assertEquals(listOf("buy", "upgrade", "gain", "mulch_store", "doom", "trash"), o.diceEvents.map { it.kind })
+        assertEquals(8, o.diceEvents.first().sides)
+        assertEquals(1, o.players[0].roundsByNumber.getValue(2).doomLost)
+        assertEquals(3, o.players[0].roundsByNumber.getValue(2).strikeVp)
     }
 
     @Test

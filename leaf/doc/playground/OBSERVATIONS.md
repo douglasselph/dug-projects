@@ -60,5 +60,15 @@ Published as [PG-07a/observational-diagnostics](../../data/research/2p/results/P
 - **`LB-v39-02-A`:**
   - it buys almost no dice (0.6 a game against 3.4), and its pool falls to 2.6 dice before Battle 3 (against 6.4);
   - it ends 13 of 40 games with no dice;
-  - it falls further behind in each Battle (Strike VP 7.9 against 17.4), while its Plant VP is close.
+  - it falls further behind in each Battle (Strike VP 7.9 against 17.4), while its Plant VP is close. *Corrected 21 Dec 2026 (PG-07b.1): the opponents' Strike VP in the same games is 19.25; 17.4 was C's average over all its games.*
 - Games 8 = 10 and 9 = 11 were identical: C and D made the same choices against LB on seed pair 1.
+
+## Opening measurements (PG-07b.1, 21 Dec 2026)
+
+`observe` also writes:
+- `awards.csv`: each Growth Pop award matched to the Graft that earned it, with sizes before and after;
+- `strike-vp-reconciliation.csv`: Strike VP against Battle-round VP and VP effects;
+- `opening-player-results.csv`, `battle-openings.csv`, `dice-events.csv` and `round-dice.csv`;
+- `opening-tables.md`.
+
+The engine records an award before its Graft entry. PG-07a therefore gave award sizes one short; the corrected values are in [PG-07b/opening-measurements](../../data/research/2p/results/PG-07b/opening-measurements/files/REPORT.md). Dice are split by location, and the next draw is predicted from the engine's rule: the lowest in Supply first, Discard only once Supply is empty, never stored Mulch. All 360 Battle opening draws in the PG-07 games matched that prediction.

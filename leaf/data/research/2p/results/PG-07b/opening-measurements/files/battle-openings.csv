@@ -1,0 +1,361 @@
+game,seat,player,battle,round,declared,drawn,total,supply_before,discard_before,mulch_before,next_draw_from_snapshot,matches,count_matches_declared
+0,1,HB-v39-02-C,1,4,3,d4=4 d4=4 d4=2,10,,d4 d4 d4 d6 d6 d6 d12,,d4 d4 d4,true,true
+0,2,HB-v39-02-D,1,4,3,d4=3 d6=5 d10=3,11,d4 d6 d10,d6 d8,d4,d4 d6 d10,true,true
+0,1,HB-v39-02-C,2,7,3,d6=6 d12=11 d4=3,20,d6 d12,d4 d6 d6,d4,d6 d12 d4,true,true
+0,2,HB-v39-02-D,2,7,3,d12=4 d8=4 d8=3,11,d12,d8 d8 d10,d4,d12 d8 d8,true,true
+0,1,HB-v39-02-C,3,10,3,d6=3 d8=7 d20=1,11,,d6 d8 d20 d20,d4 d8,d6 d8 d20,true,true
+0,2,HB-v39-02-D,3,10,3,d8=7 d8=4 d10=2,13,,d8 d8 d10 d20 d20,,d8 d8 d10,true,true
+1,1,HB-v39-02-D,1,4,3,d4=1 d4=4 d4=4,9,,d4 d4 d4 d6 d6 d12,d6,d4 d4 d4,true,true
+1,2,HB-v39-02-C,1,4,3,d4=4 d6=2 d10=6,12,d4 d6 d10,d4 d6 d8,,d4 d6 d10,true,true
+1,1,HB-v39-02-D,2,7,3,d6=5 d20=9 d20=8,22,,d6 d20 d20,d6,d6 d20 d20,true,true
+1,2,HB-v39-02-C,2,7,3,d8=8 d4=3 d6=3,14,d8,d4 d6 d20 d20,,d8 d4 d6,true,true
+1,1,HB-v39-02-D,3,10,3,d8=1 d10=6 d20=16,23,,d8 d10 d20 d20 d20,,d8 d10 d20,true,true
+1,2,HB-v39-02-C,3,10,3,d6=3 d12=2 d20=1,6,,d6 d12 d20 d20,,d6 d12 d20,true,true
+2,1,HB-v39-02-C,1,4,3,d4=1 d4=1 d4=4,6,,d4 d4 d4 d6 d6 d6 d12,,d4 d4 d4,true,true
+2,2,LB-v39-02-A,1,4,3,d4=4 d6=4 d4=2,10,d4 d6,d4 d4 d6 d6,,d4 d6 d4,true,true
+2,1,HB-v39-02-C,2,7,3,d4=3 d4=3 d6=4,10,,d4 d4 d6 d6 d8 d12,d4,d4 d4 d6,true,true
+2,2,LB-v39-02-A,2,7,2,d6=4 d8=3,7,,d6 d8,,d6 d8,true,true
+2,1,HB-v39-02-C,3,10,3,d4=3 d6=3 d6=2,8,,d4 d6 d6 d8 d20,d4,d4 d6 d6,true,true
+2,2,LB-v39-02-A,3,10,1,d12=5,5,,d12,,d12,true,true
+3,1,LB-v39-02-A,1,4,3,d4=4 d4=4 d4=4,12,,d4 d4 d4 d6 d6 d6 d6 d6,,d4 d4 d4,true,true
+3,2,HB-v39-02-C,1,4,3,d6=2 d10=6 d4=1,9,d6 d10,d4 d4 d6 d8 d8,,d6 d10 d4,true,true
+3,1,LB-v39-02-A,2,7,3,d6=4 d8=4 d12=3,11,,d6 d8 d12,d6,d6 d8 d12,true,true
+3,2,HB-v39-02-C,2,7,3,d8=4 d8=3 d10=4,11,d8 d8 d10,d4 d6 d8,,d8 d8 d10,true,true
+3,1,LB-v39-02-A,3,10,2,d6=2 d10=1,3,,d6 d10,,d6 d10,true,true
+3,2,HB-v39-02-C,3,10,3,d6=5 d8=4 d8=4,13,,d6 d8 d8 d12 d20,d8,d6 d8 d8,true,true
+4,1,HB-v39-02-D,1,4,3,d4=4 d4=1 d6=3,8,,d4 d4 d6 d6 d6 d12,d4,d4 d4 d6,true,true
+4,2,LB-v39-02-A,1,4,3,d4=4 d6=2 d4=4,10,d4 d6,d4 d4 d6 d10,,d4 d6 d4,true,true
+4,1,HB-v39-02-D,2,7,3,d4=1 d4=2 d12=12,15,,d4 d4 d12 d20 d20,d4,d4 d4 d12,true,true
+4,2,LB-v39-02-A,2,7,3,d4=3 d10=3 d4=3,9,d4 d10,d4 d6 d6,,d4 d10 d4,true,true
+4,1,HB-v39-02-D,3,10,2,d20=10 d20=5,15,,d20 d20,d4 d12,d20 d20,true,true
+4,2,LB-v39-02-A,3,10,3,d4=2 d6=4 d10=7,13,,d4 d6 d10,,d4 d6 d10,true,true
+5,1,LB-v39-02-A,1,4,3,d4=4 d4=4 d4=4,12,,d4 d4 d4 d6 d6 d6 d6 d6,,d4 d4 d4,true,true
+5,2,HB-v39-02-D,1,4,3,d6=2 d10=6 d4=1,9,d6 d10,d4 d4 d6 d8 d8,,d6 d10 d4,true,true
+5,1,LB-v39-02-A,2,7,3,d6=4 d6=4 d10=7,15,,d6 d6 d10,d6,d6 d6 d10,true,true
+5,2,HB-v39-02-D,2,7,3,d8=4 d4=2 d6=6,12,d8,d4 d6 d8 d12,d10,d8 d4 d6,true,true
+5,1,LB-v39-02-A,3,10,3,d8=7 d8=4 d10=5,16,,d8 d8 d10,d6,d8 d8 d10,true,true
+5,2,HB-v39-02-D,3,10,3,d6=5 d10=2 d10=1,8,,d6 d10 d10 d20 d20,,d6 d10 d10,true,true
+6,1,HB-v39-02-C,1,4,3,d6=4 d8=6 d4=1,11,d6 d8,d4 d4 d6 d8,,d6 d8 d4,true,true
+6,2,HB-v39-02-D,1,4,3,d8=7 d4=1 d4=2,10,d8,d4 d4 d4 d6 d8 d8 d20,,d8 d4 d4,true,true
+6,1,HB-v39-02-C,2,7,3,d6=6 d8=8 d8=2,16,,d6 d8 d8 d10 d20 d20,,d6 d8 d8,true,true
+6,2,HB-v39-02-D,2,7,3,d4=1 d8=6 d8=7,14,,d4 d8 d8 d8 d12 d12 d20 d20,d20,d4 d8 d8,true,true
+6,1,HB-v39-02-C,3,10,2,d20=16 d20=8,24,,d20 d20,d8 d8 d20 d20,d20 d20,true,true
+6,2,HB-v39-02-D,3,10,3,d20=4 d8=3 d12=6,13,d20,d8 d12 d12 d20 d20,d4 d20,d20 d8 d12,true,true
+7,1,HB-v39-02-D,1,4,3,d6=4 d8=6 d4=1,11,d6 d8,d4 d4 d6 d8,,d6 d8 d4,true,true
+7,2,HB-v39-02-C,1,4,3,d8=7 d4=1 d4=2,10,d8,d4 d4 d4 d6 d8 d8 d20,,d8 d4 d4,true,true
+7,1,HB-v39-02-D,2,7,3,d6=1 d8=1 d8=3,5,,d6 d8 d8 d10 d20,,d6 d8 d8,true,true
+7,2,HB-v39-02-C,2,7,3,d8=7 d12=2 d20=20,29,d8 d12 d20,d4 d4 d8 d20 d20,,d8 d12 d20,true,true
+7,1,HB-v39-02-D,3,10,3,d8=5 d20=8 d20=4,17,,d8 d20 d20,d8 d20,d8 d20 d20,true,true
+7,2,HB-v39-02-C,3,10,3,d4=2 d6=6 d8=2,10,,d4 d6 d8 d20 d20 d20,d20 d20,d4 d6 d8,true,true
+8,1,HB-v39-02-C,1,4,3,d6=5 d8=1 d4=2,8,d6 d8,d4 d4 d6 d8,,d6 d8 d4,true,true
+8,2,LB-v39-02-A,1,4,3,d6=2 d6=3 d8=7,12,d6 d6 d8,d4 d4 d10,,d6 d6 d8,true,true
+8,1,HB-v39-02-C,2,7,3,d6=3 d6=1 d8=4,8,,d6 d6 d8 d20 d20 d20,,d6 d6 d8,true,true
+8,2,LB-v39-02-A,2,7,3,d6=1 d8=1 d8=3,5,,d6 d8 d8 d10 d20,d10,d6 d8 d8,true,true
+8,1,HB-v39-02-C,3,10,3,d8=7 d20=10 d20=16,33,,d8 d20 d20 d20,d8 d20 d20 d20,d8 d20 d20,true,true
+8,2,LB-v39-02-A,3,10,1,d20=18,18,,d20,d12 d20,d20,true,true
+9,1,LB-v39-02-A,1,4,3,d6=4 d8=6 d4=1,11,d6 d8,d4 d4 d6 d8,,d6 d8 d4,true,true
+9,2,HB-v39-02-C,1,4,3,d8=7 d4=1 d4=2,10,d8,d4 d4 d4 d6 d8 d8 d20,,d8 d4 d4,true,true
+9,1,LB-v39-02-A,2,7,3,d8=3 d8=1 d20=14,18,,d8 d8 d20,,d8 d8 d20,true,true
+9,2,HB-v39-02-C,2,7,3,d6=6 d8=4 d4=1,11,d6 d8,d4 d4 d8 d8 d12 d20,d20,d6 d8 d4,true,true
+9,1,LB-v39-02-A,3,10,1,d20=17,17,,d20,d20 d20,d20,true,true
+9,2,HB-v39-02-C,3,10,3,d8=4 d10=1 d20=20,25,,d8 d10 d20 d20 d20,d4 d20,d8 d10 d20,true,true
+10,1,HB-v39-02-D,1,4,3,d6=5 d8=1 d4=2,8,d6 d8,d4 d4 d6 d8,,d6 d8 d4,true,true
+10,2,LB-v39-02-A,1,4,3,d6=2 d6=3 d8=7,12,d6 d6 d8,d4 d4 d10,,d6 d6 d8,true,true
+10,1,HB-v39-02-D,2,7,3,d6=3 d6=1 d8=4,8,,d6 d6 d8 d20 d20 d20,,d6 d6 d8,true,true
+10,2,LB-v39-02-A,2,7,3,d6=1 d8=1 d8=3,5,,d6 d8 d8 d10 d20,d10,d6 d8 d8,true,true
+10,1,HB-v39-02-D,3,10,3,d8=7 d20=10 d20=16,33,,d8 d20 d20 d20,d8 d20 d20 d20,d8 d20 d20,true,true
+10,2,LB-v39-02-A,3,10,1,d20=18,18,,d20,d12 d20,d20,true,true
+11,1,LB-v39-02-A,1,4,3,d6=4 d8=6 d4=1,11,d6 d8,d4 d4 d6 d8,,d6 d8 d4,true,true
+11,2,HB-v39-02-D,1,4,3,d8=7 d4=1 d4=2,10,d8,d4 d4 d4 d6 d8 d8 d20,,d8 d4 d4,true,true
+11,1,LB-v39-02-A,2,7,3,d8=3 d8=1 d20=14,18,,d8 d8 d20,,d8 d8 d20,true,true
+11,2,HB-v39-02-D,2,7,3,d6=6 d8=4 d4=1,11,d6 d8,d4 d4 d8 d8 d12 d20,d20,d6 d8 d4,true,true
+11,1,LB-v39-02-A,3,10,1,d20=17,17,,d20,d20 d20,d20,true,true
+11,2,HB-v39-02-D,3,10,3,d8=4 d10=1 d20=20,25,,d8 d10 d20 d20 d20,d4 d20,d8 d10 d20,true,true
+12,1,HB-v39-02-C,1,4,3,d6=5 d20=1 d4=1,7,d6 d20,d4 d4 d6 d6,,d6 d20 d4,true,true
+12,2,HB-v39-02-D,1,4,3,d6=3 d8=6 d4=4,13,d6 d8,d4 d6 d6,d4 d4,d6 d8 d4,true,true
+12,1,HB-v39-02-C,2,7,3,d6=2 d8=5 d8=6,13,,d6 d8 d8 d20 d20,,d6 d8 d8,true,true
+12,2,HB-v39-02-D,2,7,3,d6=1 d8=8 d12=11,20,,d6 d8 d12 d20 d20,d4 d4,d6 d8 d12,true,true
+12,1,HB-v39-02-C,3,10,1,d20=4,4,,d20,d20,d20,true,true
+12,2,HB-v39-02-D,3,10,3,d8=2 d20=7 d20=16,25,,d8 d20 d20 d20 d20,d4 d4,d8 d20 d20,true,true
+13,1,HB-v39-02-D,1,4,3,d4=1 d4=3 d6=3,7,,d4 d4 d6 d6 d12,d4,d4 d4 d6,true,true
+13,2,HB-v39-02-C,1,4,3,d6=5 d8=8 d4=3,16,d6 d8,d4 d6 d6 d8,,d6 d8 d4,true,true
+13,1,HB-v39-02-D,2,7,3,d4=2 d8=8 d20=6,16,,d4 d8 d20 d20,,d4 d8 d20,true,true
+13,2,HB-v39-02-C,2,7,3,d8=7 d8=6 d6=3,16,d8 d8,d6 d8 d10,d8,d8 d8 d6,true,true
+13,1,HB-v39-02-D,3,10,3,d20=4 d6=5 d20=7,16,d20,d6 d20 d20 d20,,d20 d6 d20,true,true
+13,2,HB-v39-02-C,3,10,3,d8=4 d8=8 d20=16,28,,d8 d8 d20,d8,d8 d8 d20,true,true
+14,1,HB-v39-02-C,1,4,3,d8=1 d12=3 d4=3,7,d8 d12,d4 d4 d6 d6,,d8 d12 d4,true,true
+14,2,LB-v39-02-A,1,4,3,d4=4 d6=5 d8=8,17,d4 d6 d8,d4 d6 d6 d8,,d4 d6 d8,true,true
+14,1,HB-v39-02-C,2,7,3,d4=1 d6=5 d8=6,12,,d4 d6 d8 d8 d20,,d4 d6 d8,true,true
+14,2,LB-v39-02-A,2,7,3,d6=3 d20=17 d4=2,22,d6 d20,d4 d6 d8,,d6 d20 d4,true,true
+14,1,HB-v39-02-C,3,10,2,d8=8 d20=15,23,,d8 d20,d6,d8 d20,true,true
+14,2,LB-v39-02-A,3,10,2,d10=7 d20=16,23,,d10 d20,d6 d20,d10 d20,true,true
+15,1,LB-v39-02-A,1,4,3,d20=15 d4=3 d4=4,22,d20,d4 d4 d4 d6 d6,,d20 d4 d4,true,true
+15,2,HB-v39-02-C,1,4,3,d8=7 d4=4 d4=3,14,d8,d4 d4 d6 d6 d6,,d8 d4 d4,true,true
+15,1,LB-v39-02-A,2,7,3,d4=4 d6=6 d8=7,17,,d4 d6 d8 d8,d20,d4 d6 d8,true,true
+15,2,HB-v39-02-C,2,7,3,d4=3 d6=3 d6=5,11,,d4 d6 d6 d12 d20,,d4 d6 d6,true,true
+15,1,LB-v39-02-A,3,10,2,d20=5 d20=20,25,,d20 d20,,d20 d20,true,true
+15,2,HB-v39-02-C,3,10,3,d6=1 d20=8 d20=8,17,,d6 d20 d20 d20,d12,d6 d20 d20,true,true
+16,1,HB-v39-02-D,1,4,3,d4=1 d4=3 d6=3,7,,d4 d4 d6 d6 d12,d4,d4 d4 d6,true,true
+16,2,LB-v39-02-A,1,4,3,d6=5 d8=8 d4=3,16,d6 d8,d4 d6 d6 d8,,d6 d8 d4,true,true
+16,1,HB-v39-02-D,2,7,3,d8=3 d8=8 d20=6,17,,d8 d8 d20 d20 d20,d6,d8 d8 d20,true,true
+16,2,LB-v39-02-A,2,7,3,d8=7 d8=6 d10=3,16,,d8 d8 d10,,d8 d8 d10,true,true
+16,1,HB-v39-02-D,3,10,3,d20=15 d20=7 d20=16,38,,d20 d20 d20 d20,d6,d20 d20 d20,true,true
+16,2,LB-v39-02-A,3,10,2,d20=10 d20=16,26,,d20 d20,,d20 d20,true,true
+17,1,LB-v39-02-A,1,4,3,d6=3 d12=7 d4=1,11,d6 d12,d4 d4 d6 d10,,d6 d12 d4,true,true
+17,2,HB-v39-02-D,1,4,3,d6=2 d8=8 d4=4,14,d6 d8,d4 d6 d6,d4 d4,d6 d8 d4,true,true
+17,1,LB-v39-02-A,2,7,3,d10=9 d10=5 d20=6,20,,d10 d10 d20,d6,d10 d10 d20,true,true
+17,2,HB-v39-02-D,2,7,3,d4=1 d6=5 d8=6,12,d4 d6 d8,d4 d8 d10,,d4 d6 d8,true,true
+17,1,LB-v39-02-A,3,10,2,d20=5 d20=1,6,,d20 d20,d6,d20 d20,true,true
+17,2,HB-v39-02-D,3,10,3,d8=4 d20=5 d20=20,29,,d8 d20 d20 d20 d20,,d8 d20 d20,true,true
+18,1,HB-v39-02-C,1,4,3,d6=2 d10=9 d4=1,12,d6 d10,d4 d4 d4 d6 d10 d20,,d6 d10 d4,true,true
+18,2,HB-v39-02-D,1,4,3,d6=6 d10=1 d12=7,14,d6 d10 d12,d4 d4 d4 d6 d10 d12,,d6 d10 d12,true,true
+18,1,HB-v39-02-C,2,7,3,d20=1 d20=2 d4=2,5,d20 d20,d4 d4 d6 d10 d10 d20,,d20 d20 d4,true,true
+18,2,HB-v39-02-D,2,7,3,d12=7 d12=7 d4=2,16,d12 d12,d4 d4 d6 d6 d10 d10 d20,,d12 d12 d4,true,true
+18,1,HB-v39-02-C,3,10,3,d6=5 d10=8 d20=1,14,,d6 d10 d20 d20 d20,d10,d6 d10 d20,true,true
+18,2,HB-v39-02-D,3,10,3,d4=3 d4=3 d6=1,7,,d4 d4 d6 d10 d10 d12 d12 d20 d20,d6,d4 d4 d6,true,true
+19,1,HB-v39-02-D,1,4,3,d6=2 d10=9 d4=1,12,d6 d10,d4 d4 d4 d6 d10 d20,,d6 d10 d4,true,true
+19,2,HB-v39-02-C,1,4,3,d6=6 d8=8 d10=5,19,d6 d8 d10,d4 d4 d4 d6 d10 d20,,d6 d8 d10,true,true
+19,1,HB-v39-02-D,2,7,3,d20=7 d20=15 d4=2,24,d20 d20,d4 d6 d10 d10 d20,,d20 d20 d4,true,true
+19,2,HB-v39-02-C,2,7,3,d10=6 d20=20 d4=2,28,d10 d20,d4 d4 d6 d6 d8 d10 d20,,d10 d20 d4,true,true
+19,1,HB-v39-02-D,3,10,3,d4=1 d10=2 d10=7,10,,d4 d10 d10 d20 d20 d20,,d4 d10 d10,true,true
+19,2,HB-v39-02-C,3,10,3,d4=1 d4=1 d6=5,7,,d4 d4 d6 d8 d10 d20 d20,d20,d4 d4 d6,true,true
+20,1,HB-v39-02-C,1,4,3,d6=5 d10=1 d4=2,8,d6 d10,d4 d4 d4 d6 d6 d20,,d6 d10 d4,true,true
+20,2,LB-v39-02-A,1,4,3,d6=2 d10=9 d4=1,12,d6 d10,d4 d4 d4 d20,,d6 d10 d4,true,true
+20,1,HB-v39-02-C,2,7,3,d20=2 d4=3 d6=2,7,d20,d4 d6 d6 d10 d20 d20,,d20 d4 d6,true,true
+20,2,LB-v39-02-A,2,7,3,d4=4 d10=1 d20=2,7,,d4 d10 d20,d6,d4 d10 d20,true,true
+20,1,HB-v39-02-C,3,10,3,d4=4 d20=19 d20=19,42,,d4 d20 d20,d10 d20 d20 d20,d4 d20 d20,true,true
+20,2,LB-v39-02-A,3,10,1,d10=3,3,,d10,d6,d10,true,true
+21,1,LB-v39-02-A,1,4,3,d6=4 d6=2 d4=3,9,d6 d6,d4 d4 d4 d10,,d6 d6 d4,true,true
+21,2,HB-v39-02-C,1,4,3,d6=3 d8=3 d10=1,7,d6 d8 d10,d4 d4 d4 d6 d10 d20,,d6 d8 d10,true,true
+21,1,LB-v39-02-A,2,7,2,d4=3 d6=2,5,,d4 d6,d10,d4 d6,true,true
+21,2,HB-v39-02-C,2,7,3,d10=6 d10=1 d20=2,9,d10 d10 d20,d4 d6 d6 d6 d8,,d10 d10 d20,true,true
+21,1,LB-v39-02-A,3,10,1,d6=2,2,,d6,d10,d6,true,true
+21,2,HB-v39-02-C,3,10,3,d6=4 d6=5 d8=5,14,,d6 d6 d8 d10 d10 d20,d20,d6 d6 d8,true,true
+22,1,HB-v39-02-D,1,4,3,d6=5 d10=1 d4=2,8,d6 d10,d4 d4 d4 d6 d6 d20,,d6 d10 d4,true,true
+22,2,LB-v39-02-A,1,4,3,d6=2 d10=9 d4=1,12,d6 d10,d4 d4 d4 d20,,d6 d10 d4,true,true
+22,1,HB-v39-02-D,2,7,3,d20=2 d4=3 d6=2,7,d20,d4 d6 d6 d10 d20 d20,,d20 d4 d6,true,true
+22,2,LB-v39-02-A,2,7,3,d4=4 d10=1 d20=2,7,,d4 d10 d20,d6,d4 d10 d20,true,true
+22,1,HB-v39-02-D,3,10,3,d4=4 d20=19 d20=19,42,,d4 d20 d20,d10 d20 d20 d20,d4 d20 d20,true,true
+22,2,LB-v39-02-A,3,10,1,d10=3,3,,d10,d6,d10,true,true
+23,1,LB-v39-02-A,1,4,3,d6=2 d6=1 d4=1,4,d6 d6,d4 d4 d4 d10,,d6 d6 d4,true,true
+23,2,HB-v39-02-D,1,4,3,d6=6 d10=1 d12=7,14,d6 d10 d12,d4 d4 d4 d6 d10 d20,,d6 d10 d12,true,true
+23,1,LB-v39-02-A,2,7,3,d4=2 d6=2 d10=2,6,,d4 d6 d10,d4,d4 d6 d10,true,true
+23,2,HB-v39-02-D,2,7,3,d20=7 d4=1 d4=2,10,d20,d4 d4 d4 d10 d10 d12 d20,d6,d20 d4 d4,true,true
+23,1,LB-v39-02-A,3,10,3,d4=4 d6=5 d10=8,17,,d4 d6 d10,,d4 d6 d10,true,true
+23,2,HB-v39-02-D,3,10,3,d20=1 d4=3 d6=6,10,d20,d4 d6 d10 d20 d20,d4,d20 d4 d6,true,true
+24,1,HB-v39-02-C,1,4,3,d4=1 d4=4 d4=1,6,,d4 d4 d4 d6 d6 d6 d6 d8 d8,,d4 d4 d4,true,true
+24,2,HB-v39-02-D,1,4,3,d4=4 d4=4 d4=2,10,,d4 d4 d4 d6 d6 d6 d6 d12 d12,,d4 d4 d4,true,true
+24,1,HB-v39-02-C,2,7,3,d6=5 d8=4 d6=6,15,d6 d8,d6 d6 d8 d10,,d6 d8 d6,true,true
+24,2,HB-v39-02-D,2,7,3,d6=3 d12=3 d20=7,13,d6 d12 d20,d4 d4 d6 d6 d6,d12,d6 d12 d20,true,true
+24,1,HB-v39-02-C,3,10,3,d6=3 d8=8 d8=8,19,,d6 d8 d8 d10 d12,d6,d6 d8 d8,true,true
+24,2,HB-v39-02-D,3,10,3,d6=6 d6=1 d6=3,10,d6 d6 d6,d4 d6 d20,d12,d6 d6 d6,true,true
+25,1,HB-v39-02-D,1,4,3,d4=1 d4=4 d4=1,6,,d4 d4 d4 d6 d6 d6 d6 d6 d8,,d4 d4 d4,true,true
+25,2,HB-v39-02-C,1,4,3,d4=4 d4=4 d4=2,10,,d4 d4 d4 d6 d6 d6 d6 d12 d12,,d4 d4 d4,true,true
+25,1,HB-v39-02-D,2,7,3,d6=6 d6=5 d6=2,13,d6 d6,d6 d6 d8 d10 d20,,d6 d6 d6,true,true
+25,2,HB-v39-02-C,2,7,3,d6=6 d6=3 d6=3,12,d6 d6 d6 d12 d12,d4 d4 d6,,d6 d6 d6,true,true
+25,1,HB-v39-02-D,3,10,3,d6=6 d6=4 d6=6,16,,d6 d6 d6 d6 d10 d20,,d6 d6 d6,true,true
+25,2,HB-v39-02-C,3,10,3,d4=4 d6=5 d6=3,12,,d4 d6 d6 d12 d20,d4,d4 d6 d6,true,true
+26,1,HB-v39-02-C,1,4,3,d4=1 d4=4 d4=1,6,,d4 d4 d4 d6 d6 d6 d6 d8 d8,,d4 d4 d4,true,true
+26,2,LB-v39-02-A,1,4,3,d4=4 d6=1 d6=6,11,d4 d6 d6,d4 d4 d6,,d4 d6 d6,true,true
+26,1,HB-v39-02-C,2,7,3,d6=3 d8=4 d6=3,10,d6 d8,d6 d6 d8 d8 d10,,d6 d8 d6,true,true
+26,2,LB-v39-02-A,2,7,3,d4=2 d4=1 d4=3,6,,d4 d4 d4 d6 d6 d6,,d4 d4 d4,true,true
+26,1,HB-v39-02-C,3,10,3,d6=4 d6=1 d8=5,10,,d6 d6 d8 d8 d8 d10,d6,d6 d6 d8,true,true
+26,2,LB-v39-02-A,3,10,3,d4=3 d6=6 d6=4,13,,d4 d6 d6,,d4 d6 d6,true,true
+27,1,LB-v39-02-A,1,4,3,d4=1 d4=1 d4=4,6,,d4 d4 d4 d6 d6 d6 d6 d6,,d4 d4 d4,true,true
+27,2,HB-v39-02-C,1,4,3,d4=1 d4=4 d4=4,9,,d4 d4 d4 d6 d6 d6 d6 d12,,d4 d4 d4,true,true
+27,1,LB-v39-02-A,2,7,3,d4=1 d6=5 d6=2,8,,d4 d6 d6 d10,,d4 d6 d6,true,true
+27,2,HB-v39-02-C,2,7,3,d6=6 d6=3 d6=3,12,d6 d6 d6 d6 d12,d4 d4 d4 d10,,d6 d6 d6,true,true
+27,1,LB-v39-02-A,3,10,2,d6=3 d10=2,5,,d6 d10,,d6 d10,true,true
+27,2,HB-v39-02-C,3,10,3,d6=4 d6=6 d10=1,11,d6 d6 d10,d4 d4 d12,d6,d6 d6 d10,true,true
+28,1,HB-v39-02-D,1,4,3,d4=1 d4=4 d4=1,6,,d4 d4 d4 d6 d6 d6 d6 d6 d8,,d4 d4 d4,true,true
+28,2,LB-v39-02-A,1,4,3,d4=4 d6=1 d6=6,11,d4 d6 d6,d4 d4 d6,,d4 d6 d6,true,true
+28,1,HB-v39-02-D,2,7,3,d6=4 d6=3 d10=10,17,d6 d6 d10,d6 d6 d8 d12,,d6 d6 d10,true,true
+28,2,LB-v39-02-A,2,7,3,d4=1 d6=5 d4=2,8,d4 d6,d4 d6 d6,,d4 d6 d4,true,true
+28,1,HB-v39-02-D,3,10,3,d6=4 d6=2 d6=1,7,,d6 d6 d6 d6 d10 d12,d8,d6 d6 d6,true,true
+28,2,LB-v39-02-A,3,10,1,d6=1,1,,d6,d6,d6,true,true
+29,1,LB-v39-02-A,1,4,3,d4=1 d4=1 d4=4,6,,d4 d4 d4 d6 d6 d6 d6 d6,,d4 d4 d4,true,true
+29,2,HB-v39-02-D,1,4,3,d4=1 d4=4 d4=4,9,,d4 d4 d4 d6 d6 d6 d6 d12,,d4 d4 d4,true,true
+29,1,LB-v39-02-A,2,7,3,d4=1 d6=5 d6=2,8,,d4 d6 d6 d10,,d4 d6 d6,true,true
+29,2,HB-v39-02-D,2,7,3,d6=6 d6=3 d6=3,12,d6 d6 d6 d6 d12,d4 d4 d4,,d6 d6 d6,true,true
+29,1,LB-v39-02-A,3,10,0,,0,,,,,true,true
+29,2,HB-v39-02-D,3,10,3,d4=2 d4=1 d6=2,5,,d4 d4 d6 d6 d6 d12 d12,d4 d6,d4 d4 d6,true,true
+30,1,HB-v39-02-C,1,4,3,d4=1 d4=3 d4=1,5,,d4 d4 d4 d6 d6 d6 d6 d8 d8 d8 d10,,d4 d4 d4,true,true
+30,2,HB-v39-02-D,1,4,3,d4=4 d6=3 d4=1,8,d4 d6,d4 d4 d6 d6 d8 d12,,d4 d6 d4,true,true
+30,1,HB-v39-02-C,2,7,3,d10=1 d4=3 d8=3,7,d10,d4 d8 d8 d8,d6 d6,d10 d4 d8,true,true
+30,2,HB-v39-02-D,2,7,3,d12=6 d4=3 d6=2,11,d12,d4 d6 d6 d6 d8,d4,d12 d4 d6,true,true
+30,1,HB-v39-02-C,3,10,3,d10=8 d12=1 d6=5,14,d10 d12,d6 d6 d8 d8,d8,d10 d12 d6,true,true
+30,2,HB-v39-02-D,3,10,3,d4=2 d6=2 d8=4,8,,d4 d6 d8 d10 d20,,d4 d6 d8,true,true
+31,1,HB-v39-02-D,1,4,3,d4=3 d6=2 d6=6,11,d4 d6 d6 d6 d8,d4 d4 d6 d8 d8,,d4 d6 d6,true,true
+31,2,HB-v39-02-C,1,4,3,d4=2 d4=1 d4=3,6,,d4 d4 d4 d6 d6 d6 d6 d12,,d4 d4 d4,true,true
+31,1,HB-v39-02-D,2,7,3,d6=4 d6=5 d6=1,10,d6 d6 d6 d20,d4 d4 d8,d6 d8,d6 d6 d6,true,true
+31,2,HB-v39-02-C,2,7,3,d4=2 d6=5 d6=5,12,,d4 d6 d6 d12,,d4 d6 d6,true,true
+31,1,HB-v39-02-D,3,10,3,d6=3 d8=2 d20=18,23,,d6 d8 d20,d6 d8,d6 d8 d20,true,true
+31,2,HB-v39-02-C,3,10,3,d12=4 d4=1 d6=5,10,d12,d4 d6 d8,,d12 d4 d6,true,true
+32,1,HB-v39-02-C,1,4,3,d4=3 d6=2 d6=6,11,d4 d6 d6 d6 d8,d4 d4 d6 d8 d8,,d4 d6 d6,true,true
+32,2,LB-v39-02-A,1,4,3,d6=3 d4=1 d4=3,7,d6,d4 d4 d4 d6 d6,,d6 d4 d4,true,true
+32,1,HB-v39-02-C,2,7,3,d8=3 d8=1 d4=4,8,d8 d8,d4 d6 d10,d4 d8 d8,d8 d8 d4,true,true
+32,2,LB-v39-02-A,2,7,2,d4=2 d6=3,5,,d4 d6,d6 d6,d4 d6,true,true
+32,1,HB-v39-02-C,3,10,3,d4=4 d6=6 d8=5,15,,d4 d6 d8 d12 d20,d4 d8 d8,d4 d6 d8,true,true
+32,2,LB-v39-02-A,3,10,2,d6=6 d10=1,7,,d6 d10,,d6 d10,true,true
+33,1,LB-v39-02-A,1,4,3,d4=4 d6=1 d6=3,8,d4 d6 d6,d4 d4 d6,,d4 d6 d6,true,true
+33,2,HB-v39-02-C,1,4,3,d4=1 d4=4 d4=2,7,,d4 d4 d4 d6 d6 d6 d6 d12,,d4 d4 d4,true,true
+33,1,LB-v39-02-A,2,7,3,d4=4 d6=1 d6=5,10,,d4 d6 d6 d10,d4,d4 d6 d6,true,true
+33,2,HB-v39-02-C,2,7,3,d6=5 d12=5 d4=3,13,d6 d12,d4 d4 d6 d8,d6,d6 d12 d4,true,true
+33,1,LB-v39-02-A,3,10,2,d6=6 d10=6,12,,d6 d10,,d6 d10,true,true
+33,2,HB-v39-02-C,3,10,3,d6=5 d6=5 d8=5,15,,d6 d6 d8 d20 d20,d6,d6 d6 d8,true,true
+34,1,HB-v39-02-D,1,4,3,d4=3 d6=2 d6=6,11,d4 d6 d6 d6 d8,d4 d4 d6 d8 d8,,d4 d6 d6,true,true
+34,2,LB-v39-02-A,1,4,3,d6=3 d4=1 d4=3,7,d6,d4 d4 d4 d6 d6,,d6 d4 d4,true,true
+34,1,HB-v39-02-D,2,7,3,d6=6 d12=7 d4=4,17,d6 d12,d4 d6 d12,d4 d8 d8,d6 d12 d4,true,true
+34,2,LB-v39-02-A,2,7,2,d4=3 d6=6,9,,d4 d6,d6 d10,d4 d6,true,true
+34,1,HB-v39-02-D,3,10,3,d4=1 d6=5 d6=6,12,,d4 d6 d6 d12 d12 d20,d4 d8 d8,d4 d6 d6,true,true
+34,2,LB-v39-02-A,3,10,1,d10=1,1,,d10,,d10,true,true
+35,1,LB-v39-02-A,1,4,3,d4=1 d6=3 d6=2,6,d4 d6 d6,d4 d4 d6,,d4 d6 d6,true,true
+35,2,HB-v39-02-D,1,4,3,d4=4 d6=3 d4=1,8,d4 d6,d4 d4 d6 d6 d8 d12,,d4 d6 d4,true,true
+35,1,LB-v39-02-A,2,7,2,d4=4 d4=3,7,,d4 d4,d4 d6,d4 d4,true,true
+35,2,HB-v39-02-D,2,7,3,d8=8 d12=10 d4=4,22,d8 d12,d4 d4 d6 d6 d6,,d8 d12 d4,true,true
+35,1,LB-v39-02-A,3,10,3,d4=1 d4=4 d10=5,10,,d4 d4 d10,d4,d4 d4 d10,true,true
+35,2,HB-v39-02-D,3,10,3,d6=3 d6=2 d6=6,11,,d6 d6 d6 d8 d10,,d6 d6 d6,true,true
+36,1,HB-v39-02-C,1,4,3,d6=5 d12=10 d4=1,16,d6 d12,d4 d4 d4 d6 d6,,d6 d12 d4,true,true
+36,2,HB-v39-02-D,1,4,3,d6=6 d6=2 d4=4,12,d6 d6,d4 d4 d4 d6,,d6 d6 d4,true,true
+36,1,HB-v39-02-C,2,7,3,d6=2 d4=3 d6=5,10,d6,d4 d6 d6 d12,,d6 d4 d6,true,true
+36,2,HB-v39-02-D,2,7,3,d4=2 d4=2 d6=2,6,,d4 d4 d6 d20 d20 d20 d20,,d4 d4 d6,true,true
+36,1,HB-v39-02-C,3,10,3,d6=6 d6=1 d6=3,10,d6,d6 d6 d12,d4,d6 d6 d6,true,true
+36,2,HB-v39-02-D,3,10,3,d20=1 d20=19 d20=18,38,,d20 d20 d20 d20 d20,,d20 d20 d20,true,true
+37,1,HB-v39-02-D,1,4,3,d6=5 d12=10 d4=1,16,d6 d12,d4 d4 d4 d6 d6,,d6 d12 d4,true,true
+37,2,HB-v39-02-C,1,4,3,d6=6 d6=2 d4=4,12,d6 d6,d4 d4 d4 d6,,d6 d6 d4,true,true
+37,1,HB-v39-02-D,2,7,3,d4=2 d6=2 d6=4,8,,d4 d6 d6 d6 d20,d12,d4 d6 d6,true,true
+37,2,HB-v39-02-C,2,7,3,d4=1 d4=1 d6=2,4,,d4 d4 d6 d20 d20 d20 d20,,d4 d4 d6,true,true
+37,1,HB-v39-02-D,3,10,3,d4=4 d6=3 d6=3,10,,d4 d6 d6 d20 d20,d12,d4 d6 d6,true,true
+37,2,HB-v39-02-C,3,10,3,d20=18 d20=9 d20=10,37,,d20 d20 d20 d20,,d20 d20 d20,true,true
+38,1,HB-v39-02-C,1,4,3,d6=2 d12=3 d4=2,7,d6 d12,d4 d4 d4 d6 d6,,d6 d12 d4,true,true
+38,2,LB-v39-02-A,1,4,3,d6=5 d6=4 d6=6,15,d6 d6 d6,d4 d4 d4 d6,,d6 d6 d6,true,true
+38,1,HB-v39-02-C,2,7,3,d4=3 d4=1 d6=3,7,,d4 d4 d6 d6 d20,,d4 d4 d6,true,true
+38,2,LB-v39-02-A,2,7,3,d6=3 d6=4 d6=6,13,d6 d6 d6,d4 d4 d6,,d6 d6 d6,true,true
+38,1,HB-v39-02-C,3,10,3,d6=4 d20=19 d20=18,41,,d6 d20 d20 d20 d20,,d6 d20 d20,true,true
+38,2,LB-v39-02-A,3,10,3,d6=1 d6=3 d4=4,8,d6 d6,d4 d4 d6 d6,,d6 d6 d4,true,true
+39,1,LB-v39-02-A,1,4,3,d6=3 d6=5 d6=5,13,d6 d6 d6,d4 d4 d4 d6,,d6 d6 d6,true,true
+39,2,HB-v39-02-C,1,4,3,d6=4 d6=6 d4=4,14,d6 d6,d4 d4 d4 d6,,d6 d6 d4,true,true
+39,1,LB-v39-02-A,2,7,3,d6=3 d4=1 d6=5,9,d6,d4 d6 d10,,d6 d4 d6,true,true
+39,2,HB-v39-02-C,2,7,3,d4=3 d4=1 d10=7,11,d4 d4 d10 d20,d4 d6 d6,,d4 d4 d10,true,true
+39,1,LB-v39-02-A,3,10,1,d6=4,4,,d6,,d6,true,true
+39,2,HB-v39-02-C,3,10,3,d6=6 d6=1 d10=7,14,,d6 d6 d10 d20 d20,d4,d6 d6 d10,true,true
+40,1,HB-v39-02-D,1,4,3,d6=1 d6=2 d12=3,6,d6 d6 d12,d4 d4 d6,d4,d6 d6 d12,true,true
+40,2,LB-v39-02-A,1,4,3,d6=5 d6=5 d6=4,14,d6 d6 d6,d4 d4 d4 d6,,d6 d6 d6,true,true
+40,1,HB-v39-02-D,2,7,3,d12=5 d4=3 d12=8,16,d12,d4 d12 d12 d20,d6,d12 d4 d12,true,true
+40,2,LB-v39-02-A,2,7,3,d6=3 d4=1 d4=1,5,d6,d4 d4 d4 d6 d6 d6,,d6 d4 d4,true,true
+40,1,HB-v39-02-D,3,10,3,d12=3 d12=7 d12=2,12,,d12 d12 d12 d20 d20,d6,d12 d12 d12,true,true
+40,2,LB-v39-02-A,3,10,3,d4=1 d6=1 d6=4,6,,d4 d6 d6 d6,,d4 d6 d6,true,true
+41,1,LB-v39-02-A,1,4,3,d6=3 d6=5 d6=5,13,d6 d6 d6,d4 d4 d4 d6,,d6 d6 d6,true,true
+41,2,HB-v39-02-D,1,4,3,d6=4 d6=6 d4=4,14,d6 d6,d4 d4 d4 d6,,d6 d6 d4,true,true
+41,1,LB-v39-02-A,2,7,3,d6=3 d4=1 d6=5,9,d6,d4 d6 d10,,d6 d4 d6,true,true
+41,2,HB-v39-02-D,2,7,3,d4=3 d4=1 d10=7,11,d4 d4 d10 d20,d4 d6 d6,,d4 d4 d10,true,true
+41,1,LB-v39-02-A,3,10,1,d6=4,4,,d6,,d6,true,true
+41,2,HB-v39-02-D,3,10,3,d6=6 d6=1 d10=7,14,,d6 d6 d10 d20 d20,d4,d6 d6 d10,true,true
+42,1,HB-v39-02-C,1,4,3,d6=3 d6=2 d6=6,11,d6 d6 d6 d8,d4 d4 d4 d8 d10,,d6 d6 d6,true,true
+42,2,HB-v39-02-D,1,4,3,d4=2 d6=4 d6=2,8,d4 d6 d6 d6,d4 d4 d8,,d4 d6 d6,true,true
+42,1,HB-v39-02-C,2,7,3,d4=1 d6=3 d6=6,10,d4 d6 d6 d12,d4 d8 d10 d10,d6,d4 d6 d6,true,true
+42,2,HB-v39-02-D,2,7,3,d4=4 d6=6 d8=7,17,d4 d6 d8,d4 d6 d8,,d4 d6 d8,true,true
+42,1,HB-v39-02-C,3,10,3,d8=6 d10=10 d4=2,18,d8 d10,d4 d6 d6 d10 d12,,d8 d10 d4,true,true
+42,2,HB-v39-02-D,3,10,3,d12=4 d4=4 d6=2,10,d12,d4 d6 d6 d8 d8,,d12 d4 d6,true,true
+43,1,HB-v39-02-D,1,4,3,d6=2 d12=12 d4=2,16,d6 d12,d4 d4 d4 d6 d8,d6,d6 d12 d4,true,true
+43,2,HB-v39-02-C,1,4,3,d6=4 d6=2 d8=8,14,d6 d6 d8 d8,d4 d4 d4 d6 d12,,d6 d6 d8,true,true
+43,1,HB-v39-02-D,2,7,3,d6=3 d6=4 d8=7,14,d6 d6 d8 d12,d4 d4 d4,d12,d6 d6 d8,true,true
+43,2,HB-v39-02-C,2,7,3,d12=8 d4=3 d4=2,13,d12,d4 d4 d4 d6 d6 d6,,d12 d4 d4,true,true
+43,1,HB-v39-02-D,3,10,3,d4=3 d6=2 d4=2,7,d4 d6,d4 d6 d8,d4 d12,d4 d6 d4,true,true
+43,2,HB-v39-02-C,3,10,3,d6=4 d6=1 d6=2,7,d6,d6 d6 d12,,d6 d6 d6,true,true
+44,1,HB-v39-02-C,1,4,3,d6=2 d6=6 d12=10,18,d6 d6 d12,d4 d4 d4 d6 d8,,d6 d6 d12,true,true
+44,2,LB-v39-02-A,1,4,3,d6=4 d4=4 d4=4,12,d6,d4 d4 d4 d6 d10,,d6 d4 d4,true,true
+44,1,HB-v39-02-C,2,7,3,d8=8 d12=12 d12=9,29,d8 d12 d12,d4 d6 d6 d10,d6,d8 d12 d12,true,true
+44,2,LB-v39-02-A,2,7,3,d4=2 d4=4 d4=4,10,d4 d4,d4 d6 d6 d10,,d4 d4 d4,true,true
+44,1,HB-v39-02-C,3,10,3,d8=5 d10=7 d6=1,13,d8 d10,d6 d6 d12,d6 d12,d8 d10 d6,true,true
+44,2,LB-v39-02-A,3,10,3,d4=2 d6=4 d10=9,15,,d4 d6 d10,,d4 d6 d10,true,true
+45,1,LB-v39-02-A,1,4,3,d6=3 d6=2 d4=4,9,d6 d6,d4 d4 d4 d6 d6,,d6 d6 d4,true,true
+45,2,HB-v39-02-C,1,4,3,d6=4 d6=4 d8=8,16,d6 d6 d8 d8,d4 d4 d4 d6 d12,,d6 d6 d8,true,true
+45,1,LB-v39-02-A,2,7,3,d6=1 d6=4 d6=3,8,,d6 d6 d6 d6,,d6 d6 d6,true,true
+45,2,HB-v39-02-C,2,7,3,d6=6 d6=1 d8=2,9,d6 d6 d8 d8 d12,d4 d4 d6,,d6 d6 d8,true,true
+45,1,LB-v39-02-A,3,10,2,d6=1 d6=4,5,,d6 d6,d6,d6 d6,true,true
+45,2,HB-v39-02-C,3,10,3,d4=3 d4=3 d6=2,8,,d4 d4 d6 d6 d6 d8,d8,d4 d4 d6,true,true
+46,1,HB-v39-02-D,1,4,3,d6=2 d12=12 d4=2,16,d6 d12,d4 d4 d4 d6 d8,d6,d6 d12 d4,true,true
+46,2,LB-v39-02-A,1,4,3,d6=4 d4=4 d4=4,12,d6,d4 d4 d4 d6 d10,,d6 d4 d4,true,true
+46,1,HB-v39-02-D,2,7,3,d12=6 d4=4 d6=6,16,d12,d4 d6 d6 d8,d12,d12 d4 d6,true,true
+46,2,LB-v39-02-A,2,7,3,d4=4 d4=2 d4=4,10,d4,d4 d4 d6,,d4 d4 d4,true,true
+46,1,HB-v39-02-D,3,10,3,d6=1 d8=1 d8=6,8,,d6 d8 d8 d12 d20,d12,d6 d8 d8,true,true
+46,2,LB-v39-02-A,3,10,2,d4=3 d6=2,5,,d4 d6,,d4 d6,true,true
+47,1,LB-v39-02-A,1,4,3,d6=3 d4=4 d4=4,11,d6,d4 d4 d4 d6 d10,,d6 d4 d4,true,true
+47,2,HB-v39-02-D,1,4,3,d4=2 d6=4 d6=2,8,d4 d6 d6 d6,d4 d4 d8,,d4 d6 d6,true,true
+47,1,LB-v39-02-A,2,7,3,d4=4 d6=4 d6=3,11,,d4 d6 d6 d6 d10,,d4 d6 d6,true,true
+47,2,HB-v39-02-D,2,7,3,d8=2 d8=8 d4=1,11,d8 d8,d4 d6 d6 d10,,d8 d8 d4,true,true
+47,1,LB-v39-02-A,3,10,2,d6=4 d20=10,14,,d6 d20,,d6 d20,true,true
+47,2,HB-v39-02-D,3,10,3,d8=6 d10=10 d4=2,18,d8 d10,d4 d6 d6 d8,,d8 d10 d4,true,true
+48,1,HB-v39-02-C,1,4,3,d6=4 d6=4 d6=4,12,d6 d6 d6 d8,d4 d4 d4 d6 d6,,d6 d6 d6,true,true
+48,2,HB-v39-02-D,1,4,3,d6=5 d6=5 d6=3,13,d6 d6 d6 d10,d4 d4 d4 d6 d6,,d6 d6 d6,true,true
+48,1,HB-v39-02-C,2,7,3,d6=6 d6=4 d12=12,22,d6 d6 d12,d4 d4 d6 d8,d4,d6 d6 d12,true,true
+48,2,HB-v39-02-D,2,7,3,d6=6 d6=2 d6=6,14,d6 d6 d6 d20,d4 d4 d6 d6,,d6 d6 d6,true,true
+48,1,HB-v39-02-C,3,10,3,d6=1 d8=6 d12=5,12,d6 d8 d12,d4 d6 d6,d4,d6 d8 d12,true,true
+48,2,HB-v39-02-D,3,10,3,d6=3 d6=3 d6=2,8,d6 d6 d6,d4 d6 d20,,d6 d6 d6,true,true
+49,1,HB-v39-02-D,1,4,3,d6=4 d6=5 d8=3,12,d6 d6 d8,d4 d4 d4 d10,,d6 d6 d8,true,true
+49,2,HB-v39-02-C,1,4,3,d6=3 d6=2 d6=6,11,d6 d6 d6 d10,d4 d4 d4 d6,,d6 d6 d6,true,true
+49,1,HB-v39-02-D,2,7,3,d8=5 d10=8 d4=1,14,d8 d10,d4 d4 d6 d10,d6 d12,d8 d10 d4,true,true
+49,2,HB-v39-02-C,2,7,3,d6=2 d6=6 d10=2,10,d6 d6 d10,d4 d4 d6 d12,,d6 d6 d10,true,true
+49,1,HB-v39-02-D,3,10,3,d4=3 d6=5 d8=4,12,,d4 d6 d8 d10 d10 d12,d6,d4 d6 d8,true,true
+49,2,HB-v39-02-C,3,10,3,d4=4 d6=2 d12=4,10,,d4 d6 d12 d20 d20,d10,d4 d6 d12,true,true
+50,1,HB-v39-02-C,1,4,3,d6=2 d6=4 d6=4,10,d6 d6 d6 d8,d4 d4 d4 d6 d6,,d6 d6 d6,true,true
+50,2,LB-v39-02-A,1,4,3,d6=4 d6=5 d6=5,14,d6 d6 d6,d4 d4 d4,,d6 d6 d6,true,true
+50,1,HB-v39-02-C,2,7,3,d4=3 d6=1 d6=6,10,,d4 d6 d6 d8 d10 d12,d4,d4 d6 d6,true,true
+50,2,LB-v39-02-A,2,7,3,d4=3 d4=2 d4=1,6,,d4 d4 d4 d6 d6 d6 d12,,d4 d4 d4,true,true
+50,1,HB-v39-02-C,3,10,3,d6=1 d12=8 d4=1,10,d6 d12,d4 d8 d10,d4,d6 d12 d4,true,true
+50,2,LB-v39-02-A,3,10,3,d6=3 d6=3 d6=2,8,,d6 d6 d6 d12,d4,d6 d6 d6,true,true
+51,1,LB-v39-02-A,1,4,3,d6=4 d6=4 d6=4,12,d6 d6 d6,d4 d4 d4,,d6 d6 d6,true,true
+51,2,HB-v39-02-C,1,4,3,d6=5 d6=5 d6=3,13,d6 d6 d6 d10,d4 d4 d4 d12,,d6 d6 d6,true,true
+51,1,LB-v39-02-A,2,7,3,d4=1 d6=6 d10=8,15,,d4 d6 d10,d6,d4 d6 d10,true,true
+51,2,HB-v39-02-C,2,7,3,d4=2 d6=6 d6=2,10,d4 d6 d6 d12 d12,d4 d6 d10,,d4 d6 d6,true,true
+51,1,LB-v39-02-A,3,10,3,d4=1 d6=3 d10=9,13,,d4 d6 d10,d6,d4 d6 d10,true,true
+51,2,HB-v39-02-C,3,10,3,d12=2 d4=4 d6=6,12,d12,d4 d6 d10 d12,,d12 d4 d6,true,true
+52,1,HB-v39-02-D,1,4,3,d6=4 d6=5 d8=3,12,d6 d6 d8,d4 d4 d4 d10 d12,,d6 d6 d8,true,true
+52,2,LB-v39-02-A,1,4,3,d6=3 d6=2 d6=6,11,d6 d6 d6,d4 d4 d4,,d6 d6 d6,true,true
+52,1,HB-v39-02-D,2,7,3,d4=3 d6=6 d10=8,17,d4 d6 d10 d12,d4 d8 d12,d6,d4 d6 d10,true,true
+52,2,LB-v39-02-A,2,7,3,d6=2 d4=2 d4=1,5,d6,d4 d4 d6,,d6 d4 d4,true,true
+52,1,HB-v39-02-D,3,10,3,d4=3 d4=1 d6=3,7,,d4 d4 d6 d8 d10 d12 d12,,d4 d4 d6,true,true
+52,2,LB-v39-02-A,3,10,2,d4=4 d6=2,6,,d4 d6,,d4 d6,true,true
+53,1,LB-v39-02-A,1,4,3,d6=4 d6=4 d6=4,12,d6 d6 d6,d4 d4 d4,,d6 d6 d6,true,true
+53,2,HB-v39-02-D,1,4,3,d6=5 d6=5 d6=3,13,d6 d6 d6 d10,d4 d4 d4 d6 d6,,d6 d6 d6,true,true
+53,1,LB-v39-02-A,2,7,3,d4=2 d4=1 d10=8,11,,d4 d4 d10 d12,d6,d4 d4 d10,true,true
+53,2,HB-v39-02-D,2,7,3,d6=6 d6=2 d10=6,14,d6 d6 d10 d12,d4 d4 d6 d12,d6 d6,d6 d6 d10,true,true
+53,1,LB-v39-02-A,3,10,2,d10=8 d12=5,13,,d10 d12,d6,d10 d12,true,true
+53,2,HB-v39-02-D,3,10,3,d12=9 d4=4 d4=3,16,d12,d4 d4 d6 d6 d10 d12,d6 d6,d12 d4 d4,true,true
+54,1,HB-v39-02-C,1,4,3,d6=6 d6=6 d20=18,30,d6 d6 d20,d4 d4 d4 d10,,d6 d6 d20,true,true
+54,2,HB-v39-02-D,1,4,3,d6=1 d6=6 d4=1,8,d6 d6,d4 d4 d20 d20,d4 d6,d6 d6 d4,true,true
+54,1,HB-v39-02-C,2,7,3,d4=1 d4=3 d4=2,6,,d4 d4 d4 d6 d6 d10 d20 d20,,d4 d4 d4,true,true
+54,2,HB-v39-02-D,2,7,3,d20=19 d4=1 d4=3,23,d20,d4 d4 d6 d20 d20,,d20 d4 d4,true,true
+54,1,HB-v39-02-C,3,10,3,d20=16 d4=1 d4=3,20,d20,d4 d4 d6 d10 d20,,d20 d4 d4,true,true
+54,2,HB-v39-02-D,3,10,3,d20=13 d4=3 d4=2,18,d20,d4 d4 d20 d20,,d20 d4 d4,true,true
+55,1,HB-v39-02-D,1,4,3,d6=6 d6=4 d20=9,19,d6 d6 d20,d4 d4 d4 d10,,d6 d6 d20,true,true
+55,2,HB-v39-02-C,1,4,3,d6=6 d4=1 d4=3,10,d6,d4 d4 d4 d6 d8 d20 d20,d6,d6 d4 d4,true,true
+55,1,HB-v39-02-D,2,7,3,d6=6 d6=2 d10=5,13,d6 d6 d10 d20,d4 d4 d4,,d6 d6 d10,true,true
+55,2,HB-v39-02-C,2,7,3,d6=4 d8=8 d20=18,30,,d6 d8 d20 d20 d20,,d6 d8 d20,true,true
+55,1,HB-v39-02-D,3,10,3,d4=2 d4=3 d12=9,14,,d4 d4 d12,d6 d10,d4 d4 d12,true,true
+55,2,HB-v39-02-C,3,10,3,d8=6 d20=13 d20=14,33,,d8 d20 d20 d20 d20,,d8 d20 d20,true,true
+56,1,HB-v39-02-C,1,4,3,d6=6 d6=4 d20=9,19,d6 d6 d20,d4 d4 d4 d10,,d6 d6 d20,true,true
+56,2,LB-v39-02-A,1,4,3,d6=6 d4=1 d4=3,10,d6,d4 d4 d4 d6 d6 d10,,d6 d4 d4,true,true
+56,1,HB-v39-02-C,2,7,3,d6=6 d10=6 d20=5,17,d6 d10 d20,d4 d4 d6,,d6 d10 d20,true,true
+56,2,LB-v39-02-A,2,7,3,d6=4 d6=1 d6=6,11,,d6 d6 d6 d10,,d6 d6 d6,true,true
+56,1,HB-v39-02-C,3,10,3,d4=3 d6=2 d6=2,7,,d4 d6 d6 d10 d20,,d4 d6 d6,true,true
+56,2,LB-v39-02-A,3,10,1,d6=1,1,,d6,d6 d10,d6,true,true
+57,1,LB-v39-02-A,1,4,3,d6=6 d10=7 d4=2,15,d6 d10,d4 d4 d4 d6,,d6 d10 d4,true,true
+57,2,HB-v39-02-C,1,4,3,d4=3 d4=3 d4=1,7,,d4 d4 d4 d6 d6 d20 d20,d6,d4 d4 d4,true,true
+57,1,LB-v39-02-A,2,7,3,d4=1 d4=1 d4=2,4,,d4 d4 d4 d6 d6 d10,,d4 d4 d4,true,true
+57,2,HB-v39-02-C,2,7,3,d6=2 d20=5 d4=2,9,d6 d20,d4 d6 d20,,d6 d20 d4,true,true
+57,1,LB-v39-02-A,3,10,2,d6=6 d10=9,15,,d6 d10,d6,d6 d10,true,true
+57,2,HB-v39-02-C,3,10,3,d20=16 d4=4 d6=4,24,d20,d4 d6 d12 d12,d20,d20 d4 d6,true,true
+58,1,HB-v39-02-D,1,4,3,d6=6 d6=4 d20=9,19,d6 d6 d20,d4 d4 d4 d10,,d6 d6 d20,true,true
+58,2,LB-v39-02-A,1,4,3,d6=6 d4=1 d4=3,10,d6,d4 d4 d4 d6 d6 d10,,d6 d4 d4,true,true
+58,1,HB-v39-02-D,2,7,3,d6=1 d10=5 d20=7,13,d6 d10 d20,d4 d4 d6,,d6 d10 d20,true,true
+58,2,LB-v39-02-A,2,7,3,d6=6 d6=2 d6=1,9,,d6 d6 d6 d10,,d6 d6 d6,true,true
+58,1,HB-v39-02-D,3,10,3,d20=6 d4=3 d6=6,15,d20,d4 d6 d6 d20,d10,d20 d4 d6,true,true
+58,2,LB-v39-02-A,3,10,1,d6=1,1,,d6,d10 d10,d6,true,true
+59,1,LB-v39-02-A,1,4,3,d6=5 d10=1 d4=3,9,d6 d10,d4 d4 d4 d6,,d6 d10 d4,true,true
+59,2,HB-v39-02-D,1,4,3,d6=6 d6=6 d4=4,16,d6 d6,d4 d4 d20 d20,d4 d6,d6 d6 d4,true,true
+59,1,LB-v39-02-A,2,7,3,d4=4 d6=6 d6=5,15,,d4 d6 d6 d6 d10,,d4 d6 d6,true,true
+59,2,HB-v39-02-D,2,7,3,d4=1 d20=15 d20=16,32,d4 d20 d20,d4 d6 d6,d4,d4 d20 d20,true,true
+59,1,LB-v39-02-A,3,10,1,d4=2,2,,d4,d6,d4,true,true
+59,2,HB-v39-02-D,3,10,3,d20=3 d4=4 d4=3,10,d20,d4 d4 d6 d6 d20,,d20 d4 d4,true,true

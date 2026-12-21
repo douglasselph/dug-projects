@@ -5,6 +5,7 @@ import dugsolutions.leaf.v35.chronicle.domain.EffectSourceKind
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.chronicle.domain.MainActionKind
 import dugsolutions.leaf.v35.chronicle.domain.PurchaseKind
+import dugsolutions.leaf.v35.chronicle.domain.RollReason
 import dugsolutions.leaf.v35.round.domain.RoundCardType
 import dugsolutions.leaf.v35.chronicle.domain.SunlightTokenChange
 import dugsolutions.leaf.v35.chronicle.domain.SupportActionKind
@@ -24,6 +25,11 @@ import dugsolutions.leaf.v35.player.PlayerId
  * first reached; a use is one with a target, recorded after the activation it caused. A Pop is owned from its award,
  * available while not yet used in the current round, and can be used once per round. A legal opportunity is known only
  * in Cultivation, where the Support decision lists the legal options; Battle offers are not recorded.
+ *
+ * Award reconciliation (PG-07b.1): the engine records an award while the Creature reports its size change, before the
+ * Graft that caused it, so the award's Creature size is the size after that Graft. Each award is matched to the one
+ * Graft of the same player that crossed its milestone, whichever order they appear in, and never counted twice. An
+ * award with no such Graft, or a Graft crossing a milestone without its award, is flagged rather than estimated.
  */
 class GameObservation private constructor(
     val players: List<PlayerObservation>,
@@ -31,7 +37,10 @@ class GameObservation private constructor(
     val growthPopEvents: List<GrowthPopEvent>,
     val purchases: List<PurchaseEvent>,
     val activations: List<ActivationEvent>,
-    val creatureMismatches: List<String>
+    val creatureMismatches: List<String>,
+    val awards: List<AwardRecord>,
+    val battleOpenings: List<BattleOpening>,
+    val diceEvents: List<DiceEvent>
 ) {
     companion object {
         val MILESTONES = listOf(5, 8)
@@ -60,12 +69,27 @@ class GameObservation private constructor(
             var round = 0
             var battle = 0
             val size = IntArray(names.size)
+            val awardRecords = mutableListOf<AwardRecord>()
+            val openings = mutableListOf<BattleOpening>()
+            val dice = mutableListOf<DiceEvent>()
+            // Award reconciliation state, per seat.
+            class Crossing(val index: Int, val sequence: Long, val plant: String, val before: Int, val after: Int, var claimed: Boolean = false)
+            val pendingAward = arrayOfNulls<Int>(names.size) // index into awardRecords
+            val lastGraft = arrayOfNulls<Crossing>(names.size)
+            val firstCrossing = Array(names.size) { linkedMapOf<Int, Int>() } // milestone -> round of first Graft reaching it
+            val openingDraw = arrayOfNulls<MutableList<Pair<Int, Int>>>(names.size)
 
             fun p(id: PlayerId) = players[seat(id)]
             fun info() = rounds.lastOrNull()
             fun roundOf(player: PlayerObservation) = player.round(round, info())
 
-            for (entry in entries) {
+            fun phaseNow() = if (info()?.battle == true) "BATTLE" else "CULTIVATION"
+            fun closePending(seatIndex: Int, reason: String) {
+                pendingAward[seatIndex]?.let { i -> awardRecords[i] = awardRecords[i].copy(status = "unresolved", note = reason) }
+                pendingAward[seatIndex] = null
+            }
+
+            for ((index, entry) in entries.withIndex()) {
                 val depth = entry.hierarchyDepth.coerceIn(0, stack.size - 1)
                 val parent = if (depth > 0) stack[depth - 1] else null
                 stack[depth] = entry
@@ -76,6 +100,8 @@ class GameObservation private constructor(
                         val isBattle = entry.cardType == RoundCardType.BATTLE
                         if (isBattle) battle++
                         rounds += RoundInfo(round, isBattle, if (isBattle) battle else null, entry.cardName)
+                        players.indices.forEach { closePending(it, "no Graft before the next round") }
+                        players.indices.forEach { openingDraw[it] = if (isBattle) mutableListOf() else null }
                         players.forEach { pl ->
                             val r = pl.round(round, info())
                             r.popsOwnedAtStart = pl.awards.size
@@ -84,13 +110,30 @@ class GameObservation private constructor(
                     }
                     is GameEntry.Graft -> {
                         val pl = p(entry.playerId)
-                        size[pl.seat - 1]++
-                        pl.maxCreature = maxOf(pl.maxCreature, size[pl.seat - 1])
+                        val s0 = pl.seat - 1
+                        val before = size[s0]
+                        size[s0]++
+                        pl.maxCreature = maxOf(pl.maxCreature, size[s0])
+                        MILESTONES.filter { before < it && size[s0] >= it }.forEach { firstCrossing[s0].putIfAbsent(it, round) }
+                        val crossing = Crossing(index, entry.sequence, entry.plantName, before, size[s0])
+                        lastGraft[s0] = crossing
+                        pendingAward[s0]?.let { i ->
+                            val award = awardRecords[i]
+                            val crosses = before < award.milestone && size[s0] >= award.milestone
+                            awardRecords[i] = award.copy(graftSequence = entry.sequence, plant = entry.plantName,
+                                sizeBefore = before, sizeAfter = size[s0], entriesBetween = index - award.entryIndex - 1,
+                                order = "award_first", status = if (crosses) "resolved" else "inconsistent",
+                                note = if (crosses) "" else "the next Graft does not cross the milestone")
+                            crossing.claimed = true
+                            pendingAward[s0] = null
+                        }
                     }
                     is GameEntry.Wound -> {
                         val pl = p(entry.playerId)
                         val r = roundOf(pl)
                         if (entry.kind == WoundKind.SNIPPED) {
+                            closePending(pl.seat - 1, "a Snip came before any Graft")
+                            lastGraft[pl.seat - 1] = null
                             size[pl.seat - 1] = maxOf(0, size[pl.seat - 1] - 1)
                             r.snipped++
                             pl.snippedPlants += entry.plantName
@@ -99,13 +142,31 @@ class GameObservation private constructor(
                     is GameEntry.GrowthPop -> {
                         val pl = p(entry.playerId)
                         val r = roundOf(pl)
-                        val phase = if (info()?.battle == true) "BATTLE" else "CULTIVATION"
+                        val phase = phaseNow()
                         val creature = size[pl.seat - 1]
                         if (entry.plantName == null) {
-                            pl.awards[entry.milestone] = round
-                            r.popsAwarded += entry.milestone
-                            popEvents += GrowthPopEvent(pl.seat, pl.name, round, phase, "award", entry.milestone, null, null,
-                                creature, belowMilestone = false)
+                            val s0 = pl.seat - 1
+                            val record = AwardRecord(pl.seat, pl.name, round, phase, entry.milestone, entry.sequence, index,
+                                sizeBefore = creature)
+                            if (entry.milestone in pl.awards) {
+                                awardRecords += record.copy(status = "duplicate", note = "milestone already awarded in round ${pl.awards[entry.milestone]}")
+                            } else {
+                                pl.awards[entry.milestone] = round
+                                r.popsAwarded += entry.milestone
+                                closePending(s0, "a second award came before any Graft")
+                                val previous = lastGraft[s0]
+                                if (previous != null && !previous.claimed && previous.before < entry.milestone && previous.after >= entry.milestone) {
+                                    previous.claimed = true
+                                    awardRecords += record.copy(graftSequence = previous.sequence, plant = previous.plant,
+                                        sizeBefore = previous.before, sizeAfter = previous.after,
+                                        entriesBetween = index - previous.index - 1, order = "graft_first", status = "resolved")
+                                } else {
+                                    awardRecords += record.copy(status = "pending")
+                                    pendingAward[s0] = awardRecords.size - 1
+                                }
+                                popEvents += GrowthPopEvent(pl.seat, pl.name, round, phase, "award", entry.milestone, null, null,
+                                    null, belowMilestone = false, awardIndex = awardRecords.size - 1)
+                            }
                         } else {
                             val type = plantInfo(entry.plantName!!).type
                             r.popsUsed += entry.milestone
@@ -133,6 +194,7 @@ class GameObservation private constructor(
                         val pl = p(entry.playerId)
                         val r = roundOf(pl)
                         if (entry.effect == GameEffect.IGNORE_SUPPORT_LIMIT_THIS_ROUND) r.supportLimitLifted = true
+                        if ("VP" in entry.effect.name) r.vpEffects += "${entry.sourceName} ${entry.effect.name}"
                         if (entry.sourceKind == EffectSourceKind.PLANT) {
                             val source = when {
                                 parent is GameEntry.SupportAction && parent.action == SupportActionKind.GROWTH_POP -> "growth_pop"
@@ -151,25 +213,65 @@ class GameObservation private constructor(
                         val pl = p(entry.playerId)
                         val r = roundOf(pl)
                         val type = if (entry.kind == PurchaseKind.PLANT) plantInfo(entry.itemName).type else "Die"
+                        if (entry.kind == PurchaseKind.DIE) dice += DiceEvent(pl.seat, pl.name, round, phaseNow(), "buy",
+                            entry.itemName.removePrefix("D").toIntOrNull() ?: 0, null, entry.itemName, entry.cost, entry.paymentTotal)
                         purchases += PurchaseEvent(pl.seat, pl.name, round, entry.kind.name, entry.itemName,
                             if (entry.kind == PurchaseKind.PLANT) plantInfo(entry.itemName).title else entry.itemName,
                             type, entry.cost, entry.paymentTotal, r.purchases.size + 1)
                         r.purchases += purchases.last()
                     }
-                    is GameEntry.Upgrade -> roundOf(p(entry.playerId)).upgrades++
-                    is GameEntry.DieGained -> roundOf(p(entry.playerId)).diceGained++
-                    is GameEntry.TrashDie -> roundOf(p(entry.playerId)).diceTrashed++
-                    is GameEntry.MulchStored -> roundOf(p(entry.playerId)).mulchStored++
+                    is GameEntry.Upgrade -> {
+                        val pl = p(entry.playerId)
+                        roundOf(pl).upgrades++
+                        dice += DiceEvent(pl.seat, pl.name, round, phaseNow(), "upgrade", entry.from.value, entry.to.value,
+                            entry.destination.name, null, null)
+                    }
+                    is GameEntry.DieGained -> {
+                        val pl = p(entry.playerId)
+                        roundOf(pl).diceGained++
+                        dice += DiceEvent(pl.seat, pl.name, round, phaseNow(), "gain", entry.sides.value, null, "", null, null)
+                    }
+                    is GameEntry.TrashDie -> {
+                        val pl = p(entry.playerId)
+                        roundOf(pl).diceTrashed++
+                        // A die trashed by Doom is counted once, under its Doom entry.
+                        if (parent !is GameEntry.Doom) dice += DiceEvent(pl.seat, pl.name, round, phaseNow(), "trash",
+                            entry.sides.value, null, entry.destination.name, null, null)
+                    }
+                    is GameEntry.MulchStored -> {
+                        val pl = p(entry.playerId)
+                        roundOf(pl).mulchStored++
+                        dice += DiceEvent(pl.seat, pl.name, round, phaseNow(), "mulch_store", entry.sides.value, null,
+                            if (entry.fromDiscard) "from discard" else "from hand", null, null)
+                    }
+                    is GameEntry.DieRolled -> {
+                        val s0 = seat(entry.playerId)
+                        if (entry.reason == RollReason.DRAW) openingDraw[s0]?.add(entry.sides to entry.value)
+                    }
+                    is GameEntry.OpeningDrawCompleted -> {
+                        val s0 = seat(entry.playerId)
+                        val drawn = openingDraw[s0]
+                        if (entry.phase == ChroniclePhase.BATTLE && drawn != null) {
+                            openings += BattleOpening(s0 + 1, players[s0].name, battle, round, drawn.toList(), entry.count)
+                            openingDraw[s0] = null
+                        }
+                    }
                     is GameEntry.Refresh -> roundOf(p(entry.playerId)).refreshes++
                     is GameEntry.SunlightTokenChanged -> {
                         val r = roundOf(p(entry.playerId))
                         if (entry.change == SunlightTokenChange.GAINED) r.sunlightGained++ else r.sunlightSpent++
                     }
-                    is GameEntry.Doom -> entry.dice.forEach { roundOf(p(it.playerId)).doomLost++ }
+                    is GameEntry.Doom -> entry.dice.forEach {
+                        val pl = p(it.playerId)
+                        roundOf(pl).doomLost++
+                        dice += DiceEvent(pl.seat, pl.name, round, phaseNow(), "doom", it.sides.value, null,
+                            if (it.returnedToGraftBed) "returned to Graft bed" else "out", null, null)
+                    }
                     is GameEntry.StrikeResolved -> {
                         entry.winnerIds.forEach { id -> roundOf(p(id)).let { it.strikesWon++; it.strikeVp += entry.vpPerWinner } }
                     }
                     is GameEntry.RoundCompleted -> {
+                        players.indices.forEach { closePending(it, "no Graft before the round ended") }
                         entry.playerSummaries.forEach { snap ->
                             val pl = p(snap.playerId)
                             val r = roundOf(pl)
@@ -180,6 +282,9 @@ class GameObservation private constructor(
                                 flowers = snap.graftedPlants.count { it.type.name == "FLOWER" },
                                 dice = (snap.supplyDice + snap.discardDice + snap.mulchDice.filterNotNull()).map { it.value }.sorted(),
                                 mulchDice = snap.mulchDice.count { it != null },
+                                supply = snap.supplyDice.map { it.value }.sorted(),
+                                discard = snap.discardDice.map { it.value }.sorted(),
+                                mulch = snap.mulchDice.filterNotNull().map { it.value }.sorted(),
                                 bees = snap.beeCount, worms = snap.wormCount, water = snap.waterCount, wisps = snap.wispCount
                             )
                             if (snap.graftedPlantCount != size[pl.seat - 1]) {
@@ -195,7 +300,20 @@ class GameObservation private constructor(
                     else -> Unit
                 }
             }
-            return GameObservation(players, rounds, popEvents, purchases, activations, mismatches)
+            players.indices.forEach { closePending(it, "no Graft before the game ended") }
+            // Every first crossing must have exactly one award, in the same round.
+            players.forEachIndexed { s0, pl ->
+                firstCrossing[s0].forEach { (milestone, crossedIn) ->
+                    val awarded = awardRecords.firstOrNull { it.seat == pl.seat && it.milestone == milestone && it.status != "duplicate" }
+                    if (awarded == null) awardRecords += AwardRecord(pl.seat, pl.name, crossedIn, "", milestone, -1, -1,
+                        status = "missing", note = "a Graft reached $milestone with no award")
+                    else if (awarded.round != crossedIn) mismatches += "seat ${pl.seat}: award $milestone in round ${awarded.round}, first crossing in round $crossedIn"
+                }
+            }
+            val events = popEvents.map { e ->
+                e.awardIndex?.let { e.copy(creatureSize = awardRecords[it].sizeAfter) } ?: e
+            }
+            return GameObservation(players, rounds, events, purchases, activations, mismatches, awardRecords, openings, dice)
         }
     }
 
@@ -205,16 +323,50 @@ class GameObservation private constructor(
 
     data class Snapshot(
         val vp: Int, val roots: Int, val vines: Int, val flowers: Int, val dice: List<Int>, val mulchDice: Int,
-        val bees: Int, val worms: Int, val water: Int, val wisps: Int
+        val bees: Int, val worms: Int, val water: Int, val wisps: Int,
+        val supply: List<Int> = emptyList(), val discard: List<Int> = emptyList(), val mulch: List<Int> = emptyList()
     ) {
         val plants: Int get() = roots + vines + flowers
+
+        /**
+         * The sides the next [count] draws would take if nothing changed first: the lowest die in Supply each time,
+         * Discard moved to Supply only once Supply is empty. Stored Mulch dice are never drawn.
+         */
+        fun nextDraw(count: Int): List<Int> {
+            val first = supply.take(count)
+            return if (first.size >= count) first else first + discard.take(count - first.size)
+        }
     }
+
+    /**
+     * One Growth Pop award matched to the Graft that earned it. [sizeAfter] is the Creature size immediately after
+     * that Graft; null when [status] is not `resolved`.
+     */
+    data class AwardRecord(
+        val seat: Int, val player: String, val round: Int, val phase: String, val milestone: Int,
+        val awardSequence: Long, val entryIndex: Int,
+        val graftSequence: Long? = null, val plant: String? = null,
+        val sizeBefore: Int? = null, val sizeAfter: Int? = null, val entriesBetween: Int? = null,
+        val order: String = "", val status: String = "pending", val note: String = ""
+    )
+
+    /** The dice a player drew to open a Battle, in draw order, and the count the opening entry declared. */
+    data class BattleOpening(
+        val seat: Int, val player: String, val battle: Int, val round: Int, val drawn: List<Pair<Int, Int>>, val declared: Int
+    )
+
+    /** A change to a player's dice: buy, upgrade, gain, doom, trash (not by Doom) or mulch_store. */
+    data class DiceEvent(
+        val seat: Int, val player: String, val round: Int, val phase: String, val kind: String, val sides: Int,
+        val to: Int?, val detail: String, val cost: Int?, val paid: Int?
+    )
 
     data class Final(val totalVp: Int, val existingVp: Int, val plantVp: Int, val wispVp: Int, val plants: Int)
 
     data class GrowthPopEvent(
         val seat: Int, val player: String, val round: Int, val phase: String, val kind: String, val milestone: Int,
-        val plant: String?, val plantType: String?, val creatureSize: Int, val belowMilestone: Boolean
+        val plant: String?, val plantType: String?, val creatureSize: Int?, val belowMilestone: Boolean,
+        val awardIndex: Int? = null
     )
 
     data class PurchaseEvent(
@@ -253,6 +405,8 @@ class GameObservation private constructor(
         var snipped = 0
         var flipped = 0
         var supportLimitLifted = false
+        /** Resolved effects whose name grants VP, as "source EFFECT"; the VP actually gained is not recorded per effect. */
+        val vpEffects = mutableListOf<String>()
         var snapshot: Snapshot? = null
 
         /** Pops that could be used this round: owned at its start or awarded during it. */

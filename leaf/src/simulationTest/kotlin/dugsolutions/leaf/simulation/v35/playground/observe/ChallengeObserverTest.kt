@@ -65,6 +65,22 @@ class ChallengeObserverTest {
         assertEquals(7, File(into.toFile(), "replay-verification.csv").readLines().size)
         assertEquals(emptyList(), ObservationTables(report, result).identicalGames)
 
+        // Every award in real games is matched to the Graft that reached its milestone, and Strike VP agrees with the summary.
+        val awards = result.observed.flatMap { it.observation.awards }
+        assertTrue(awards.isNotEmpty())
+        assertTrue(awards.all { it.status == "resolved" && it.sizeAfter == it.milestone && it.sizeBefore == it.milestone - 1 }, awards.toString())
+        result.observed.forEach { o ->
+            o.observation.players.forEach { pl ->
+                assertEquals(o.summary.players.first { it.seat == pl.seat - 1 }.battleStrikeVp, pl.rounds.sumOf { it.strikeVp })
+            }
+        }
+        val opening = OpeningReport(result)
+        opening.write(into.toFile())
+        assertEquals(12, opening.playerRows().size)
+        assertEquals(36, opening.openingRows().size, "three Battles, two players, six games")
+        listOf("awards.csv", "strike-vp-reconciliation.csv", "opening-player-results.csv", "battle-openings.csv",
+            "dice-events.csv", "round-dice.csv", "opening-tables.md").forEach { assertTrue(File(into.toFile(), it).length() > 0, it) }
+
         // The same game listed again under another player's name in seat 1 is found as identical play.
         val original = result.observed.first()
         val renamed = original.game.copy(index = 99, seat1 = "HB-v39-02-Z")
