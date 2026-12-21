@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.baseline.battle
 
+import dugsolutions.leaf.v35.battle.domain.BattleSquare
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
@@ -112,11 +113,21 @@ class RootsBBattlePriority(
     private fun doubleDownValue(context: DecisionContext, row: StrikeRow, handIndex: Int, sides: Int, value: Int): Int {
         val change = (min(sides, value * 2) - value).toDouble()
         val tactical = ownTotal(context, handIndex, row, change, BattleAnalysisMode.DETERMINISTIC)?.tacticalValue ?: 0.0
-        val draw = if (RootsBCardPlay.doubleDownReachesMax(sides, value) && RootsBCardPlay.drawBonusPips(context) > 0.0) {
+        // The engine draws the bonus die only when it has a Strike Square to go to (designer, 20 Dec 2026).
+        val draw = if (RootsBCardPlay.doubleDownReachesMax(sides, value) && RootsBCardPlay.drawBonusPips(context) > 0.0 &&
+            hasBattleRoom(context)
+        ) {
             BattleDrawUtility.score(context).total - ORIGIN
         } else 0
         return LegacyPreferenceBridge.battleTacticalAdjustment(tactical) + draw
     }
+
+    /** Whether a newly drawn die has an open Strike Square with room, as the engine requires. */
+    private fun hasBattleRoom(context: DecisionContext): Boolean =
+        context.battle?.rows?.any { row ->
+            val actor = row.forPlayer(context.self.id)
+            !row.closed && actor != null && !actor.withdrawn && actor.dice.size < BattleSquare.MAX_DICE
+        } ?: false
 
     private fun kindredTactical(context: DecisionContext, source: BattleDieView, target: BattleDieView): Double? {
         if (source.handIndex == target.handIndex || source.value > target.sides || source.value <= target.value) return null

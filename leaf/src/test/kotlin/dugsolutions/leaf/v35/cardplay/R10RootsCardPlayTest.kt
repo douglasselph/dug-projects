@@ -1,5 +1,7 @@
 package dugsolutions.leaf.v35.cardplay
 
+import dugsolutions.leaf.v35.player.decision.effect.EffectDieChoice
+import dugsolutions.leaf.v35.player.decision.baseline.battle.RootsBBattlePriority
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration
 import dugsolutions.leaf.v35.player.decision.baseline.scoring.PipScale
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
@@ -11,6 +13,9 @@ import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardPhase
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.cultivation.PlantActivationPriority
+import dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource.CompostLifetimePriority
+import dugsolutions.leaf.v35.player.decision.baseline.cultivation.resource.MulchPriority
+import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleUtilityPolicy
 import dugsolutions.leaf.v35.player.decision.battle.BattleMainAction
 import dugsolutions.leaf.v35.random.die.Die
 import org.junit.jupiter.api.Test
@@ -41,6 +46,26 @@ class R10RootsCardPlayTest {
     }
 
     // Root Double Down
+
+    /**
+     * Seed 5 of the card-play sweep found this: every die at its max and nothing to draw, with only the two
+     * Compost and Mulch Round Effects as other Main Actions. Each of those costs more than it gains, so a Main
+     * Action that gains nothing is the best choice (designer, 20 Dec 2026). The card-play test therefore accepts
+     * a use that gains nothing when Draw was not available; this test guards the Round Effects it cannot see.
+     */
+    @Test
+    fun `designer scenario - Cultivation, every die at its max and nothing to draw - Double Down for nothing beats a costly Round Effect`() {
+        val table = CardPlayTable(false, listOf(CardPlayTable.Graft(DOUBLE_DOWN)), hand = listOf(d(6, 6), d(4, 4), d(6, 6)),
+            laterCultivationRounds = 4)
+        val context = table.context()
+        val power = HumanBaselinePolicy().normalPurchasingPower(context)
+        val doubleDown = table.cultivationScore(DOUBLE_DOWN).total
+        val mulch = MulchPriority.score(context, power).total
+        val upgrade = CompostLifetimePriority.score(context, power).total
+        assertEquals(BattleUtilityPolicy.ORIGIN, doubleDown, "Double Down gains nothing here")
+        assertTrue(doubleDown > mulch, "Double Down $doubleDown vs Mulch $mulch")
+        assertTrue(doubleDown > upgrade, "Double Down $doubleDown vs Upgrade $upgrade")
+    }
 
     @Test
     fun `Double Down prefers the die that lands on its max and draws`() {
@@ -83,6 +108,28 @@ class R10RootsCardPlayTest {
             supply = listOf(d(10, 5)))
         table.resolve(DOUBLE_DOWN)
         assertEquals(listOf("D8=7", "D6=6", "D12=9", "D10=5"), table.values())
+    }
+
+    @Test
+    fun `designer scenario - Battle, a D20 showing 12 in a Strike already won and a D8 showing 3 in a tied Strike, nothing to draw - Double Down doubles the D8`() {
+        // Designer, 20 Dec 2026 (found in a played game): in Battle the doubled die is judged by its effect on the
+        // Strikes, not its pips. +8 on the D20 changes nothing; +3 on the D8 wins the tied Low Strike.
+        val table = CardPlayTable(true, listOf(CardPlayTable.Graft(DOUBLE_DOWN)),
+            hand = listOf(d(20, 20), d(20, 12), d(8, 3)), opponentHand = listOf(d(10, 5), d(10, 3), d(8, 3)))
+        table.resolve(DOUBLE_DOWN)
+        assertEquals(listOf("D20=20", "D20=12", "D8=6"), table.values())
+    }
+
+    @Test
+    fun `designer scenario - Battle, every Strike Square already holds three dice - Double Down counts no bonus draw`() {
+        // Designer, 20 Dec 2026 (found in a played game): the bonus die is drawn only when a Strike Square has
+        // room for it, so a full grid gives Double Down its raise alone. Doubling the D4 showing 2 reaches its max.
+        fun score(dice: Int, supply: List<Die>) = CardPlayTable(true, listOf(CardPlayTable.Graft(DOUBLE_DOWN)),
+            hand = (listOf(d(4, 2)) + List(8) { d(20, 20) }).take(dice),
+            opponentHand = listOf(d(4, 1), d(4, 1), d(4, 1)), supply = supply
+        ).let { RootsBBattlePriority().doubleDownTarget(it.context(), EffectDieChoice(0, 4, 2))!!.total }
+        assertEquals(score(9, emptyList()), score(9, listOf(d(10, 5))), "full grid: a die to draw adds nothing")
+        assertTrue(score(8, listOf(d(10, 5))) > score(8, emptyList()), "room for one more die: the bonus draw counts")
     }
 
     // Root Four More

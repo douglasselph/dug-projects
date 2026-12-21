@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test
 
 /**
  * Playground characterization (19 Dec 2026): records what the unmodified Human Baseline Buy planner decides at
- * fixed positions, with its legal plans, worths, score parts, payments and strategy-RNG draws. It asserts only
- * that two captures are identical; it pins no choice. The trace goes to build/playground/ for review and for
+ * fixed positions, with its legal plans, worths, score parts, payments and strategy-RNG draws. Two captures must
+ * match each other and the stored 19 Dec reference. The trace goes to build/playground/ for review and for
  * turning into reference fixtures. Positions use the first-game Grove of the pilot contract.
  */
 class BaselineCharacterizationCaptureTest {
@@ -44,6 +44,8 @@ class BaselineCharacterizationCaptureTest {
         private val CARDS = GROVE_IDS.map { checkNotNull(CardPlayTable.REGISTRY.getCard(it)) }
         private val MARKET: List<BuyItem> = CARDS.map { BuyItem.Plant(it) } + DieSides.entries.map { BuyItem.Die(it) }
         private val OUT: Path = Path.of("build/playground/pg01-buy-fixture-traces.txt")
+        /** The candidate reference (19 Dec 2026, PG-02): the original is kept in evidence/pg01 as evidence only. */
+        private val REFERENCE: Path = Path.of("doc/playground/evidence/pg02-candidate/buy-fixture-traces.txt")
 
         /** Round chart: 1-3 Cultivation, 4 Battle, 5-6 Cultivation, 7 Battle, 8-9 Cultivation, 10 Battle. */
         private fun remaining(round: Int): Pair<Int, Int> = when (round) {
@@ -91,6 +93,9 @@ class BaselineCharacterizationCaptureTest {
         assertEquals(first, second, "Two captures of the same positions differ: the planner is not repeatable")
         Files.createDirectories(OUT.parent)
         Files.writeString(OUT, first)
+        assertEquals(Files.readString(REFERENCE), first,
+            "Human Baseline Buy decisions differ from the candidate reference ($REFERENCE); new trace in $OUT. " +
+                "A deliberate change needs the designer's approval and a separately identified candidate.")
     }
 
     private fun capture(): String = buildString {

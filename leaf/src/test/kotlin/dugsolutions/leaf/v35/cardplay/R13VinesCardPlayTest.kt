@@ -79,6 +79,16 @@ class R13VinesCardPlayTest {
     }
 
     @Test
+    fun `designer scenario - Cultivation, Vine and Punishment can only reroll dice at their max - the forced reroll scores a loss`() {
+        // Designer, 20 Dec 2026: a forced reroll of a die at its max evaluates negatively, not zero, even
+        // counting the chance that a 3 draws a die.
+        val table = CardPlayTable(false, listOf(CardPlayTable.Graft(PUNISHMENT)),
+            hand = listOf(d(4, 4), d(6, 6)), supply = listOf(d(6, 3)), laterCultivationRounds = 1)
+        val score = table.score(PUNISHMENT)
+        assertTrue(score.adjustments.first { it.reason.startsWith("Best reroll") }.amount < 0, "$score")
+    }
+
+    @Test
     fun `Vine and Punishment in Battle reduces the row where -3 turns a loss into a win`() {
         // Top: 5 vs 7 becomes a win (7 to 4); Middle: 2 vs 6 still loses; Bottom: 1 vs 4 only ties.
         val table = CardPlayTable(true, listOf(CardPlayTable.Graft(PUNISHMENT)),

@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test
  *
  * The Cultivation chooser is wrapped only to observe: the wrapper calls the original once per request and
  * adds no scoring and no random draws. A parity check replays the same seeds unwrapped through the normal
- * game runner and requires the same purchases and final scores. No choice is pinned.
+ * game runner and requires the same purchases and final scores. The trace must match the stored candidate reference.
  */
 class RootLootCharacterizationCaptureTest {
     companion object {
@@ -43,6 +43,8 @@ class RootLootCharacterizationCaptureTest {
         private val GROVE = listOf("Root_05_02", "Root_07_01", "Root_09_03", "Vine_07_04", "Vine_09_01",
             "Vine_11_04", "Flower_11_03", "Flower_14_02", "Flower_17_04")
         private val OUT: Path = Path.of("build/playground/pg01-root-loot-traces.txt")
+        /** The candidate reference (19 Dec 2026, PG-02): the original is kept in evidence/pg01 as evidence only. */
+        private val REFERENCE: Path = Path.of("doc/playground/evidence/pg02-candidate/root-loot-traces.txt")
 
         /** Chosen by scanning seeds 1-40: Root Loot is grafted by both players, Ready and Spent, and resolves in both phases. */
         private const val SEED = 4L
@@ -58,6 +60,9 @@ class RootLootCharacterizationCaptureTest {
         assertTrue(first.spentDecisions > 0, "Root Loot was never Spent at a Cultivation choice:\n${first.text}")
         Files.createDirectories(OUT.parent)
         Files.writeString(OUT, first.text)
+        assertEquals(Files.readString(REFERENCE), first.text,
+            "Root Loot play differs from the candidate reference ($REFERENCE); new trace in $OUT. " +
+                "A deliberate change needs the designer's approval and a separately identified candidate.")
     }
 
     internal data class Capture(val text: String, val outcome: String, val readyDecisions: Int, val spentDecisions: Int)

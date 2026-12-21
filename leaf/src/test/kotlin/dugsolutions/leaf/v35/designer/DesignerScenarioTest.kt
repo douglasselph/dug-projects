@@ -52,6 +52,7 @@ import dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer
 import kotlin.math.abs
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -1042,6 +1043,63 @@ class DesignerScenarioTest {
             }
             assertTrue(picks.count { it == 60.0 } in 200..240 && 50.0 !in picks)
             assertTrue(CloseCallChooser.choose(worths, { it }, 0.0, StrategyRandomizer { 0 }) == 70.0, "a 0 band always takes the best")
+        }
+
+        /**
+         * Reference review (designer, 19 Dec 2026): a Plant's gain is measured on the player's next hand. A Draw
+         * takes the smallest Supply die and the Discard refills the Supply only when it is empty, so the next dice
+         * are the Supply smallest first, then the Discard smallest first; the 12 hands differ only in faces.
+         */
+        @Test
+        fun `designer scenario - Supply D8 D10 D10 and Discard D6 D6 D8 - a Plant is measured on the next hand, D8 D10 D10`() {
+            assertEquals(listOf(8, 10, 10), PurchaseWorth.nextHand(listOf(10, 8, 10), listOf(8, 6, 6), 3))
+            assertEquals(listOf(4, 6, 6, 8), PurchaseWorth.nextHand(listOf(6, 4), listOf(8, 6, 10), 4), "the Discard follows, smallest first")
+        }
+
+        @Test
+        fun `designer scenario - the same dice in a different order give a Plant the same worth`() {
+            val orders = listOf(listOf(6, 6, 8, 8, 10, 10), listOf(10, 10, 8, 8, 6, 6), listOf(8, 6, 10, 8, 6, 10))
+            listOf(AWAKENING, FOUR_MORE, "Vine_11_04").forEach { id ->
+                val worths = orders.map { plantsWorth(scenario(5, it, creature = emptyList()), id) }
+                assertTrue(worths.distinct().size == 1, "$id: $worths")
+            }
+        }
+    }
+
+    /** Reference review (designer, 19 Dec 2026): Root Loot and Critters. */
+    @Nested
+    inner class ReferenceReview {
+        private val loot = "Root_09_03"
+
+        /** Root Loot Ready; five other Plants, Spent unless [otherReady]; the Supply holds two D20s. */
+        private fun lootTable(otherReady: Boolean) = CardPlayTable(false,
+            listOf(CardPlayTable.Graft(loot), CardPlayTable.Graft(FOUR_MORE, ready = false),
+                CardPlayTable.Graft(AWAKENING, ready = false), CardPlayTable.Graft("Vine_07_04", ready = false),
+                CardPlayTable.Graft("Vine_11_04", ready = false), CardPlayTable.Graft("Vine_09_01", ready = otherReady)),
+            hand = listOf(d(6, 2), d(6, 4), d(10, 1)), supply = listOf(d(20, 1), d(20, 1)), laterCultivationRounds = 0)
+
+        private fun lootScore(table: CardPlayTable, context: DecisionContext) =
+            PlantActivationPriority.score(context, table.plant(loot), SCORERS, POLICY).total
+
+        @Test
+        fun `designer scenario - Battle next, the last Ready Plant is Root Loot and the Supply holds two D20s - Root Loot beats a Draw`() {
+            val table = lootTable(otherReady = false)
+            val context = battleNext(table.context())
+            assertTrue(lootScore(table, context) > draw(context), "Root Loot ${lootScore(table, context)} vs Draw ${draw(context)}")
+        }
+
+        @Test
+        fun `designer scenario - Battle next, Root Loot is not the last Ready Plant and the Supply holds one size - a Draw beats it`() {
+            val table = lootTable(otherReady = true)
+            val context = battleNext(table.context())
+            assertTrue(draw(context) > lootScore(table, context), "Root Loot ${lootScore(table, context)} vs Draw ${draw(context)}")
+        }
+
+        @Test
+        fun `designer scenario - Cultivation counts every Bee and Worm toward which Buy costs it can reach, as Buy spends them`() {
+            val base = position(hand = listOf(die(0, 6, 5)))
+            val context = base.copy(self = base.self.copy(board = base.self.board.copy(bees = 2, worms = 1, beeValue = 2, wormValue = 1)))
+            assertEquals(5 + 2 * 2 + 1, POLICY.normalPurchasingPower(context))
         }
     }
 }

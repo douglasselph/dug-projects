@@ -97,15 +97,17 @@ class R08RootsCardPlayTest {
     }
 
     @Test
-    fun `Loot is wanted only when it beats a plain Draw`() {
+    fun `Loot scores as a Draw of the die it takes, and loses the tie when a plain Draw takes the same die`() {
         fun table(vararg supply: Int) = CardPlayTable(false, listOf(CardPlayTable.Graft(LOOT)), supply = dice(*supply))
-        // R-12: Loot is a Draw of the biggest Supply die, scored as Draw is; no better than a plain Draw, it is held.
+        // Designer, 19 Dec 2026: Loot always scores as a Draw of the biggest Supply die.
         val big = table(4, 12)
         assertTrue(big.activation(LOOT) > DrawPriority.score(big.context()).total, "Loot of the D12 beats Drawing the D4")
         val card = big.plant(LOOT).card
         val adjustments = SCORERS.forPlant(card).playScore(big.context(), CardPhase.CULTIVATION, card.name).adjustments
         assertEquals(PipScale.points(6.5), adjustments.single { it.reason.startsWith("Draws the biggest") }.amount)
-        assertEquals(PipScale.ORIGIN, table(6, 6).activation(LOOT))
+        // One size: the same die as a plain Draw, one point behind it (R-08: avoid Loot when a Draw does the same).
+        val same = table(6, 6)
+        assertEquals(DrawPriority.score(same.context()).total - 1, same.activation(LOOT), "a plain Draw wins the tie by one point")
     }
 
     // Root Recall

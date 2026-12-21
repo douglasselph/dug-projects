@@ -144,7 +144,8 @@ tasks.register<Test>("integrationTest") {
     listOf(
         "leaf.purchaseVariety.games",
         "leaf.purchaseVariety.commonThreshold",
-        "leaf.purchaseVariety.detail"
+        "leaf.purchaseVariety.detail",
+        "leaf.cardplay.seed"
     ).forEach { propertyName ->
         System.getProperty(propertyName)?.let { systemProperty(propertyName, it) }
     }
@@ -165,6 +166,33 @@ tasks.register<Test>("integrationTest") {
     }
 }
 
+
+// Every seed of every per-card play test (CardPlayGame.SEEDS), not one sampled run: long, run deliberately.
+tasks.register<Test>("cardPlayExhaustiveTest") {
+    description = "Runs every per-card play test over every seed in its range."
+    group = "verification"
+
+    testClassesDirs = sourceSets["integration"].output.classesDirs
+    classpath = sourceSets["integration"].runtimeClasspath
+
+    useJUnitPlatform()
+    systemProperty("leaf.cardplay.exhaustive", "true")
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+
+    filter {
+        includeTestsMatching("dugsolutions.leaf.integration.v35.cardplay.R*CardPlayGameTest")
+    }
+
+    reports {
+        html.required.set(true)
+        junitXml.required.set(true)
+    }
+
+    testLogging {
+        events("passed", "skipped", "failed")
+        showStandardStreams = true
+    }
+}
 
 tasks.register<Test>("v35IntegrationTest") {
     description = "Runs v35 integration tests."

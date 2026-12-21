@@ -2,12 +2,15 @@ package dugsolutions.leaf.integration.v35.support
 
 import dugsolutions.leaf.v35.chronicle.domain.EffectSourceKind
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
+import dugsolutions.leaf.v35.chronicle.domain.MainActionKind
 import dugsolutions.leaf.v35.chronicle.domain.PurchaseKind
+import dugsolutions.leaf.v35.chronicle.domain.SupportActionKind
 import dugsolutions.leaf.v35.effect.CardEffectReadiness
 import dugsolutions.leaf.v35.game.BattleStructure
 import dugsolutions.leaf.v35.game.GameRoundSetup
 import dugsolutions.leaf.v35.game.PlayerDecisionFactory
 import dugsolutions.leaf.v35.game.ResearchEffectOutput
+import dugsolutions.leaf.v35.player.PlayerId
 
 /**
  * R-07 per-card integration helper: one fixed-seed v39-02 Full game (Three Engagements, standard
@@ -15,10 +18,29 @@ import dugsolutions.leaf.v35.game.ResearchEffectOutput
  *
  * It reports whether the card was offered, bought, grafted and resolved, with each resolution's
  * measured output, so a per-card test can assert the agreed use: offered, bought, activated,
- * resolves with real output, and no wasted use. Use [findSeed] once to pick a seed where the
- * card is used, then pin that seed in the test.
+ * resolves with real output, and no wasted use.
+ *
+ * Per-card tests use [sweep], not a hand-picked seed (designer, 20 Dec 2026). A normal run starts at a
+ * random seed in [SEEDS] and plays forward until the card's coverage is met, checking the agreed play on
+ * every game that uses the card; `-Dleaf.cardplay.seed=<n>` starts there instead, to replay a failure.
+ * `./gradlew cardPlayExhaustiveTest` (`-Dleaf.cardplay.exhaustive=true`) plays every seed in [SEEDS].
  */
 object CardPlayGame {
+
+    /** The seeds card-play tests draw from. */
+    val SEEDS: LongRange = 1L..40L
+    val BOTH_PHASES: Set<String> = setOf("CULTIVATION", "BATTLE")
+    private const val SEED_PROPERTY = "leaf.cardplay.seed"
+    private const val EXHAUSTIVE_PROPERTY = "leaf.cardplay.exhaustive"
+
+    /** The games one [sweep] played, in order. */
+    data class Sweep(val cardId: String, val games: List<Evidence>) {
+        /** Games in which the card resolved at least once. */
+        val used: List<Evidence> get() = games.filter { it.used }
+        /** Phases the card resolved in, over every game played. */
+        val phases: Set<String> get() = used.flatMap { game -> game.resolutions.map { it.phase.name } }.toSet()
+        val seeds: List<Long> get() = games.map { it.seed }
+    }
 
     data class Evidence(
         val cardId: String,
@@ -34,9 +56,107 @@ object CardPlayGame {
         val outputs: List<ResearchEffectOutput>,
         /** Activations made only to spend the card (no performable part). */
         val noEffectActivations: Int,
+        /**
+         * Of [noEffectActivations], those not followed by that player's Refresh in the same round. Spending the
+         * last Ready Plant to Refresh the Spent Plants is a fair use (designer, 17 Dec 2026; applied to card-play
+         * tests, 20 Dec 2026); any other activation only to spend the card is wasted.
+         */
+        val noEffectActivationsWithoutRefresh: Int,
         val chronicle: List<GameEntry>
     ) {
         val used: Boolean get() = resolutions.isNotEmpty()
+
+        /**
+         * Outputs of the card's own activations, leaving out resolutions another card chained into it (such as
+         * Vine and Again reusing its effect), which that card's choice decides. Outputs pair with [resolutions].
+         */
+        val directOutputs: List<ResearchEffectOutput>
+            get() = resolutions.zip(outputs).filter { (resolution, _) -> resolution.hierarchyDepth == 1 }.map { it.second }
+
+        /**
+         * Whether [use] had to gain something. A reuse chained from another card is that card's choice (judged by
+         * that card), and two activations are fair with no gain (designer, 17 Dec 2026; applied to card-play tests,
+         * 20 Dec 2026): a free Growth Pop, where the alternative is doing nothing, and the last Ready Plant spent to
+         * Refresh the Spent Plants. A Main Action taken when Draw was not available need not gain either: a Main
+         * Action cannot be skipped, and the Round Effects it was weighed against are guarded by a designer scenario
+         * (R10RootsCardPlayTest, Double Down with every die at its max; designer, 20 Dec 2026).
+         */
+        fun mustGain(use: GameEntry.EffectResolved): Boolean {
+            if (use.hierarchyDepth != 1) return false
+            val index = chronicle.indexOf(use)
+            return !fromGrowthPop(index) && !spentToRefresh(index, use.playerId) && !drawUnavailable(index, use.playerId)
+        }
+
+        /**
+         * Whether chronicle entry [index] follows a Main Action by [player] whose Round Effect choice, recorded just
+         * before it, listed no Draw among the legal Main Actions. Unknown (false) when no such record exists.
+         */
+        fun drawUnavailable(index: Int, player: PlayerId): Boolean {
+            val main = chronicle.getOrNull(index - 1)
+            if (main !is GameEntry.MainAction || main.playerId != player) return false
+            val choice = chronicle.subList(0, index - 1).asReversed().takeWhile {
+                it !is GameEntry.RoundCompleted && !(it is GameEntry.MainAction && it.playerId == player)
+            }.firstOrNull { it is GameEntry.RoundEffectChoice && it.playerId == player } as GameEntry.RoundEffectChoice?
+            return choice != null && MainActionKind.DRAW !in choice.legalMainActions
+        }
+
+        /** Whether [player] Refreshed later in the round of chronicle entry [index], with no Plant activated by Main Action in between. */
+        fun spentToRefresh(index: Int, player: PlayerId): Boolean {
+            val later = chronicle.drop(index + 1).takeWhile { it !is GameEntry.RoundCompleted }
+            val refresh = later.indexOfFirst { it is GameEntry.Refresh && it.playerId == player }
+            return refresh >= 0 && later.take(refresh).none {
+                it is GameEntry.MainAction && it.playerId == player && it.action == MainActionKind.ACTIVATE_PLANT
+            }
+        }
+
+        /**
+         * The card's resolution that target choice [decision] belongs to. A choice made inside the resolution is
+         * recorded after it; one made before the resolution starts (a Growth Pop's target) is recorded at depth 0.
+         */
+        fun useOf(decision: GameEntry.PlantEffectDecision): GameEntry.EffectResolved? {
+            val index = chronicle.indexOf(decision)
+            return if (decision.hierarchyDepth == 0) {
+                chronicle.drop(index + 1).firstOrNull { it is GameEntry.EffectResolved && it in resolutions }
+            } else {
+                chronicle.subList(0, index).lastOrNull { it is GameEntry.EffectResolved && it in resolutions }
+            } as GameEntry.EffectResolved?
+        }
+
+        /** Each use that [mustGain] raises a die. */
+        fun assertEveryUseRaises() {
+            kotlin.test.assertEquals(resolutions.size, outputs.size, "every resolution is measured")
+            resolutions.zip(outputs).filter { (use, _) -> mustGain(use) }.forEach { (_, output) ->
+                kotlin.test.assertTrue(output.existingHandDieValueDelta > 0, "raised nothing: $output")
+            }
+        }
+
+        /**
+         * Each use that [mustGain] gains something: a raise, a new die, or a die stored as Mulch by the Root it
+         * activates (Root Recall), which the measured output omits. Designer, 20 Dec 2026, for Berry Tasty;
+         * applied to every card that activates a Root.
+         */
+        fun assertEveryUseGains() {
+            kotlin.test.assertEquals(resolutions.size, outputs.size, "every resolution is measured")
+            resolutions.zip(outputs).filter { (use, _) -> mustGain(use) }.forEach { (use, output) ->
+                val mulched = chronicle.drop(chronicle.indexOf(use) + 1).takeWhile { it !is GameEntry.MainAction }
+                    .any { it is GameEntry.MulchStored && it.playerId == use.playerId }
+                kotlin.test.assertTrue(output.existingHandDieValueDelta > 0 || output.newHandDice > 0 || mulched,
+                    "gained nothing: $output")
+            }
+        }
+
+        /**
+         * Whether the activation behind chronicle entry [index] was a free Growth Pop rather than a Main Action.
+         * A target choice is recorded before the Growth Pop's SupportAction, so the chosen Support decision counts.
+         */
+        fun fromGrowthPop(index: Int): Boolean =
+            chronicle.subList(0, index).lastOrNull {
+                it is GameEntry.MainAction || it is GameEntry.SupportAction ||
+                    (it is GameEntry.CultivationSupportDecision && it.selectedActionId != null)
+            }.let {
+                (it is GameEntry.SupportAction && it.action == SupportActionKind.GROWTH_POP) ||
+                    (it is GameEntry.CultivationSupportDecision && it.selectedActionId!!.startsWith("CULT_SUPPORT:GROWTH_POP"))
+            }
     }
 
     fun play(cardId: String, seed: Long, players: Int = 2): Evidence {
@@ -69,12 +189,74 @@ object CardPlayGame {
                 resolutions = entries.filterIsInstance<GameEntry.EffectResolved>()
                     .filter { it.sourceKind == EffectSourceKind.PLANT && it.sourceName == name },
                 outputs = game.researchEffectOutputs.filter { it.plantId == name },
-                noEffectActivations = entries.count {
-                    it is GameEntry.Marker && it.message.startsWith("No-effect activation") && it.message.endsWith(" spends $name")
+                noEffectActivations = entries.count { isNoEffect(it, name) },
+                noEffectActivationsWithoutRefresh = entries.withIndex().count { (i, e) ->
+                    isNoEffect(e, name) && run {
+                        val player = (e as GameEntry.Marker).message.removePrefix("No-effect activation: ").substringBefore(" spends ")
+                        entries.drop(i + 1).takeWhile { it !is GameEntry.RoundCompleted }
+                            .none { it is GameEntry.Refresh && it.playerId.value.toString() == player }
+                    }
                 },
                 chronicle = entries
             )
         }
+    }
+
+    private fun isNoEffect(entry: GameEntry, name: String): Boolean =
+        entry is GameEntry.Marker && entry.message.startsWith("No-effect activation") && entry.message.endsWith(" spends $name")
+
+    /**
+     * Plays [cardId] over [SEEDS] (see the class comment for the order) until [covered] holds over the games
+     * played, or over all of [SEEDS] when exhaustive. Every game that uses the card must be offered it, have
+     * no wasted use and pass [check]; a failure names the seed to replay. Fails if [covered] never holds.
+     */
+    fun sweep(
+        cardId: String,
+        covered: (Sweep) -> Boolean = { it.phases == BOTH_PHASES },
+        check: (Evidence) -> Unit = {}
+    ): Sweep {
+        val exhaustive = System.getProperty(EXHAUSTIVE_PROPERTY)?.toBoolean() == true
+        val start = System.getProperty(SEED_PROPERTY)?.toLong()
+            ?: if (exhaustive) SEEDS.first else SEEDS.first + kotlin.random.Random.nextLong(SEEDS.last - SEEDS.first + 1)
+        require(start in SEEDS) { "$SEED_PROPERTY=$start is outside $SEEDS" }
+        val size = SEEDS.last - SEEDS.first + 1
+        val games = mutableListOf<Evidence>()
+        // Exhaustive runs record every failing game instead of stopping at the first.
+        val failures = mutableListOf<String>()
+        for (step in 0 until size) {
+            val seed = SEEDS.first + Math.floorMod(start - SEEDS.first + step, size)
+            val game = play(cardId, seed)
+            games += game
+            if (game.used) {
+                try {
+                    kotlin.test.assertTrue(game.offered, "$cardId not offered")
+                    kotlin.test.assertTrue(game.bought.sum() > 0, "$cardId used but bought ${game.bought}")
+                    kotlin.test.assertEquals(0, game.noEffectActivationsWithoutRefresh, "activations made only to spend the card, with no Refresh")
+                    check(game)
+                } catch (failure: AssertionError) {
+                    val message = "$cardId, seed $seed (replay with -D$SEED_PROPERTY=$seed): ${failure.message}"
+                    if (!exhaustive) throw AssertionError(message, failure)
+                    failures += message
+                }
+            }
+            if (!exhaustive && covered(Sweep(cardId, games))) break
+        }
+        val sweep = Sweep(cardId, games)
+        println("CARDPLAY $cardId ${if (exhaustive) "exhaustive" else "start=$start"} seeds=${sweep.seeds} " +
+            "used=${sweep.used.map { it.seed }} phases=${sweep.phases}")
+        if (exhaustive) {
+            val report = java.nio.file.Path.of("build/playground/cardplay-exhaustive/$cardId.txt")
+            java.nio.file.Files.createDirectories(report.parent)
+            java.nio.file.Files.writeString(report, buildString {
+                appendLine("$cardId seeds ${SEEDS.first}..${SEEDS.last}: used in ${sweep.used.map { it.seed }}, phases ${sweep.phases}")
+                appendLine("failing games: ${failures.size}")
+                failures.forEach { appendLine(it) }
+            })
+        }
+        kotlin.test.assertTrue(failures.isEmpty(), "${failures.size} failing games:\n" + failures.joinToString("\n"))
+        kotlin.test.assertTrue(covered(sweep), "$cardId coverage not met over seeds ${sweep.seeds}: " +
+            "used in ${sweep.used.map { it.seed }}, phases ${sweep.phases}")
+        return sweep
     }
 
     /** First seed in [from] until [from] + [tries] whose game satisfies [accept]; for picking a test seed. */

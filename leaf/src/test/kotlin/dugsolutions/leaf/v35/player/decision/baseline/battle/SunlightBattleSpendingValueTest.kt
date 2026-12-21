@@ -143,6 +143,18 @@ class SunlightBattleSpendingValueTest {
         assertEquals("8", observations["sunlightNetSupportValue"])
     }
 
+    @Test
+    fun `designer scenario - final Battle, spending a Sunlight on a Main that gains a Sunlight is never worthwhile`() {
+        // Designer, 20 Dec 2026: the spend and the gain cancel, so the player ends where they started.
+        // Found as a Battle that repeated this Support until the loop guard stopped the game.
+        val context = context(sunlight = 3, battlesRemaining = 1, finalBattle = true)
+        val observed = SunlightBattleSpendingValue.observe(context, round(GameEffect.GAIN_SUNLIGHT_TOKEN), BattleMainAction.RoundEffect1)
+
+        assertEquals(0, observed.fundedMainValue)
+        assertFalse(observed.worthwhile)
+        assertEquals(observed.netSupportValue, SunlightBattleSpendingValue.score(context, round(GameEffect.GAIN_SUNLIGHT_TOKEN), BattleMainAction.RoundEffect1).total)
+    }
+
     private fun context(
         sunlight: Int,
         battlesRemaining: Int,

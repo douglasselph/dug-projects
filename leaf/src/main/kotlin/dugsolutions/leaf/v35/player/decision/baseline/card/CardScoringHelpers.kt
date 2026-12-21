@@ -166,11 +166,14 @@ object CardScoringHelpers {
                     "Next Draw's expected roll once small Supply dice are cycled away")
             }
             GameEffect.DRAW_CHOSEN_SUPPLY_DIE -> {
-                // R-12: Loot is a Draw of the biggest Supply die; no better than a plain Draw, it is held.
+                // Designer, 19 Dec 2026: Loot always scores as a Draw of the die it takes (the biggest Supply die),
+                // so as the last Ready Plant its Refresh credit lets it beat a plain Draw of the same die. When the
+                // Supply holds one size a plain Draw does the same (R-08: avoid Loot then), so Loot loses the tie.
                 val gain = RootCardPlay.lootGain(context.self.board.supply)
                 val biggest = context.self.board.supply.maxOfOrNull { it.sides }
-                if (gain != null && biggest != null && gain > 0.0) {
-                    addDraw(biggest, "Draws the biggest Supply die instead of the smallest")
+                if (gain != null && biggest != null) {
+                    addDraw(biggest, if (gain > 0.0) "Draws the biggest Supply die instead of the smallest" else "Draws a Supply die")
+                    if (gain <= 0.0) score = score.adjusted(-1, "A plain Draw takes the same die; keep Root Loot (ties go to the Draw)")
                 }
             }
             GameEffect.MULCH_CHOSEN_DISCARD_DIE -> {
@@ -204,7 +207,8 @@ object CardScoringHelpers {
             }
             GameEffect.REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS -> {
                 val best = revisedRaiseDice.maxOfOrNull { RootsCCardPlay.onARollGain(it.sides, it.value) } ?: 0.0
-                addPips(maxOf(0.0, best), "Best expected reroll gain (3+ average minus the current face)")
+                // Designer, 20 Dec 2026: the effect is not optional, so a loss counts as a loss (no floor at zero).
+                addPips(best, "Best expected reroll gain (3+ average minus the current face)")
             }
             GameEffect.GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT -> addPips(
                 RootsCCardPlay.appreciationGain(context.self.board.worms, context.self.board.wormValue),
@@ -282,8 +286,9 @@ object CardScoringHelpers {
                 }
                 score = score.adjusted(laterRoundsUpgradeCredit(context, weights), "Upgrade remains useful in later rounds")
             }
+            // Designer, 20 Dec 2026: the flip is not optional, so a loss counts as a loss (no floor at zero).
             GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE -> addPips(
-                maxOf(0.0, revisedRaiseDice.mapNotNull { RootsCCardPlay.causeGain(it.sides, it.value) }.maxOrNull() ?: 0.0),
+                revisedRaiseDice.mapNotNull { RootsCCardPlay.causeGain(it.sides, it.value) }.maxOrNull() ?: 0.0,
                 "Best opposite-face gain"
             )
             GameEffect.SET_DIE_TO_MATCH_ANOTHER -> {
@@ -471,7 +476,8 @@ object CardScoringHelpers {
             }
             GameEffect.REROLL_DIE_ON_3_DRAW_ONE_CULTIVATION_OR_REDUCE_OPPOSING_STRIKE_ROW_BY_3 -> if (phase == CardPhase.CULTIVATION) {
                 // Vines A (17 Dec): the reroll's expected change plus the chance of a 3 drawing a die.
-                addPips(maxOf(0.0, dice.maxOfOrNull { VinesACardPlay.punishmentGain(context, it.sides, it.value) } ?: 0.0),
+                // Designer, 20 Dec 2026: the effect is not optional, so a loss counts as a loss (no floor at zero).
+                addPips(dice.maxOfOrNull { VinesACardPlay.punishmentGain(context, it.sides, it.value) } ?: 0.0,
                     "Best reroll, counting the chance of a 3 drawing a die")
             } else {
                 // Battle is the Strike-row projection (BattleCollateralActivationPriority).

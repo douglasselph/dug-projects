@@ -244,20 +244,14 @@ open class HumanBaselinePolicy(
     }
 
     /**
-     * Purchasing power Human Baseline should normally perceive as spendable:
-     * Hand dice plus Critters above the protected reserve.
-     *
-     * Premium Buy exceptions such as the D20/cost-17 Flower are deliberately
-     * excluded; those remain exceptional Buy decisions rather than normal power.
+     * Purchasing power Human Baseline perceives as spendable when judging which Buy costs it can reach: Hand
+     * dice plus every Bee and Worm. Designer, 19 Dec 2026: Cultivation counts Critters the way Buy spends them;
+     * Buy charges each spent Critter its held worth (`bee.held`, `worm.held`). The protected reserve still
+     * guides Critter rewards and Cultivation Support spending.
      */
     open fun normalPurchasingPower(context: DecisionContext): Int {
         val board = context.self.board
-        val reserve = protectedCritterReserve(context)
-        val spendableBees = (board.bees - reserve.bees).coerceAtLeast(0)
-        val spendableWorms = (board.worms - reserve.worms).coerceAtLeast(0)
-        return board.hand.sumOf { it.value } +
-            spendableBees * board.beeValue +
-            spendableWorms * board.wormValue
+        return board.hand.sumOf { it.value } + board.bees * board.beeValue + board.worms * board.wormValue
     }
 
     /** Normal starting dice-pool power used by coarse visible-development comparisons. */

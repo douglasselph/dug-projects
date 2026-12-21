@@ -57,6 +57,14 @@ class R11RootsCardPlayTest {
         assertTrue(table.score(ON_A_ROLL).total < table.draw(), "${table.score(ON_A_ROLL)}")
     }
 
+    @Test
+    fun `designer scenario - Cultivation, On a Roll's only die is a D6 showing 6 - the forced reroll scores a loss`() {
+        // Designer, 20 Dec 2026: rerolling a 6 on a D6 evaluates negatively; it does not bottom out at zero.
+        // Rerolling until 3+ expects 4.5, so the reroll loses 1.5 pips.
+        val score = cultivation(ON_A_ROLL, listOf(d(6, 6))).score(ON_A_ROLL)
+        assertEquals(PipScale.points(-1.5), score.adjustments.first { it.reason.startsWith("Best expected reroll gain") }.amount, "$score")
+    }
+
     // Root Awakening
 
     @Test
@@ -103,6 +111,14 @@ class R11RootsCardPlayTest {
     fun `Root Cause is held when no flip gains`() {
         val table = cultivation(CAUSE, listOf(d(8, 7), d(6, 5), d(4, 4)))
         assertTrue(table.score(CAUSE).total < table.draw(), "${table.score(CAUSE)}")
+    }
+
+    @Test
+    fun `designer scenario - Cultivation, Root Cause can only flip a D6 showing 6 or a D10 showing 7 - the forced flip scores a loss`() {
+        // Designer, 20 Dec 2026: moving a 6 to a 1 evaluates negatively; it does not bottom out at zero.
+        // D6@6 flips to 1 (-5) and D10@7 to 4 (-3), so the best flip still loses 3 pips (seed 32 found this).
+        val score = cultivation(CAUSE, listOf(d(6, 6), d(10, 7))).score(CAUSE)
+        assertEquals(PipScale.points(-3.0), score.adjustments.first { it.reason == "Best opposite-face gain" }.amount, "$score")
     }
 
     // Root Appreciation

@@ -370,14 +370,14 @@ class HumanBaselineCultivationStrategyTest {
 
             fun fourMore(policy: HumanBaselinePolicy) =
                 PlantActivationPriority.score(context, rootFourMore, HumanBaselineCardScorerRegistry(), policy)
-            val reserveAware = fourMore(HumanBaselinePolicy())
-            val allCrittersSpendable = fourMore(object : HumanBaselinePolicy() {
-                override fun normalPurchasingPower(context: DecisionContext): Int = 10
+            val diceOnly = fourMore(object : HumanBaselinePolicy() {
+                override fun normalPurchasingPower(context: DecisionContext): Int = 5
             })
+            val allCrittersSpendable = fourMore(HumanBaselinePolicy())
 
-            // With normal power 5, Four More's +4 reaches the available cost-8 tier and gets the new-cost
-            // bonus. If protected Critters counted as cash, power would start at 10 and there is no bonus.
-            assertTrue(reserveAware.adjustments.any { it.reason == "Improves an available Buy tier" }, "$reserveAware")
+            // With power 5 (an overriding policy), Four More's +4 reaches the available cost-8 tier and gets the
+            // new-cost bonus. The default counts every Critter (designer, 19 Dec 2026): power 10, no bonus.
+            assertTrue(diceOnly.adjustments.any { it.reason == "Improves an available Buy tier" }, "$diceOnly")
             assertTrue(allCrittersSpendable.adjustments.none { it.reason == "Improves an available Buy tier" }, "$allCrittersSpendable")
         }
 

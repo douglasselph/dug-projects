@@ -66,32 +66,15 @@ class HumanBaselinePolicyTest {
     }
 
     @Test
-    fun `normal purchasing power excludes protected Critters and includes only surplus`() {
+    fun `normal purchasing power counts every Bee and Worm, as Buy spends them`() {
         val context = context(
             hand = listOf(DieView(0, 6, 6)),
             bees = 3,
             worms = 2
         )
 
-        // 6 dice + one surplus Bee worth 2 + one surplus Worm worth 1.
-        assertEquals(9, HumanBaselinePolicy().normalPurchasingPower(context))
-    }
-
-    @Test
-    fun `normal purchasing power honors an overridden reserve policy`() {
-        val context = context(
-            hand = listOf(DieView(0, 6, 6)),
-            bees = 2,
-            worms = 1
-        )
-        val policy = object : HumanBaselinePolicy() {
-            override fun protectedCritterReserve(context: DecisionContext) =
-                ResourceReserveTargets(bees = 1, worms = 0)
-        }
-
-        // The base implementation calls the overridable reserve method rather
-        // than reading companion defaults directly: 6 + Bee(2) + Worm(1) = 9.
-        assertEquals(9, policy.normalPurchasingPower(context))
+        // Designer, 19 Dec 2026: 6 in dice + three Bees worth 2 + two Worms worth 1.
+        assertEquals(14, HumanBaselinePolicy().normalPurchasingPower(context))
     }
 
     @Test

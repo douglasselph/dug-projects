@@ -23,7 +23,7 @@ import kotlin.math.roundToInt
  *
  * - **Plant:** its VP at `vp` (`vp.last_cultivation_round` in the last Cultivation round), plus its effect's
  *   gain per use x uses left. The gain is measured by the card's own play evaluator, as if every Plant were
- *   Ready, averaged over a fixed set of typical hands of the player's own dice, and includes the change the new Plant makes to the gains and VP of
+ *   Ready, averaged over 12 hashed rolls of the player's next hand in draw order, and includes the change the new Plant makes to the gains and VP of
  *   the Plants already grafted (Saplink Trellis, Sapping Snapdragon). Uses left are
  *   `buy.plant_uses_per_round` x rounds left. A Growth Pop the purchase reaches adds the Plants' typical
  *   gain x rounds left x `buy.growth_pop_use_share`.
@@ -45,6 +45,17 @@ internal class PurchaseWorth(
     companion object {
         private const val TYPICAL_HANDS = 12
         private const val MIN_HAND_DICE = 3
+
+        /**
+         * The dice of the player's next hand (designer, 19 Dec 2026): a Draw takes the smallest Supply die, and
+         * the Discard (where this Buy's Hand dice go) refills the Supply only when it is empty, so the next
+         * dice are the Supply smallest first, then the Discard smallest first. The hand is [handSize] dice, at
+         * least [MIN_HAND_DICE], and no more than the player owns.
+         */
+        internal fun nextHand(supply: List<Int>, discard: List<Int>, handSize: Int): List<Int> {
+            val order = supply.sorted() + discard.sorted()
+            return order.take(handSize.coerceAtLeast(MIN_HAND_DICE))
+        }
 
         /** SplitMix64 finalizer: a fixed, well-spread hash. */
         private fun mix(value: Long): Long {
@@ -190,19 +201,17 @@ internal class PurchaseWorth(
     }
 
     /**
-     * [TYPICAL_HANDS] hands of the player's own dice (Supply, Hand and Discard), each the size of the Buy hand
-     * but at least [MIN_HAND_DICE]. Dice and faces are picked by a fixed hash, so the measure is the same every
-     * time and draws on neither the mechanical nor the strategy random stream.
+     * [TYPICAL_HANDS] copies of the player's next hand ([nextHand]) with faces picked by a fixed hash, so the
+     * measure is the same every time, does not depend on the order dice sit in, and draws on neither the
+     * mechanical nor the strategy random stream.
      */
     private val typicalHands: List<List<DieView>> by lazy {
         val board = measureContext.self.board
-        val owned = (board.supply + board.hand + board.discard).map { it.sides }
-        if (owned.isEmpty()) return@lazy listOf(board.hand)
-        val size = board.hand.size.coerceAtLeast(MIN_HAND_DICE).coerceAtMost(owned.size)
+        val next = nextHand(board.supply.map { it.sides }, (board.discard + board.hand).map { it.sides }, board.hand.size)
+        if (next.isEmpty()) return@lazy listOf(board.hand)
         List(TYPICAL_HANDS) { k ->
-            owned.indices.sortedBy { mix(k.toLong() * 1_000 + it) }.take(size).mapIndexed { slot, die ->
-                val sides = owned[die]
-                DieView(slot, sides, 1 + Math.floorMod(mix(k.toLong() * 1_000 + die + 500), sides.toLong()).toInt())
+            next.mapIndexed { slot, sides ->
+                DieView(slot, sides, 1 + Math.floorMod(mix(k.toLong() * 1_000 + slot + 500), sides.toLong()).toInt())
             }
         }
     }

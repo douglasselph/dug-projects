@@ -122,7 +122,7 @@ class CultivationMainPriorityTest {
     }
 
     @Test
-    fun `Plant activation threshold scoring can use reserve-aware purchasing power`() {
+    fun `Plant activation threshold scoring uses the purchasing power it is given`() {
         val context = context(
             hand = listOf(DieView(index = 0, sides = 10, value = 5)),
             bees = 2,
@@ -131,30 +131,24 @@ class CultivationMainPriorityTest {
                 graftBed = mapOf(DieSides.D8 to 1)
             )
         )
-        val reserveAwarePower = HumanBaselinePolicy().normalPurchasingPower(context)
+        // Designer, 19 Dec 2026: the policy counts every Critter, as Buy spends them: 5 + 2 Bees + 1 Worm = 10.
+        val policyPower = HumanBaselinePolicy().normalPurchasingPower(context)
+        assertEquals(10, policyPower)
 
-        val reserveAware = CardScoringHelpers.playScore(
+        fun plusFour(power: Int?) = CardScoringHelpers.playScore(
             context = context,
             phase = CardPhase.CULTIVATION,
             effect = GameEffect.RAISE_DIE_PLUS_4,
             cardName = "test",
             base = 0,
-            normalPurchasingPower = reserveAwarePower
-        )
-        val legacyAllCrittersSpendable = CardScoringHelpers.playScore(
-            context = context,
-            phase = CardPhase.CULTIVATION,
-            effect = GameEffect.RAISE_DIE_PLUS_4,
-            cardName = "test",
-            base = 0
+            normalPurchasingPower = power
         )
 
-        // Hand power 5 + a visible +4 crosses D8. Counting the protected
-        // 2 Bees + 1 Worm instead starts at 10 and hides that threshold gain (weights file).
-        assertEquals(legacyAllCrittersSpendable.total + PipEquivalents.current.points("buy.new_cost_reached"), reserveAware.total)
+        // Dice alone (power 5) + a visible +4 crosses D8 and earns the new-cost credit (weights file); at the
+        // policy's 10, the same +4 crosses nothing new.
+        assertEquals(plusFour(policyPower).total + PipEquivalents.current.points("buy.new_cost_reached"), plusFour(5).total)
+        assertEquals(plusFour(null).total, plusFour(policyPower).total)
     }
-
-
 
     @Test
     fun `Compost target scoring does not skip a missing normal Upgrade size`() {

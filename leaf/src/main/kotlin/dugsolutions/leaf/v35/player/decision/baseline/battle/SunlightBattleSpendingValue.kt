@@ -54,8 +54,10 @@ object SunlightBattleSpendingValue {
                 context, recoveryEffect, legalSupports, legalFinalMains
             )
         } else null
-        val fundedMainValue = confirmedRecovery?.total
-            ?: BattleMainPriority.score(context, roundCard, action, cardScorers).total
+        // Designer, 20 Dec 2026: spending a Sunlight on a Main that gains a Sunlight leaves the player
+        // exactly where they started, so it funds nothing and is never worthwhile.
+        val fundedMainValue = if (recoveryEffect == GameEffect.GAIN_SUNLIGHT_TOKEN) 0 else (confirmedRecovery?.total
+            ?: BattleMainPriority.score(context, roundCard, action, cardScorers).total)
         val sunlightHeld = context.self.board.sunlight
         val reportedBattlesRemaining = context.progress.battleRoundsRemaining
         val battlesRemaining = reportedBattlesRemaining ?: 2

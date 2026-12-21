@@ -1,0 +1,359 @@
+# Root Loot characterization: Human Baseline both seats, 2 players, first-game Grove, standard 3/2/2,
+# Three Engagements. Mechanical seed 4, strategy seed 5. Ready = face up, Spent = face down.
+# Each 'choice' line is the position the Human Baseline saw; '*' marks the option it took.
+
+## Round 1 CULTIVATION Resource_Sunlight_Compost
+
+## Round 2 CULTIVATION Resource_Sunlight_Compost
+
+## Round 3 CULTIVATION Resource_Sunlight_Mulch
+  P2 BOUGHT Root Loot
+  [after Cleanup] P2 RootLoot[#5 SPENT] readyPlants=3/5 supply=[8, 10] hand=[] discard=[4, 4, 4, 6, 6]
+
+## Round 4 BATTLE Battle_Surge_Bath
+  [after Cleanup] P2 RootLoot[#5 SPENT] readyPlants=1/5 supply=[6, 6] hand=[] discard=[4, 8]
+
+## Round 5 CULTIVATION Resource_Water_Mulch
+  choice (Main actions left 2) RootLoot[#5 SPENT] readyPlants=1/5 supply=[8] hand=[D6:5, D6:6, D4:1] discard=[]
+      Root Loot activation legal=false; chose Main(ActivatePlant(Root_07_01#1/FACE_UP))
+      * Main(ActivatePlant(Root_07_01#1/FACE_UP)) = 109
+        Support(GrowthPop(5, card#1)) = 109
+        Main(Draw) = 65
+        Main(RoundEffect1) = 63
+        Main(RoundEffect2) = 53
+        Support(UseMulch(D10)) = 35
+  choice (Main actions left 1) RootLoot[#5 SPENT] readyPlants=0/5 supply=[8] hand=[D6:5, D6:6, D6:2] discard=[]
+      Root Loot activation legal=false; chose Main(RoundEffect1)
+      * Main(RoundEffect1) = 63
+        Main(Draw) = 62
+        Support(PlayWisp(Wisp_Gain_Purple/Pollinating Wisp effect=GAIN_OR_REFRESH_PURPLE_BUTTERFLY VP=1)) = 51
+        Main(RoundEffect2) = 41
+        Support(UseMulch(D10)) = 33
+  choice (Main actions left 0) RootLoot[#5 SPENT] readyPlants=0/5 supply=[8] hand=[D6:5, D6:6, D6:2] discard=[]
+      Root Loot activation legal=false; chose Support(PlayWisp(Wisp_Gain_Purple/Pollinating Wisp effect=GAIN_OR_REFRESH_PURPLE_BUTTERFLY VP=1))
+      * Support(PlayWisp(Wisp_Gain_Purple/Pollinating Wisp effect=GAIN_OR_REFRESH_PURPLE_BUTTERFLY VP=1)) = 51
+        Done = 35
+        Support(UseMulch(D10)) = 33
+  choice (Main actions left 0) RootLoot[#5 SPENT] readyPlants=0/5 supply=[8] hand=[D6:5, D6:6, D6:2] discard=[]
+      Root Loot activation legal=false; chose Support(UseButterfly(PURPLE, D6=2@2))
+      * Support(UseButterfly(PURPLE, D6=2@2)) = 42
+        Support(UseButterfly(PURPLE, D6=5@0)) = 36
+        Support(UseButterfly(PURPLE, D6=6@1)) = 35
+        Done = 35
+        Support(UseMulch(D10)) = 33
+  choice (Main actions left 0) RootLoot[#5 SPENT] readyPlants=0/5 supply=[8] hand=[D6:5, D6:6, D6:2] discard=[]
+      Root Loot activation legal=false; chose Done
+      * Done = 35
+        Support(UseMulch(D10)) = 33
+  [after Cleanup] P2 RootLoot[#5 READY] readyPlants=6/6 supply=[8] hand=[] discard=[6, 6, 6, 12]
+
+## Round 6 CULTIVATION Resource_Compost_Mulch
+  choice (Main actions left 2) RootLoot[#5 READY] readyPlants=6/6 supply=[6, 12] hand=[D8:8, D6:4, D6:5] discard=[]
+      Root Loot activation legal=true; chose Main(Draw)
+      * Main(Draw) = 57
+        Main(ActivatePlant(Root_09_03#5/FACE_UP)) = 56
+            +26 Draws the biggest Supply die instead of the smallest
+            +10 Chance the drawn die reaches a new Buy cost
+            -15 Hold for Battle
+        Support(GrowthPop(5, card#5)) = 56
+        Main(ActivatePlant(Root_05_02#6/FACE_UP)) = 44
+        Support(GrowthPop(5, card#6)) = 44
+        Main(ActivatePlant(Vine_11_04#2/FACE_UP)) = 39
+        Main(ActivatePlant(Vine_11_04#3/FACE_UP)) = 39
+        Support(GrowthPop(5, card#2)) = 39
+        Support(GrowthPop(5, card#3)) = 39
+        Main(RoundEffect2) = 33
+        Support(UseMulch(D10)) = 33
+        Main(ActivatePlant(Root_07_01#1/FACE_UP)) = 31
+        Support(GrowthPop(5, card#1)) = 31
+        Main(ActivatePlant(Vine_09_01#4/FACE_UP)) = 28
+        Support(GrowthPop(5, card#4)) = 28
+        Support(UseButterfly(PURPLE, D6=4@1)) = 25
+        Support(UseButterfly(PURPLE, D6=5@2)) = 24
+        Support(UseButterfly(PURPLE, D8=8@0)) = 23
+        Main(RoundEffect1) = 18
+        Support(UseWaterRefresh) = 3
+        Support(UseWaterReroll(D6=4@1)) = 1
+        Support(UseWaterReroll(D6=5@2)) = -3
+        Support(UseWaterReroll(D8=8@0)) = -11
+  choice (Main actions left 1) RootLoot[#5 READY] readyPlants=6/6 supply=[12] hand=[D8:8, D6:4, D6:5, D6:1] discard=[]
+      Root Loot activation legal=true; chose Main(Draw)
+      * Main(Draw) = 61
+        Main(ActivatePlant(Vine_11_04#2/FACE_UP)) = 50
+        Main(ActivatePlant(Vine_11_04#3/FACE_UP)) = 50
+        Support(GrowthPop(5, card#2)) = 50
+        Support(GrowthPop(5, card#3)) = 50
+        Main(ActivatePlant(Root_09_03#5/FACE_UP)) = 45
+            +26 Draws a Supply die
+            -1 A plain Draw takes the same die; keep Root Loot (ties go to the Draw)
+            -15 Hold for Battle
+        Main(RoundEffect2) = 45
+        Support(GrowthPop(5, card#5)) = 45
+        Main(ActivatePlant(Root_07_01#1/FACE_UP)) = 43
+        Support(GrowthPop(5, card#1)) = 43
+        Main(ActivatePlant(Vine_09_01#4/FACE_UP)) = 40
+        Support(GrowthPop(5, card#4)) = 40
+        Main(ActivatePlant(Root_05_02#6/FACE_UP)) = 36
+        Support(GrowthPop(5, card#6)) = 36
+        Support(UseButterfly(PURPLE, D6=1@3)) = 33
+        Support(UseButterfly(PURPLE, D6=4@1)) = 25
+        Main(RoundEffect1) = 24
+        Support(UseButterfly(PURPLE, D6=5@2)) = 24
+        Support(UseMulch(D10)) = 23
+        Support(UseButterfly(PURPLE, D8=8@0)) = 23
+        Support(UseWaterReroll(D6=1@3)) = 13
+        Support(UseWaterRefresh) = 3
+        Support(UseWaterReroll(D6=4@1)) = 1
+        Support(UseWaterReroll(D6=5@2)) = -3
+        Support(UseWaterReroll(D8=8@0)) = -11
+  choice (Main actions left 0) RootLoot[#5 READY] readyPlants=6/6 supply=[] hand=[D8:8, D6:4, D6:5, D6:1, D12:3] discard=[]
+      Root Loot activation legal=false; chose Support(GrowthPop(5, card#3))
+        Support(GrowthPop(5, card#2)) = 64
+      * Support(GrowthPop(5, card#3)) = 64
+        Support(GrowthPop(5, card#1)) = 43
+        Support(GrowthPop(5, card#4)) = 40
+        Support(UseButterfly(PURPLE, D12=3@4)) = 38
+        Support(GrowthPop(5, card#6)) = 36
+        Done = 35
+        Support(UseButterfly(PURPLE, D6=1@3)) = 33
+        Support(UseButterfly(PURPLE, D6=4@1)) = 25
+        Support(UseButterfly(PURPLE, D6=5@2)) = 24
+        Support(UseMulch(D10)) = 23
+        Support(UseButterfly(PURPLE, D8=8@0)) = 23
+        Support(UseWaterReroll(D12=3@4)) = 17
+        Support(UseWaterReroll(D6=1@3)) = 13
+        Support(UseWaterRefresh) = 3
+        Support(UseWaterReroll(D6=4@1)) = 1
+        Support(UseWaterReroll(D6=5@2)) = -3
+        Support(UseWaterReroll(D8=8@0)) = -11
+  choice (Main actions left 0) RootLoot[#5 READY] readyPlants=4/6 supply=[] hand=[D8:8, D6:4, D6:5, D12:12, D8:3] discard=[]
+      Root Loot activation legal=false; chose Support(UseWaterRefresh)
+      * Support(UseWaterRefresh) = 40
+        Done = 35
+        Support(UseButterfly(PURPLE, D8=3@4)) = 31
+        Support(UseButterfly(PURPLE, D6=4@1)) = 25
+        Support(UseButterfly(PURPLE, D6=5@2)) = 24
+        Support(UseMulch(D10)) = 23
+        Support(UseButterfly(PURPLE, D8=8@0)) = 23
+        Support(UseButterfly(PURPLE, D12=12@3)) = 23
+        Support(UseWaterReroll(D8=3@4)) = 9
+        Support(UseWaterReroll(D6=4@1)) = 1
+        Support(UseWaterReroll(D6=5@2)) = -3
+        Support(UseWaterReroll(D8=8@0)) = -11
+        Support(UseWaterReroll(D12=12@3)) = -19
+  choice (Main actions left 0) RootLoot[#5 READY] readyPlants=6/6 supply=[] hand=[D8:8, D6:4, D6:5, D12:12, D8:3] discard=[]
+      Root Loot activation legal=false; chose Done
+      * Done = 35
+        Support(UseButterfly(PURPLE, D8=3@4)) = 31
+        Support(UseButterfly(PURPLE, D6=4@1)) = 25
+        Support(UseButterfly(PURPLE, D6=5@2)) = 24
+        Support(UseMulch(D10)) = 23
+        Support(UseButterfly(PURPLE, D8=8@0)) = 23
+        Support(UseButterfly(PURPLE, D12=12@3)) = 23
+  [after Cleanup] P2 RootLoot[#5 READY] readyPlants=6/7 supply=[] hand=[] discard=[6, 6, 8, 8, 12, 20]
+
+## Round 7 BATTLE Battle_Swell_Bloom
+  Root Loot resolved for P2
+  P2 Root Loot target (BATTLE): selected=DIE_SIZE:D20 legal=[DIE_SIZE:D8, DIE_SIZE:D12, DIE_SIZE:D20]
+  [after Cleanup] P2 RootLoot[#5 SPENT] readyPlants=1/7 supply=[12] hand=[] discard=[6, 8, 20]
+
+## Round 8 CULTIVATION Resource_Sunlight_Water
+  choice (Main actions left 2) RootLoot[#5 SPENT] readyPlants=1/7 supply=[20] hand=[D12:4, D6:3, D8:5] discard=[]
+      Root Loot activation legal=false; chose Support(GrowthPop(5, card#4))
+        Main(ActivatePlant(Vine_09_01#4/FACE_UP)) = 91
+      * Support(GrowthPop(5, card#4)) = 91
+        Main(Draw) = 88
+        Main(RoundEffect2) = 63
+        Main(RoundEffect1) = 51
+        Support(UseButterfly(PURPLE, D12=4@0)) = 35
+        Support(UseMulch(D10)) = 34
+        Support(UseButterfly(PURPLE, D6=3@1)) = 27
+        Support(UseButterfly(PURPLE, D8=5@2)) = 26
+  choice (Main actions left 2) RootLoot[#5 SPENT] readyPlants=0/7 supply=[20] hand=[D12:4, D6:6, D8:5] discard=[]
+      Root Loot activation legal=false; chose Main(Draw)
+      * Main(Draw) = 88
+        Main(RoundEffect2) = 63
+        Main(RoundEffect1) = 51
+        Support(UseButterfly(PURPLE, D12=4@0)) = 47
+        Support(UseButterfly(PURPLE, D8=5@2)) = 38
+        Support(UseButterfly(PURPLE, D6=6@1)) = 35
+        Support(UseMulch(D10)) = 34
+  choice (Main actions left 1) RootLoot[#5 SPENT] readyPlants=0/7 supply=[] hand=[D12:4, D6:6, D8:5, D20:4] discard=[]
+      Root Loot activation legal=false; chose Main(RoundEffect2)
+      * Main(RoundEffect2) = 63
+        Support(UseButterfly(PURPLE, D20=4@3)) = 62
+        Main(RoundEffect1) = 51
+        Support(UseButterfly(PURPLE, D12=4@0)) = 47
+        Support(UseButterfly(PURPLE, D8=5@2)) = 38
+        Support(UseMulch(D10)) = 35
+        Support(UseButterfly(PURPLE, D6=6@1)) = 35
+  choice (Main actions left 0) RootLoot[#5 SPENT] readyPlants=0/7 supply=[] hand=[D12:4, D6:6, D8:5, D20:4] discard=[]
+      Root Loot activation legal=false; chose Support(UseButterfly(PURPLE, D20=4@3))
+      * Support(UseButterfly(PURPLE, D20=4@3)) = 62
+        Support(UseButterfly(PURPLE, D12=4@0)) = 47
+        Support(UseButterfly(PURPLE, D8=5@2)) = 38
+        Support(UseMulch(D10)) = 35
+        Support(UseButterfly(PURPLE, D6=6@1)) = 35
+        Done = 35
+  choice (Main actions left 0) RootLoot[#5 SPENT] readyPlants=0/7 supply=[] hand=[D12:4, D6:6, D8:5, D20:20] discard=[]
+      Root Loot activation legal=false; chose Done
+      * Done = 35
+        Support(UseMulch(D10)) = 23
+  [after Cleanup] P2 RootLoot[#5 READY] readyPlants=8/8 supply=[] hand=[] discard=[6, 8, 12, 20, 20]
+
+## Round 9 CULTIVATION Resource_Water_Mulch
+  choice (Main actions left 2) RootLoot[#5 READY] readyPlants=8/8 supply=[20, 20] hand=[D6:6, D8:6, D12:9] discard=[]
+      Root Loot activation legal=true; chose Main(Draw)
+      * Main(Draw) = 77
+        Main(RoundEffect1) = 63
+        Main(ActivatePlant(Root_09_03#5/FACE_UP)) = 61
+            +42 Draws a Supply die
+            -1 A plain Draw takes the same die; keep Root Loot (ties go to the Draw)
+            -15 Hold for Battle
+        Support(GrowthPop(5, card#5)) = 61
+        Support(GrowthPop(8, card#5)) = 61
+        Main(ActivatePlant(Vine_11_04#2/FACE_UP)) = 58
+        Main(ActivatePlant(Vine_11_04#3/FACE_UP)) = 58
+        Support(GrowthPop(5, card#2)) = 58
+        Support(GrowthPop(5, card#3)) = 58
+        Support(GrowthPop(8, card#2)) = 58
+        Support(GrowthPop(8, card#3)) = 58
+        Main(ActivatePlant(Root_05_02#6/FACE_UP)) = 36
+        Support(GrowthPop(5, card#6)) = 36
+        Support(GrowthPop(8, card#6)) = 36
+        Main(ActivatePlant(Flower_11_03#7/FACE_UP)) = 32
+        Main(ActivatePlant(Flower_11_03#8/FACE_UP)) = 32
+        Support(GrowthPop(5, card#7)) = 32
+        Support(GrowthPop(5, card#8)) = 32
+        Support(GrowthPop(8, card#7)) = 32
+        Support(GrowthPop(8, card#8)) = 32
+        Main(ActivatePlant(Root_07_01#1/FACE_UP)) = 29
+        Main(RoundEffect2) = 29
+        Support(GrowthPop(5, card#1)) = 29
+        Support(GrowthPop(8, card#1)) = 29
+        Main(ActivatePlant(Vine_09_01#4/FACE_UP)) = 28
+        Support(GrowthPop(5, card#4)) = 28
+        Support(GrowthPop(8, card#4)) = 28
+        Support(UseButterfly(PURPLE, D8=6@1)) = 25
+        Support(UseButterfly(PURPLE, D12=9@2)) = 25
+        Support(UseMulch(D10)) = 23
+        Support(UseButterfly(PURPLE, D6=6@0)) = 23
+        Support(UseWaterRefresh) = 3
+        Support(UseWaterReroll(D8=6@1)) = -3
+        Support(UseWaterReroll(D6=6@0)) = -7
+        Support(UseWaterReroll(D12=9@2)) = -7
+  choice (Main actions left 1) RootLoot[#5 READY] readyPlants=8/8 supply=[20] hand=[D6:6, D8:6, D12:9, D20:6] discard=[]
+      Root Loot activation legal=true; chose Main(Draw)
+      * Main(Draw) = 77
+        Main(ActivatePlant(Vine_09_01#4/FACE_UP)) = 76
+        Support(GrowthPop(5, card#4)) = 76
+        Support(GrowthPop(8, card#4)) = 76
+        Main(RoundEffect2) = 65
+        Main(RoundEffect1) = 63
+        Main(ActivatePlant(Root_09_03#5/FACE_UP)) = 61
+            +42 Draws a Supply die
+            -1 A plain Draw takes the same die; keep Root Loot (ties go to the Draw)
+            -15 Hold for Battle
+        Support(GrowthPop(5, card#5)) = 61
+        Support(GrowthPop(8, card#5)) = 61
+        Main(ActivatePlant(Vine_11_04#2/FACE_UP)) = 58
+        Main(ActivatePlant(Vine_11_04#3/FACE_UP)) = 58
+        Support(GrowthPop(5, card#2)) = 58
+        Support(GrowthPop(5, card#3)) = 58
+        Support(GrowthPop(8, card#2)) = 58
+        Support(GrowthPop(8, card#3)) = 58
+        Main(ActivatePlant(Flower_11_03#7/FACE_UP)) = 44
+        Main(ActivatePlant(Flower_11_03#8/FACE_UP)) = 44
+        Support(GrowthPop(5, card#7)) = 44
+        Support(GrowthPop(5, card#8)) = 44
+        Support(GrowthPop(8, card#7)) = 44
+        Support(GrowthPop(8, card#8)) = 44
+        Support(UseButterfly(PURPLE, D20=6@3)) = 44
+        Main(ActivatePlant(Root_05_02#6/FACE_UP)) = 36
+        Support(GrowthPop(5, card#6)) = 36
+        Support(GrowthPop(8, card#6)) = 36
+        Main(ActivatePlant(Root_07_01#1/FACE_UP)) = 29
+        Support(GrowthPop(5, card#1)) = 29
+        Support(GrowthPop(8, card#1)) = 29
+        Support(UseButterfly(PURPLE, D8=6@1)) = 25
+        Support(UseButterfly(PURPLE, D12=9@2)) = 25
+        Support(UseMulch(D10)) = 23
+        Support(UseButterfly(PURPLE, D6=6@0)) = 23
+        Support(UseWaterReroll(D20=6@3)) = 21
+        Support(UseWaterRefresh) = 3
+        Support(UseWaterReroll(D8=6@1)) = -3
+        Support(UseWaterReroll(D6=6@0)) = -7
+        Support(UseWaterReroll(D12=9@2)) = -7
+  choice (Main actions left 0) RootLoot[#5 READY] readyPlants=8/8 supply=[] hand=[D6:6, D8:6, D12:9, D20:6, D20:11] discard=[]
+      Root Loot activation legal=false; chose Support(GrowthPop(8, card#4))
+        Support(GrowthPop(5, card#4)) = 76
+      * Support(GrowthPop(8, card#4)) = 76
+        Support(GrowthPop(5, card#7)) = 44
+        Support(GrowthPop(5, card#8)) = 44
+        Support(GrowthPop(8, card#7)) = 44
+        Support(GrowthPop(8, card#8)) = 44
+        Support(UseButterfly(PURPLE, D20=6@3)) = 44
+        Support(GrowthPop(5, card#6)) = 36
+        Support(GrowthPop(8, card#6)) = 36
+        Done = 35
+        Support(GrowthPop(5, card#2)) = 33
+        Support(GrowthPop(5, card#3)) = 33
+        Support(GrowthPop(8, card#2)) = 33
+        Support(GrowthPop(8, card#3)) = 33
+        Support(UseButterfly(PURPLE, D20=11@4)) = 32
+        Support(GrowthPop(5, card#1)) = 29
+        Support(GrowthPop(8, card#1)) = 29
+        Support(UseButterfly(PURPLE, D8=6@1)) = 25
+        Support(UseButterfly(PURPLE, D12=9@2)) = 25
+        Support(UseMulch(D10)) = 23
+        Support(UseButterfly(PURPLE, D6=6@0)) = 23
+        Support(UseWaterReroll(D20=6@3)) = 21
+        Support(UseWaterRefresh) = 3
+        Support(UseWaterReroll(D20=11@4)) = 1
+        Support(UseWaterReroll(D8=6@1)) = -3
+        Support(UseWaterReroll(D6=6@0)) = -7
+        Support(UseWaterReroll(D12=9@2)) = -7
+  choice (Main actions left 0) RootLoot[#5 READY] readyPlants=7/8 supply=[] hand=[D6:6, D8:6, D12:9, D20:20, D20:11] discard=[]
+      Root Loot activation legal=false; chose Support(GrowthPop(5, card#8))
+        Support(GrowthPop(5, card#7)) = 44
+      * Support(GrowthPop(5, card#8)) = 44
+        Support(GrowthPop(5, card#6)) = 36
+        Done = 35
+        Support(GrowthPop(5, card#2)) = 33
+        Support(GrowthPop(5, card#3)) = 33
+        Support(UseButterfly(PURPLE, D20=11@4)) = 32
+        Support(GrowthPop(5, card#1)) = 29
+        Support(UseButterfly(PURPLE, D8=6@1)) = 25
+        Support(UseButterfly(PURPLE, D12=9@2)) = 25
+        Support(UseMulch(D10)) = 23
+        Support(UseButterfly(PURPLE, D6=6@0)) = 23
+        Support(UseButterfly(PURPLE, D20=20@3)) = 23
+        Support(UseWaterRefresh) = 16
+        Support(UseWaterReroll(D20=11@4)) = 1
+        Support(UseWaterReroll(D8=6@1)) = -3
+        Support(UseWaterReroll(D6=6@0)) = -7
+        Support(UseWaterReroll(D12=9@2)) = -7
+        Support(UseWaterReroll(D20=20@3)) = -35
+  choice (Main actions left 0) RootLoot[#5 READY] readyPlants=6/8 supply=[] hand=[D6:6, D8:6, D12:9, D20:20, D20:17] discard=[]
+      Root Loot activation legal=false; chose Done
+      * Done = 35
+        Support(UseWaterRefresh) = 33
+        Support(UseButterfly(PURPLE, D8=6@1)) = 25
+        Support(UseButterfly(PURPLE, D12=9@2)) = 25
+        Support(UseButterfly(PURPLE, D20=17@4)) = 24
+        Support(UseMulch(D10)) = 23
+        Support(UseButterfly(PURPLE, D6=6@0)) = 23
+        Support(UseButterfly(PURPLE, D20=20@3)) = 23
+        Support(UseWaterReroll(D8=6@1)) = -3
+        Support(UseWaterReroll(D6=6@0)) = -7
+        Support(UseWaterReroll(D12=9@2)) = -7
+        Support(UseWaterReroll(D20=17@4)) = -23
+        Support(UseWaterReroll(D20=20@3)) = -35
+  [after Cleanup] P2 RootLoot[#5 READY] readyPlants=6/12 supply=[] hand=[] discard=[6, 8, 12, 20, 20]
+
+## Round 10 BATTLE Battle_Bubble_Burrow
+  Root Loot resolved for P2
+  P2 Root Loot target (BATTLE): selected=DIE_SIZE:D20 legal=[DIE_SIZE:D20]
+  [after Cleanup] P2 RootLoot[#5 READY] readyPlants=12/12 supply=[] hand=[] discard=[20, 20, 20]
+
+## Final P1=55 VP P2=46 VP
