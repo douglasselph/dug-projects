@@ -2,6 +2,10 @@
 
 This repository contains the **analysis-only Kotlin rules engine and research tooling** for the board game **Leaf & Let Die**. It is not a player-facing implementation. Its purpose is to make concrete game-design questions **testable, reproducible, and interpretable**.
 
+## Source handoff and published evidence
+
+Use `scripts/pack_leaf` for ~/Downloads/leaf.tgz. Published results under data/research are included automatically. Optional output/handoff/ is included unless --source-only is used. See [publishing and backup](doc/playground/PUBLISHING.md) for the PG-06 import, verification, archiving and cleanup. Use `scripts/publish_results list` for the local evidence index. A publication preserves files without promoting a policy or closing a study.
+
 ## The Playground · December 21, 2026
 
 **Research question** — When does a game element make a meaningful difference, who can exploit it, and what can other players do about it?

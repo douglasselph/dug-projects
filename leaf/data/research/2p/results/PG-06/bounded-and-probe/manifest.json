@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "2p/results/PG-06/bounded-and-probe",
+  "players": 2,
+  "study": "PG-06",
+  "run": "bounded-and-probe",
+  "source": "output/pg06-buy",
+  "description": "Training evidence for LB-v39-02-A and the preceding probe. See doc/playground/ROSTER.md. No balance claim.",
+  "experiment_revision": "See original logs and PG-06 record",
+  "published_utc": "2026-12-21T20:42:36.189042+00:00",
+  "checkout_at_publication": "e198370454ef3458e9b7d5b4788f1db7633dd7a8",
+  "files": [
+    {
+      "path": "files/train-probe.log",
+      "bytes": 1193,
+      "sha256": "103e5af3987e56b96897da3ce060a5a69f9cedbc3970e57c4a862cf56a344ada"
+    },
+    {
+      "path": "files/eval-probe.log",
+      "bytes": 50325,
+      "sha256": "953ccb65b31e0b0daca1144cca2fed1164b698897697afafb46d8bd759c57df8"
+    },
+    {
+      "path": "files/train-bounded.log",
+      "bytes": 56781,
+      "sha256": "ca58c126d533e1c87325ea03a8616ede401d9f5ab4a7a084640f8ed0e8b631ae"
+    },
+    {
+      "path": "files/eval-bounded.log",
+      "bytes": 50382,
+      "sha256": "2695f450948d81da1aed94fb8c11e1a5f2c2b37a229ce83060261c659bafa1a0"
+    },
+    {
+      "path": "files/probe.weights",
+      "bytes": 9288,
+      "sha256": "c9bdd48bad94cd0f13c774d0f3af6fdc5b42bbe7df7228cd2050a0b93ed5bb12"
+    }
+  ],
+  "references": [
+    {
+      "path": "data/ai/2p/buy-trained-against-HB-v39-02-C.weights",
+      "sha256": "0df9a31d523e52575db7cf02868e5cb0e4b611f02c2c07446ed6c2ed659ba34d"
+    }
+  ]
+}

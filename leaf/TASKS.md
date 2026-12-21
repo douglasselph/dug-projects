@@ -81,6 +81,12 @@ These tracks are selectable. No Meta-Evaluator, neural network or perfect oppone
 
 Update the [coverage register](doc/playground/COVERAGE.md) and link evidence here. A diagnostic, a blocked study or a missing opponent remains open. A completed study can still recommend further investigation. Keep study versions and reopen affected conclusions after material changes.
 
+## Evidence preservation across tasks
+
+- PG-07 remains next. Follow [the publication guide](doc/playground/PUBLISHING.md). Import the PG-06 evidence on the original workstation before clearing its output. Verify the published bundle from a clean checkout and record the result. Keep the current approved roster unchanged.
+- PG-08 acceptance includes a compact publication from a real diagnostic, checksum verification after removing access to working files, and an archive locator for raw results. Confirm a fresh source handoff contains the publication. This checks preservation only.
+- For PG-09 and later studies, publish selected run evidence and link the interpretation and full archive identity from the study report. A successful copy does not establish scientific validity.
+
 ## Completion record
 
 For each completed change append a dated entry here or link its versioned report. Include scope, artifacts, inputs, actual commands, passed/failed/skipped/unrun checks, first divergence, decision and remaining limitations. Check a box only when its exit evidence exists. Update the README when behavior or supported commands change. Use the migration record for rules changes. No task is completed by this planning ZIP.

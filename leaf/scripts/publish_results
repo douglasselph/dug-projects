@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Publish a small explicit selection of evidence from output, without modifying it."""
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data/research"
+OUTPUT = ROOT / "output"
+LIMIT = 10 * 1024 * 1024
+PG_FILES = ("train-probe.log", "eval-probe.log", "train-bounded.log",
+            "eval-bounded.log", "probe.weights", "bounded.weights")
+WEIGHT = "data/ai/2p/buy-trained-against-HB-v39-02-C.weights"
+PG_HASH = "0df9a31d523e52575db7cf02868e5cb0e4b611f02c2c07446ed6c2ed659ba34d"
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def local(base, name):
+    p = base / name
+    check(name and not Path(name).is_absolute() and p.resolve() == p
+          and p.is_relative_to(base) and p != base, f"Unsafe path: {name}")
+    return p
+
+
+def verify(folder):
+    record = json.loads((folder / "manifest.json").read_text())
+    check(record["id"] == folder.relative_to(DATA).as_posix(), "Manifest ID mismatch")
+    for item in record["files"]:
+        p = local(folder, item["path"])
+        check(p.is_file() and p.stat().st_size == item["bytes"] and digest(p) == item["sha256"],
+              f"Evidence mismatch: {p}")
+    for item in record["references"]:
+        p = local(ROOT, item["path"])
+        check(p.is_file() and digest(p) == item["sha256"], f"Reference mismatch: {p}")
+    return record
+
+
+def inventory():
+    return sorted(DATA.glob("[234]p/results/*/*/manifest.json"))
+
+
+def publish(a):
+    pg = a.command == "pg06"
+    if pg:
+        players, study, run = 2, "PG-06", "bounded-and-probe"
+        source = local(OUTPUT, "pg06-buy")
+        files = list(PG_FILES)
+        note = ("Training evidence for LB-v39-02-A and the preceding probe. "
+                "See doc/playground/ROSTER.md. No balance claim.")
+        revision = "See original logs and PG-06 record"
+        refs = [{"path": WEIGHT, "sha256": PG_HASH}]
+    else:
+        players, study, run = a.players, a.study, a.run
+        source = local(OUTPUT, a.source)
+        files, note, revision, refs = a.files, a.note, a.revision, []
+    for field in (study, run):
+        check(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", field), f"Invalid ID: {field}")
+    check(source.is_dir(), f"Missing source: {source}")
+    dest = local(DATA, f"{players}p/results/{study}/{run}")
+    check(not dest.exists(), f"Already published: {dest}. Verify or choose a new run ID.")
+    check(len(files) == len(set(files)), "Repeated file")
+    jobs = []
+    for name in files:
+        p = local(source, name)
+        check(p.is_file() and p.stat().st_size > 0 and p.relative_to(source).as_posix() == name
+              and not name.endswith((".tmp", ".part")), f"Missing, empty or invalid: {p}")
+        if pg and name == "bounded.weights":
+            check(digest(p) == PG_HASH == digest(ROOT / WEIGHT),
+                  "Bounded weights differ from the published player. Review before publishing.")
+            continue
+        jobs.append((p, {"path": "files/" + name, "bytes": p.stat().st_size, "sha256": digest(p)}))
+    size = sum(item["bytes"] for _, item in jobs)
+    check(size <= LIMIT, "Over 10 MiB. Select compact evidence or use a handoff instead.")
+    print(f"{source} -> {dest}\n{size} bytes plus manifest")
+    for _, item in jobs:
+        print(item["path"])
+    if a.dry_run:
+        return
+    git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True) if shutil.which("git") else None
+    record = dict(schema=1, id=dest.relative_to(DATA).as_posix(), players=players, study=study,
+                  run=run, source=source.relative_to(ROOT).as_posix(), description=note,
+                  experiment_revision=revision, published_utc=datetime.now(timezone.utc).isoformat(),
+                  checkout_at_publication=git.stdout.strip() if git and git.returncode == 0 else None,
+                  files=[item for _, item in jobs], references=refs)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as temp:
+        staged = Path(temp) / "entry"
+        for p, item in jobs:
+            target = staged / item["path"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(p, target)
+            check(digest(target) == item["sha256"], "Source changed while copying")
+        (staged / "manifest.json").write_text(json.dumps(record, indent=2) + "\n")
+        staged.rename(dest)
+    verify(dest)
+    print("Verified. Review before adding to Git. No files staged.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for cmd in ("list", "verify", "pg06", "publish"):
+        p = sub.add_parser(cmd)
+        if cmd in ("pg06", "publish"):
+            p.add_argument("--dry-run", action="store_true")
+        if cmd == "publish":
+            p.add_argument("players", type=int, choices=[2, 3, 4])
+            p.add_argument("study")
+            p.add_argument("run")
+            p.add_argument("source", help="Directory relative to output/")
+            p.add_argument("files", nargs="+", help="Explicit paths relative to source")
+            p.add_argument("--revision", required=True, help="Revision that produced this run")
+            p.add_argument("--note", required=True, help="Scope and limits")
+    a = parser.parse_args()
+    if a.command in ("list", "verify"):
+        records = [verify(p.parent) for p in inventory()]
+        print(json.dumps(records, indent=2) if a.command == "list" else f"Verified {len(records)} publications")
+    else:
+        publish(a)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyError, ValueError, OSError) as error:
+        sys.exit(f"ERROR: {error}")

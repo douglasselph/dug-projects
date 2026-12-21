@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Check PG-06 evidence and C's recorded input hashes in the checkout, Git HEAD or a pack_leaf tgz."""
+import hashlib, json, subprocess, sys, tarfile
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+args = sys.argv[1:]
+if len(args)>1 or args == ['--help']:
+    sys.exit('Usage: scripts/check_pg06 [--head | path/to/leaf.tgz]')
+archive = tarfile.open(args[0]) if args and args != ['--head'] else None
+blobs={}
+if archive:
+    with archive:
+        for entry in archive:
+            if entry.isfile() and not entry.name.startswith("output/"):
+                blobs[entry.name]=archive.extractfile(entry).read()
+def read(p):
+    if archive:
+        return blobs[p]
+    if args:
+        return subprocess.check_output(['git','show','HEAD:./'+p], cwd=root, stderr=subprocess.DEVNULL)
+    return (root/p).read_bytes()
+
+bad=[]
+def check(p,h):
+    try:
+        if hashlib.sha256(read(p)).hexdigest()!=h:
+            bad.append('Changed: '+p)
+    except (KeyError, OSError, subprocess.CalledProcessError):
+        bad.append('Missing: '+p)
+
+try:
+    base='data/research/2p/results/PG-06/bounded-and-probe/'
+    m=json.loads(read(base+'manifest.json'))
+    expected={'files/'+n for n in ['train-probe.log','eval-probe.log','train-bounded.log','eval-bounded.log','probe.weights']}
+    if {f['path'] for f in m['files']}!=expected:
+        bad.append('Unexpected PG-06 publication file list')
+    for item in m['files']:
+        check(base+item['path'],item['sha256'])
+    check('data/ai/2p/buy-trained-against-HB-v39-02-C.weights','0df9a31d523e52575db7cf02868e5cb0e4b611f02c2c07446ed6c2ed659ba34d')
+    check('data/players/rosters/frozen-v39-02.properties','e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac')
+    identity='doc/playground/evidence/pg05/99f0e0c26dfe0828345f95cd18bf3902fe51e236ed3272eed5066ae41e192ed9/identity.json'
+    groups=json.loads(read(identity))['inputs']
+    count=0
+    for group in groups.values():
+        for p,h in group.items():
+            check(p,h)
+            count+=1
+    if count!=484:
+        bad.append('Unexpected reference input count')
+except (KeyError, ValueError, OSError, subprocess.CalledProcessError) as exc:
+    sys.exit('Required PG-06 evidence unavailable: '+str(exc))
+if bad:
+    sys.exit('\n'.join(bad))
+print('PG-06 files, learned weights, frozen roster and 484 reference inputs match. No gameplay replay performed.')

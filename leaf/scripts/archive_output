@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Stop all writers first. No deletion or pruning.
+set -euo pipefail
+cd -- "$(dirname -- "$(realpath -- "$0")")/.."
+[[ -d output && ! -L output ]] || { echo 'Expected a local output directory.' >&2; exit 1; }
+base=$(realpath -m -- "${1:-$HOME/leaf-research-archives}")
+[[ "$base/" != "$PWD/"* ]] || { echo 'Choose storage outside leaf/.' >&2; exit 2; }
+mkdir -p -- "$base"
+folder=$(mktemp -d "$base/output-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXXXX")
+echo "Writing to $folder"
+trap 'echo "Incomplete backup. Keep output/. See $folder" >&2' ERR
+tar -czf "$folder/output.tgz" -- output
+tar -dzf "$folder/output.tgz"
+(cd "$folder"; sha256sum output.tgz > SHA256SUMS; sha256sum -c SHA256SUMS)
+echo "Compared against live files. Keep a second independent copy before cleanup: $folder"

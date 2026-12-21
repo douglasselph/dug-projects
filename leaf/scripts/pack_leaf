@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Run directly from any directory. Paths after --include are relative to leaf/.
+set -euo pipefail
+cd -- "$(dirname -- "$(realpath -- "$0")")/.."
+[[ -f build.gradle.kts && -d src && -d data ]] || { echo 'Missing leaf checkout' >&2; exit 1; }
+usage() {
+  echo 'Usage: scripts/pack_leaf [--with-gradle-properties] [--source-only | --recent | --include output/relative-path ...]'
+  echo 'Includes scripts, published evidence and optional output/handoff/. --recent adds the three December Buy folders.'
+}
+declare -a extras=() props=()
+if [[ ${1:-} == --with-gradle-properties ]]; then
+  shift
+  [[ -f gradle.properties && ! -L gradle.properties ]] || { echo 'Expected regular project gradle.properties' >&2; exit 2; }
+  props=(gradle.properties)
+elif [[ -f gradle.properties ]]; then
+  echo 'Omitting gradle.properties. For full replay, review for secrets then pass --with-gradle-properties first.' >&2
+fi
+if [[ ${1:-} == --source-only ]]; then
+  shift
+  if (( $# )); then usage; exit 2; fi
+else
+  if [[ -d output/handoff ]]; then extras+=(output/handoff); fi
+  while (( $# )); do
+    case "$1" in
+      --recent)
+        for d in output/pg06-buy output/r20b-buy output/r20-pipeline; do
+          if [[ -d $d ]]; then extras+=("$d"); else echo "Missing, skipped: $d" >&2; fi
+        done ;;
+      --include)
+        shift
+        [[ $# -gt 0 && $1 == output/* && -e $1 ]] || { usage; exit 2; }
+        extras+=("${1%/}") ;;
+      --help|-h) usage; exit 0 ;;
+      *) usage; exit 2 ;;
+    esac
+    shift
+  done
+fi
+for d in "${extras[@]}"; do
+  [[ ! -L output && $(realpath -e -- "$d") == "$PWD/$d" && "$d" == output/?* ]] ||
+    { echo "Use a direct path below output/: $d" >&2; exit 2; }
+  du -sh -- "$d"
+done
+mkdir -p "$HOME/Downloads"
+dest="$HOME/Downloads/leaf.tgz"
+tmp=$(mktemp "$dest.XXXXXXXX")
+trap 'rm -f -- "$tmp"' EXIT
+tar --exclude='.git' --exclude='.gradle' --exclude='build' --exclude='out' --exclude='.idea' \
+    --exclude='__pycache__' --exclude='*.pyc' --exclude='*.tmp' --exclude='.pytest_cache' \
+    -czf "$tmp" -- build.gradle.kts settings.gradle.kts "${props[@]}" *.md bin scripts doc gradle gradlew gradlew.bat src data "${extras[@]}"
+tar -tzf "$tmp" >/dev/null
+mv -fT -- "$tmp" "$dest"
+du -h -- "$dest"
