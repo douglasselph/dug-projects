@@ -90,14 +90,14 @@ class InitialRosterTest {
     // Personality entries
 
     @Test
-    fun `HB-v39-02-D is HB-v39-02-C's record with a personality, provisional until approved`() {
+    fun `HB-v39-02-D is HB-v39-02-C's record with a personality, published on the designer's approval`() {
         val entries = ReferencePlayerRegistry().entries
         assertEquals(entries.getValue(REFERENCE).candidate, entries.getValue(VARIANT).candidate)
         assertEquals("water-mulch-no-sunlight", entries.getValue(VARIANT).personality)
         assertEquals(null, entries.getValue(REFERENCE).personality)
-        assertContains(assertFailsWith<ReferencePlayerException> { StrategyProfile.named(VARIANT, 2) }.message!!,
-            "provisional")
-        assertEquals(VARIANT, StrategyProfile.named(VARIANT, 2, allowProvisional = true).name)
+        assertEquals(ReferencePlayerRegistry.Status.PUBLISHED, entries.getValue(VARIANT).status)
+        assertContains(entries.getValue(VARIANT).approval!!, "Designer approved")
+        assertEquals(VARIANT, StrategyProfile.named(VARIANT, 2).name)
     }
 
     @Test
@@ -138,7 +138,7 @@ class InitialRosterTest {
     @Test
     fun `HB-v39-02-D departs from HB-v39-02-C only through its personality, on matched opportunities`() {
         val reference = StrategyProfile.named(REFERENCE, 2).decisionFactory
-        val variant = StrategyProfile.named(VARIANT, 2, allowProvisional = true).decisionFactory
+        val variant = StrategyProfile.named(VARIANT, 2).decisionFactory
         // Control: the same per-seat settings path with the neutral personality must replay the reference exactly.
         val neutral = PlayerDecisionFactory.humanBaseline(HumanBaselineSettings.of(PipEquivalents.file()) {
             HumanBaselinePolicy(resourcePersonality = ResourcePersonality.NEUTRAL)

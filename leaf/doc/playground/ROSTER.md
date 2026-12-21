@@ -2,14 +2,14 @@
 
 **21 December 2026 · v39-02 · exploratory.** Roster file: [`data/players/rosters/initial-v39-02.properties`](../../data/players/rosters/initial-v39-02.properties) (SHA-256 `bed45955…`). Loaded by `ReferenceRoster` (`src/simulation`), which checks every member against the [registry](../../data/players/reference-players.properties) and resolves it. Contract: [DESIGN.md § Roster and study contract](DESIGN.md#roster-and-study-contract).
 
-The roster is **exploratory**, not frozen, for two disclosed reasons: `HB-v39-02-D` is provisional, and the learned Buy slot is empty.
+The roster is **exploratory**, not frozen, because the learned Buy slot is empty. When the file was written `HB-v39-02-D` was also provisional, as its note says; the designer approved publishing it the same day. The note is left as written, because editing a roster file would change its digest.
 
 ## Members
 
 | Name | Role | Status | Family | Candidate | Settings | Relative of |
 |---|---|---|---|---|---|---|
 | `HB-v39-02-C` | competitive | published | human-baseline | `99f0e0c2…` (revision `23d64c87`) | weights file, default policy, neutral personality | — |
-| `HB-v39-02-D` | competitive | **provisional** | human-baseline | `99f0e0c2…` (same record) | weights file, default policy, personality `water-mulch-no-sunlight` | `HB-v39-02-C` |
+| `HB-v39-02-D` | competitive | published (21 Dec 2026) | human-baseline | `99f0e0c2…` (same record) | weights file, default policy, personality `water-mulch-no-sunlight` | `HB-v39-02-C` |
 | Mechanical Control | **diagnostic** | built in (`StrategyProfile.mechanicalControl()`) | mechanical-control | not a registered player | — | — |
 
 - **Relatives.** C and D are one family. Their results must be reported as one family and never counted as independent confirmation of each other.
