@@ -115,6 +115,7 @@ fun main(args: Array<String>) {
             println(roundExperiment.render(allRounds))
         }
         println()
+        val progress = CandidateProgress(o.generations * o.population, o.games)
 
         repeat(o.generations) { generation ->
             val evaluated = population.mapIndexed { candidate, weights ->
@@ -122,6 +123,7 @@ fun main(args: Array<String>) {
                     weights, cultivationWeights, plantEffectWeights, battleSupportWeights,
                     o, factory, runner, trainingGroves, plantExperiment.values, roundExperiment.values, generation, candidate
                 )
+                progress.completed("generation ${generation + 1}/${o.generations} candidate ${candidate + 1}/${o.population} fitness=${pct(fitness)}")
                 EvaluatedBuyPolicy(weights, fitness)
             }.sortedByDescending { it.fitness }
             val best = evaluated.first()
@@ -147,6 +149,7 @@ fun main(args: Array<String>) {
             mechanicalSeedStart = o.seed, strategySeedStart = o.strategySeed, fitness = allTime.fitness, cardManifest = initial.provenance.cardManifest
         )).save(o.output)
         println()
+        progress.finish()
         println("Training complete. Best candidate written to ${o.output}")
         println("Any --input policy was NOT overwritten; promote the output deliberately after held-out evaluation.")
     } finally { app.close() }
@@ -312,5 +315,34 @@ internal data class TrainOptions(
             return TrainOptions(generations,population,games,elites,sigma,mutations,evolutionSeed,seed,strategySeed,input,output,plantOverridesPath,roundOverridesPath,grovePattern,groveSeed,players,roundLabel,cultivationMainPolicy,cultivationMainWeights,plantEffectPolicy,plantEffectWeights,battleSupportPolicy,battleSupportWeights)
         }
         private fun usage() = println("train_buy_policy [--generations N] [--population N] [--games N] [--elites N] [--sigma X] [--mutations N] [--evolution-seed N] [--seed N] [--strategy-seed N] [--input PATH] [--output PATH] [--plant-overrides PATH] [--round-overrides PATH] [--grove CODE|--random-grove] [--grove-seed N] [--players 2|3|4] [--rounds PATTERN] [--cultivation-main-policy human|learned --cultivation-main-weights PATH] [--plant-effect-policy human|learned --plant-effect-weights PATH] [--battle-support-policy human|learned --battle-support-weights PATH]")
+    }
+}
+
+/**
+ * One progress line per evaluated candidate: games done, elapsed time, estimated time remaining and local finish
+ * time, in the key=value style of the other research runners. Flushed at once so a `tail -f` of the run log
+ * shows it immediately.
+ */
+private class CandidateProgress(private val total: Int, private val gamesPerCandidate: Int) {
+    private val started = java.time.Instant.now()
+    private val clock = java.time.format.DateTimeFormatter.ofPattern("EEE MMM dd hh:mm a").withZone(java.time.ZoneId.systemDefault())
+    private var done = 0
+
+    private fun duration(seconds: Long): String = "%02d:%02d:%02d".format(seconds / 3600, (seconds / 60) % 60, seconds % 60)
+
+    fun completed(detail: String) {
+        done++
+        val now = java.time.Instant.now()
+        val elapsed = java.time.Duration.between(started, now).seconds
+        val remaining = elapsed * (total - done) / done
+        println("PROGRESS candidates=$done/$total games=${done * gamesPerCandidate}/${total * gamesPerCandidate} " +
+            "elapsed=${duration(elapsed)} estRemaining=${duration(remaining)} " +
+            "estimatedFinish=${if (done == total) "complete" else clock.format(now.plusSeconds(remaining))} | $detail")
+        System.out.flush()
+    }
+
+    fun finish() {
+        println("PROCESS_COMPLETE command=train_buy_policy elapsed=${duration(java.time.Duration.between(started, java.time.Instant.now()).seconds)}")
+        System.out.flush()
     }
 }

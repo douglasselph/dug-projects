@@ -29,7 +29,7 @@ mode="${LEAF_SIM_LAUNCH:-java}"
 case "$mode" in
   gradle)
     # Gradle's -Pargs convention uses one whitespace-joined property.
-    exec ./gradlew -q "$task" "-Pargs=$*" ;;
+    cmd=(./gradlew -q "$task" "-Pargs=$*") ;;
   java)
     if [[ ! -s build/simulation-runtime-classpath.txt ]]; then
       if [[ "${LEAF_SIM_AUTO_BUILD:-1}" == 1 ]]; then
@@ -39,6 +39,26 @@ case "$mode" in
         exit 2
       fi
     fi
-    exec bin/lib/run_simulation_java "$main" "$@" ;;
+    cmd=(bin/lib/run_simulation_java "$main" "$@") ;;
   *) echo "Unknown LEAF_SIM_LAUNCH=$mode (expected java or gradle)" >&2; exit 2 ;;
 esac
+
+# Every run also writes its output to a log file and announces the command to follow it, so a long run can be
+# watched from another terminal. LEAF_SIM_LOG names the file; LEAF_SIM_LOG=none turns logging off. By default
+# the log is output/logs/<task>-<time>.log, and output/logs/latest-<task>.log always points at the newest one.
+log="${LEAF_SIM_LOG:-output/logs/${task}-$(date +%Y%m%d-%H%M%S).log}"
+if [[ "$log" == none ]]; then
+  exec "${cmd[@]}"
+fi
+mkdir -p "$(dirname "$log")" output/logs
+log="$(cd "$(dirname "$log")" && pwd)/$(basename "$log")"
+: > "$log"
+latest="$ROOT/output/logs/latest-${task}.log"
+ln -sfn "$log" "$latest"
+{
+  echo "Progress log:  tail -f $log"
+  echo "Newest $task:  tail -F $latest"
+} | tee -a "$log" >&2
+set -o pipefail
+"${cmd[@]}" 2>&1 | tee -a "$log"
+exit "${PIPESTATUS[0]}"
