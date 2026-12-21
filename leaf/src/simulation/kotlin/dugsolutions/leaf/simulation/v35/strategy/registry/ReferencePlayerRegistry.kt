@@ -33,7 +33,7 @@ class ReferencePlayerRegistry(
     companion object {
         const val REGISTRY = "data/players/reference-players.properties"
         private val FIELDS = setOf("candidate", "record", "revision", "family", "implementation", "status", "rules",
-            "players", "parent", "purpose", "registered", "approval")
+            "players", "parent", "purpose", "registered", "approval", "archived")
         private val REQUIRED = listOf("candidate", "record", "revision", "family", "implementation", "status",
             "rules", "players", "purpose")
         private const val CODE_DIR = "src/main"

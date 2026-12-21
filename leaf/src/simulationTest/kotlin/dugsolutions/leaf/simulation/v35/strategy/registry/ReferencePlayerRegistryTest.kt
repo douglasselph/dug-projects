@@ -38,9 +38,11 @@ import kotlin.test.assertNotSame
  */
 class ReferencePlayerRegistryTest {
     companion object {
-        private const val CANDIDATE = "HB-v39-02-B"
+        /** The published reference. */
+        private const val CANDIDATE = "HB-v39-02-C"
+        /** The reference it replaced (archive-only since 21 Dec 2026). */
+        private const val PREVIOUS = "HB-v39-02-B"
         private const val ORIGINAL = "HB-v39-02-A"
-        private const val DESCENDANT = "HB-v39-02-C"
         /** A test name for a stand-in record of the current checkout. */
         private const val CHECKOUT = "HB-v39-02-T"
         private val REGISTRY = Path.of(ReferencePlayerRegistry.REGISTRY)
@@ -93,7 +95,7 @@ class ReferencePlayerRegistryTest {
 
     /**
      * A stand-in record of the current checkout: the published candidate's identity with every input hash and the
-     * code list brought up to date. It lets these tests exercise loading whether or not the checkout still matches a
+     * code list brought up to date, plus a marker key. It lets these tests exercise loading whether or not the checkout still matches a
      * registered candidate.
      */
     private fun checkoutIdentity(): String {
@@ -111,7 +113,9 @@ class ReferencePlayerRegistryTest {
         val start = updated.indexOf("    \"code\": {\n") + "    \"code\": {\n".length
         val end = updated.indexOf("\n    }", start)
         check(start > 20 && end > start) { "No code inputs in the record" }
-        return updated.substring(0, start) + code + updated.substring(end)
+        // Marked so it is never byte-identical to a registered record (one candidate cannot carry two names).
+        return "{\n  \"test_stand_in\": \"current checkout\",\n" +
+            (updated.substring(0, start) + code + updated.substring(end)).removePrefix("{\n")
     }
 
     /** Writes [identity] as a record folder named by its ID. */
@@ -150,24 +154,27 @@ class ReferencePlayerRegistryTest {
     }
 
     @Test
-    fun `HB-v39-02-C, recorded after the per-seat settings change, loads in this checkout`() {
-        val profile = StrategyProfile.named(DESCENDANT, players = 2, allowProvisional = true)
-        assertEquals(DESCENDANT, profile.name)
+    fun `the published reference HB-v39-02-C loads by name in this checkout`() {
+        val profile = StrategyProfile.named(CANDIDATE, players = 2)
+        assertEquals(CANDIDATE, profile.name)
         assertNotSame(profile.createDirector(), profile.createDirector())
-        assertEquals(CANDIDATE, ReferencePlayerRegistry().entries.getValue(DESCENDANT).parent)
+        assertEquals(PREVIOUS, ReferencePlayerRegistry().entries.getValue(CANDIDATE).parent)
     }
 
     @Test
-    fun `the published HB-v39-02-B refuses to load once the player's code has changed`() {
-        // Per-seat settings (21 Dec 2026) changed Human Baseline code without changing play; until a descendant is
-        // recorded from a clean commit, the published candidate replays only at its revision.
-        val error = assertFailsWith<ReferencePlayerException> { StrategyProfile.named(CANDIDATE, players = 2) }
-        assertContains(error.message!!, "incompatible loading")
-        assertContains(error.message!!, "src/main/")
+    fun `HB-v39-02-B is archive-only and points at its own revision`() {
+        // Per-seat settings (21 Dec 2026) changed Human Baseline code without changing play; B was superseded by C.
+        val entry = ReferencePlayerRegistry().entries.getValue(PREVIOUS)
+        assertEquals(ReferencePlayerRegistry.Status.ARCHIVE_ONLY, entry.status)
+        val error = assertFailsWith<ReferencePlayerException> {
+            StrategyProfile.named(PREVIOUS, players = 2, allowProvisional = true)
+        }
+        assertContains(error.message!!, "archive-only")
+        assertContains(error.message!!, "d416d41a")
     }
 
     @Test
-    fun `the corrected player is published with the designer's recorded approval`() {
+    fun `the reference is published with the designer's recorded approval`() {
         val entry = ReferencePlayerRegistry().entries.getValue(CANDIDATE)
         assertEquals(ReferencePlayerRegistry.Status.PUBLISHED, entry.status)
         assertContains(entry.approval!!, "Designer approved")

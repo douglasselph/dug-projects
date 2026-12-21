@@ -8,7 +8,7 @@ This repository contains the **analysis-only Kotlin rules engine and research to
 
 We are building a growing collection of named, reproducible players. Keep the collection open to new ideas and freeze the roster for each study. A full challenge puts one candidate against every eligible opponent. A round robin compares all eligible pairs. Report individual matchups and family-level results so a dozen close relatives cannot masquerade as independent confirmation.
 
-**Start with [TASKS.md](TASKS.md), PG-01.** Characterize the current Human Baseline before touching its behavior. `HB-v39-02-A` now names the December original (archive-only); the corrected player is the published reference `HB-v39-02-B`, approved by the designer on 21 Dec 2026 ([REFERENCE_PLAYERS.md](doc/playground/REFERENCE_PLAYERS.md)). Keep the current weights for the reference. Verify configuration, replay and compatibility before stamping it. If a necessary decision change emerges, defer the stamp and record the change first.
+**Start with [TASKS.md](TASKS.md): PG-01 to PG-05 are done; follow the first open task.** The published reference player is `HB-v39-02-C`, approved by the designer on 21 Dec 2026 ([REFERENCE_PLAYERS.md](doc/playground/REFERENCE_PLAYERS.md)). Its parents are archive-only: `HB-v39-02-B`, the corrected player (identical play, without per-seat settings), and `HB-v39-02-A`, the December original. Names carry the rules version and a letter per player. Two Human Baseline seats can play one match with different settings ([PLAYER_SETTINGS.md](doc/playground/PLAYER_SETTINGS.md)). Keep the current weights for the reference. Verify configuration, replay and compatibility before stamping it. If a necessary decision change emerges, defer the stamp and record the change first.
 
 [Playground design and acceptance criteria](doc/playground/DESIGN.md) defines players, rosters, evidence and the offline Meta-Evaluator. [Previous backlog](doc/playground/PRIOR_TASKS.md) preserves the detailed R-series record. No new launch commands, completed research gates or approved players are implied by this plan.
 
@@ -418,10 +418,13 @@ python3 bin/human_baseline_candidate.py compare <record folder>   # what the cur
 python3 bin/human_baseline_candidate.py verify --replay <record folder>   # rebuild in a clean copy and replay the pilot game (~2 min)
 python3 bin/human_baseline_candidate.py register NAME <record folder> --purpose "..."   # provisional (or --status archive-only)
 python3 bin/human_baseline_candidate.py publish NAME --approval "..."   # only on the designer's approval
+python3 bin/human_baseline_candidate.py archive NAME --reason "..."     # archive-only: replays only at its revision
 python3 -m unittest discover -s bin/tests -p 'test_human_baseline_candidate.py'
 ```
 
-A registered name loads with `StrategyProfile.named(name, players)`; it re-checks the record against the checkout on every load and refuses drift, unpublished and archive-only names (`ReferencePlayerRegistryTest`).
+A registered name loads with `StrategyProfile.named(name, players)`; it re-checks the record against the checkout on every load and refuses drift, unpublished and archive-only names (`ReferencePlayerRegistryTest`). A name is `<family>-<rules>-<letter>`, such as `HB-v39-02-C`. Any change to Human Baseline code makes the published name refuse to load until a descendant is recorded from a clean commit and published.
+
+Per-seat settings: `PlayerDecisionFactory.humanBaseline(HumanBaselineSettings.of(weights) { policy })` gives one seat its own weights and policy. `HumanBaselineSettings.defaults()` plays exactly as the unmodified player. Run mixed matches inside `HumanBaselineSettings.isolatedMatch { … }`, which refuses any settings read made outside a seat (`./gradlew simulationTest --tests '*HumanBaselineSettingsIsolationTest'`).
 
 Catalog and Python checks:
 

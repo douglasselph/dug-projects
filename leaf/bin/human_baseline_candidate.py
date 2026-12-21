@@ -398,7 +398,7 @@ def run_replay(work: Path, evidence: dict | None) -> dict:
 
 REGISTRY = "data/players/reference-players.properties"
 REGISTRY_FIELDS = ("candidate", "record", "revision", "family", "implementation", "status", "rules", "players",
-                   "parent", "purpose", "registered", "approval")
+                   "parent", "purpose", "registered", "approval", "archived")
 STATUSES = ("provisional", "published", "archive-only", "retired")
 NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9-]*$")
 REGISTRY_HEADER = """# Named reference players. Written by bin/human_baseline_candidate.py register|publish; read by
@@ -490,6 +490,22 @@ def publish(root: Path, name: str, approval: str) -> None:
     write_registry(root, entries)
 
 
+def archive(root: Path, name: str, reason: str) -> None:
+    """Mark a provisional or published name archive-only: it then replays only at its own revision. The reason is
+    recorded verbatim; the candidate binding is never changed."""
+    entries = read_registry(root)
+    entry = entries.get(name)
+    if entry is None:
+        raise CandidateError(f"Unknown name {name!r}")
+    if entry["status"] not in ("provisional", "published"):
+        raise CandidateError(f"{name} is {entry['status']}; only a provisional or published name can be archived")
+    if not reason.strip():
+        raise CandidateError("Archiving needs a reason")
+    entry["status"] = "archive-only"
+    entry["archived"] = reason.strip().replace("\n", " ")
+    write_registry(root, entries)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="leaf/ checkout (default: this one)")
@@ -515,6 +531,9 @@ def main(argv: list[str] | None = None) -> int:
     pub = sub.add_parser("publish", help="publish a provisional name, on the designer's approval only")
     pub.add_argument("name")
     pub.add_argument("--approval", required=True, help="who approved, when, and what")
+    arc = sub.add_parser("archive", help="mark a name archive-only (replays only at its revision)")
+    arc.add_argument("name")
+    arc.add_argument("--reason", required=True, help="why, when, and who decided")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     try:
@@ -533,6 +552,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "publish":
             publish(root, args.name, args.approval)
             print(f"Published {args.name} in {REGISTRY}")
+        elif args.command == "archive":
+            archive(root, args.name, args.reason)
+            print(f"Archived {args.name} (archive-only) in {REGISTRY}")
         elif args.command == "compare":
             diffs = compare(root, args.record.resolve())
             print("No differences: same identity" if not diffs else "\n".join(diffs))

@@ -275,6 +275,22 @@ class CandidateRecordTest(unittest.TestCase):
         self.assertTrue(mod.compare(self.leaf, folder))
         self.assertEqual(folder.name, mod.read_registry(self.leaf)["HB-v39-02-A"]["candidate"])
 
+    def test_archiving_needs_a_reason_and_keeps_the_candidate(self):
+        folder, meta = self.record(out=self.leaf / "records")
+        mod.register(self.leaf, "HB-v39-02-A", folder, "provisional", "test", None, "2")
+        mod.publish(self.leaf, "HB-v39-02-A", "designer, 22 Dec 2026: approved")
+        with self.assertRaisesRegex(mod.CandidateError, "needs a reason"):
+            mod.archive(self.leaf, "HB-v39-02-A", " ")
+        mod.archive(self.leaf, "HB-v39-02-A", "superseded by HB-v39-02-B")
+        entry = mod.read_registry(self.leaf)["HB-v39-02-A"]
+        self.assertEqual(("archive-only", "superseded by HB-v39-02-B", folder.name),
+                         (entry["status"], entry["archived"], entry["candidate"]))
+        self.assertEqual("designer, 22 Dec 2026: approved", entry["approval"])
+        with self.assertRaisesRegex(mod.CandidateError, "only a provisional or published name"):
+            mod.archive(self.leaf, "HB-v39-02-A", "again")
+        with self.assertRaisesRegex(mod.CandidateError, "only a provisional name can be published"):
+            mod.publish(self.leaf, "HB-v39-02-A", "again")
+
     def test_a_new_name_cannot_start_published_and_publishing_needs_approval(self):
         folder, _ = self.record(out=self.leaf / "records")
         with self.assertRaisesRegex(mod.CandidateError, "approval"):
