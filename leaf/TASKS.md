@@ -4,9 +4,11 @@
 
 Read the [design contract](doc/playground/DESIGN.md), [README](README.md), [agent rules](AGENTS.md) and [Claude notes](CLAUDE.md). Keep one reviewable change per task. Split a task further if necessary. Use the dependency notes to resume a study without completing every optional player improvement.
 
-## Decision on the first stamp
+## Two tracks, one next action
 
-Preserve the existing weights. Capture unmodified behavior before any wiring work. Stamp only after proving the named player reproduces it. Settings and code together define the player. Full externalization of every constant is unnecessary. If supporting the intended baseline or the evaluator genuinely requires changing how it chooses, **stop before stamping**, document why an external comparison cannot work, resolve the change with the designer and recapture the intended behavior. An offline recommendation by itself never requires changing the player.
+**Continue with PG-06 only unless the designer selects another eligible item.** PG-05 established per-seat settings and the published reference. HB-v39-02-A and HB-v39-02-B are archive-only. Preserve the original PG text and dated records below as evidence of the decisions at the time. Later registration rules and the current registry take precedence over historical proposals.
+
+Use the [study contracts](doc/playground/STUDIES.md) for RS work. A PG check means the capability met its exit criteria. An RS check requires a reviewable study report, coverage and a recorded disposition. Never propagate a check automatically from one track to the other. Retain inconclusive outcomes.
 
 ## A. Establish a trustworthy first opponent
 
@@ -31,6 +33,8 @@ Preserve the existing weights. Capture unmodified behavior before any wiring wor
 
 ## C. Return to the original research question
 
+PG-08 should inventory the actual experiment path for independent feature selection, effective configuration readback, policy compatibility, metrics and resume identity. Record gaps for PG-10 without expanding the card pilot. PG-09 produces the evidence for RS-01 once. Link the same reviewed artifacts from both records.
+
 - [ ] **PG-08 — Verify the question path and controls.** Requires PG-07. Preserve schema v1 behavior. Support a named compatible roster via a validated adapter or an explicit successor schema. Show which policies discover, which play companions and which are held out. Reject unsupported combinations before games start. Verify current market inputs, legacy template references, Python launcher dependencies and the R-05 positive and negative controls.
   - Demonstrate that a known effect change reaches the engine, telemetry and paired report. Distinguish mechanical detection from outcome sensitivity. Test one incompatible policy and one missing control. Document unsupported modes.
 - [ ] **PG-09 — Complete the R-21 pilot.** Requires PG-08 and the recorded R-20b decision. Use the specific conditions in [the pilot contract](doc/playground/DESIGN.md#pilot-contract). Estimate time and obtain approval before long runs. First confirm the proposed player and control matrix. Keep discovery separate from evaluation.
@@ -40,12 +44,42 @@ Preserve the existing weights. Capture unmodified behavior before any wiring wor
 
 These tracks are selectable. No Meta-Evaluator, neural network or perfect opponent is a prerequisite for PG-09. Before pilot review, restrict preparatory work to diagnostics and engineering tests.
 
-- [ ] **PG-10 — Ask another question with a frozen roster.** After PG-09, reuse the approved two-player path. Expand by question, first separating effect adequacy from acquisition and price. For the 36-Plant screen report coverage per card, then investigate outliers. Study Wisps, Round effects and feature switches in separately identified conditions. Track exploit candidates across Groves and counterplay. Stop when evidence answers the specific question.
+- [ ] **PG-10 — Make the two-player study path reusable.** After PG-09 review, use RS-02 as the first application. Preserve the v1 path. Work in reviewable slices and record each separately.
+  - [ ] **PG-10a** Trace the route from study specification to game, Grove, policy context, checkpoint and report. Expose the existing Growth Pop switch for paired Full conditions where missing. Reject silent defaults, mixed manifests, unsupported policies and changed resume inputs.
+  - [ ] **PG-10b** Verify milestone, activation, Refresh, inventory, score and winner telemetry against traces, including zero opportunities. Test explicit defaults against Full, off throughout, and denominator accounting. Emit a paired schedule and cost estimate before requesting a long run.
+  - [ ] **PG-10c** Validate a small approved paired run, interruption and resumption, first divergence, coverage and export. Demonstrate reuse with a second question specification and fail a deliberately incompatible one. Link results. Completing the runner does not close RS-02 or the 36-card screen.
+  - Subsequent studies reuse the runner. Record missing features as scoped engineering follow-ups tied to the affected study. RS-03 requires a distinct five-only research condition.
 - [ ] **PG-11 — Build the offline Meta-Evaluator’s first comparison.** After PG-02. Reconstruct one legal Cultivation decision outside the acting player. Compare short legal sequences under controlled outcomes, including pass and chained decisions. Prove agreement with ordinary execution, no mutation of the source state or live RNG, and no dependency from Human Baseline to the analysis tool.
 - [ ] **PG-12 — Add chance and explain disagreements.** Requires PG-11. Compare exact small cases and bounded larger ones using the linked design contract. Report alternatives, probability treatment, work budget and unresolved branches. Extend to next-Battle or full continuations only for a specific disagreement. Verify known examples and disclose ranking reversals.
 - [ ] **PG-13 — Propose a weight revision only where useful.** Requires PG-12 for search-derived proposals and PG-05 for mixed settings. Compare original and proposed values on held-out decisions and a fixed roster. Designer-approved reasoning gets new named scenario tests. An optimized descendant belongs to the Tuned Baseline family (R-22). Apply broader close-call variation (R-23) only as another explicit variant. Preserve the original even if it loses.
 - [ ] **PG-14 — Grow the opponent population.** After PG-07, admit distinct challengers one at a time with provenance, behavioral evidence and counterexamples. Try directed specialists and independently trained players. Record how an apparent exploit survives fresh adversaries and removal of training incentives. Re-run both a fixed reference roster and an expanded one.
 - [ ] **PG-15 — Extend coverage deliberately.** After PG-09, validate three- and four-player lineups, seats, scoring and independent run identities before issuing multiplayer claims. Compare skill and luck through matched choices and varied chance. Report uncertainty, reachable alternatives and what remains a physical playtest question.
+
+## E. Research studies — separate deliverables
+
+**Recommended order** — PG-06 → PG-07 → PG-08 → PG-09 / RS-01 → PG-10 / RS-02. Investigate milestone differences, cheap Roots and core resource behavior before committing to expensive card runs. Use PG-14 when a credible challenger is missing. Reassess dependent studies if the rules change. See [protocols and dependencies](doc/playground/STUDIES.md).
+
+- [ ] **RS-01** Pilot assessments and controls. Link PG-09 evidence and record designer review.
+- [ ] **RS-02** Growth Pops on/off in Full. Report development and matchup shifts.
+- [ ] **RS-03** Five-only versus both milestones and neither. Isolate the second reward.
+- [ ] **RS-04** Race to five/eight, cheap Roots, retained Pops after shrinkage and leader amplification.
+- [ ] **RS-05** All 12 Root effects.
+- [ ] **RS-06** All 12 Vine effects.
+- [ ] **RS-07** All 12 Flower effects.
+- [ ] **RS-08** Acquisition and pricing for all 36 Plants, with separate judgments.
+- [ ] **RS-09** All playable Wisp definitions and exceptional swings.
+- [ ] **RS-10** All Round pairings, opportunity and seat fairness.
+- [ ] **RS-11** Butterflies and Wispquake in separate comparisons.
+- [ ] **RS-12** Dice inventory, cycling, Doom and D20 dominance.
+- [ ] **RS-13** Mulch, Water and Sunlight timing and interactions.
+- [ ] **RS-14** Tactical combinations and exploit discovery.
+- [ ] **RS-15** Dominant strategies against deliberate counters.
+- [ ] **RS-16** Competitive diversity within and across Groves.
+- [ ] **RS-17** Three- and four-player replication of material conclusions.
+- [ ] **RS-18** Decision quality, chance and tabletop legibility.
+- [ ] **RS-19** Consolidated design assessment and outstanding risks.
+
+Update the [coverage register](doc/playground/COVERAGE.md) and link evidence here. A diagnostic, a blocked study or a missing opponent remains open. A completed study can still recommend further investigation. Keep study versions and reopen affected conclusions after material changes.
 
 ## Completion record
 

@@ -2,20 +2,36 @@
 
 This repository contains the **analysis-only Kotlin rules engine and research tooling** for the board game **Leaf & Let Die**. It is not a player-facing implementation. Its purpose is to make concrete game-design questions **testable, reproducible, and interpretable**.
 
-## The Playground · December 19, 2026
+## The Playground · December 21, 2026
 
 **Research question** — When does a game element make a meaningful difference, who can exploit it, and what can other players do about it?
 
 We are building a growing collection of named, reproducible players. Keep the collection open to new ideas and freeze the roster for each study. A full challenge puts one candidate against every eligible opponent. A round robin compares all eligible pairs. Report individual matchups and family-level results so a dozen close relatives cannot masquerade as independent confirmation.
 
-**Start with [TASKS.md](TASKS.md): PG-01 to PG-05 are done; follow the first open task.** The published reference player is `HB-v39-02-C`, approved by the designer on 21 Dec 2026 ([REFERENCE_PLAYERS.md](doc/playground/REFERENCE_PLAYERS.md)). Its parents are archive-only: `HB-v39-02-B`, the corrected player (identical play, without per-seat settings), and `HB-v39-02-A`, the December original. Names carry the rules version and a letter per player. Two Human Baseline seats can play one match with different settings ([PLAYER_SETTINGS.md](doc/playground/PLAYER_SETTINGS.md)). Keep the current weights for the reference. Verify configuration, replay and compatibility before stamping it. If a necessary decision change emerges, defer the stamp and record the change first.
+**Start with [TASKS.md](TASKS.md): PG-01 to PG-05 are done; follow the first open task.** The published reference player is `HB-v39-02-C`, approved by the designer on 21 Dec 2026 ([REFERENCE_PLAYERS.md](doc/playground/REFERENCE_PLAYERS.md)). Its parents are archive-only: `HB-v39-02-B`, the corrected player (identical play, without per-seat settings), and `HB-v39-02-A`, the December original. Names carry the rules version and a letter per player. Two Human Baseline seats can play one match with different settings ([PLAYER_SETTINGS.md](doc/playground/PLAYER_SETTINGS.md)). Preserve the published default behavior. A changed policy gets a separate identity and fresh compatibility evidence.
 
 [Playground design and acceptance criteria](doc/playground/DESIGN.md) defines players, rosters, evidence and the offline Meta-Evaluator. [Previous backlog](doc/playground/PRIOR_TASKS.md) preserves the detailed R-series record. No new launch commands, completed research gates or approved players are implied by this plan.
+
+### When will we know whether the game works?
+
+[Development and study checklists](TASKS.md) track two different results. PG tasks establish what the simulator can do. RS studies record what it actually found. A completed test harness, a policy score and a balance assessment answer different questions.
+
+| Milestone | Evidence to look for |
+|---|---|
+| PG-06 through PG-08 | A named roster, reproducible matchups and evidence that deliberate controls are detected. |
+| PG-09 with RS-01 | First two-player assessments for Root Four More, Vine Yield and Sapping Snapdragon, plus a separate Root Well comparison. |
+| PG-10 with RS-02 | First matched Full-game Growth Pop study. Investigate timing, activation, cycling and competitive shifts before screening all Plants. |
+| RS-03/04 and RS-12/13 | Distinguish the two milestones, rushing, permanent retention and changes in dice and support economics. |
+| RS-05 through RS-11 | Individual Plant effects and pricing, Wisps, Round cards and other feature studies. Track every definition and every evidence gap. |
+| PG-11 through PG-14 | Explain surprises and test strategy advocates against counters. RS-14 through RS-16 record the findings. |
+| PG-15 and RS-17 through RS-19 | Multiplayer validation, skill versus luck and a consolidated design decision with explicit limits. |
+
+Read the [study contracts](doc/playground/STUDIES.md), [Growth Pop protocol](doc/playground/GROWTH_POPS.md) and [coverage register](doc/playground/COVERAGE.md). These are prospective studies. The numbers identify stable questions, not a mandatory numerical run order. Finish the existing pilot review before broad work. PG-15 alone cannot establish that a card or feature is balanced.
 
 ### What already exists and what is planned
 
 - The rules engine, strategy profiles, decision-area replacements, pip settings, trained families and card-question tools provide starting points. The current v1 question schema restricts discovery to Buy with a Human Baseline companion.
-- The plan adds reproducible player identities, a compatible roster and a small comparison run before expanding studies. The pilot retains its controls and independent holdouts. Broad balance conclusions still wait for R-21.
+- The next work assembles a compatible roster and demonstrates a small comparison before expanding studies. The pilot retains its controls and independent holdouts. Broad balance conclusions still wait for R-21.
 - The Meta-Evaluator will examine selected decisions offline using the existing rules. It can recommend weights for a descendant. It never silently changes a registered player. A search-enabled live player is a separate design.
 - After the pilot, studying the current roster and developing new opponents are independent lines of work. The next calibration pass does not block a study the present roster can support.
 

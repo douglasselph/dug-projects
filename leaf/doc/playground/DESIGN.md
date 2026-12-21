@@ -1,5 +1,7 @@
 # The Playground — design and acceptance contract
 
+**December 21 update.** PG-01 through PG-05 are recorded complete. See [reference players](REFERENCE_PLAYERS.md) and [per-seat settings](PLAYER_SETTINGS.md) for the current implementation. HB-v39-02-C is published. Earlier snapshot findings and first-stamp decisions below are historical. The [study contracts](STUDIES.md) extend this plan. See [Growth Pops](GROWTH_POPS.md) and [coverage](COVERAGE.md). The pilot contract remains in force.
+
 Working plan adopted for documentation on December 19, 2026. See [active tasks](../../TASKS.md), [research goals](../LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md), [migration evidence](../rules/V39_01_MIGRATION.md) and [prior task record](PRIOR_TASKS.md). The supplied Playground vision is the rationale. This file keeps the decisions needed to work without a copy of the Word document. Proposed capabilities below are specifications until verified.
 
 ## Why preserve an imperfect player?
@@ -8,7 +10,7 @@ A learned buyer that defeats a particular opponent may have discovered only that
 
 The aim is to discover meaningful strategic choices, dead effects and simple approaches that crowd out alternatives. An independent player finding a move the designer missed is a successful research result. The highest tournament score alone says little about which mechanic deserves revision.
 
-## What the supplied snapshot establishes
+## December 19 snapshot before PG-01 through PG-05
 
 Source reference for comparison only: `leaf(20261219-164211).tgz`. Its SHA-256 is `2b9e319deafaebc28c553c289deb020c4309f6a83e0f0f7d6165fae14a4eec8b`. The supplied pip file hashes to `e360c7a20334e47dfecef2b8f1df2bac30c4e83960ff346d5e84735a9d56b2ed`. A new archive can have different packaging. Verify actual effective files in the live checkout. Neither hash is a Git revision.
 
