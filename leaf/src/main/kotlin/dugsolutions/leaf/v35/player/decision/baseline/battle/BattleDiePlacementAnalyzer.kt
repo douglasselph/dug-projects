@@ -15,7 +15,7 @@ import kotlin.math.abs
  * First-Main Draw comparison; B8 uses the same projection for actual placement.
  */
 class BattleDiePlacementAnalyzer(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val rowAssessor: BattleRowAssessor = BattleRowAssessor(policy),
     private val actionAnalyzer: BattleActionAnalyzer = BattleActionAnalyzer(
         swingEvaluator = BattleSwingEvaluator(policy)

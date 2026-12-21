@@ -18,7 +18,7 @@ import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
  * must set [initialRaisePending] to false to avoid counting it twice.
  */
 class BattleSappingSnapdragonProjector(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val rowAssessor: BattleRowAssessor = BattleRowAssessor(policy),
     private val analyzer: BattleActionAnalyzer = BattleActionAnalyzer(BattleSwingEvaluator(policy))
 ) {

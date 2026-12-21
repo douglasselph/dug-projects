@@ -114,6 +114,9 @@ open class HumanBaselinePolicy(
     }
 
     companion object {
+        /** The active seat's policy (see [HumanBaselineSettings]), or a new default policy outside any seat. */
+        fun active(): HumanBaselinePolicy = HumanBaselineSettings.activePolicy() ?: HumanBaselinePolicy()
+
         /**
          * Hold or use a Ready Plant in Cultivation (designer-agreed direction, 17 Dec 2026).
          * A Plant spent now stays spent through the coming Battle unless the Creature

@@ -10,6 +10,7 @@ import dugsolutions.leaf.v35.plant.PlantValueResolver
 import dugsolutions.leaf.v35.plant.domain.PlantCard
 import dugsolutions.leaf.v35.game.intervention.MechanicalInterventionFactory
 import dugsolutions.leaf.v35.player.decision.DecisionDirector
+import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselineSettings
 import dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer
 import dugsolutions.leaf.v35.player.decision.random.StrategySeedStreams
 import dugsolutions.leaf.v35.player.decision.trace.DecisionReasoningSink
@@ -70,6 +71,24 @@ fun interface PlayerDecisionFactory {
                         strategyRandomizer = strategyRandomizer,
                         reasoningSink = reasoningSink
                     )
+            }
+
+        /**
+         * Human Baseline playing with one seat's own [settings]. Each game gets a fresh director built and run under
+         * them, so seats with different settings can share a match. With [HumanBaselineSettings.defaults] it plays
+         * exactly as [humanBaseline].
+         */
+        fun humanBaseline(settings: HumanBaselineSettings): PlayerDecisionFactory =
+            object : PlayerDecisionFactory {
+                override fun create(): DecisionDirector = settings.director()
+
+                override fun create(strategyRandomizer: StrategyRandomizer): DecisionDirector =
+                    settings.director(strategyRandomizer)
+
+                override fun create(
+                    strategyRandomizer: StrategyRandomizer,
+                    reasoningSink: DecisionReasoningSink
+                ): DecisionDirector = settings.director(strategyRandomizer, reasoningSink)
             }
 
         /** Canonical baseline means Human Baseline. */

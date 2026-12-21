@@ -40,7 +40,7 @@ data class BattleEnabledPlantOpportunity(
 class BattleEnabledPlantAnalyzer(
     private val cardScorers: HumanBaselineCardScorerRegistry =
         HumanBaselineCardScorerRegistry(),
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val ownTotalChangeAnalyzer: BattleOwnTotalChangeAnalyzer =
         BattleOwnTotalChangeAnalyzer(policy),
     private val ownDieCollateralAnalyzer: BattleOwnDieCollateralAnalyzer =

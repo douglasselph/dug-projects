@@ -17,7 +17,7 @@ import dugsolutions.leaf.v35.player.decision.effect.EffectDiePairChoice
  * legal pair without mutating gameplay state.
  */
 class BattleOwnDieSwapPairAnalyzer(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val ownTotalChangeAnalyzer: BattleOwnTotalChangeAnalyzer =
         BattleOwnTotalChangeAnalyzer(policy)
 ) {

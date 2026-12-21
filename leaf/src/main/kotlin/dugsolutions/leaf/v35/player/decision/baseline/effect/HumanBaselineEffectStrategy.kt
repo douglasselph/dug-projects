@@ -83,7 +83,7 @@ class HumanBaselineEffectStrategy(
     internal val cardScorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
     internal val plantPreservationEvaluator: PlantPreservationEvaluator = PlantPreservationEvaluator(cardScorers),
     internal val influenceRegistry: BaselineInfluenceRegistry = BaselineInfluenceRegistry(cardScorers),
-    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     internal val pollenTheftEvaluator: BattlePollenTheftEvaluator = BattlePollenTheftEvaluator(policy),
     internal val rootWellTargetAnalyzer: BattleRootWellTargetAnalyzer = BattleRootWellTargetAnalyzer(policy),
     internal val immediateStrikeResolveEvaluator: BattleImmediateStrikeResolveEvaluator =

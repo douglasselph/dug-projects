@@ -27,7 +27,7 @@ data class BattlePollenTheftEvaluation(
  * Swing and Strike-VP machinery.
  */
 class BattlePollenTheftEvaluator(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val rowAssessor: BattleRowAssessor = BattleRowAssessor(policy),
     private val actionAnalyzer: BattleActionAnalyzer = BattleActionAnalyzer(
         swingEvaluator = BattleSwingEvaluator(policy)

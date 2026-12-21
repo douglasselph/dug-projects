@@ -13,7 +13,7 @@ import dugsolutions.leaf.v35.player.decision.effect.EffectDiePairChoice
  * evaluates an already-legal pair without mutating game state.
  */
 class BattleSetDieToMatchAnalyzer(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val ownTotalChangeAnalyzer: BattleOwnTotalChangeAnalyzer =
         BattleOwnTotalChangeAnalyzer(policy)
 ) {

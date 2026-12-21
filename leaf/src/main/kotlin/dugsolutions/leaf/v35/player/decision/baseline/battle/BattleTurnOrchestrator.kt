@@ -40,7 +40,7 @@ data class BattleTurnOrchestration(
  */
 class BattleTurnOrchestrator(
     private val cardScorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val continuationAssessor: BattleContinuationAssessor = BattleContinuationAssessor(policy),
     private val tempoAssessor: BattleTempoAssessor = BattleTempoAssessor(policy),
     private val directAnalyzer: BattleDirectSupportAnalyzer = BattleDirectSupportAnalyzer(policy),

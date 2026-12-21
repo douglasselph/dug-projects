@@ -20,7 +20,7 @@ import kotlin.math.abs
  * No mechanical RNG is consumed and no post-reroll result is pre-resolved.
  */
 class BattleGustOfPetalsStrikeRowAnalyzer(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val rowAssessor: BattleRowAssessor = BattleRowAssessor(policy),
     private val actionAnalyzer: BattleActionAnalyzer = BattleActionAnalyzer(
         swingEvaluator = BattleSwingEvaluator(policy)

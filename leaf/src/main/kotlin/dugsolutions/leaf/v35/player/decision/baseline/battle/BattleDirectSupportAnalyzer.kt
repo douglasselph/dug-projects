@@ -54,7 +54,7 @@ data class BattleDirectSupportAnalysis(
  * tactical realization exists; this helper does not invent a target or consume RNG.
  */
 class BattleDirectSupportAnalyzer(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val ownTotalChangeAnalyzer: BattleOwnTotalChangeAnalyzer =
         BattleOwnTotalChangeAnalyzer(policy),
     private val placementAnalyzer: BattleDiePlacementAnalyzer =

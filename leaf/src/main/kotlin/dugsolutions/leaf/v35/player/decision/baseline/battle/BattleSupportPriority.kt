@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
 
 class BattleSupportPriority(
     private val cardScorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val directAnalyzer: BattleDirectSupportAnalyzer =
         BattleDirectSupportAnalyzer(policy),
     private val enablingAnalyzer: BattleEnablingSupportAnalyzer =

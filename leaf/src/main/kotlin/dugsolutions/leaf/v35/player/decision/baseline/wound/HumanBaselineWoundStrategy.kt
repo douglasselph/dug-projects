@@ -18,7 +18,7 @@ class HumanBaselineWoundStrategy(
     internal val scoreEngine: BaselineScoreEngine = BaselineScoreEngine(),
     internal val cardScorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
     internal val influenceRegistry: BaselineInfluenceRegistry = BaselineInfluenceRegistry(cardScorers),
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     internal val battleEnabledPlantAnalyzer: BattleEnabledPlantAnalyzer =
         BattleEnabledPlantAnalyzer(cardScorers = cardScorers, policy = policy),
     internal val plantPreservationEvaluator: PlantPreservationEvaluator =

@@ -16,7 +16,7 @@ import dugsolutions.leaf.v35.player.decision.context.DecisionContext
  * Plant valuation and downstream die targeting can share one factual analysis.
  */
 class BattleOwnDieCollateralAnalyzer(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val rowAssessor: BattleRowAssessor = BattleRowAssessor(policy),
     private val actionAnalyzer: BattleActionAnalyzer = BattleActionAnalyzer(
         swingEvaluator = BattleSwingEvaluator(policy)

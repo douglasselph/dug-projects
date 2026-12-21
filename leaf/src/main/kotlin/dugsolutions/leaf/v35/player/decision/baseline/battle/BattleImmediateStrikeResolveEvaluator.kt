@@ -24,7 +24,7 @@ data class BattleImmediateStrikeResolveEvaluation(
  * hidden; capacity counts only the public number of held Wisps.
  */
 class BattleImmediateStrikeResolveEvaluator(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val rowAssessor: BattleRowAssessor = BattleRowAssessor(policy),
     private val capacityAssessor: BattleSupportCapacityAssessor = BattleSupportCapacityAssessor(),
     private val vpImpact: BattleVpImpact = BattleVpImpact()

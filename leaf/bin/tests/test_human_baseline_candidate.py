@@ -21,7 +21,7 @@ spec.loader.exec_module(mod)
 KOTLIN = "src/main/kotlin/dugsolutions/leaf/v35"
 DIRECTOR = "\n".join(
     [f"    internal val {area} = {cls}(" for area, cls in mod.DECISION_AREAS.items()]
-    + ["    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy(),",
+    + ["    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),",
        "    fun createDirector(): DecisionDirector = DecisionDirector("]
     + [f"        {area} = {area}," for area in mod.DECISION_AREAS]
     + ["        considersNoEffectActivations = true", "    )"])

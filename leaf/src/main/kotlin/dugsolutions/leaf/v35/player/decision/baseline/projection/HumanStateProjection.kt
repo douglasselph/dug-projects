@@ -133,7 +133,7 @@ data class ProjectedOutcome(
  * Purchase tiers use doubles and are never rounded to simulated physical faces.
  */
 class HumanProjectionEvaluator(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val battleSwing: BattleSwingEvaluator = BattleSwingEvaluator(policy)
 ) {
     fun evaluate(context: DecisionContext, before: ProjectedState, after: ProjectedState): ProjectedOutcome {

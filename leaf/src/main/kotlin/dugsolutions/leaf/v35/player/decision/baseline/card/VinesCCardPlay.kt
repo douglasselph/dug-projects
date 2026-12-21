@@ -46,7 +46,7 @@ object VinesCCardPlay {
         context: DecisionContext,
         sourceId: CreatureCardId?,
         registry: HumanBaselineCardScorerRegistry,
-        policy: HumanBaselinePolicy = HumanBaselinePolicy()
+        policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
     ): Pair<CreatureCardView, Int>? = chained(context, sourceId, PlantType.ROOT, registry, policy)
 
     /** The Ready Plant of [type] a mandatory chain activates (the best value) and its value, or null. */
@@ -55,7 +55,7 @@ object VinesCCardPlay {
         sourceId: CreatureCardId?,
         type: PlantType,
         registry: HumanBaselineCardScorerRegistry,
-        policy: HumanBaselinePolicy = HumanBaselinePolicy()
+        policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
     ): Pair<CreatureCardView, Int>? =
         readyPlants(context, sourceId, type).map { it to rootValue(context, it, registry, policy) }.maxByOrNull { it.second }
 }

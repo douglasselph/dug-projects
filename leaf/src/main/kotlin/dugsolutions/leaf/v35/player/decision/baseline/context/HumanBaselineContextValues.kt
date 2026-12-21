@@ -127,7 +127,7 @@ data class PhasePreservationObservation(
 class PhasePreservationValue(
     private val scorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
     private val refreshValue: CreatureRefreshValue = CreatureRefreshValue(scorers),
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy()
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
 ) {
     companion object {
         /** Rulebook: normally two Main Action tokens per round. */

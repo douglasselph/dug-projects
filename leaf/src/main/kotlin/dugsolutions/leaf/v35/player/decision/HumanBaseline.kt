@@ -14,7 +14,7 @@ object HumanBaseline {
     fun createDirector(
         strategyRandomizer: StrategyRandomizer = StrategyRandomizer.create(),
         reasoningSink: DecisionReasoningSink = DecisionReasoningSink.NONE,
-        policy: HumanBaselinePolicy = HumanBaselinePolicy()
+        policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
     ): DecisionDirector =
         HumanBaselineDecisionDirector(
             strategyRandomizer = strategyRandomizer,

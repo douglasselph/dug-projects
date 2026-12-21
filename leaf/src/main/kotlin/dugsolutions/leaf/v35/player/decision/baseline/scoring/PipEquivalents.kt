@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.player.decision.baseline.scoring
 
+import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselineSettings
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
@@ -46,8 +47,16 @@ class PipEquivalents private constructor(private val values: Map<String, Double>
             "die.gained_per_cultivation_round"
         )
 
-        /** The weights the Human Baseline plays with, read once from [FILE]. */
-        val current: PipEquivalents by lazy { load(Path.of(FILE)) }
+        private val fromFile: PipEquivalents by lazy { load(Path.of(FILE)) }
+
+        /** The weights in [FILE], read once per JVM. */
+        fun file(): PipEquivalents = fromFile
+
+        /**
+         * The weights the Human Baseline plays with: those of the seat now deciding (see [HumanBaselineSettings]),
+         * or [file] outside any seat.
+         */
+        val current: PipEquivalents get() = HumanBaselineSettings.activeWeights() ?: fromFile
 
         fun load(path: Path): PipEquivalents {
             require(Files.exists(path)) { "Human Baseline weights file not found: $path (run from leaf/)" }

@@ -48,7 +48,7 @@ data class BattleEnablingSupportAnalysis(
 class BattleEnablingSupportAnalyzer(
     private val cardScorers: HumanBaselineCardScorerRegistry =
         HumanBaselineCardScorerRegistry(),
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val enabledPlantAnalyzer: BattleEnabledPlantAnalyzer =
         BattleEnabledPlantAnalyzer(cardScorers, policy)
 ) {

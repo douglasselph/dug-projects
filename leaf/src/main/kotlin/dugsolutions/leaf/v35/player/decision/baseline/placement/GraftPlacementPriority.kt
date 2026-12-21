@@ -26,7 +26,7 @@ object GraftPlacementPriority {
         context: DecisionContext,
         type: PlantType,
         placement: GraftPlacement,
-        policy: HumanBaselinePolicy = HumanBaselinePolicy()
+        policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
     ): PriorityScore {
         val creature = context.self.board.creature
         var score = PriorityScore(base = BASE_SCORE)

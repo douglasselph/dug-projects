@@ -23,7 +23,7 @@ class HumanBaselineRewardStrategy(
     private val delegate: RewardStrategy = MechanicalRewardStrategy(),
     internal val scoreEngine: BaselineScoreEngine = BaselineScoreEngine(),
     internal val influenceRegistry: BaselineInfluenceRegistry = BaselineInfluenceRegistry(),
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val strategyRandomizer: StrategyRandomizer = StrategyRandomizer.create()
 ) : RewardStrategy {
     override fun chooseCritter(request: ChooseCritterRequest): Critter {

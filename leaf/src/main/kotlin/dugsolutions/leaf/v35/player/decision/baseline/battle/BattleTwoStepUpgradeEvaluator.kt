@@ -20,7 +20,7 @@ data class BattleTwoStepUpgradeEvaluation(
  * by expected current-Battle value. No roll is performed or pre-resolved here.
  */
 class BattleTwoStepUpgradeEvaluator(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val ownTotalChangeAnalyzer: BattleOwnTotalChangeAnalyzer =
         BattleOwnTotalChangeAnalyzer(policy)
 ) {

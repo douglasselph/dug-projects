@@ -12,7 +12,7 @@ import kotlin.math.abs
  * realization type and decide whether a resulting action is worth spending.
  */
 class BattleOwnTotalChangeAnalyzer(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val rowAssessor: BattleRowAssessor = BattleRowAssessor(policy),
     private val actionAnalyzer: BattleActionAnalyzer = BattleActionAnalyzer(
         swingEvaluator = BattleSwingEvaluator(policy)

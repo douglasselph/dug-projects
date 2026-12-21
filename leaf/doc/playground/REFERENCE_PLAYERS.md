@@ -39,7 +39,7 @@ The registry and resolver are outside the candidate's inputs (`src/simulation`, 
 - **Two players only.** The acceptance replay runs Human Baseline at 3 and 4 players, but no fixture or parity check binds the reference there; multiplayer claims wait for PG-15.
 - **The original cannot co-play with the corrected player.** It is archive-only: it replays at its own revision, not in the current checkout. Mixed matches need one compatible runtime.
 - **Parity is by construction.** The named profile uses the same factory as the unmodified path; the six games show the resolution adds no randomness, wrapper or setting. They are not a strength comparison.
-- **Settings per seat are not isolated** (PG-05). Both seats must use the default weights, policy and personality; the registry has no way to give one seat different settings.
+- **Per-seat settings (PG-05, 21 Dec 2026)** are now possible through `PlayerDecisionFactory.humanBaseline(settings)` ([PLAYER_SETTINGS.md](PLAYER_SETTINGS.md)). A registry name still loads with the default settings. The change altered Human Baseline code, so `HB-v39-02-B` no longer loads in the checkout. Its descendant `HB-v39-02-C`, with identical play under default settings, is recorded after the change is committed.
 - **The load check reads source and data files from `leaf/`.** It does not inspect compiled classes, so a stale build of changed sources would pass; Gradle rebuilds before running.
 - **Known strategic quirks** are in [BASELINE_REVIEW.md](BASELINE_REVIEW.md): the toss-up disagreement, Forget-Me-Not and Root & Scoot covered in Battle only, Cultivation's Buy reach not deducting held Critter worth, chronicles without alternatives or strategy draws.
 

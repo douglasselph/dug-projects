@@ -31,7 +31,7 @@ class HumanBaselineBuyStrategy(
     internal val influenceRegistry: BaselineInfluenceRegistry = BaselineInfluenceRegistry(cardScorers),
     purchaseScoreModifier: PurchaseScoreModifier = PurchaseScoreModifier.NONE,
     strategyRandomizer: StrategyRandomizer = StrategyRandomizer.create(),
-    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy()
+    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
 ) : BuyStrategy {
 
     private val buyPlanner = HumanBaselineBuyPlanner(

@@ -13,7 +13,7 @@ import dugsolutions.leaf.v35.tokens.Critter
  * cards. Root on a Roll and Root Cause already have projections.
  */
 class RootsCBattlePriority(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val ownTotal: BattleOwnTotalChangeAnalyzer = BattleOwnTotalChangeAnalyzer(policy)
 ) {
     companion object {

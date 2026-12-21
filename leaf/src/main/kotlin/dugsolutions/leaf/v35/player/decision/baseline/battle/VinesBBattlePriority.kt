@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
  */
 class VinesBBattlePriority(
     private val cardScorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val weights: PipEquivalents = PipEquivalents.current
 ) {
     private val origin = BattleUtilityPolicy.ORIGIN

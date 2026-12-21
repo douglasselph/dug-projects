@@ -36,7 +36,7 @@ object FlowersCCardPlay {
         context: DecisionContext,
         effect: GameEffect,
         registry: HumanBaselineCardScorerRegistry,
-        policy: HumanBaselinePolicy = HumanBaselinePolicy()
+        policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
     ): Pair<CreatureCardView, Int>? = VinesCCardPlay.chained(context, sourceId(context, effect), PlantType.VINE, registry, policy)
 
     /** Bursting Blossom's Draws: dice at their maximum after [vine] acts, up to 2. */

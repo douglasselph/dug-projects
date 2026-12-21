@@ -22,7 +22,7 @@ import kotlin.math.max
  * - Bee-loved Bloom: the Bee gained or stolen, and every Bee placed at its boosted worth for free.
  */
 class FlowersBBattlePriority(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val weights: PipEquivalents = PipEquivalents.current
 ) {
     private val origin = BattleUtilityPolicy.ORIGIN

@@ -1,7 +1,9 @@
 package dugsolutions.leaf.simulation.v35.experiment.battlepacing
 
 import dugsolutions.leaf.v35.game.Game
+import dugsolutions.leaf.v35.player.Player
 import dugsolutions.leaf.v35.player.PlayerId
+import dugsolutions.leaf.v35.player.decision.DecisionSeat
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.player.decision.battle.*
 import dugsolutions.leaf.v35.player.decision.support.SupportAction
@@ -22,8 +24,12 @@ interface EngagementMainPlanSource {
  * This preserves the existing choice policy while enforcing v38 timing.
  */
 class HumanGuidedEngagementPolicy(private val game: Game) : EngagementPolicy, EngagementMainPlanSource {
-    private val supportContinuation = EngagementSupportContinuation()
-    private val mainTiming = EngagementMainTimingPlanner()
+    /** Timing and continuation helpers, one pair per seat, each built under that seat's settings. */
+    private class SeatHelpers(
+        val supportContinuation: EngagementSupportContinuation = EngagementSupportContinuation(),
+        val mainTiming: EngagementMainTimingPlanner = EngagementMainTimingPlanner()
+    )
+    private val helpers = mutableMapOf<DecisionSeat, SeatHelpers>()
     // Preserve timing across Supports unless a Wisp removes a planned opportunity.
     private val rowCommitments = mutableMapOf<Pair<PlayerId, StrikeRow>, EngagementMainTimingDecision>()
 
@@ -32,6 +38,13 @@ class HumanGuidedEngagementPolicy(private val game: Game) : EngagementPolicy, En
 
     override fun choose(request: EngagementDecision): EngagementChoice {
         val player = game.players.first { it.id == request.playerId }
+        val seat = player.decisions.seat
+        return seat.run { choose(request, player, helpers.getOrPut(seat) { SeatHelpers() }) }
+    }
+
+    private fun choose(request: EngagementDecision, player: Player, seatHelpers: SeatHelpers): EngagementChoice {
+        val supportContinuation = seatHelpers.supportContinuation
+        val mainTiming = seatHelpers.mainTiming
         val card = game.config.roundValues.cardFor(requireNotNull(game.currentRound))
         val key = request.playerId to request.row
         val previous = rowCommitments[key]

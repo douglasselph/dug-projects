@@ -35,7 +35,7 @@ class HumanBaselineDecisionDirector(
     strategyRandomizer: StrategyRandomizer = StrategyRandomizer.create(),
     reasoningSink: DecisionReasoningSink = DecisionReasoningSink.NONE,
     purchaseScoreModifier: PurchaseScoreModifier = PurchaseScoreModifier.NONE,
-    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     internal val scoreEngine: BaselineScoreEngine = BaselineScoreEngine(
         randomizer = strategyRandomizer,
         reasoningSink = reasoningSink

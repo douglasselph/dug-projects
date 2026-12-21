@@ -11,6 +11,7 @@ import dugsolutions.leaf.v35.plant.GrovePlantResolver
 import dugsolutions.leaf.v35.player.di.PlayerFactory
 import dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer
 import dugsolutions.leaf.v35.player.decision.random.StrategySeedStreams
+import dugsolutions.leaf.v35.player.decision.DecisionSeat
 import dugsolutions.leaf.v35.player.decision.trace.DecisionReasoningSink
 import dugsolutions.leaf.v35.random.Randomizer
 import dugsolutions.leaf.v35.random.die.di.DieFactory
@@ -76,6 +77,11 @@ class GameFactory(
                 )
                 val experiment = config.decisionExperiment?.takeIf {
                     config.decisionExperimentSeats == null || index in config.decisionExperimentSeats
+                }
+                // The experiment's policy is built here, outside the seat, so it cannot honor per-seat settings.
+                check(experiment == null || originalDecisions.seat === DecisionSeat.SHARED) {
+                    "Seat ${index + 1} has its own Human Baseline settings; a decision experiment cannot be isolated " +
+                        "to it. Run the experiment with shared settings."
                 }
                 val decisions = if (experiment == null) originalDecisions else originalDecisions.copy(
                     cultivationMain = dugsolutions.leaf.v35.player.decision.cultivation.ConfiguredCultivationMainPolicy(

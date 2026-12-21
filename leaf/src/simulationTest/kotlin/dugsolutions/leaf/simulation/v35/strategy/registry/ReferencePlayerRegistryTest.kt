@@ -40,6 +40,8 @@ class ReferencePlayerRegistryTest {
     companion object {
         private const val CANDIDATE = "HB-v39-02-B"
         private const val ORIGINAL = "HB-v39-02-A"
+        /** A test name for a stand-in record of the current checkout. */
+        private const val CHECKOUT = "HB-v39-02-T"
         private val REGISTRY = Path.of(ReferencePlayerRegistry.REGISTRY)
 
         private fun sha256(bytes: ByteArray): String =
@@ -88,19 +90,49 @@ class ReferencePlayerRegistryTest {
         return ReferencePlayerRegistry(registry = file)
     }
 
-    /** A copy of the candidate's record with one recorded input hash altered; returns its new folder (named by ID). */
-    private fun alteredRecord(path: String): Path {
+    /**
+     * A stand-in record of the current checkout: the published candidate's identity with every input hash and the
+     * code list brought up to date. It lets these tests exercise loading whether or not the checkout still matches a
+     * registered candidate.
+     */
+    private fun checkoutIdentity(): String {
         val entry = ReferencePlayerRegistry().entries.getValue(CANDIDATE)
-        val original = Files.readString(Path.of(entry.record, "identity.json"))
+        val hashed = Regex("""^( {6}"([^"]+)": ")([0-9a-f]{64})(",?)$""", RegexOption.MULTILINE)
+        val updated = hashed.replace(Files.readString(Path.of(entry.record, "identity.json"))) { m ->
+            val file = Path.of(m.groupValues[2])
+            if (Files.isRegularFile(file)) m.groupValues[1] + sha256(Files.readAllBytes(file)) + m.groupValues[4]
+            else m.value
+        }
+        val code = Files.walk(Path.of("src/main")).use { paths ->
+            paths.iterator().asSequence().filter { Files.isRegularFile(it) }
+                .map { it.toString().replace('\\', '/') }.sorted().toList()
+        }.joinToString(",\n") { "      \"$it\": \"${sha256(Files.readAllBytes(Path.of(it)))}\"" }
+        val start = updated.indexOf("    \"code\": {\n") + "    \"code\": {\n".length
+        val end = updated.indexOf("\n    }", start)
+        check(start > 20 && end > start) { "No code inputs in the record" }
+        return updated.substring(0, start) + code + updated.substring(end)
+    }
+
+    /** Writes [identity] as a record folder named by its ID. */
+    private fun writeRecord(identity: String): Path {
+        val folder = Path.of("build/tmp/reference-players").resolve(sha256(identity.toByteArray()))
+        Files.createDirectories(folder)
+        Files.writeString(folder.resolve("identity.json"), identity)
+        return folder
+    }
+
+    /** A record of the current checkout with one recorded input hash altered. */
+    private fun alteredRecord(path: String): Path {
+        val original = checkoutIdentity()
         val marker = "\"$path\": \""
         val start = original.indexOf(marker) + marker.length
         check(start >= marker.length) { "No $path in the record" }
-        val altered = original.substring(0, start) + "0".repeat(64) + original.substring(start + 64)
-        val folder = Path.of("build/tmp/reference-players").resolve(sha256(altered.toByteArray()))
-        Files.createDirectories(folder)
-        Files.writeString(folder.resolve("identity.json"), altered)
-        return folder
+        return writeRecord(original.substring(0, start) + "0".repeat(64) + original.substring(start + 64))
     }
+
+    /** A registry holding the real entries plus [CHECKOUT], a provisional name for the current checkout. */
+    private fun checkoutRegistry(vararg extra: String): ReferencePlayerRegistry =
+        registryWith(*entryLines(CHECKOUT, writeRecord(checkoutIdentity())), *extra)
 
     private fun entryLines(name: String, folder: Path, status: String = "provisional") = arrayOf(
         "$name.candidate=${folder.fileName}", "$name.record=$folder", "$name.revision=d416d41a",
@@ -110,10 +142,19 @@ class ReferencePlayerRegistryTest {
     // Resolution
 
     @Test
-    fun `the corrected player resolves by name and builds a fresh director per seat`() {
-        val profile = StrategyProfile.named(CANDIDATE, players = 2)
-        assertEquals(CANDIDATE, profile.name)
+    fun `a name whose record matches the checkout resolves and builds a fresh director per seat`() {
+        val profile = checkoutRegistry().resolve(CHECKOUT, players = 2, allowProvisional = true)
+        assertEquals(CHECKOUT, profile.name)
         assertNotSame(profile.createDirector(), profile.createDirector())
+    }
+
+    @Test
+    fun `the published HB-v39-02-B refuses to load once the player's code has changed`() {
+        // Per-seat settings (21 Dec 2026) changed Human Baseline code without changing play; until a descendant is
+        // recorded from a clean commit, the published candidate replays only at its revision.
+        val error = assertFailsWith<ReferencePlayerException> { StrategyProfile.named(CANDIDATE, players = 2) }
+        assertContains(error.message!!, "incompatible loading")
+        assertContains(error.message!!, "src/main/")
     }
 
     @Test
@@ -213,7 +254,7 @@ class ReferencePlayerRegistryTest {
 
     @Test
     fun `the named reference plays the same games as the unmodified Human Baseline`() {
-        val named = StrategyProfile.named(CANDIDATE, players = 2).decisionFactory
+        val named = checkoutRegistry().resolve(CHECKOUT, players = 2, allowProvisional = true).decisionFactory
         listOf(GameMode.FULL, GameMode.TRAINING).forEach { mode ->
             listOf(20261221L, 20261222L, 20261223L).forEach { seed ->
                 val reference = play(PlayerDecisionFactory.humanBaseline(), mode, seed)
@@ -228,13 +269,14 @@ class ReferencePlayerRegistryTest {
 
     @Test
     fun `a registered player replays unchanged after another candidate is added`() {
-        val before = registryWith().resolve(CANDIDATE, players = 2)
+        val before = checkoutRegistry().resolve(CHECKOUT, players = 2, allowProvisional = true)
         val first = play(before.decisionFactory, GameMode.FULL, 20261224L)
         val descendant = alteredRecord("data/ai/human-baseline-pip-equivalents.properties")
-        val after = registryWith(*entryLines("HB-v39-02-D", descendant))
-        val again = play(after.resolve(CANDIDATE, players = 2).decisionFactory,
+        val after = checkoutRegistry(*entryLines("HB-v39-02-D", descendant))
+        val again = play(after.resolve(CHECKOUT, players = 2, allowProvisional = true).decisionFactory,
             GameMode.FULL, 20261224L)
         assertEquals(first.chronicle, again.chronicle)
+        assertEquals(after.entries.getValue(CHECKOUT), checkoutRegistry().entries.getValue(CHECKOUT))
         assertEquals(after.entries.getValue(CANDIDATE), registryWith().entries.getValue(CANDIDATE))
         assertFailsWith<ReferencePlayerException> { after.resolve("HB-v39-02-D", 2, allowProvisional = true) }
     }

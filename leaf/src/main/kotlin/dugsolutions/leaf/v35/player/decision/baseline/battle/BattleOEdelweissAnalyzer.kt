@@ -52,7 +52,7 @@ class BattleOEdelweissAnalyzer(
                 )
                 // Flowers C (17 Dec): in Cultivation each Plant played carries its hold-for-Battle cost.
                 if (context.phase == RoundCardType.CULTIVATION) {
-                    played.adjusted(VinesCCardPlay.holdCost(context, card, cardScorers, HumanBaselinePolicy()), "Hold for Battle")
+                    played.adjusted(VinesCCardPlay.holdCost(context, card, cardScorers, HumanBaselinePolicy.active()), "Hold for Battle")
                 } else played
             }
 

@@ -58,7 +58,7 @@ data class BattleRowAssessment(
  * through the injected [policy].
  */
 class BattleRowAssessor(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy()
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
 ) {
     operator fun invoke(
         context: DecisionContext,

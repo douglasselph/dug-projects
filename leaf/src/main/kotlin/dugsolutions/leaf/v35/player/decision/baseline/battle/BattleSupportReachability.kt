@@ -55,7 +55,7 @@ data class BattleSupportReachabilityAssessment(
  * headroom so a cumulative estimate cannot raise a die above its maximum face.
  */
 class BattleSupportReachability(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val rowAssessor: BattleRowAssessor = BattleRowAssessor(policy),
     private val actionAnalyzer: BattleActionAnalyzer = BattleActionAnalyzer(
         swingEvaluator = BattleSwingEvaluator(policy)

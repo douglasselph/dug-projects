@@ -45,7 +45,7 @@ data class BattleContinuationAssessment(
  * B14 owns that orchestration.
  */
 class BattleContinuationAssessor(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val rowAssessor: BattleRowAssessor = BattleRowAssessor(policy),
     private val capacityAssessor: BattleSupportCapacityAssessor =
         BattleSupportCapacityAssessor(),

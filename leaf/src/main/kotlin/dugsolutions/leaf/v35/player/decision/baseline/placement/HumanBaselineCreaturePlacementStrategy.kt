@@ -14,7 +14,7 @@ class HumanBaselineCreaturePlacementStrategy(
     private val delegate: CreaturePlacementStrategy = MechanicalCreaturePlacementStrategy(),
     internal val scoreEngine: BaselineScoreEngine = BaselineScoreEngine(),
     internal val influenceRegistry: BaselineInfluenceRegistry = BaselineInfluenceRegistry(),
-    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy()
+    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
 ) : CreaturePlacementStrategy {
     override fun choose(request: ChooseCreaturePlacementRequest): GraftPlacement {
         if (request.context == DecisionContext.EMPTY) return delegate.choose(request)

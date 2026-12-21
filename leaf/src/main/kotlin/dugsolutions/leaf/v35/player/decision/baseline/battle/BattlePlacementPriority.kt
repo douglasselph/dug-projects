@@ -16,7 +16,7 @@ import kotlin.math.roundToInt
  * result.
  */
 class BattlePlacementPriority(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val diePlacementAnalyzer: BattleDiePlacementAnalyzer =
         BattleDiePlacementAnalyzer(policy)
 ) {

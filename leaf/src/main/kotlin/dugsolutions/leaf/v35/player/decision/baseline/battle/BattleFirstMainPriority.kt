@@ -23,7 +23,7 @@ import dugsolutions.leaf.v35.round.domain.RoundCard
  */
 class BattleFirstMainPriority(
     private val cardScorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val consequenceEvaluator: BattleConsequenceEvaluator =
         BattleConsequenceEvaluator(placementAnalyzer = BattleDiePlacementAnalyzer(policy))
 ) {

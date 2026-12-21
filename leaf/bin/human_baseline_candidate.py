@@ -67,7 +67,7 @@ DECISION_AREAS = {
     "effect": "HumanBaselineEffectStrategy",
 }
 DIRECTOR_FACTS = {
-    "policy": "internal val policy: HumanBaselinePolicy = HumanBaselinePolicy()",
+    "policy": "internal val policy: HumanBaselinePolicy = HumanBaselinePolicy.active()",
     "considersNoEffectActivations": "considersNoEffectActivations = true",
 }
 # Read only when a caller opts in, so not part of a Human Baseline game (PG-01 review).
@@ -82,7 +82,8 @@ PLAYER = {
     "family": "human-baseline",
     "entry": "StrategyProfile.humanBaseline() -> PlayerDecisionFactory.humanBaseline() -> "
              "DecisionDirector.humanBaseline() -> HumanBaselineDecisionDirector.createDirector()",
-    "policy": "HumanBaselinePolicy() defaults; ResourcePersonality NEUTRAL; no PurchaseScoreModifier",
+    "policy": "HumanBaselinePolicy defaults (HumanBaselinePolicy.active() outside per-seat settings); "
+              "ResourcePersonality NEUTRAL; no PurchaseScoreModifier",
     "inherited_companions": "none: every decision area is Human Baseline's own",
     "randomness": "one StrategyRandomizer per seat from StrategySeedStreams(strategySeed, seat, DECISIONS), "
                   "separate from mechanical RNG; ties by BaselineScoreEngine; Buy close calls by CloseCallChooser",

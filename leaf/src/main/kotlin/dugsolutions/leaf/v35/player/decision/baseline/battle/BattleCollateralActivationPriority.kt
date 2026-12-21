@@ -17,7 +17,7 @@ import dugsolutions.leaf.v35.player.decision.effect.EffectDieChoice
  * engine's responsibility.
  */
 class BattleCollateralActivationPriority(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val ownDie: BattleOwnDieCollateralAnalyzer = BattleOwnDieCollateralAnalyzer(policy),
     private val gust: BattleGustOfPetalsTargetAnalyzer = BattleGustOfPetalsTargetAnalyzer(policy),
     private val strikeRow: BattleDeterministicStrikeRowTargetAnalyzer =

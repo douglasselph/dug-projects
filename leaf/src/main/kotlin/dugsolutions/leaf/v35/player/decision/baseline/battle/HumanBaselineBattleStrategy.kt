@@ -47,7 +47,7 @@ class HumanBaselineBattleStrategy(
     internal val scoreEngine: BaselineScoreEngine = BaselineScoreEngine(),
     internal val cardScorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
     internal val influenceRegistry: BaselineInfluenceRegistry = BaselineInfluenceRegistry(cardScorers),
-    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    internal val policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val strategyRandomizer: StrategyRandomizer = StrategyRandomizer.create(),
     internal val firstMainPriority: BattleFirstMainPriority = BattleFirstMainPriority(cardScorers, policy),
     internal val placementPriority: BattlePlacementPriority = BattlePlacementPriority(policy),

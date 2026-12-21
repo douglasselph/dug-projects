@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
  * Strike-row projection, so the activation score and the later target agree.
  */
 class RootsBBattlePriority(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val ownTotal: BattleOwnTotalChangeAnalyzer = BattleOwnTotalChangeAnalyzer(policy),
     private val setDieToMatch: BattleSetDieToMatchAnalyzer = BattleSetDieToMatchAnalyzer(policy)
 ) {

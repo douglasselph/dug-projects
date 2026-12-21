@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
  */
 class FlowersABattlePriority(
     private val cardScorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
-    policy: HumanBaselinePolicy = HumanBaselinePolicy()
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
 ) {
     private val origin = BattleUtilityPolicy.ORIGIN
     private val vinesC = VinesCBattlePriority(cardScorers, policy)

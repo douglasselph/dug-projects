@@ -11,7 +11,7 @@ import dugsolutions.leaf.v35.player.decision.context.DecisionContext
  * deterministic row projection; an intrinsic Raise/row bonus is NOT added again.
  */
 class BattleSappingActivationPriority(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val projector: BattleSappingSnapdragonProjector = BattleSappingSnapdragonProjector(policy)
 ) {
     fun isSapping(effect: GameEffect): Boolean = effect ==

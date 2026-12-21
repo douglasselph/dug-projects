@@ -59,7 +59,12 @@ data class DecisionDirector(
      * does (17 Dec 2026); Mechanical Control and learned policies do not, so their choice
      * sets are unchanged.
      */
-    val considersNoEffectActivations: Boolean = false
+    val considersNoEffectActivations: Boolean = false,
+    /**
+     * Runs work done on this player's behalf outside its own decision areas (such as Battle timing) under the
+     * player's own settings. [DecisionSeat.SHARED] unless the director was built from per-seat settings.
+     */
+    val seat: DecisionSeat = DecisionSeat.SHARED
 ) {
     companion object {
 
@@ -69,7 +74,7 @@ data class DecisionDirector(
         fun humanBaseline(
             strategyRandomizer: StrategyRandomizer = StrategyRandomizer.create(),
             reasoningSink: DecisionReasoningSink = DecisionReasoningSink.NONE,
-            policy: HumanBaselinePolicy = HumanBaselinePolicy()
+            policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
         ): DecisionDirector =
             HumanBaseline.createDirector(
                 strategyRandomizer = strategyRandomizer,

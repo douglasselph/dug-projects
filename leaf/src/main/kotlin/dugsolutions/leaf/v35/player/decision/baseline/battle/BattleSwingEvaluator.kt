@@ -108,7 +108,7 @@ data class BattleActionSwing(
  * higher-level strategy layers.
  */
 class BattleSwingEvaluator(
-    private val policy: HumanBaselinePolicy = HumanBaselinePolicy()
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
 ) {
     operator fun invoke(
         context: DecisionContext,

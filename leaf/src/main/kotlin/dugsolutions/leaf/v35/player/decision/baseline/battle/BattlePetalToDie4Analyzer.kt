@@ -23,7 +23,7 @@ import dugsolutions.leaf.v35.random.die.DieSides
  * the tactical cost of abandoning the trashed die's row.
  */
 class BattlePetalToDie4Analyzer(
-    policy: HumanBaselinePolicy = HumanBaselinePolicy(),
+    policy: HumanBaselinePolicy = HumanBaselinePolicy.active(),
     private val diePlacementAnalyzer: BattleDiePlacementAnalyzer =
         BattleDiePlacementAnalyzer(policy),
     private val ownTotalChangeAnalyzer: BattleOwnTotalChangeAnalyzer =
