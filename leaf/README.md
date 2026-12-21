@@ -2,9 +2,44 @@
 
 This repository contains the **analysis-only Kotlin rules engine and research tooling** for the board game **Leaf & Let Die**. It is not a player-facing implementation. Its purpose is to make concrete game-design questions **testable, reproducible, and interpretable**.
 
+## Before starting a task in the IDE
+
+Read the current [task list](TASKS.md) and inspect `git status --short` from `leaf/`. Preserve the designer’s work. Follow the requested task or the next eligible open item. A new session does not require a fresh archive, training run or full regression. The checks below apply when the evidence is relevant.
+
+### PG-06 handoff into PG-07
+
+The two-player Full reference is [frozen-v39-02](data/players/rosters/frozen-v39-02.properties). HB-v39-02-C and D are related. LB-v39-02-A inherits C outside learned Buy. Mechanical Control is diagnostic. Preserve the roster, its weights and its original evidence. For PG-07 start with the dry-run schedule described in TASKS. Do not retune, republish or select new seeds to clear a mismatch.
+
+Before the first PG-07 comparison, check the original working files and the committed evidence separately:
+
+```bash
+scripts/publish_results verify
+scripts/check_pg06
+scripts/check_pg06 --head
+```
+
+- Confirm the expected publication exists. A count of zero cannot verify PG-06. The working tree can pass while Git HEAD lacks the four training and evaluation logs. Inspect `git check-ignore -v data/research/2p/results/PG-06/bounded-and-probe/files/*.log` and `git status --short --untracked-files=all`. Report the exact gap. Keep the originals. Do not force-add, commit or alter ignore rules without authorization.
+- The PG-06 checker is checkpoint-specific. It checks files and hashes, not gameplay. After intentional code or build changes, compare against the recorded revision and explain drift. Never overwrite history to make the checker pass. An unrelated edit can proceed. Resolve evidence or identity gaps before claiming a reproducible challenge.
+- If a script is missing, report that and inspect the checkout. A source archive without Git history cannot establish what is committed.
+
+### During and after research
+
+Keep generated work under `output/`. Write new runs separately or resume only matching identities. Preserve logs, checkpoints and failures. Never assume ignored files are disposable. Follow [publishing and backup](doc/playground/PUBLISHING.md) before cleanup. Ask before long experiments and before deleting evidence.
+
+For a durable result, record the actual experiment revision, settings, roster, seeds, failures, coverage and raw archive location. Publish selected compact files under `data/research/<count>p/results/<study>/<run>/` and link the assessment from the task or study record. Verify checksums and inspect Git tracking, especially for logs. Report working-tree, committed and packaged checks separately. Leave unrun checks open. Publishing files does not promote a policy or close a study.
+
 ## Source handoff and published evidence
 
-Use `scripts/pack_leaf` for ~/Downloads/leaf.tgz. Published results under data/research are included automatically. Optional output/handoff/ is included unless --source-only is used. See [publishing and backup](doc/playground/PUBLISHING.md) for the PG-06 import, verification, archiving and cleanup. Use `scripts/publish_results list` for the local evidence index. A publication preserves files without promoting a policy or closing a study.
+Use `scripts/pack_leaf` for a normal handoff. It includes published evidence and optional `output/handoff/`. Use `--source-only` to omit all working output. Additional output selections are optional. Packaging can include files that Git ignores.
+
+For a PG-06 reference handoff, review the project’s `gradle.properties` for private settings first. The December 21 copy contained only JVM memory settings. If still safe to share, use:
+
+```bash
+scripts/pack_leaf --with-gradle-properties
+scripts/check_pg06 ~/Downloads/leaf.tgz
+```
+
+The default packer omits this file. Keep credentials private even if verification would otherwise fail. Use `scripts/publish_results list` to inspect the evidence index.
 
 ## The Playground · December 21, 2026
 

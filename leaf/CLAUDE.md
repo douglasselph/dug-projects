@@ -5,7 +5,7 @@ Analysis-only Kotlin rules engine and research tooling for the board game *Leaf 
 ## Read first (in order)
 
 1. `AGENTS.md`: Kotlin member ordering (`companion object` near the top) and the patch-ZIP convention.
-2. `README.md`: purpose, evidence discipline, workflow requirements, sources of truth.
+2. Read [Before starting a task in the IDE](README.md#before-starting-a-task-in-the-ide) first. Apply its PG-06 checks before the first PG-07 comparison. Preserve working evidence and distinguish Git, local and handoff verification. Read the README workflow and sources of truth.
 3. `TASKS.md` is the active Playground plan. Read `doc/playground/DESIGN.md` for acceptance contracts. `doc/playground/PRIOR_TASKS.md` is archival only.
 4. `doc/rules/V39_01_MIGRATION.md`: current migration record, newest entry first. Also read the *Designer decisions · 14 December* table, the rule matrix and the card ledger.
 5. `doc/LEAF_RESEARCH_GOALS_AND_EXPERIMENT_DESIGN.md`: evidence standards.
@@ -24,7 +24,7 @@ Inspect the current source before claiming a mechanic or effect is implemented. 
 - `bin/` is tracked through a `!bin/` negation in `leaf/.gitignore`; the parent repository still ignores `bin/` elsewhere. Obsolete v38 and pre-v39 scripts were removed on 16 Dec 2026 and remain recoverable from commit `6f7c430b`.
 - Human Baseline scoring principle (designer, 17 Dec 2026): every choice is driven by its measured expected gain, on the same scale as drawing a die (worth its average roll); in Battle, by the change in each Strike Square's total and its effect on the Strike. A weight is used only for an effect with no direct pip value and must state its pip equivalent. R-12 brought the remaining cards onto this scale.
 - Human Baseline weights (designer, 17 Dec 2026): a weight for an effect with no direct pip value lives in `data/ai/human-baseline-pip-equivalents.properties`, stated in pips. Its value comes from the designer's answers to concrete choice scenarios (the effect against an option of known pip value). From 17 Dec on, every such scenario is codified as a clearly named test ("designer scenario: ...") that sets up the position and confirms the expected choice. Not retroactive.
-- Follow the first eligible PG item in `TASKS.md` unless directed otherwise. Keep one reviewable change per task. PG-05 published HB-v39-02-C. Preserve it. Read `doc/playground/STUDIES.md` for RS work, `GROWTH_POPS.md` in that directory for the first post-pilot study and `COVERAGE.md` for definition-level evidence. Keep PG and RS statuses separate. Carry PG-09 pilot evidence into RS-01, then prioritize Growth Pops. Keep broad studies behind pilot review. Offline analysis never modifies live players.
+- Follow the first eligible PG item in `TASKS.md` unless directed otherwise. Keep one reviewable change per task. PG-06 established frozen-v39-02. Preserve the roster and published players. Read `doc/playground/STUDIES.md` for RS work, `GROWTH_POPS.md` in that directory for the first post-pilot study and `COVERAGE.md` for definition-level evidence. Keep PG and RS statuses separate. Carry PG-09 pilot evidence into RS-01, then prioritize Growth Pops. Keep broad studies behind pilot review. Offline analysis never modifies live players.
 
 ## Build and verify (run from `leaf/`; the git root is the parent `dug-projects/`)
 
