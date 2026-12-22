@@ -6,8 +6,8 @@ import java.nio.file.Path
 import java.security.MessageDigest
 
 /**
- * The game list of a two-player challenge on a frozen roster (Playground PG-07), built and checked before any game is
- * played.
+ * The game list of a two-player challenge on a frozen roster (Playground PG-07), or an experimental one (PG-07b.2:
+ * digest-pinned with provisional members), built and checked before any game is played. An exploratory roster is refused.
  *
  * - **Matchups.** A round robin pairs every two competitive members; a challenge pairs one candidate with every other
  *   member. Mirrors (a member against itself) are added only on request and reported separately. Diagnostics and
@@ -33,8 +33,8 @@ class ChallengeSchedule private constructor(
         /** Builds the schedule for [spec] on [roster], or throws listing every failed check. */
         fun build(spec: ChallengeSpec, roster: ReferenceRoster): ChallengeSchedule {
             val problems = mutableListOf<String>()
-            if (roster.status != ReferenceRoster.Status.FROZEN) problems +=
-                "roster ${roster.name} is ${roster.status.label}; freeze the roster before a challenge"
+            if (roster.status == ReferenceRoster.Status.EXPLORATORY) problems +=
+                "roster ${roster.name} is ${roster.status.label}; freeze the roster (or fix an experimental one) before a challenge"
             if (roster.players != 2) problems += "roster ${roster.name} is for ${roster.players} players; challenges are two-player"
             if (spec.pairs < 1) problems += "pairs must be at least 1"
             val names = roster.members.map { it.name }

@@ -1,6 +1,6 @@
 # Two-player challenge (PG-07)
 
-**21 December 2026 · v39-02.** `bin/playground_challenge` schedules, plays, reconciles, compares and replays a two-player challenge on a frozen roster. It is a plumbing check: it gives no balance verdict. Code: `src/simulation/.../playground/challenge/`.
+**21 December 2026 · v39-02.** `bin/playground_challenge` schedules, plays, reconciles, compares and replays a two-player challenge on a frozen roster, or on an experimental one (PG-07b.2: digest-pinned, provisional members allowed, see [OPENING_PROFILES.md](OPENING_PROFILES.md)). An exploratory roster is refused. It is a plumbing check: it gives no balance verdict. Code: `src/simulation/.../playground/challenge/`.
 
 ## Commands
 

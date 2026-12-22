@@ -1,6 +1,9 @@
 package dugsolutions.leaf.simulation.v35.strategy.registry
 
 import dugsolutions.leaf.simulation.v35.learning.interaction.modularFactory
+import dugsolutions.leaf.simulation.v35.playground.opening.OpeningProfile
+import dugsolutions.leaf.simulation.v35.playground.opening.OpeningProfileV2
+import dugsolutions.leaf.simulation.v35.playground.opening.OpeningProfileV3
 import dugsolutions.leaf.simulation.v35.strategy.StrategyLevel
 import dugsolutions.leaf.simulation.v35.strategy.StrategyProfile
 import dugsolutions.leaf.v35.common.CardDataFiles
@@ -33,6 +36,9 @@ import java.security.MessageDigest
  * - A `learned-buy` entry also binds a trained Buy weights file by its SHA-256: it plays the record's code in every
  *   area except Buy, which the weights decide, exactly as the held-out evaluator builds the learned seat. A changed or
  *   missing weights file is rejected like any other changed input.
+ * - An `opening-profile` entry (Playground PG-07b.2) binds an opening profile file by its SHA-256: the record's Human
+ *   Baseline with that profile's opening Buy preference, which acts only before Battle 1. The profile file in turn
+ *   binds its modifier source by SHA-256 ([OpeningProfile]), so neither can change under the name.
  * - The registry and this resolver sit outside the candidate's inputs, so registering another name never changes an
  *   existing candidate. The profile's factory builds a fresh director per seat.
  *
@@ -40,18 +46,25 @@ import java.security.MessageDigest
  */
 class ReferencePlayerRegistry(
     private val root: Path = Path.of(""),
-    private val registry: Path = root.resolve(REGISTRY)
+    private val registry: Path = root.resolve(REGISTRY),
+    /**
+     * An optional development registry (Playground PG-07b.2): research candidates such as an opening-weight sweep,
+     * read beside [registry] under the same rules. Its names must be new and provisional; it never changes an entry of
+     * [registry].
+     */
+    val development: Path? = null
 ) {
     companion object {
         const val REGISTRY = "data/players/reference-players.properties"
         private val FIELDS = setOf("candidate", "record", "revision", "family", "implementation", "status", "rules",
             "players", "parent", "purpose", "registered", "approval", "archived", "personality",
-            "weights", "weights_sha256")
+            "weights", "weights_sha256", "opening", "opening_sha256")
         private val REQUIRED = listOf("candidate", "record", "revision", "family", "implementation", "status",
             "rules", "players", "purpose")
         private const val CODE_DIR = "src/main"
         private const val HUMAN_BASELINE = "human-baseline"
         private const val LEARNED_BUY = "learned-buy"
+        private const val OPENING_PROFILE = "opening-profile"
 
         /**
          * Implementations a registry entry may name, each building a fresh director per seat. A Human Baseline entry
@@ -87,6 +100,21 @@ class ReferencePlayerRegistry(
                         cultivationSupportWeights = null, wispWeights = null, plantEffectWeights = null,
                         supportWeights = null, battleMainWeights = null)
                 )
+            },
+            // The record's Human Baseline with an opening Buy preference before Battle 1 (PG-07b.2).
+            // The file's first line names its format: v1 (OpeningProfile) or v2 (OpeningProfileV2, moderate Dice First).
+            OPENING_PROFILE to { entry, root ->
+                val path = entry.opening!!
+                val (rules, profile) = if (OpeningProfileV3.isV3(root, path)) {
+                    OpeningProfileV3.load(root, path).let { it.rules to it.profile(entry.name) }
+                } else if (OpeningProfileV2.isV2(root, path)) {
+                    OpeningProfileV2.load(root, path).let { it.rules to it.profile(entry.name) }
+                } else {
+                    OpeningProfile.load(root, path).let { it.rules to it.profile(entry.name) }
+                }
+                if (rules != entry.rules) throw ReferencePlayerException(
+                    "${entry.name}: opening profile $path is for rules $rules, not ${entry.rules}")
+                profile
             }
         )
 
@@ -130,7 +158,10 @@ class ReferencePlayerRegistry(
         val personality: String? = null,
         /** For `learned-buy`: the trained Buy weights file, relative to the checkout, and its SHA-256. */
         val weights: String? = null,
-        val weightsSha256: String? = null
+        val weightsSha256: String? = null,
+        /** For `opening-profile`: the opening profile file, relative to the checkout, and its SHA-256. */
+        val opening: String? = null,
+        val openingSha256: String? = null
     )
 
     class ReferencePlayerException(message: String) : IllegalStateException(message)
@@ -202,6 +233,13 @@ class ReferencePlayerRegistry(
                 sha256(Files.readAllBytes(file)) != entry.weightsSha256 -> differences += "changed weights $path"
             }
         }
+        entry.opening?.let { path ->
+            val file = root.resolve(path)
+            when {
+                !Files.isRegularFile(file) -> differences += "missing opening profile $path"
+                sha256(Files.readAllBytes(file)) != entry.openingSha256 -> differences += "changed opening profile $path"
+            }
+        }
         if (differences.isNotEmpty()) throw ReferencePlayerException(
             "${entry.name}: incompatible loading, ${differences.size} input(s) differ from candidate " +
                 "${entry.candidate.take(12)} (revision ${entry.revision.take(8)}): " +
@@ -210,6 +248,38 @@ class ReferencePlayerRegistry(
 
     private fun read(): Map<String, Entry> {
         if (!Files.isRegularFile(registry)) return emptyMap()
+        val fields = rawFields(registry)
+        val developmentNames = development?.let { path ->
+            if (!Files.isRegularFile(path)) throw ReferencePlayerException("development registry $path not found")
+            val extra = rawFields(path)
+            extra.keys.filter { it in fields }.takeIf { it.isNotEmpty() }?.let {
+                throw ReferencePlayerException("$path: ${it.sorted()} already in $registry; a development name must be new")
+            }
+            extra.forEach { (name, f) ->
+                if (f["status"] != Status.PROVISIONAL.label) throw ReferencePlayerException(
+                    "$path: $name is ${f["status"]}; a development candidate is provisional")
+            }
+            fields.putAll(extra)
+            extra.keys
+        }.orEmpty()
+        val entries = buildEntries(fields)
+        // A v3 opening profile is its parent's code with one reweighting: the parent must be a plain Human Baseline
+        // entry on the same candidate record.
+        entries.filter { it.opening != null && OpeningProfileV3.isV3(root, it.opening) }.forEach { entry ->
+            val parent = entries.firstOrNull { it.name == entry.parent } ?: throw ReferencePlayerException(
+                "$registry: ${entry.name} is a v3 opening profile without a registered parent")
+            if (parent.implementation != HUMAN_BASELINE || parent.personality != null || parent.candidate != entry.candidate)
+                throw ReferencePlayerException("$registry: ${entry.name}'s parent ${parent.name} must be a plain " +
+                    "Human Baseline entry on the same candidate record")
+        }
+        check(developmentNames.all { name -> entries.any { it.name == name } })
+        return entries.associateBy { it.name }
+    }
+
+    /** Names in the development registry, if one is in use. */
+    val developmentNames: Set<String> by lazy { development?.let { rawFields(it).keys.toSet() }.orEmpty() }
+
+    private fun rawFields(registry: Path): LinkedHashMap<String, MutableMap<String, String>> {
         val fields = LinkedHashMap<String, MutableMap<String, String>>()
         Files.readAllLines(registry).forEachIndexed { index, raw ->
             val line = raw.trim()
@@ -227,6 +297,10 @@ class ReferencePlayerRegistry(
             if (entry.put(field, value) != null) throw ReferencePlayerException(
                 "$registry:${index + 1}: $key is repeated; a name is never reused for different contents")
         }
+        return fields
+    }
+
+    private fun buildEntries(fields: Map<String, Map<String, String>>): List<Entry> {
         val entries = fields.map { (name, f) ->
             REQUIRED.firstOrNull { it !in f }?.let {
                 throw ReferencePlayerException("$registry: $name has no '$it'")
@@ -248,7 +322,9 @@ class ReferencePlayerRegistry(
                 approval = f["approval"],
                 personality = f["personality"],
                 weights = f["weights"],
-                weightsSha256 = f["weights_sha256"]
+                weightsSha256 = f["weights_sha256"],
+                opening = f["opening"],
+                openingSha256 = f["opening_sha256"]
             ).also {
                 it.personality?.let(::personality)
                 when (it.implementation) {
@@ -258,9 +334,19 @@ class ReferencePlayerRegistry(
                         if (it.personality != null) throw ReferencePlayerException(
                             "$registry: $name is a learned buyer; a personality acts only on the baseline")
                     }
+                    OPENING_PROFILE -> {
+                        if (it.opening == null || it.openingSha256 == null) throw ReferencePlayerException(
+                            "$registry: $name is an opening profile without 'opening' and 'opening_sha256'")
+                        if (it.personality != null || it.weights != null) throw ReferencePlayerException(
+                            "$registry: $name is an opening profile; it takes no personality or weights")
+                        if (it.family != HUMAN_BASELINE) throw ReferencePlayerException(
+                            "$registry: $name is an opening profile of the Human Baseline; family must be $HUMAN_BASELINE")
+                    }
                     else -> if (it.weights != null || it.weightsSha256 != null) throw ReferencePlayerException(
                         "$registry: $name binds weights but is not a learned buyer")
                 }
+                if (it.implementation != OPENING_PROFILE && (it.opening != null || it.openingSha256 != null))
+                    throw ReferencePlayerException("$registry: $name binds an opening profile but is not an opening-profile entry")
                 if (!Regex("[A-Za-z]+-${Regex.escape(it.rules)}-[A-Z]+").matches(name)) throw ReferencePlayerException(
                     "$registry: $name must carry its rules version and a letter, e.g. HB-${it.rules}-A")
                 if (it.status == Status.PUBLISHED && it.approval.isNullOrBlank()) throw ReferencePlayerException(
@@ -268,16 +354,17 @@ class ReferencePlayerRegistry(
             }
         }
         // A player is its candidate plus its settings: the same code with another personality is another player.
-        entries.groupBy { Triple(it.candidate, it.personality, it.weightsSha256) }.filterValues { it.size > 1 }
+        entries.groupBy { listOf(it.candidate, it.personality, it.weightsSha256, it.openingSha256) }.filterValues { it.size > 1 }
             .forEach { (key, named) ->
-                throw ReferencePlayerException("$registry: candidate ${key.first.take(12)}" +
-                    (key.second?.let { " with personality $it" } ?: "") +
-                    (key.third?.let { " with weights ${it.take(12)}" } ?: "") + " is registered as ${named.map { it.name }}")
+                throw ReferencePlayerException("$registry: candidate ${key[0]!!.take(12)}" +
+                    (key[1]?.let { " with personality $it" } ?: "") +
+                    (key[2]?.let { " with weights ${it.take(12)}" } ?: "") +
+                    (key[3]?.let { " with opening profile ${it.take(12)}" } ?: "") + " is registered as ${named.map { it.name }}")
             }
         entries.forEach { entry ->
             if (entry.parent != null && entry.parent !in fields) throw ReferencePlayerException(
                 "$registry: ${entry.name} names unknown parent '${entry.parent}'")
         }
-        return entries.associateBy { it.name }
+        return entries
     }
 }

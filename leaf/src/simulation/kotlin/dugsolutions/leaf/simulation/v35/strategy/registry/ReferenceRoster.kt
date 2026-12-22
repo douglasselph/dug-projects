@@ -25,7 +25,10 @@ class ReferenceRoster private constructor(
     val digest: String,
     val members: List<Member>,
     val diagnostics: List<Diagnostic>,
-    val gaps: Map<String, String>
+    val gaps: Map<String, String>,
+    /** The file this roster was loaded from, and the development registry its members resolved through, if any. */
+    val source: Path,
+    val development: Path?
 ) {
     companion object {
         const val DIRECTORY = "data/players/rosters"
@@ -35,7 +38,8 @@ class ReferenceRoster private constructor(
             "mechanical-control" to StrategyProfile::mechanicalControl
         )
 
-        private val MEMBER_FIELDS = setOf("role", "candidate", "family", "personality", "weights_sha256", "relative")
+        private val MEMBER_FIELDS = setOf("role", "candidate", "family", "personality", "weights_sha256", "opening_sha256",
+            "relative")
         private val ROSTER_FIELDS = setOf("name", "rules", "players", "mode", "status", "note")
 
         /** Loads and checks the roster at [path]; members resolve through [registry]. */
@@ -62,11 +66,12 @@ class ReferenceRoster private constructor(
                 pinned("family", entry.family)
                 pinned("personality", entry.personality)
                 pinned("weights_sha256", entry.weightsSha256)
+                pinned("opening_sha256", entry.openingSha256)
                 if (entry.rules != need("rules")) fail("$name plays rules ${entry.rules}, not ${need("rules")}")
                 f["relative"]?.let { if (it !in memberFields) fail("$name: relative $it is not a member") }
-                val allowProvisional = status == Status.EXPLORATORY
+                val allowProvisional = status != Status.FROZEN
                 if (entry.status == ReferencePlayerRegistry.Status.PROVISIONAL && !allowProvisional) {
-                    fail("$name is provisional; only an exploratory roster may include it")
+                    fail("$name is provisional; only an exploratory roster (or an experimental one) may include it")
                 }
                 Member(name, entry, f["relative"], registry.resolve(name, players, allowProvisional))
             }
@@ -86,7 +91,7 @@ class ReferenceRoster private constructor(
 
             return ReferenceRoster(need("name"), need("rules"), players, need("mode"), status,
                 MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) },
-                members, diagnostics, gaps)
+                members, diagnostics, gaps, path, registry.development)
         }
 
         private fun grouped(
@@ -111,7 +116,13 @@ class ReferenceRoster private constructor(
         /** May include provisional members and unfilled slots, disclosed in its report. */
         EXPLORATORY("exploratory"),
         /** Every member published and every slot filled. */
-        FROZEN("frozen");
+        FROZEN("frozen"),
+        /**
+         * A fixed set of players for one experiment (Playground PG-07b.2): every slot filled and the file pinned by its
+         * digest like a frozen roster, but provisional members allowed, so research profiles can play a challenge
+         * without being published. Its results describe those profiles, never the published reference roster.
+         */
+        EXPERIMENTAL("experimental");
 
         companion object {
             fun of(label: String): Status? = entries.firstOrNull { it.label == label }

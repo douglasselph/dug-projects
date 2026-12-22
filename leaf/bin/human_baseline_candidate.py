@@ -399,7 +399,7 @@ def run_replay(work: Path, evidence: dict | None) -> dict:
 REGISTRY = "data/players/reference-players.properties"
 REGISTRY_FIELDS = ("candidate", "record", "revision", "family", "implementation", "status", "rules", "players",
                    "parent", "purpose", "registered", "approval", "archived", "personality", "weights",
-                   "weights_sha256")
+                   "weights_sha256", "opening", "opening_sha256")
 # Named ResourcePersonality ids other than neutral (ResourcePersonality.NAMED in Kotlin; a Kotlin test keeps these equal).
 PERSONALITIES = ("water-keeper", "battle-preparer", "water-mulch-no-sunlight")
 STATUSES = ("provisional", "published", "archive-only", "retired")
@@ -436,11 +436,15 @@ def write_registry(root: Path, entries: dict[str, dict[str, str]]) -> None:
 
 def register(root: Path, name: str, folder: Path, status: str, purpose: str, parent: str | None,
              players: str, today: str | None = None, personality: str | None = None,
-             weights: Path | None = None) -> bool:
+             weights: Path | None = None, opening: Path | None = None) -> bool:
     """Bind [name] to the record in [folder]. Returns False when the identical entry already exists.
 
     With [weights], a trained learned Buy weights file inside the checkout, the name is a learned-buy player: the
     record's code in every area except Buy, which the weights decide. The file is bound by its SHA-256.
+
+    With [opening], an opening profile file under data/players/opening/, the name is an opening-profile player: the
+    record's Human Baseline with that profile's Buy preference before Battle 1 (Playground PG-07b.2). The file is bound
+    by its SHA-256, and it binds its own source files; ReferencePlayerRegistry checks both on every load.
     """
     if not NAME_PATTERN.match(name):
         raise CandidateError(f"Invalid name {name!r}: letters, digits and '-' only, starting with a letter")
@@ -478,12 +482,33 @@ def register(root: Path, name: str, folder: Path, status: str, purpose: str, par
         if "policy=buy-v1" not in text.splitlines() or "trainingStatus=trained" not in text.splitlines():
             raise CandidateError(f"{weights_path} is not a trained learned Buy policy")
         weights_sha = hashlib.sha256(content).hexdigest()
+    opening_path = opening_sha = None
+    if opening is not None:
+        if personality is not None or weights is not None:
+            raise CandidateError("An opening profile takes no personality or weights; it plays the record's Human Baseline")
+        try:
+            opening_path = opening.resolve().relative_to(root.resolve()).as_posix()
+        except ValueError:
+            raise CandidateError(f"The opening profile must live inside the checkout: {opening}") from None
+        if not opening_path.startswith("data/players/opening/"):
+            raise CandidateError(f"An opening profile lives under data/players/opening/, not {opening_path}")
+        content = (root / opening_path).read_bytes()
+        header = content.decode("utf-8").splitlines()[0] if content else ""
+        if header.strip() not in (f"# leaf-opening-profile-v{v} rules={rules}" for v in (1, 2, 3)):
+            raise CandidateError(f"{opening_path} is not a {rules} opening profile (header: {header!r})")
+        if header.startswith("# leaf-opening-profile-v3 ") and not parent:
+            raise CandidateError("A v3 opening profile reweights its parent's Buy: give --parent (e.g. HB-v39-02-C)")
+        opening_sha = hashlib.sha256(content).hexdigest()
+    if identity["player"]["family"] != "human-baseline" and opening_sha:
+        raise CandidateError("An opening profile plays a Human Baseline record")
     entries = read_registry(root)
     for other, entry in entries.items():
         if (other != name and entry.get("candidate") == meta["candidate_id"]
-                and entry.get("personality") == personality and entry.get("weights_sha256") == weights_sha):
+                and entry.get("personality") == personality and entry.get("weights_sha256") == weights_sha
+                and entry.get("opening_sha256") == opening_sha):
             settings = f" with personality {personality}" if personality else ""
             settings += f" with weights {weights_sha[:12]}" if weights_sha else ""
+            settings += f" with opening profile {opening_sha[:12]}" if opening_sha else ""
             raise CandidateError(f"Candidate {meta['candidate_id'][:12]}{settings} is already registered as {other}")
     if parent and parent not in entries:
         raise CandidateError(f"Unknown parent {parent!r}")
@@ -492,6 +517,8 @@ def register(root: Path, name: str, folder: Path, status: str, purpose: str, par
              "status": status, "rules": rules, "players": players, "purpose": purpose}
     if weights_sha:
         entry["family"] = entry["implementation"] = "learned-buy"
+    if opening_sha:
+        entry["implementation"] = "opening-profile"
     if parent:
         entry["parent"] = parent
     if personality:
@@ -499,6 +526,9 @@ def register(root: Path, name: str, folder: Path, status: str, purpose: str, par
     if weights_sha:
         entry["weights"] = weights_path
         entry["weights_sha256"] = weights_sha
+    if opening_sha:
+        entry["opening"] = opening_path
+        entry["opening_sha256"] = opening_sha
     existing = entries.get(name)
     if existing is not None:
         same = {k: v for k, v in existing.items() if k != "registered"} == entry
@@ -571,6 +601,9 @@ def main(argv: list[str] | None = None) -> int:
                      help="play the record's code with this named resource personality (a separate player)")
     reg.add_argument("--weights", type=Path,
                      help="a trained learned Buy weights file under data/: a learned-buy player on the record's code")
+    reg.add_argument("--opening", type=Path,
+                     help="an opening profile under data/players/opening/: the record's Human Baseline with that "
+                          "profile's Buy preference before Battle 1")
     pub = sub.add_parser("publish", help="publish a provisional name, on the designer's approval only")
     pub.add_argument("name")
     pub.add_argument("--approval", required=True, help="who approved, when, and what")
@@ -591,7 +624,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "register":
             changed = register(root, args.name, args.record.resolve(), args.status, args.purpose, args.parent,
                                args.players, personality=args.personality,
-                               weights=args.weights)
+                               weights=args.weights, opening=args.opening)
             print(f"{'Registered' if changed else 'Already registered'} {args.name} ({args.status}) in {REGISTRY}")
         elif args.command == "publish":
             publish(root, args.name, args.approval)

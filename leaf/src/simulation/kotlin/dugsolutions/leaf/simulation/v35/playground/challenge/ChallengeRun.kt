@@ -8,7 +8,11 @@ import dugsolutions.leaf.simulation.v35.experiment.orchestration.ExperimentRunne
 import dugsolutions.leaf.v35.battle.StrikeScoring
 import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.game.GameMode
+import dugsolutions.leaf.simulation.v35.playground.opening.OpeningProfileV3
+import dugsolutions.leaf.simulation.v35.strategy.registry.ReferencePlayerRegistry
+import dugsolutions.leaf.simulation.v35.strategy.registry.ReferenceRoster
 import java.io.File
+import java.nio.file.Path
 import java.io.PrintWriter
 import java.nio.channels.FileChannel
 import java.nio.file.StandardOpenOption
@@ -37,10 +41,39 @@ class ChallengeRun(
         const val HEADER = "game\tmatchup\tpair\torder\tseat1\tseat2\tmechanical_seed\tstrategy_seed\tstatus\twinner\t" +
             "seat1_win_share\tseat2_win_share\tseat1_vp\tseat2_vp\trounds\terror"
 
-        /** Member identities as stored and compared on resume: name, candidate, personality, weights digest. */
+        /**
+         * Member identities as stored and compared on resume: name, candidate, personality, weights digest, family,
+         * status, and an opening profile's digest when it has one (appended only then, so earlier runs still match).
+         */
         fun memberLines(schedule: ChallengeSchedule): Map<String, String> = schedule.roster.members.associate { m ->
-            "member.${m.name}" to listOf(m.entry.candidate, m.entry.personality ?: "-", m.entry.weightsSha256 ?: "-",
-                m.entry.family, m.entry.status.label).joinToString(" ")
+            "member.${m.name}" to (listOf(m.entry.candidate, m.entry.personality ?: "-", m.entry.weightsSha256 ?: "-",
+                m.entry.family, m.entry.status.label) + listOfNotNull(m.entry.openingSha256?.let { "opening=$it" }) +
+                openingV3(m.entry)).joinToString(" ")
+        }
+
+        /** A v3 opening profile's effective settings, so resume and replay refuse a changed weight or parent. */
+        private fun openingV3(entry: ReferencePlayerRegistry.Entry): List<String> {
+            val path = entry.opening ?: return emptyList()
+            if (!OpeningProfileV3.isV3(Path.of(""), path)) return emptyList()
+            val profile = OpeningProfileV3.load(Path.of(""), path)
+            return listOf("weight=${profile.diceDevelopmentWeight}", "lift=${profile.effectiveLift}",
+                "catchup=${profile.effectiveCatchUp}", "parent=${entry.parent}")
+        }
+
+        /**
+         * Where a roster outside the standard folder, or one resolved through a development registry, was loaded from;
+         * empty for a standard roster, so earlier runs keep their identity. Replay and observe reload from here.
+         */
+        fun rosterLocation(roster: ReferenceRoster): Map<String, String> {
+            val standard = Path.of(ReferenceRoster.DIRECTORY, "${roster.name}.properties").normalize()
+            val out = linkedMapOf<String, String>()
+            if (roster.source.normalize() != standard) out["roster.path"] = roster.source.toString().replace('\\', '/')
+            roster.development?.let { dev ->
+                out["registry.development"] = dev.toString().replace('\\', '/')
+                out["registry.development.sha256"] = MessageDigest.getInstance("SHA-256")
+                    .digest(java.nio.file.Files.readAllBytes(dev)).joinToString("") { "%02x".format(it) }
+            }
+            return out
         }
 
         fun fingerprint(schedule: ChallengeSchedule, chunkSize: Int): String {
@@ -96,7 +129,7 @@ class ChallengeRun(
         }
         val stored = Properties().apply { file.inputStream().use(::load) }
         val expected = identity()
-        val differences = listOf("roster.digest", "schedule.digest", "chunk").filter { stored.getProperty(it) != expected[it] } +
+        val differences = listOf("roster.digest", "schedule.digest", "chunk", "registry.development.sha256").filter { stored.getProperty(it) != expected[it] } +
             (expected.keys.filter { it.startsWith("member.") } + stored.stringPropertyNames().filter { it.startsWith("member.") })
                 .distinct().filter { stored.getProperty(it) != expected[it] } +
             listOf("fingerprint").filter { stored.getProperty(it) != expected[it] }
@@ -116,7 +149,7 @@ class ChallengeRun(
         if (!file.exists()) throw ChallengeException("$directory has no $IDENTITY")
         val stored = Properties().apply { file.inputStream().use(::load) }
         val expected = identity()
-        val keys = listOf("roster.digest", "schedule.digest") +
+        val keys = listOf("roster.digest", "schedule.digest", "registry.development.sha256") +
             (expected.keys + stored.stringPropertyNames()).filter { it.startsWith("member.") }.distinct()
         val differences = keys.filter { stored.getProperty(it) != expected[it] }
         if (differences.isNotEmpty()) throw ChallengeException(
@@ -124,7 +157,7 @@ class ChallengeRun(
                 "(${differences.joinToString { key -> "$key: ${stored.getProperty(key) ?: "-"} -> ${expected[key] ?: "-"}" }})")
     }
 
-    private fun identity(): Map<String, String> = linkedMapOf(
+    private fun identity(): Map<String, String> = rosterLocation(schedule.roster) + linkedMapOf(
         "roster.name" to schedule.roster.name,
         "roster.digest" to schedule.roster.digest,
         "schedule.digest" to schedule.digest,

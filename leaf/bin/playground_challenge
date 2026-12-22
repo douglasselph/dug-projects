@@ -9,7 +9,8 @@
 #   bin/playground_challenge replay  --out DIR --game N [--chronicle FILE]
 #   bin/playground_challenge observe --out DIR --into DIR [--games N,N,...]   (replay all games and write diagnostics)
 #
-# The roster defaults to data/players/rosters/frozen-v39-02.properties and must be frozen. Seeds default to mechanical
+# The roster defaults to data/players/rosters/frozen-v39-02.properties and must be frozen or experimental (PG-07b.2:
+# digest-pinned, provisional members allowed, e.g. opening-v39-02); an exploratory roster is refused. Seeds default to mechanical
 # 270000 and strategy 370000. `run` resumes valid chunks in --out and refuses a changed roster, schedule or
 # participant. Each run is logged under output/logs (the tail -f command is printed first). Compile first after source
 # changes: ./gradlew writeSimulationRuntimeClasspath. See doc/playground/CHALLENGE.md.

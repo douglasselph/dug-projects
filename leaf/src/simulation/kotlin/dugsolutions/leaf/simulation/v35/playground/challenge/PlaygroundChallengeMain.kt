@@ -1,5 +1,6 @@
 package dugsolutions.leaf.simulation.v35.playground.challenge
 
+import dugsolutions.leaf.simulation.v35.strategy.registry.ReferencePlayerRegistry
 import dugsolutions.leaf.simulation.v35.strategy.registry.ReferenceRoster
 import dugsolutions.leaf.v35.chronicle.ChronicleTextRenderer
 import java.io.File
@@ -29,7 +30,7 @@ object PlaygroundChallenge {
     const val DEFAULT_ROSTER = "data/players/rosters/frozen-v39-02.properties"
     const val DEFAULT_MECHANICAL_SEED = 270_000L
     const val DEFAULT_STRATEGY_SEED = 370_000L
-    private const val USAGE = """playground_challenge dry-run|run [--roster PATH] [--format round-robin|challenge] [--candidate NAME]
+    private const val USAGE = """playground_challenge dry-run|run [--roster PATH] [--registry DEV_REGISTRY] [--format round-robin|challenge] [--candidate NAME]
                      [--pairs N] [--seed N] [--strategy-seed N] [--mirrors] [--chunk N] [--out DIR] [--revision TEXT]
 playground_challenge report --out DIR [--compare DIR]
 playground_challenge replay --out DIR --game N [--chronicle FILE]
@@ -100,14 +101,15 @@ playground_challenge observe --out DIR --into DIR [--games N,N,...]"""
             out[key] = args.getOrNull(i + 1) ?: throw ChallengeException("$arg needs a value")
             i += 2
         }
-        val known = setOf("roster", "format", "candidate", "pairs", "seed", "strategy-seed", "mirrors", "chunk", "out", "into", "games",
+        val known = setOf("roster", "registry", "format", "candidate", "pairs", "seed", "strategy-seed", "mirrors", "chunk", "out", "into", "games",
             "revision", "compare", "game", "chronicle")
         (out.keys - known).takeIf { it.isNotEmpty() }?.let { throw ChallengeException("Unknown option(s) $it\n$USAGE") }
         return out
     }
 
     fun schedule(options: Map<String, String>): ChallengeSchedule {
-        val roster = ReferenceRoster.load(Path.of(options["roster"] ?: DEFAULT_ROSTER))
+        val registry = ReferencePlayerRegistry(development = options["registry"]?.let { Path.of(it) })
+        val roster = ReferenceRoster.load(Path.of(options["roster"] ?: DEFAULT_ROSTER), registry)
         return ChallengeSchedule.build(ChallengeSpec(
             format = ChallengeFormat.of(options["format"] ?: "round-robin"),
             candidate = options["candidate"],
@@ -149,8 +151,11 @@ playground_challenge observe --out DIR --into DIR [--games N,N,...]"""
      */
     fun recordedSchedule(directory: File, report: ChallengeReport = ChallengeReport.load(directory)): ChallengeSchedule {
         val identity = report.identity
-        // A roster file is named after its roster, so the recorded name finds it; the digest check confirms it.
-        val roster = ReferenceRoster.load(Path.of(rosterPathByName(identity.getProperty("roster.name"))))
+        // A standard roster file is named after its roster, so the recorded name finds it; a roster elsewhere, or one
+        // resolved through a development registry, was recorded with its paths. The digest checks confirm them.
+        val development = identity.getProperty("registry.development")?.let { Path.of(it) }
+        val roster = ReferenceRoster.load(Path.of(identity.getProperty("roster.path") ?: rosterPathByName(identity.getProperty("roster.name"))),
+            ReferencePlayerRegistry(development = development))
         val schedule = ChallengeSchedule.build(ChallengeSpec(
             format = ChallengeFormat.of(identity.getProperty("format")),
             candidate = identity.getProperty("candidate").takeIf { it != "-" },

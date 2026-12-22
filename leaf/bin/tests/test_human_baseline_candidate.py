@@ -319,6 +319,35 @@ class CandidateRecordTest(unittest.TestCase):
         with self.assertRaisesRegex(mod.CandidateError, "output/ is not tracked"):
             mod.register(self.leaf, "LB-v39-02-B", folder, "provisional", "x", None, "2", weights=scratch)
 
+    def test_an_opening_profile_binds_its_file_by_digest(self):
+        folder, meta = self.record(out=self.leaf / "records")
+        mod.register(self.leaf, "HB-v39-02-A", folder, "provisional", "reference", None, "2")
+        profile = self.leaf / "data" / "players" / "opening" / "dice-first.properties"
+        profile.parent.mkdir(parents=True, exist_ok=True)
+        profile.write_text("# leaf-opening-profile-v1 rules=v39-02\nid=dice-first\n")
+        mod.register(self.leaf, "DF-v39-02-A", folder, "provisional", "opening", "HB-v39-02-A", "2", opening=profile)
+        entry = mod.read_registry(self.leaf)["DF-v39-02-A"]
+        self.assertEqual(("human-baseline", "opening-profile", "data/players/opening/dice-first.properties", folder.name),
+                         (entry["family"], entry["implementation"], entry["opening"], entry["candidate"]))
+        self.assertEqual(hashlib.sha256(profile.read_bytes()).hexdigest(), entry["opening_sha256"])
+        with self.assertRaisesRegex(mod.CandidateError, "with opening profile .* is already registered as DF-v39-02-A"):
+            mod.register(self.leaf, "DF-v39-02-B", folder, "provisional", "again", None, "2", opening=profile)
+        with self.assertRaisesRegex(mod.CandidateError, "takes no personality or weights"):
+            mod.register(self.leaf, "DF-v39-02-B", folder, "provisional", "x", None, "2", opening=profile,
+                         personality="water-keeper")
+        other = self.leaf / "data" / "players" / "opening" / "old.properties"
+        other.write_text("# leaf-opening-profile-v1 rules=v38\n")
+        with self.assertRaisesRegex(mod.CandidateError, "is not a v39-02 opening profile"):
+            mod.register(self.leaf, "DF-v39-02-B", folder, "provisional", "x", None, "2", opening=other)
+        second = self.leaf / "data" / "players" / "opening" / "dice-first-moderate.properties"
+        second.write_text("# leaf-opening-profile-v2 rules=v39-02\nid=dice-first-moderate\n")
+        mod.register(self.leaf, "DF-v39-02-B", folder, "provisional", "moderate", "HB-v39-02-A", "2", opening=second)
+        self.assertEqual("opening-profile", mod.read_registry(self.leaf)["DF-v39-02-B"]["implementation"])
+        elsewhere = self.leaf / "data" / "growth.properties"
+        elsewhere.write_text("# leaf-opening-profile-v1 rules=v39-02\n")
+        with self.assertRaisesRegex(mod.CandidateError, "lives under data/players/opening/"):
+            mod.register(self.leaf, "DF-v39-02-C", folder, "provisional", "x", None, "2", opening=elsewhere)
+
     def test_archiving_needs_a_reason_and_keeps_the_candidate(self):
         folder, meta = self.record(out=self.leaf / "records")
         mod.register(self.leaf, "HB-v39-02-A", folder, "provisional", "test", None, "2")

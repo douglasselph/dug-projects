@@ -11,6 +11,8 @@ Two earlier rosters stay unchanged as records:
 - [`learned-buy-v39-02`](../../data/players/rosters/learned-buy-v39-02.properties) (`58c50273…`): the same members, exploratory while `LB-v39-02-A` was provisional;
 - `initial-v39-02` (below): the roster before the learned buyer.
 
+**Experimental roster: [`opening-v39-02`](../../data/players/rosters/opening-v39-02.properties)** (SHA-256 `00c88bdc…`, PG-07b.2): `HB-v39-02-C` (Balanced) with the provisional opening profiles `DF-v39-02-A` (Dice First) and `GF-v39-02-A` (Growth First), one family. The `experimental` status pins the file by digest like a frozen roster but allows provisional members, which are never promoted by playing in it; its results describe these profiles, not this reference roster. See [OPENING_PROFILES.md](OPENING_PROFILES.md).
+
 ## The learned buyer `LB-v39-02-A`
 
 - **What it is.** `HB-v39-02-C`'s record (`99f0e0c2…`) in every area except Buy. Buy is decided by the trained weights `data/ai/2p/buy-trained-against-HB-v39-02-C.weights`, copied from the bounded run below.
