@@ -1,0 +1,9 @@
+weight	name	profile	profile_sha256	roster
+1	ODW-v39-02-A	output/playground/pg07b2-weights/profiles/opening-dice-100.properties	220212b5a79b2ca09a170f7807f53a7e3f3364dc2bcffddb3a1ccfee29ab6a7c	output/playground/pg07b2-weights/rosters/opening-dice-100-v39-02.properties
+1.05	ODW-v39-02-B	output/playground/pg07b2-weights/profiles/opening-dice-105.properties	bc27c47372d48884be6916737754870ead39e9ead02019abfcf2a85d9422f8db	output/playground/pg07b2-weights/rosters/opening-dice-105-v39-02.properties
+1.1	ODW-v39-02-C	output/playground/pg07b2-weights/profiles/opening-dice-110.properties	1920653f968c646ae479836302522c2983e39de1f78cd736c62992e4883b73b0	output/playground/pg07b2-weights/rosters/opening-dice-110-v39-02.properties
+1.15	ODW-v39-02-D	output/playground/pg07b2-weights/profiles/opening-dice-115.properties	22439c53d30d83314bda968b42299a9d69e11efcf6af75a773fe217a6779c2f3	output/playground/pg07b2-weights/rosters/opening-dice-115-v39-02.properties
+1.2	ODW-v39-02-E	output/playground/pg07b2-weights/profiles/opening-dice-120.properties	ebdecf83eceb6e953d4a7e11f9a31e7cc7d8d6720c645d14551be7b9c768ad61	output/playground/pg07b2-weights/rosters/opening-dice-120-v39-02.properties
+1.25	ODW-v39-02-F	output/playground/pg07b2-weights/profiles/opening-dice-125.properties	9d78482a77e28b638b07dcfd9bee9852f4bb9d57c8e1972882b3ecdf702f6c4a	output/playground/pg07b2-weights/rosters/opening-dice-125-v39-02.properties
+1.3	ODW-v39-02-G	output/playground/pg07b2-weights/profiles/opening-dice-130.properties	634396354fb44d656655a2663660dedfd1cb5c319b92ffd63171bb697e2ceb28	output/playground/pg07b2-weights/rosters/opening-dice-130-v39-02.properties
+1.35	ODW-v39-02-H	output/playground/pg07b2-weights/profiles/opening-dice-135.properties	f2c9e238f66b4baf9db40d184d169b3ae3af7901e05598c4faf02a8ccdda219e	output/playground/pg07b2-weights/rosters/opening-dice-135-v39-02.properties

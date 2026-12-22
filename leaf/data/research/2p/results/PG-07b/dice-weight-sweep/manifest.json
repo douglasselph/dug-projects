@@ -1,0 +1,510 @@
+{
+  "schema": 1,
+  "id": "2p/results/PG-07b/dice-weight-sweep",
+  "players": 2,
+  "study": "PG-07b",
+  "run": "dice-weight-sweep",
+  "source": "output/playground/pg07b2-weights",
+  "description": "Opening dice-development weight sweep 1.00-1.35 against C and GF-A, development seeds; no weight meets all goals",
+  "experiment_revision": "6f0faaf93d873688b6030d9cb567d9ad35dbbc57+uncommitted",
+  "published_utc": "2026-12-22T03:35:01.914649+00:00",
+  "checkout_at_publication": "6f0faaf93d873688b6030d9cb567d9ad35dbbc57",
+  "files": [
+    {
+      "path": "files/protocol-v1.md",
+      "bytes": 6026,
+      "sha256": "e822f7ec3a919ea68b208290125a1f11372e5257a1226dd75dfaef861c95523c"
+    },
+    {
+      "path": "files/provenance.md",
+      "bytes": 1235,
+      "sha256": "7522d41d227f706b6fd7f216ba0eb8d60ddf5ad852f8da9e47325449a3bd4e91"
+    },
+    {
+      "path": "files/dry-run.txt",
+      "bytes": 9640,
+      "sha256": "5a663326f806722b49ffced3fbc518c833ccd2e98156789f9523f983b0e699b2"
+    },
+    {
+      "path": "files/sweep-console.log",
+      "bytes": 10309,
+      "sha256": "c1bee8ca74d5032c926fc520a71034536d4d353a63d46e579c8c82c25339d585"
+    },
+    {
+      "path": "files/candidates.tsv",
+      "bytes": 1868,
+      "sha256": "1d1d969564f15f01550493a5f52061e83254c27924ec05188c5dfdd2877a0db8"
+    },
+    {
+      "path": "files/development-registry.properties",
+      "bytes": 6482,
+      "sha256": "c96385c8fc1c35415b1969d0e15d9a5522d4a04164d935c09edc796b71975941"
+    },
+    {
+      "path": "files/report/weights.md",
+      "bytes": 6420,
+      "sha256": "35929505b2518b990e63b944d14695b0aa5e1cea087df0d02fc6b217a38f2047"
+    },
+    {
+      "path": "files/report/weights.csv",
+      "bytes": 5428,
+      "sha256": "4295fff3e82efdfe5abea8bf87a459cd75122f02f0e79c318a22cf575e5e92ea"
+    },
+    {
+      "path": "files/report/first-differences.csv",
+      "bytes": 60041,
+      "sha256": "d8b39ac32f08b16f3b91531bb8414405d6374e8dab833048264f956318127fcd"
+    },
+    {
+      "path": "files/report/trace-100-game0.txt",
+      "bytes": 76356,
+      "sha256": "67a734e9bae16d7f7d029823ef1d8f8caaf35e2e319cecd05a1df8bf2a10e714"
+    },
+    {
+      "path": "files/report/trace-115-game0.txt",
+      "bytes": 82050,
+      "sha256": "1860b2a88fa822f0a1a3cb7df22d19c22ddef40b2073fc7bc977e3d0066d4f85"
+    },
+    {
+      "path": "files/profiles/opening-dice-100.properties",
+      "bytes": 816,
+      "sha256": "220212b5a79b2ca09a170f7807f53a7e3f3364dc2bcffddb3a1ccfee29ab6a7c"
+    },
+    {
+      "path": "files/profiles/opening-dice-105.properties",
+      "bytes": 825,
+      "sha256": "bc27c47372d48884be6916737754870ead39e9ead02019abfcf2a85d9422f8db"
+    },
+    {
+      "path": "files/profiles/opening-dice-110.properties",
+      "bytes": 822,
+      "sha256": "1920653f968c646ae479836302522c2983e39de1f78cd736c62992e4883b73b0"
+    },
+    {
+      "path": "files/profiles/opening-dice-115.properties",
+      "bytes": 825,
+      "sha256": "22439c53d30d83314bda968b42299a9d69e11efcf6af75a773fe217a6779c2f3"
+    },
+    {
+      "path": "files/profiles/opening-dice-120.properties",
+      "bytes": 822,
+      "sha256": "ebdecf83eceb6e953d4a7e11f9a31e7cc7d8d6720c645d14551be7b9c768ad61"
+    },
+    {
+      "path": "files/profiles/opening-dice-125.properties",
+      "bytes": 825,
+      "sha256": "9d78482a77e28b638b07dcfd9bee9852f4bb9d57c8e1972882b3ecdf702f6c4a"
+    },
+    {
+      "path": "files/profiles/opening-dice-130.properties",
+      "bytes": 822,
+      "sha256": "634396354fb44d656655a2663660dedfd1cb5c319b92ffd63171bb697e2ceb28"
+    },
+    {
+      "path": "files/profiles/opening-dice-135.properties",
+      "bytes": 825,
+      "sha256": "f2c9e238f66b4baf9db40d184d169b3ae3af7901e05598c4faf02a8ccdda219e"
+    },
+    {
+      "path": "files/rosters/opening-dice-100-v39-02.properties",
+      "bytes": 1166,
+      "sha256": "9802af263db43a72e850c7aca42504001ce1b660c4a2df2204f018de7454deac"
+    },
+    {
+      "path": "files/rosters/opening-dice-105-v39-02.properties",
+      "bytes": 1172,
+      "sha256": "87e029065ad540661ee819284bc20bfc435fde6f3df354a9a87624296d0a6f26"
+    },
+    {
+      "path": "files/rosters/opening-dice-110-v39-02.properties",
+      "bytes": 1170,
+      "sha256": "a1959a968580fab3c1ab8ee0ec554209254e62e8b0508ebdca17616b77dce4b8"
+    },
+    {
+      "path": "files/rosters/opening-dice-115-v39-02.properties",
+      "bytes": 1172,
+      "sha256": "0141ec5e7c653dbe94ad8cdae8008b0af78767a0aa464f4bdf03d6ea12a1b4a8"
+    },
+    {
+      "path": "files/rosters/opening-dice-120-v39-02.properties",
+      "bytes": 1170,
+      "sha256": "e69e73dc162881f25d9457ff57762d37c7589eb881fcce007dc6d4dcfa2d64db"
+    },
+    {
+      "path": "files/rosters/opening-dice-125-v39-02.properties",
+      "bytes": 1172,
+      "sha256": "1a05f56ae93bf08ccd0e26dec6cd50f32e9a31054df617e3c3a5f3a34ad092f4"
+    },
+    {
+      "path": "files/rosters/opening-dice-130-v39-02.properties",
+      "bytes": 1170,
+      "sha256": "229001e9e01d9b511dd1827d0afaaf650b692f3e2a097714177233ff8c9dbb54"
+    },
+    {
+      "path": "files/rosters/opening-dice-135-v39-02.properties",
+      "bytes": 1172,
+      "sha256": "45a21438b8cb15bd005528e91aa51434b73bf5995912f1c396ab64a9131cc52b"
+    },
+    {
+      "path": "files/run-100/challenge.properties",
+      "bytes": 1373,
+      "sha256": "16fda2ae4c1ad4b75a0036b8449ba27c1051624380830b73c0950d5ac6a82178"
+    },
+    {
+      "path": "files/run-100/schedule.tsv",
+      "bytes": 3263,
+      "sha256": "bcf0fa3f481b644a0d38917ccf72a137b0dac379af5ca242bc03845b3ef1af28"
+    },
+    {
+      "path": "files/run-100/report.md",
+      "bytes": 1617,
+      "sha256": "3e76688fd21a372a368f9c0b4ec838434a1475abd0534560ceeea8032c994263"
+    },
+    {
+      "path": "files/run-100-observe/opening-player-results.csv",
+      "bytes": 41227,
+      "sha256": "75c37de9cafb43d85949cb1c1058741cc6d18e326a7a829625b6e62a16e18211"
+    },
+    {
+      "path": "files/run-100-observe/replay-verification.csv",
+      "bytes": 4642,
+      "sha256": "b572e912ec5a45d7148e2b50c8bcf41445f2486cb02d666f9f0a2ff08e50f5ff"
+    },
+    {
+      "path": "files/run-100-observe/die-purchases.csv",
+      "bytes": 21107,
+      "sha256": "5718f367bb1f6c68a536aca4ca1a0034a4b17ce0d3643b12b7f3693adb191068"
+    },
+    {
+      "path": "files/run-100-observe/plant-purchases.csv",
+      "bytes": 73859,
+      "sha256": "1cdab03bca031e9da9f26ab4f7fcdbc0c766c6c0d2f0c602dcfdef3425c4989b"
+    },
+    {
+      "path": "files/run-100-observe/round-dice.csv",
+      "bytes": 54364,
+      "sha256": "c95e1972d6ff580ca51598927d7960bd7a5435da462f64d6aa6e93deb35c8835"
+    },
+    {
+      "path": "files/run-100-observe/game-player-results.csv",
+      "bytes": 27085,
+      "sha256": "69f025bba3dc260bc0c556a470ecf65df791e43343abc94eca9f8df99862cad3"
+    },
+    {
+      "path": "files/run-105/challenge.properties",
+      "bytes": 1402,
+      "sha256": "b4b35ed6f92dcec40de4342d21b44c9cd7914cd4d2258c63fcb487cae8ce7908"
+    },
+    {
+      "path": "files/run-105/schedule.tsv",
+      "bytes": 3263,
+      "sha256": "da876b4853ca4fd8e1e6b3893974bf0d1fadd21da09db6b1c5244ea4c446599d"
+    },
+    {
+      "path": "files/run-105/report.md",
+      "bytes": 1618,
+      "sha256": "c3589b5ed143b89ff0537bf2f1192276794048f5c0bb22fa1f5b7d53a0169e3f"
+    },
+    {
+      "path": "files/run-105-observe/opening-player-results.csv",
+      "bytes": 41277,
+      "sha256": "410552e83daba1b14e9f85dda7d0ab8bdb2b302fd0fcf9d0909d16641f3c96a1"
+    },
+    {
+      "path": "files/run-105-observe/replay-verification.csv",
+      "bytes": 4646,
+      "sha256": "84cdc2485289357f8dcbf8b98df6c8776176f773011c025fec4bb0b207a4e0f7"
+    },
+    {
+      "path": "files/run-105-observe/die-purchases.csv",
+      "bytes": 21854,
+      "sha256": "44b5e72e5f3ba221039dbe888ae6fb7e55783461bd146130da84c3c83f6abad0"
+    },
+    {
+      "path": "files/run-105-observe/plant-purchases.csv",
+      "bytes": 73051,
+      "sha256": "a42d09e0f7a1b3b30972010e60febad56d8045c4c9d1a9abf55ba2bca4257480"
+    },
+    {
+      "path": "files/run-105-observe/round-dice.csv",
+      "bytes": 54756,
+      "sha256": "7140f95ea99f471ca913109da37c5f231ec4619c9d97f09b92b369f83c763e92"
+    },
+    {
+      "path": "files/run-105-observe/game-player-results.csv",
+      "bytes": 27122,
+      "sha256": "2ec20d9d275557e0f6cb8006245f8050f08c88ebec0cbb2b1635e5695e1392fe"
+    },
+    {
+      "path": "files/run-110/challenge.properties",
+      "bytes": 1373,
+      "sha256": "4b9579482c0d24f644269ec39b7ac1b113a169f18918c0e29d088b1ef3e5e8b5"
+    },
+    {
+      "path": "files/run-110/schedule.tsv",
+      "bytes": 3263,
+      "sha256": "5825cf50f67b00f87026571cd3d16321857425dacc5c2e168246e77663a90d19"
+    },
+    {
+      "path": "files/run-110/report.md",
+      "bytes": 1618,
+      "sha256": "4126d82e7887fc9a82e2df36d76b32d922f860143d691b91d013bf44f1eab6c2"
+    },
+    {
+      "path": "files/run-110-observe/opening-player-results.csv",
+      "bytes": 41098,
+      "sha256": "ace8d14cde10588cce2d59a78bf354cce62e60ee0d8808511ef3a79e363a7a9c"
+    },
+    {
+      "path": "files/run-110-observe/replay-verification.csv",
+      "bytes": 4646,
+      "sha256": "0678f7fe16262bd74c3ae916bb4ad758480fe3c5574fe24e84b6a82bf54b716e"
+    },
+    {
+      "path": "files/run-110-observe/die-purchases.csv",
+      "bytes": 22359,
+      "sha256": "d308116c76fbd9c27e8236e1a525ac6e21072de04e7fed68eb9c0e34415fec64"
+    },
+    {
+      "path": "files/run-110-observe/plant-purchases.csv",
+      "bytes": 70841,
+      "sha256": "cf1fb3540b83d051774aa2a8293ace07911d026233cff2bba98d7d5abbc06adc"
+    },
+    {
+      "path": "files/run-110-observe/round-dice.csv",
+      "bytes": 54927,
+      "sha256": "e9104ddef2e6a60d90db82c72751aa683ba89c3bc5f8209a2e3e8da578a7f576"
+    },
+    {
+      "path": "files/run-110-observe/game-player-results.csv",
+      "bytes": 27127,
+      "sha256": "7f1ceafd6bd5ef36664b7adba6ecd684dce9c31d00f87468910ea635c6536471"
+    },
+    {
+      "path": "files/run-115/challenge.properties",
+      "bytes": 1378,
+      "sha256": "58c7a9fff666fd3dd5e191185892227e7bae41fe20210a067db69a19d3d43b7d"
+    },
+    {
+      "path": "files/run-115/schedule.tsv",
+      "bytes": 3263,
+      "sha256": "d3ad063acbef2ea2fe6bf2452b8c97ca920eb11338ab415d32e7e06302585980"
+    },
+    {
+      "path": "files/run-115/report.md",
+      "bytes": 1618,
+      "sha256": "f6f0b2684f1f269019893095562e4ff56c6fb77bc0c31d0165d827a647ec6e94"
+    },
+    {
+      "path": "files/run-115-observe/opening-player-results.csv",
+      "bytes": 41037,
+      "sha256": "10c9aa2175d10bd97cd8ac90dd1727dc83a8a33f92b8a86646d9668dc05dbf27"
+    },
+    {
+      "path": "files/run-115-observe/replay-verification.csv",
+      "bytes": 4646,
+      "sha256": "6ba4288452dd62fb07d0fa228998ffda43187025a247cb202a8638d96dd43a16"
+    },
+    {
+      "path": "files/run-115-observe/die-purchases.csv",
+      "bytes": 22083,
+      "sha256": "36e5501869b928401967c3462de593255bf00d29aaf08778ad563bd044e746fd"
+    },
+    {
+      "path": "files/run-115-observe/plant-purchases.csv",
+      "bytes": 72419,
+      "sha256": "4ac90a39c748a583f546ec4b4e183f52e0679b07638a613d217aab8b01ce3b82"
+    },
+    {
+      "path": "files/run-115-observe/round-dice.csv",
+      "bytes": 55128,
+      "sha256": "071b11b0ca941abeab35ef49c6fbdf4ec0881f28a05f929c3b54b7794856f597"
+    },
+    {
+      "path": "files/run-115-observe/game-player-results.csv",
+      "bytes": 27114,
+      "sha256": "83f429f900da833298b5c972de08dba681ea6bbf5a5151bb970fb84117be0b78"
+    },
+    {
+      "path": "files/run-120/challenge.properties",
+      "bytes": 1403,
+      "sha256": "57dc571aa77c4159286331a557ae8734d10040e409e93f3d45cb09ad05ca4172"
+    },
+    {
+      "path": "files/run-120/schedule.tsv",
+      "bytes": 3263,
+      "sha256": "7c771ad297f046916a029b555a07040243b1c294bc558bb558271d0593c07fd1"
+    },
+    {
+      "path": "files/run-120/report.md",
+      "bytes": 1618,
+      "sha256": "aa2ecbeb2c6b9d3056886b834741af4168309d80b707678993059353a209c677"
+    },
+    {
+      "path": "files/run-120-observe/opening-player-results.csv",
+      "bytes": 40980,
+      "sha256": "32ebbb93cdd4cb40b1c1ebd0050b9096b6115572b448c8de94255b56c1567fc7"
+    },
+    {
+      "path": "files/run-120-observe/replay-verification.csv",
+      "bytes": 4644,
+      "sha256": "d801b7591f6dc13a6ab21f11c917f290f25689471b85c7298190c77a58741812"
+    },
+    {
+      "path": "files/run-120-observe/die-purchases.csv",
+      "bytes": 22792,
+      "sha256": "4274185f5a36c36ce36c71155fa7eadc8aa14ec7155dffc90b19ef0aa54b0f62"
+    },
+    {
+      "path": "files/run-120-observe/plant-purchases.csv",
+      "bytes": 68462,
+      "sha256": "74f25223a40afaa25cf9d9585416077ebfe5b8af770b8f26e3dcae1eebcf0656"
+    },
+    {
+      "path": "files/run-120-observe/round-dice.csv",
+      "bytes": 55319,
+      "sha256": "afc7df4288c332ce82daf6be3cb4ece4b60273dd9d6c1a1332bf4148bf054713"
+    },
+    {
+      "path": "files/run-120-observe/game-player-results.csv",
+      "bytes": 27040,
+      "sha256": "121f5f882c68c8aeadb0eab63d628cb83790e99ca42a655d489552a7e2436f9b"
+    },
+    {
+      "path": "files/run-125/challenge.properties",
+      "bytes": 1378,
+      "sha256": "9b448081acf094020f681df47828a7287f7a5ed06b9621089eb3e4dad5e9b12f"
+    },
+    {
+      "path": "files/run-125/schedule.tsv",
+      "bytes": 3263,
+      "sha256": "7a3a7939ffb038109da2ae9db991a420245b1966c440247ba830370fd44f9d0f"
+    },
+    {
+      "path": "files/run-125/report.md",
+      "bytes": 1618,
+      "sha256": "4e1aee1b36f71d913189d9da2c47af6410646901663840c802efbd2f0093bfee"
+    },
+    {
+      "path": "files/run-125-observe/opening-player-results.csv",
+      "bytes": 41063,
+      "sha256": "9311a8ef9b7bc30ab41848cb9e8ac8649c8df6c3e58c484daf79ea2860d13f82"
+    },
+    {
+      "path": "files/run-125-observe/replay-verification.csv",
+      "bytes": 4646,
+      "sha256": "9a0b686c1a9f704355a8e583a1cf5efec1dd40ad364aaa4d798a43c232c4048f"
+    },
+    {
+      "path": "files/run-125-observe/die-purchases.csv",
+      "bytes": 23420,
+      "sha256": "97d5e7ab879ce33d637f9babbc2de600a471892480a0e19631fbd77989d2e4ca"
+    },
+    {
+      "path": "files/run-125-observe/plant-purchases.csv",
+      "bytes": 69564,
+      "sha256": "921efbe974041602036af62a40d98da03f2b050571e5ef1ec25ae1d9136a8faa"
+    },
+    {
+      "path": "files/run-125-observe/round-dice.csv",
+      "bytes": 55848,
+      "sha256": "7f56791c12e8a534f6aa7aa10a071827df964e76429e37f5e336f6db21da2174"
+    },
+    {
+      "path": "files/run-125-observe/game-player-results.csv",
+      "bytes": 27093,
+      "sha256": "21accfbcc25f42f0b62f2fbc088fb70ffcb845b2db6af06c4d582a24ecbac5f2"
+    },
+    {
+      "path": "files/run-130/challenge.properties",
+      "bytes": 1403,
+      "sha256": "ffd1179ffd0791cc6b74b18c93a071edd5237b7ab8b4ae2648f7708eec944cbf"
+    },
+    {
+      "path": "files/run-130/schedule.tsv",
+      "bytes": 3263,
+      "sha256": "ebd169ceb547a378cb0e5627283a3ead23098eb7eb23c34a4d4dd862ab4ec59e"
+    },
+    {
+      "path": "files/run-130/report.md",
+      "bytes": 1618,
+      "sha256": "49184eefbe4c2d510ef440356052f4482e54ae686d1893aed06dc8493c7c14ec"
+    },
+    {
+      "path": "files/run-130-observe/opening-player-results.csv",
+      "bytes": 41121,
+      "sha256": "95eb41ed9ec47d6b1e981b58e0807d325b3d2fe402b64e3a682b54eb40f4089c"
+    },
+    {
+      "path": "files/run-130-observe/replay-verification.csv",
+      "bytes": 4646,
+      "sha256": "84cb78f02a44bf4c3797d1c4e0a69abea746b67bd712e0541ff0a35ff8c88ce9"
+    },
+    {
+      "path": "files/run-130-observe/die-purchases.csv",
+      "bytes": 24559,
+      "sha256": "10022f7bfa18913a12cdac629a1c1264499fa34df349f38a0fa20ed0dbf4a979"
+    },
+    {
+      "path": "files/run-130-observe/plant-purchases.csv",
+      "bytes": 67384,
+      "sha256": "35b65473ef0a9b6376ea9f68ca07d99fc2b6efa61c24ccdb4788705115532d19"
+    },
+    {
+      "path": "files/run-130-observe/round-dice.csv",
+      "bytes": 56111,
+      "sha256": "972cff00f106a2602f9aac6f9db6dbcd59f6ad60e1960835dd29e8b4681ea886"
+    },
+    {
+      "path": "files/run-130-observe/game-player-results.csv",
+      "bytes": 27098,
+      "sha256": "f520e61fc3f114265bdbf956add21a985343c0b46a39e68f7610fe9f9c23281c"
+    },
+    {
+      "path": "files/run-135/challenge.properties",
+      "bytes": 1378,
+      "sha256": "1200b3f1f549f12d78fc31ce38e0e7b279ebb7b4e09dec5ebb4fde57eff5300c"
+    },
+    {
+      "path": "files/run-135/schedule.tsv",
+      "bytes": 3263,
+      "sha256": "e69b556f2c6dd4cfb4e851df390ed5219c49111a555cf1a7ddd1a8510c4431e2"
+    },
+    {
+      "path": "files/run-135/report.md",
+      "bytes": 1618,
+      "sha256": "d012499807687bd33c17eeb642ce97d5c8a57743968b59e68e09bf2c29dbe141"
+    },
+    {
+      "path": "files/run-135-observe/opening-player-results.csv",
+      "bytes": 41031,
+      "sha256": "ec6a972b1f32f5493105301c3262c7595082e1cc381f2ae5e75459eeb518d8b9"
+    },
+    {
+      "path": "files/run-135-observe/replay-verification.csv",
+      "bytes": 4646,
+      "sha256": "31ebc9f4904b9410f9d1d7f6ba485d606a675e168c966261883fe7ec1f640a19"
+    },
+    {
+      "path": "files/run-135-observe/die-purchases.csv",
+      "bytes": 23622,
+      "sha256": "1a56871dcbd94fe1cd74c9d1fb443d3a3eb8034cbb6481670c1abf70eef60af9"
+    },
+    {
+      "path": "files/run-135-observe/plant-purchases.csv",
+      "bytes": 68778,
+      "sha256": "ee4ec67b8fd16a19d406a6f598fc5e98c592cdeb638e64caf7fb8b0190026a8f"
+    },
+    {
+      "path": "files/run-135-observe/round-dice.csv",
+      "bytes": 55746,
+      "sha256": "3148957a61ef0da5674ec9b48d4b5e1658425acf1bec5dbfde9d0efa4cbcb53c"
+    },
+    {
+      "path": "files/run-135-observe/game-player-results.csv",
+      "bytes": 27068,
+      "sha256": "066aae012a40edb05ee22fde062965bfef966ef4c9e4ec2444650553550d233f"
+    }
+  ],
+  "references": []
+}

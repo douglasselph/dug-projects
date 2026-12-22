@@ -1,0 +1,211 @@
+Sweep started Mon Dec 21 08:57:30 PM CST 2026
+
+=== [1/8] weight 100 ODW-v39-02-A: run 20:57:30
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ODW-v39-02-A` vs `GF-v39-02-A` | 20/20 | 10 | 45.0% | 17.6% | 37.85 / 41.45 | 40.0% / 50.0% | 0 | 0 |
+| `ODW-v39-02-A` vs `HB-v39-02-C` | 20/20 | 10 | 50.0% | 0.0% | 37.55 / 37.55 | 50.0% / 50.0% | 0 | 0 |
+
+## Families
+
+Equal weight per matchup against other families. Matchups within a family are relatives and are not counted as independent confirmation.
+
+| Family | Members | Win share vs other families | From matchups |
+|---|---|---:|---|
+| human-baseline | `GF-v39-02-A`, `HB-v39-02-C`, `ODW-v39-02-A` | n/a |  |
+
+Within-family matchups: `ODW-v39-02-A-vs-GF-v39-02-A`, `ODW-v39-02-A-vs-HB-v39-02-C`
+
+Played 40 new games; report: output/playground/pg07b2-weights/run-100/report.md
+=== [1/8] weight 100: observe 21:00:23
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/logs/runPlaygroundChallenge-20261221-210023.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+observed 10/40 games
+observed 20/40 games
+observed 30/40 games
+observed 40/40 games
+Observed 40 of 40 games in 173s; 0 excluded; tables output/playground/pg07b2-weights/run-100-observe/measured-tables.md
+replays: 40/40 match
+
+=== [2/8] weight 105 ODW-v39-02-B: run 21:03:22
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ODW-v39-02-B` vs `GF-v39-02-A` | 20/20 | 10 | 30.0% | 16.0% | 37.25 / 41.55 | 20.0% / 40.0% | 0 | 0 |
+| `ODW-v39-02-B` vs `HB-v39-02-C` | 20/20 | 10 | 40.0% | 19.6% | 37.35 / 39.35 | 60.0% / 20.0% | 0 | 0 |
+
+## Families
+
+Equal weight per matchup against other families. Matchups within a family are relatives and are not counted as independent confirmation.
+
+| Family | Members | Win share vs other families | From matchups |
+|---|---|---:|---|
+| human-baseline | `GF-v39-02-A`, `HB-v39-02-C`, `ODW-v39-02-B` | n/a |  |
+
+Within-family matchups: `ODW-v39-02-B-vs-GF-v39-02-A`, `ODW-v39-02-B-vs-HB-v39-02-C`
+
+Played 40 new games; report: output/playground/pg07b2-weights/run-105/report.md
+=== [2/8] weight 105: observe 21:05:40
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/logs/runPlaygroundChallenge-20261221-210540.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+observed 10/40 games
+observed 20/40 games
+observed 30/40 games
+observed 40/40 games
+Observed 40 of 40 games in 144s; 0 excluded; tables output/playground/pg07b2-weights/run-105-observe/measured-tables.md
+replays: 40/40 match
+
+=== [3/8] weight 110 ODW-v39-02-C: run 21:08:05
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ODW-v39-02-C` vs `GF-v39-02-A` | 20/20 | 10 | 35.0% | 15.0% | 33.85 / 41.20 | 20.0% / 50.0% | 0 | 0 |
+| `ODW-v39-02-C` vs `HB-v39-02-C` | 20/20 | 10 | 35.0% | 20.9% | 33.50 / 41.40 | 40.0% / 30.0% | 0 | 0 |
+
+## Families
+
+Equal weight per matchup against other families. Matchups within a family are relatives and are not counted as independent confirmation.
+
+| Family | Members | Win share vs other families | From matchups |
+|---|---|---:|---|
+| human-baseline | `GF-v39-02-A`, `HB-v39-02-C`, `ODW-v39-02-C` | n/a |  |
+
+Within-family matchups: `ODW-v39-02-C-vs-GF-v39-02-A`, `ODW-v39-02-C-vs-HB-v39-02-C`
+
+Played 40 new games; report: output/playground/pg07b2-weights/run-110/report.md
+=== [3/8] weight 110: observe 21:10:19
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/logs/runPlaygroundChallenge-20261221-211019.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+observed 10/40 games
+observed 20/40 games
+observed 30/40 games
+observed 40/40 games
+Observed 40 of 40 games in 141s; 0 excluded; tables output/playground/pg07b2-weights/run-110-observe/measured-tables.md
+replays: 40/40 match
+
+=== [4/8] weight 115 ODW-v39-02-D: run 21:12:41
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ODW-v39-02-D` vs `GF-v39-02-A` | 20/20 | 10 | 35.0% | 15.0% | 33.60 / 41.65 | 20.0% / 50.0% | 0 | 0 |
+| `ODW-v39-02-D` vs `HB-v39-02-C` | 20/20 | 10 | 35.0% | 20.9% | 36.20 / 41.35 | 30.0% / 40.0% | 0 | 0 |
+
+## Families
+
+Equal weight per matchup against other families. Matchups within a family are relatives and are not counted as independent confirmation.
+
+| Family | Members | Win share vs other families | From matchups |
+|---|---|---:|---|
+| human-baseline | `GF-v39-02-A`, `HB-v39-02-C`, `ODW-v39-02-D` | n/a |  |
+
+Within-family matchups: `ODW-v39-02-D-vs-GF-v39-02-A`, `ODW-v39-02-D-vs-HB-v39-02-C`
+
+Played 40 new games; report: output/playground/pg07b2-weights/run-115/report.md
+=== [4/8] weight 115: observe 21:14:51
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/logs/runPlaygroundChallenge-20261221-211451.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+observed 10/40 games
+observed 20/40 games
+observed 30/40 games
+observed 40/40 games
+Observed 40 of 40 games in 129s; 0 excluded; tables output/playground/pg07b2-weights/run-115-observe/measured-tables.md
+replays: 40/40 match
+
+=== [5/8] weight 120 ODW-v39-02-E: run 21:17:01
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ODW-v39-02-E` vs `GF-v39-02-A` | 20/20 | 10 | 45.0% | 17.6% | 34.15 / 39.50 | 40.0% / 50.0% | 0 | 0 |
+| `ODW-v39-02-E` vs `HB-v39-02-C` | 20/20 | 10 | 30.0% | 16.0% | 35.65 / 36.55 | 20.0% / 40.0% | 0 | 0 |
+
+## Families
+
+Equal weight per matchup against other families. Matchups within a family are relatives and are not counted as independent confirmation.
+
+| Family | Members | Win share vs other families | From matchups |
+|---|---|---:|---|
+| human-baseline | `GF-v39-02-A`, `HB-v39-02-C`, `ODW-v39-02-E` | n/a |  |
+
+Within-family matchups: `ODW-v39-02-E-vs-GF-v39-02-A`, `ODW-v39-02-E-vs-HB-v39-02-C`
+
+Played 40 new games; report: output/playground/pg07b2-weights/run-120/report.md
+=== [5/8] weight 120: observe 21:19:04
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/logs/runPlaygroundChallenge-20261221-211904.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+observed 10/40 games
+observed 20/40 games
+observed 30/40 games
+observed 40/40 games
+Observed 40 of 40 games in 126s; 0 excluded; tables output/playground/pg07b2-weights/run-120-observe/measured-tables.md
+replays: 40/40 match
+
+=== [6/8] weight 125 ODW-v39-02-F: run 21:21:17
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ODW-v39-02-F` vs `GF-v39-02-A` | 20/20 | 10 | 30.0% | 16.0% | 31.90 / 42.00 | 40.0% / 20.0% | 0 | 0 |
+| `ODW-v39-02-F` vs `HB-v39-02-C` | 20/20 | 10 | 25.0% | 16.3% | 35.60 / 38.85 | 20.0% / 30.0% | 0 | 0 |
+
+## Families
+
+Equal weight per matchup against other families. Matchups within a family are relatives and are not counted as independent confirmation.
+
+| Family | Members | Win share vs other families | From matchups |
+|---|---|---:|---|
+| human-baseline | `GF-v39-02-A`, `HB-v39-02-C`, `ODW-v39-02-F` | n/a |  |
+
+Within-family matchups: `ODW-v39-02-F-vs-GF-v39-02-A`, `ODW-v39-02-F-vs-HB-v39-02-C`
+
+Played 40 new games; report: output/playground/pg07b2-weights/run-125/report.md
+=== [6/8] weight 125: observe 21:23:19
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/logs/runPlaygroundChallenge-20261221-212319.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+observed 10/40 games
+observed 20/40 games
+observed 30/40 games
+observed 40/40 games
+Observed 40 of 40 games in 127s; 0 excluded; tables output/playground/pg07b2-weights/run-125-observe/measured-tables.md
+replays: 40/40 match
+
+=== [7/8] weight 130 ODW-v39-02-G: run 21:25:31
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ODW-v39-02-G` vs `GF-v39-02-A` | 20/20 | 10 | 25.0% | 16.3% | 28.90 / 41.85 | 40.0% / 10.0% | 0 | 0 |
+| `ODW-v39-02-G` vs `HB-v39-02-C` | 20/20 | 10 | 20.0% | 16.0% | 32.35 / 37.45 | 20.0% / 20.0% | 0 | 0 |
+
+## Families
+
+Equal weight per matchup against other families. Matchups within a family are relatives and are not counted as independent confirmation.
+
+| Family | Members | Win share vs other families | From matchups |
+|---|---|---:|---|
+| human-baseline | `GF-v39-02-A`, `HB-v39-02-C`, `ODW-v39-02-G` | n/a |  |
+
+Within-family matchups: `ODW-v39-02-G-vs-GF-v39-02-A`, `ODW-v39-02-G-vs-HB-v39-02-C`
+
+Played 40 new games; report: output/playground/pg07b2-weights/run-130/report.md
+=== [7/8] weight 130: observe 21:27:28
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/logs/runPlaygroundChallenge-20261221-212728.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+observed 10/40 games
+observed 20/40 games
+observed 30/40 games
+observed 40/40 games
+Observed 40 of 40 games in 120s; 0 excluded; tables output/playground/pg07b2-weights/run-130-observe/measured-tables.md
+replays: 40/40 match
+
+=== [8/8] weight 135 ODW-v39-02-H: run 21:29:36
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ODW-v39-02-H` vs `GF-v39-02-A` | 20/20 | 10 | 50.0% | 25.3% | 33.15 / 39.45 | 70.0% / 30.0% | 0 | 0 |
+| `ODW-v39-02-H` vs `HB-v39-02-C` | 20/20 | 10 | 30.0% | 16.0% | 35.30 / 38.50 | 30.0% / 30.0% | 0 | 0 |
+
+## Families
+
+Equal weight per matchup against other families. Matchups within a family are relatives and are not counted as independent confirmation.
+
+| Family | Members | Win share vs other families | From matchups |
+|---|---|---:|---|
+| human-baseline | `GF-v39-02-A`, `HB-v39-02-C`, `ODW-v39-02-H` | n/a |  |
+
+Within-family matchups: `ODW-v39-02-H-vs-GF-v39-02-A`, `ODW-v39-02-H-vs-HB-v39-02-C`
+
+Played 40 new games; report: output/playground/pg07b2-weights/run-135/report.md
+=== [8/8] weight 135: observe 21:31:18
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/logs/runPlaygroundChallenge-20261221-213118.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+observed 10/40 games
+observed 20/40 games
+observed 30/40 games
+observed 40/40 games
+Observed 40 of 40 games in 100s; 0 excluded; tables output/playground/pg07b2-weights/run-135-observe/measured-tables.md
+replays: 40/40 match
+
+Sweep finished Mon Dec 21 09:33:04 PM CST 2026

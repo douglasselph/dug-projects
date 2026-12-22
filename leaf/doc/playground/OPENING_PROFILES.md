@@ -191,3 +191,48 @@ Wins are not criteria. A failure is diagnosed and taken to the designer; no sett
 - The games without a Plant are sequences of D10, D12 and D20.
 
 It is milder than Dice First A (14 games without a Plant after round 3, against 19), but not yet the moderate profile the designer asked for. No setting was changed; the next step is the designer's.
+
+## Dice-development weight (designer direction, 21 Dec 2026)
+
+Supersedes the capped Dice First proposal in [DICE_FIRST_DESIGN_NOTES.md](DICE_FIRST_DESIGN_NOTES.md), which stays as the record
+of earlier attempts. A v3 profile is C with one number *m*. Before Battle 1, in Cultivation, C's Buy runs with
+`buy.die_per_lift_pip` and `buy.die_per_pip_below_target` multiplied by *m*; Plants, costs, payment, upgrades and effects are C's.
+A Buy started with fewer than 5 dice owned uses C unchanged, and so do Battle and every round from Battle 1 on. 1.00 is C.
+
+- **Code:** `OpeningProfileV3.kt` (strict reader, factory) and `OpeningBuyRouter.kt` (picks C's Buy or the reweighted Buy once per
+  Buy and keeps it for that Buy's second purchase and payments), both bound by SHA-256 in each profile file.
+- **Make a weight:** `python3 bin/opening_profile.py create --weight 1.10 --out data/players/opening/<name>.properties`. No code change.
+- **Validate it:** the registry loads it on use (`bin/playground_challenge dry-run ...` or the tests). Refused: repeated, missing or
+  unknown fields, wrong rules or scope, a weight that is not finite and positive, changed or reordered sources.
+- **Register it (provisional only):** `python3 bin/human_baseline_candidate.py register <NAME> doc/playground/evidence/pg05/99f0e0c2… --parent HB-v39-02-C --opening <file>`.
+- **Sweep weights without touching `data/`:** `python3 bin/opening_profile.py sweep --weights ... --dir output/playground/<folder>`, then
+  `bin/playground_challenge run --roster <folder>/rosters/<roster> --registry <folder>/development-registry.properties ...` and observe.
+  Runs record the roster path, the development registry and its digest, and each v3 member's weight, coefficients and parent.
+- **Tests:** `./gradlew simulationTest --tests '*OpeningProfileV3Test'` (14): parity at 1.00 in both seats, die values 27/54/90 →
+  31.05/62.10/103.50 at 1.15, alternatives, scenario E, scope, isolation, Buy sequences, file identity.
+
+### Sweep results (protocol v1, 21 Dec 2026)
+
+Protocol: [OPENING_WEIGHT_PROTOCOL.md](OPENING_WEIGHT_PROTOCOL.md), written before any game. Weights 1.00–1.35, each against C and
+GF-A on development seeds 280000–280009 / 380000–380009 in both seat orders: 8 × 40 games, 0 errors, 320/320 replays match.
+1.00 reproduced the 20 reference C vs GF-A games in result and every purchase by both players. Evidence:
+`data/research/2p/results/PG-07b/dice-weight-sweep/` (report `files/report/weights.md`).
+
+| Before Battle 1 (40 openings) | 1.00 | 1.05 | 1.10 | 1.15 | 1.20 | 1.25 | 1.30 | 1.35 | GF-A |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Dice bought | 1.77 | 2.27 | 2.65 | 2.75 | 2.88 | 3.17 | 3.27 | 3.15 | 1.20 |
+| Average roll owned | 3.87 | 3.91 | 4.06 | 4.06 | 4.15 | 4.11 | 4.12 | 4.22 | 3.54 |
+| Plants bought | 3.23 | 2.73 | 2.17 | 2.00 | 1.85 | 1.57 | 1.48 | 1.52 | 4.15 |
+| A Plant bought (of 40) | 37 | 36 | 35 | 34 | 30 | 26 | 24 | 26 | 40 |
+| D6 + D8 per opening | 0.45 | 0.70 | 0.71 | 0.80 | 0.73 | 0.97 | 1.02 | 0.90 | 0.55 |
+| First Pop early (of 40) | 12 | 5 | 4 | 4 | 4 | 4 | 4 | 4 | 22 |
+| Openings changed vs 1.00 | – | 22 | 28 | 32 | 33 | 36 | 36 | 35 | – |
+| Goals met | B3 B5 | B1 B3 B4 B5 | B1 B2 B4 B5 | B1 B2 B4 B5 | B1 B2 B4 B5 | B1 B2 B4 B5 | B1 B2 B4 B5 | B1 B2 B4 B5 | |
+
+**No weight meets B1–B5; PG-07b.2 stays open.** 1.05 adds the half die (B1) but barely raises quality (+0.04, B2 needs +0.10).
+From 1.10 quality passes but B3 fails: 1.10 misses by one opening (35/40, mean 2.17 passes), 1.15 by two (34/40, mean exactly 2.00).
+The effect is the same against both opponents (matched Δ dice within 0.15). Changes start with a better die in place of a Plant
+(e.g. round 2, 9 to spend: Root Four More at 1.00, a D8 at 1.15). Cheaper dice grow with the weight (D6 + D8 0.45 → 0.80 at 1.15),
+the expected cost of equal catch-up per improving die. Shortage fallback never fired. Plants recover partly in rounds 5–6
+(2.27 → 2.70 at 1.15) but fewer are owned before Battle 2 (5.45 → 4.67). Challenge games record no plan reasoning, so the traces
+show choices and payments without plan scores.

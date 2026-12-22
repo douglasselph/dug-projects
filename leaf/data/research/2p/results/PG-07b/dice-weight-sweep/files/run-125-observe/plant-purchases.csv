@@ -1,0 +1,752 @@
+game,matchup,seat,player,round,kind,item,title,type,cost,paid,index_in_round
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Root_05_02,Root Four More,Root,5,6,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,2
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Root_05_02,Root Four More,Root,5,6,2
+0,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,3,PLANT,Root_05_02,Root Four More,Root,5,5,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Vine_07_01,Shift Happens,Vine,7,7,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,6,PLANT,Flower_14_03,Gust of Petals,Flower,14,14,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Vine_09_04,Vine and Dine,Vine,9,10,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Root_05_02,Root Four More,Root,5,6,2
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Vine_07_01,Shift Happens,Vine,7,18,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,2
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Vine_09_04,Vine and Dine,Vine,9,9,3
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,19,4
+0,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,19,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_09_04,Vine and Dine,Vine,9,10,2
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_09_04,Vine and Dine,Vine,9,19,2
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_07_01,Shift Happens,Vine,7,7,3
+0,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,16,4
+0,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Vine_07_01,Shift Happens,Vine,7,9,1
+0,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+1,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+1,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,2,PLANT,Root_05_02,Root Four More,Root,5,6,1
+1,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Root_05_02,Root Four More,Root,5,6,1
+1,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,3,PLANT,Root_05_02,Root Four More,Root,5,5,1
+1,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Root_05_02,Root Four More,Root,5,5,1
+1,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Root_05_02,Root Four More,Root,5,5,2
+1,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Vine_11_01,Reap What You Roll,Vine,11,13,1
+1,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Flower_17_03,O Edelweiss,Flower,17,19,2
+1,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,1
+1,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,1
+1,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,13,2
+1,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_11_01,Reap What You Roll,Vine,11,19,1
+1,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,16,2
+1,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_07_01,Shift Happens,Vine,7,8,3
+1,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Vine_07_01,Shift Happens,Vine,7,7,1
+1,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Vine_07_01,Shift Happens,Vine,7,8,2
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Root_05_02,Root Four More,Root,5,6,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,2
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,3,PLANT,Root_05_02,Root Four More,Root,5,5,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,3,PLANT,Vine_11_01,Reap What You Roll,Vine,11,13,2
+2,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,3,PLANT,Root_05_02,Root Four More,Root,5,5,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Vine_07_01,Shift Happens,Vine,7,7,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Flower_14_03,Gust of Petals,Flower,14,14,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Vine_09_04,Vine and Dine,Vine,9,10,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Root_05_02,Root Four More,Root,5,6,2
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Vine_07_01,Shift Happens,Vine,7,18,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,2
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,19,3
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,4
+2,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,19,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_09_04,Vine and Dine,Vine,9,10,2
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,18,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,19,2
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,16,3
+2,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_07_01,Shift Happens,Vine,7,10,4
+2,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_07_01,Shift Happens,Vine,7,9,1
+2,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,2,PLANT,Root_05_02,Root Four More,Root,5,6,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Root_05_02,Root Four More,Root,5,6,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,3,PLANT,Root_05_02,Root Four More,Root,5,5,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Vine_11_01,Reap What You Roll,Vine,11,15,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Flower_17_03,O Edelweiss,Flower,17,17,2
+3,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Root_05_02,Root Four More,Root,5,5,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Root_05_02,Root Four More,Root,5,6,3
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Flower_14_03,Gust of Petals,Flower,14,15,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,2
+3,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,6,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Vine_09_04,Vine and Dine,Vine,9,9,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Vine_07_01,Shift Happens,Vine,7,7,3
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,16,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_07_01,Shift Happens,Vine,7,8,3
+3,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Vine_09_04,Vine and Dine,Vine,9,17,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+3,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,18,3
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_07_01,Shift Happens,Vine,7,11,1
+3,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,2
+4,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,2
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,3,PLANT,Vine_07_02,Vine and Again,Vine,7,7,1
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,3,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+4,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,1
+4,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,2
+4,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,15,1
+4,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,2
+4,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,20,3
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,14,1
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,2
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_07_02,Vine and Again,Vine,7,8,3
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,14,1
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,16,2
+4,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,19,3
+4,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,1
+4,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,14,2
+4,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_07_02,Vine and Again,Vine,7,12,3
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,2
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Root_09_01,Root & Scoot,Root,9,9,1
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,5,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,5,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,14,2
+5,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+5,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Vine_07_02,Vine and Again,Vine,7,7,1
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,2
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,14,3
+5,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,13,1
+5,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,2
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Vine_07_02,Vine and Again,Vine,7,10,1
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,14,2
+5,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,19,3
+5,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_11_03,Rise and Vine,Vine,11,13,1
+5,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+5,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,3
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,3,PLANT,Vine_07_02,Vine and Again,Vine,7,7,1
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,3,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Flower_14_02,Bloom Backflip,Flower,14,14,1
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,15,1
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,16,2
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Root_05_04,Root Well,Root,5,6,3
+6,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,12,1
+6,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,14,2
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,1
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,15,2
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,19,3
+6,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,4
+6,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_14_02,Bloom Backflip,Flower,14,19,1
+6,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+6,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Root_05_04,Root Well,Root,5,5,3
+7,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+7,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Root_09_01,Root & Scoot,Root,9,9,1
+7,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Root_09_01,Root & Scoot,Root,9,9,2
+7,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Vine_09_03,Saplink Trellis,Vine,9,11,1
+7,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,2
+7,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+7,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+7,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+7,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,1
+7,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,14,2
+7,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,18,1
+7,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,12,2
+7,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,3
+7,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+7,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Root_05_02,Root Four More,Root,5,5,2
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,2,PLANT,Root_05_02,Root Four More,Root,5,5,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,2,PLANT,Root_05_02,Root Four More,Root,5,5,2
+8,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Root_05_02,Root Four More,Root,5,5,2
+8,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Root_07_02,Root Appreciation,Root,7,10,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Root_07_02,Root Appreciation,Root,7,8,2
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,3,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,3,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Flower_17_04,Queen's Blossom,Flower,17,18,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Flower_17_04,Queen's Blossom,Flower,17,18,2
+8,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,15,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+8,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_07_02,Vine and Again,Vine,7,7,1
+8,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,2
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Root_05_02,Root Four More,Root,5,6,2
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Root_05_02,Root Four More,Root,5,5,1
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Root_05_02,Root Four More,Root,5,5,2
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,5,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,2
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Root_05_02,Root Four More,Root,5,6,3
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,4
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,16,2
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,3
+9,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Root_07_02,Root Appreciation,Root,7,8,1
+9,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Root_07_02,Root Appreciation,Root,7,7,2
+9,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,1
+9,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Flower_14_01,Bee-loved Bloom,Flower,14,20,2
+9,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Root_05_02,Root Four More,Root,5,6,3
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,1
+9,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+10,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,1,PLANT,Root_07_02,Root Appreciation,Root,7,7,2
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,2,PLANT,Root_05_02,Root Four More,Root,5,5,1
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,2,PLANT,Root_05_02,Root Four More,Root,5,5,2
+10,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Root_05_02,Root Four More,Root,5,5,1
+10,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,3,PLANT,Root_05_02,Root Four More,Root,5,7,1
+10,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,3,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,3,PLANT,Root_05_02,Root Four More,Root,5,5,1
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,3,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,1
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,1
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,18,2
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,3
+10,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Flower_17_04,Queen's Blossom,Flower,17,17,1
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,1
+10,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,1
+10,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,11,2
+10,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,3
+10,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,1
+11,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Vine_09_03,Saplink Trellis,Vine,9,11,1
+11,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Root_05_02,Root Four More,Root,5,6,2
+11,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Root_07_02,Root Appreciation,Root,7,8,1
+11,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,2
+11,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Root_05_02,Root Four More,Root,5,6,1
+11,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Root_05_02,Root Four More,Root,5,7,1
+11,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+11,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Root_05_02,Root Four More,Root,5,5,1
+11,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+11,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Flower_14_01,Bee-loved Bloom,Flower,14,14,1
+11,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,2
+11,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+11,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,1
+11,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_07_02,Vine and Again,Vine,7,8,2
+12,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,2
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,2
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Vine_09_01,Low & Behold,Vine,9,9,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Vine_11_03,Rise and Vine,Vine,11,15,2
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Root_05_03,Root on a Roll,Root,5,5,2
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Vine_09_01,Low & Behold,Vine,9,9,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,6,PLANT,Vine_09_01,Low & Behold,Vine,9,10,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,6,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,2
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,6,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,13,3
+12,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,18,2
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,14,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_07_02,Vine and Again,Vine,7,8,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,2
+12,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Root_09_01,Root & Scoot,Root,9,10,1
+12,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Root_05_03,Root on a Roll,Root,5,5,2
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,2
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,3,PLANT,Vine_09_01,Low & Behold,Vine,9,9,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,3,PLANT,Vine_09_01,Low & Behold,Vine,9,9,2
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,2
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Vine_09_01,Low & Behold,Vine,9,19,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,2
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Vine_09_01,Low & Behold,Vine,9,19,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,3
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Root_05_03,Root on a Roll,Root,5,6,2
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Root_05_03,Root on a Roll,Root,5,5,3
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_07_02,Vine and Again,Vine,7,9,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,2
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_07_02,Vine and Again,Vine,7,10,3
+13,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,4
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_17_03,O Edelweiss,Flower,17,18,1
+13,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_17_03,O Edelweiss,Flower,17,19,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+14,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Vine_09_01,Low & Behold,Vine,9,9,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,3,PLANT,Vine_09_01,Low & Behold,Vine,9,10,1
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,3,PLANT,Root_05_03,Root on a Roll,Root,5,5,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Root_09_01,Root & Scoot,Root,9,9,1
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Root_05_03,Root on a Roll,Root,5,8,1
+14,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Vine_09_01,Low & Behold,Vine,9,9,1
+14,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Vine_11_03,Rise and Vine,Vine,11,13,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,19,1
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,14,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Root_09_01,Root & Scoot,Root,9,9,1
+14,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_09_01,Low & Behold,Vine,9,10,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_07_02,Vine and Again,Vine,7,7,1
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,15,2
+14,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,3
+14,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_07_02,Vine and Again,Vine,7,12,1
+14,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Root_05_03,Root on a Roll,Root,5,5,2
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,3,PLANT,Vine_09_01,Low & Behold,Vine,9,9,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,3,PLANT,Vine_09_01,Low & Behold,Vine,9,9,2
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,2
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Vine_09_01,Low & Behold,Vine,9,19,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,2
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,6,PLANT,Root_05_03,Root on a Roll,Root,5,5,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_09_01,Low & Behold,Vine,9,19,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,3
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Root_05_03,Root on a Roll,Root,5,6,2
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Root_05_03,Root on a Roll,Root,5,5,3
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_07_02,Vine and Again,Vine,7,9,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,2
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_07_02,Vine and Again,Vine,7,10,3
+15,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,4
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_17_03,O Edelweiss,Flower,17,18,1
+15,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_17_03,O Edelweiss,Flower,17,19,2
+16,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Vine_09_01,Low & Behold,Vine,9,10,1
+16,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Root_07_02,Root Appreciation,Root,7,7,2
+16,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+16,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Vine_09_01,Low & Behold,Vine,9,10,1
+16,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Vine_11_04,Vine's the Limit,Vine,11,12,2
+16,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Vine_11_04,Vine's the Limit,Vine,11,11,1
+16,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Root_09_03,Root Loot,Root,9,9,2
+16,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,1
+16,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Root_05_04,Root Well,Root,5,6,3
+16,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Root_09_03,Root Loot,Root,9,9,1
+16,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_11_04,Vine's the Limit,Vine,11,12,2
+16,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_09_01,Low & Behold,Vine,9,9,1
+16,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+16,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_07_03,Vine and Punishment,Vine,7,15,3
+16,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Vine_09_01,Low & Behold,Vine,9,11,1
+16,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_17_04,Queen's Blossom,Flower,17,17,2
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Vine_09_01,Low & Behold,Vine,9,9,1
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+17,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+17,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Vine_09_01,Low & Behold,Vine,9,9,2
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,5,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,5,PLANT,Root_09_03,Root Loot,Root,9,9,2
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+17,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Root_09_03,Root Loot,Root,9,9,1
+17,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Vine_11_04,Vine's the Limit,Vine,11,12,2
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Vine_11_04,Vine's the Limit,Vine,11,20,1
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,3
+17,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Vine_09_01,Low & Behold,Vine,9,10,1
+17,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Vine_07_03,Vine and Punishment,Vine,7,9,1
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,2
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,3
+17,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,4
+17,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_11_04,Vine's the Limit,Vine,11,12,1
+17,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_11_04,Vine's the Limit,Vine,11,12,2
+17,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,3
+18,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Root_09_03,Root Loot,Root,9,9,2
+18,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Vine_11_04,Vine's the Limit,Vine,11,12,1
+18,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Vine_11_04,Vine's the Limit,Vine,11,13,1
+18,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Root_09_03,Root Loot,Root,9,9,1
+18,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Root_09_03,Root Loot,Root,9,9,2
+18,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Vine_11_04,Vine's the Limit,Vine,11,18,1
+18,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Vine_11_04,Vine's the Limit,Vine,11,12,2
+18,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_07_03,Vine and Punishment,Vine,7,20,1
+18,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+18,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_07_03,Vine and Punishment,Vine,7,9,1
+18,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_09_01,Low & Behold,Vine,9,14,2
+18,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,3
+18,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,4
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Vine_09_01,Low & Behold,Vine,9,9,1
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+19,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+19,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Vine_09_01,Low & Behold,Vine,9,9,2
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Root_09_03,Root Loot,Root,9,9,2
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,6,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+19,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Root_09_03,Root Loot,Root,9,9,1
+19,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Vine_11_04,Vine's the Limit,Vine,11,12,2
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Vine_11_04,Vine's the Limit,Vine,11,20,1
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,3
+19,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_09_01,Low & Behold,Vine,9,10,1
+19,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,12,2
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Vine_07_03,Vine and Punishment,Vine,7,9,1
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,2
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,3
+19,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,20,4
+19,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_11_04,Vine's the Limit,Vine,11,12,1
+19,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_11_04,Vine's the Limit,Vine,11,12,2
+19,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,3
+20,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Root_09_03,Root Loot,Root,9,9,2
+20,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,1,PLANT,Root_05_02,Root Four More,Root,5,6,2
+20,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,1
+20,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Root_05_02,Root Four More,Root,5,5,2
+20,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,2,PLANT,Root_05_02,Root Four More,Root,5,5,1
+20,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,2,PLANT,Root_09_03,Root Loot,Root,9,9,2
+20,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,3,PLANT,Root_05_02,Root Four More,Root,5,10,1
+20,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,3,PLANT,Root_05_02,Root Four More,Root,5,5,2
+20,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Root_05_02,Root Four More,Root,5,5,1
+20,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Root_07_04,Root Kindred,Root,7,7,2
+20,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Root_09_03,Root Loot,Root,9,12,1
+20,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,2
+20,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Root_05_02,Root Four More,Root,5,5,3
+20,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_17_03,O Edelweiss,Flower,17,17,1
+20,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Root_05_02,Root Four More,Root,5,6,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Root_09_03,Root Loot,Root,9,10,2
+21,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,2,PLANT,Root_09_03,Root Loot,Root,9,9,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,3,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Root_05_02,Root Four More,Root,5,7,2
+21,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Vine_09_03,Saplink Trellis,Vine,9,12,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Flower_17_03,O Edelweiss,Flower,17,18,2
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,5,PLANT,Root_09_03,Root Loot,Root,9,10,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Root_05_02,Root Four More,Root,5,5,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Root_07_04,Root Kindred,Root,7,7,2
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,2
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,3
+21,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Root_05_02,Root Four More,Root,5,8,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,1
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,14,2
+21,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,3
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,1,PLANT,Root_05_02,Root Four More,Root,5,6,2
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,2,PLANT,Root_05_02,Root Four More,Root,5,5,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,2,PLANT,Root_09_03,Root Loot,Root,9,9,2
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Root_09_03,Root Loot,Root,9,9,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,3,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,3,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,3,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Vine_07_03,Vine and Punishment,Vine,7,10,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Root_05_02,Root Four More,Root,5,6,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Root_09_03,Root Loot,Root,9,20,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Vine_11_03,Rise and Vine,Vine,11,13,2
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,2
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,3
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,4
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Root_07_04,Root Kindred,Root,7,15,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Root_05_02,Root Four More,Root,5,6,3
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,12,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,14,2
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_11_03,Rise and Vine,Vine,11,20,3
+22,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_17_03,O Edelweiss,Flower,17,18,4
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,11,1
+22,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,18,2
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Root_05_02,Root Four More,Root,5,6,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Root_09_03,Root Loot,Root,9,10,2
+23,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,2,PLANT,Root_09_03,Root Loot,Root,9,9,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,3,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Root_05_02,Root Four More,Root,5,7,2
+23,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Vine_09_03,Saplink Trellis,Vine,9,12,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Flower_17_03,O Edelweiss,Flower,17,18,2
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Root_09_03,Root Loot,Root,9,10,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,6,PLANT,Root_05_02,Root Four More,Root,5,5,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,6,PLANT,Root_07_04,Root Kindred,Root,7,7,2
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,2
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,3
+23,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Root_05_02,Root Four More,Root,5,8,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,1
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,14,2
+23,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,3
+24,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,1
+24,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Root_09_02,Root Cause,Root,9,9,2
+24,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+24,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Root_07_02,Root Appreciation,Root,7,8,1
+24,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Root_05_04,Root Well,Root,5,5,3
+24,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Flower_14_04,Petal To Die 4,Flower,14,14,1
+24,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,2
+24,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Root_09_02,Root Cause,Root,9,9,1
+24,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,2
+24,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Flower_14_04,Petal To Die 4,Flower,14,15,1
+24,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,14,1
+24,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,2
+24,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Vine_07_04,Vine Yield,Vine,7,10,1
+24,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,18,2
+24,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,3
+24,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,1
+24,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Flower_14_04,Petal To Die 4,Flower,14,15,2
+25,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Root_05_04,Root Well,Root,5,6,1
+25,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,1
+25,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+25,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Root_07_02,Root Appreciation,Root,7,7,2
+25,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Root_09_02,Root Cause,Root,9,11,1
+25,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Root_09_02,Root Cause,Root,9,10,2
+25,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Root_05_04,Root Well,Root,5,6,1
+25,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_14_04,Petal To Die 4,Flower,14,16,1
+25,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_09_02,Parting Thorn,Vine,9,9,1
+25,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Flower_14_04,Petal To Die 4,Flower,14,14,2
+26,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+26,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Vine_11_01,Reap What You Roll,Vine,11,20,1
+26,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Flower_14_04,Petal To Die 4,Flower,14,15,2
+26,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Root_09_02,Root Cause,Root,9,9,1
+26,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,2
+26,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Root_09_02,Root Cause,Root,9,9,1
+26,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Flower_14_04,Petal To Die 4,Flower,14,14,2
+26,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Flower_14_04,Petal To Die 4,Flower,14,15,1
+26,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Root_07_02,Root Appreciation,Root,7,8,3
+26,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,14,1
+26,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_11_01,Reap What You Roll,Vine,11,14,1
+26,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_14_04,Petal To Die 4,Flower,14,14,2
+26,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Root_07_02,Root Appreciation,Root,7,7,3
+26,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_09_02,Parting Thorn,Vine,9,12,1
+26,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Root_07_02,Root Appreciation,Root,7,8,2
+27,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Root_07_02,Root Appreciation,Root,7,8,1
+27,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,1
+27,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+27,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Root_07_02,Root Appreciation,Root,7,7,2
+27,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Root_07_02,Root Appreciation,Root,7,8,1
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Vine_11_01,Reap What You Roll,Vine,11,14,1
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Root_09_02,Root Cause,Root,9,10,2
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Vine_11_01,Reap What You Roll,Vine,11,13,2
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,3
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,17,1
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,18,2
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,11,3
+27,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Root_07_02,Root Appreciation,Root,7,8,1
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_09_02,Parting Thorn,Vine,9,12,1
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,14,2
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_09_02,Parting Thorn,Vine,9,10,3
+27,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Flower_11_03,Sapping Snapdragon,Flower,11,18,4
+27,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Vine_09_02,Parting Thorn,Vine,9,11,1
+28,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Vine_09_01,Low & Behold,Vine,9,10,1
+28,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,1,PLANT,Root_05_01,Root Double Down,Root,5,5,1
+28,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Root_05_01,Root Double Down,Root,5,5,2
+28,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,2,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+28,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Root_05_01,Root Double Down,Root,5,5,1
+28,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,1
+28,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,2
+28,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,6,PLANT,Root_09_02,Root Cause,Root,9,10,1
+28,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Root_09_02,Root Cause,Root,9,10,1
+28,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,6,PLANT,Root_09_02,Root Cause,Root,9,9,2
+28,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Root_07_04,Root Kindred,Root,7,9,1
+28,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,2
+28,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Vine_09_01,Low & Behold,Vine,9,12,2
+28,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_07_01,Shift Happens,Vine,7,12,1
+28,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+28,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Root_07_04,Root Kindred,Root,7,10,3
+28,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Vine_11_03,Rise and Vine,Vine,11,17,4
+29,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Root_05_01,Root Double Down,Root,5,5,1
+29,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Root_07_04,Root Kindred,Root,7,10,1
+29,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+29,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,2,PLANT,Root_05_01,Root Double Down,Root,5,5,2
+29,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Root_05_01,Root Double Down,Root,5,7,1
+29,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Root_05_01,Root Double Down,Root,5,7,2
+29,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+29,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Vine_09_01,Low & Behold,Vine,9,10,1
+29,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,1
+29,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Root_05_01,Root Double Down,Root,5,5,3
+29,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Root_07_04,Root Kindred,Root,7,8,1
+29,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Root_05_01,Root Double Down,Root,5,7,2
+29,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Root_05_01,Root Double Down,Root,5,6,3
+29,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Root_09_02,Root Cause,Root,9,10,1
+29,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Root_09_02,Root Cause,Root,9,9,3
+29,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_17_01,Bursting Blossom,Flower,17,18,1
+30,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,1,PLANT,Root_05_01,Root Double Down,Root,5,5,1
+30,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,2,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Root_05_01,Root Double Down,Root,5,6,1
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Root_05_01,Root Double Down,Root,5,5,2
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,3,PLANT,Root_05_01,Root Double Down,Root,5,5,2
+30,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,3,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+30,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Root_07_04,Root Kindred,Root,7,10,1
+30,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Root_09_02,Root Cause,Root,9,9,1
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Root_05_01,Root Double Down,Root,5,5,3
+30,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,20,1
+30,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,14,2
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,13,1
+30,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,16,1
+30,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,14,2
+30,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,20,3
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Root_09_02,Root Cause,Root,9,10,1
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_11_03,Rise and Vine,Vine,11,14,2
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_07_01,Shift Happens,Vine,7,9,3
+30,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_09_01,Low & Behold,Vine,9,18,4
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Root_05_01,Root Double Down,Root,5,5,1
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Vine_09_01,Low & Behold,Vine,9,10,1
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+31,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,2,PLANT,Root_05_01,Root Double Down,Root,5,5,2
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Root_05_01,Root Double Down,Root,5,7,1
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Root_05_01,Root Double Down,Root,5,7,2
+31,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,1
+31,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Vine_11_03,Rise and Vine,Vine,11,11,2
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,6,PLANT,Flower_14_02,Bloom Backflip,Flower,14,16,1
+31,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Root_09_02,Root Cause,Root,9,10,1
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Root_05_01,Root Double Down,Root,5,5,3
+31,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,12,1
+31,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_11_03,Rise and Vine,Vine,11,13,2
+31,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Flower_14_02,Bloom Backflip,Flower,14,20,1
+31,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,20,2
+31,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Root_05_01,Root Double Down,Root,5,6,3
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,16,1
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,16,2
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Root_07_04,Root Kindred,Root,7,18,3
+31,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,17,4
+32,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+32,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+32,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,2,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,1
+32,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Root_05_02,Root Four More,Root,5,8,1
+32,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Root_05_02,Root Four More,Root,5,6,2
+32,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,3,PLANT,Flower_11_04,Someday Sunflower,Flower,11,11,1
+32,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+32,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Flower_11_04,Someday Sunflower,Flower,11,12,2
+32,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Root_05_02,Root Four More,Root,5,5,1
+32,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,2
+32,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_11_02,Berry Tasty,Vine,11,11,1
+32,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_11_02,Berry Tasty,Vine,11,11,2
+32,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Root_05_02,Root Four More,Root,5,5,1
+32,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_14_02,Bloom Backflip,Flower,14,20,1
+32,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,11,2
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Root_05_02,Root Four More,Root,5,6,1
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Root_05_02,Root Four More,Root,5,7,2
+33,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,1
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Root_05_02,Root Four More,Root,5,6,2
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Flower_11_04,Someday Sunflower,Flower,11,11,2
+33,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Root_09_04,Root Recall,Root,9,11,1
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Flower_14_02,Bloom Backflip,Flower,14,14,1
+33,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Vine_11_02,Berry Tasty,Vine,11,20,2
+33,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Root_09_04,Root Recall,Root,9,15,3
+33,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Root_05_02,Root Four More,Root,5,5,4
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Vine_11_02,Berry Tasty,Vine,11,11,1
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Vine_09_04,Vine and Dine,Vine,9,9,1
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,19,2
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_17_02,Forget-Me-Not,Flower,17,19,3
+33,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Root_09_04,Root Recall,Root,9,20,4
+33,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Flower_14_02,Bloom Backflip,Flower,14,14,1
+33,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,16,2
+33,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,11,3
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,2,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Root_05_02,Root Four More,Root,5,7,2
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,3,PLANT,Flower_11_04,Someday Sunflower,Flower,11,11,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,3,PLANT,Root_07_02,Root Appreciation,Root,7,9,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Root_05_02,Root Four More,Root,5,5,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Vine_11_02,Berry Tasty,Vine,11,11,2
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Flower_11_04,Someday Sunflower,Flower,11,11,2
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,6,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Root_09_04,Root Recall,Root,9,9,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_11_02,Berry Tasty,Vine,11,15,2
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Root_05_02,Root Four More,Root,5,6,3
+34,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,15,2
+34,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,13,3
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,13,1
+34,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,11,2
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,1,PLANT,Root_05_02,Root Four More,Root,5,5,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,2,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Flower_11_04,Someday Sunflower,Flower,11,11,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Flower_11_04,Someday Sunflower,Flower,11,11,2
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,3,PLANT,Vine_07_03,Vine and Punishment,Vine,7,9,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Root_05_02,Root Four More,Root,5,5,2
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Root_05_02,Root Four More,Root,5,5,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Vine_07_03,Vine and Punishment,Vine,7,7,2
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Root_05_02,Root Four More,Root,5,5,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_07_03,Vine and Punishment,Vine,7,8,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Vine_11_02,Berry Tasty,Vine,11,11,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Flower_14_02,Bloom Backflip,Flower,14,23,2
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Root_07_02,Root Appreciation,Root,7,7,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,13,2
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Flower_17_02,Forget-Me-Not,Flower,17,18,3
+35,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Root_09_04,Root Recall,Root,9,9,4
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,11,1
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Vine_11_02,Berry Tasty,Vine,11,12,2
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Root_07_02,Root Appreciation,Root,7,7,3
+35,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Root_09_04,Root Recall,Root,9,9,4
+36,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,2,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+36,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+36,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,3,PLANT,Root_07_04,Root Kindred,Root,7,7,2
+36,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,1
+36,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,5,PLANT,Flower_14_04,Petal To Die 4,Flower,14,15,2
+36,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+36,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,5,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+36,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,1
+36,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,8,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,2
+36,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Root_09_04,Root Recall,Root,9,15,1
+36,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,24,2
+36,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,18,3
+36,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,14,1
+36,ODW-v39-02-F-vs-GF-v39-02-A,2,GF-v39-02-A,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,12,2
+36,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_14_04,Petal To Die 4,Flower,14,14,1
+36,ODW-v39-02-F-vs-GF-v39-02-A,1,ODW-v39-02-F,9,PLANT,Flower_14_04,Petal To Die 4,Flower,14,14,2
+37,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,1,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,2,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Flower_11_02,Bloom Backbone,Flower,11,11,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,3,PLANT,Flower_11_02,Bloom Backbone,Flower,11,11,2
+37,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,3,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Vine_07_04,Vine Yield,Vine,7,7,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,5,PLANT,Flower_14_04,Petal To Die 4,Flower,14,14,2
+37,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,5,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,6,PLANT,Flower_11_02,Bloom Backbone,Flower,11,12,2
+37,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+37,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,8,PLANT,Flower_11_02,Bloom Backbone,Flower,11,12,2
+37,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,8,PLANT,Flower_14_04,Petal To Die 4,Flower,14,14,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,12,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,1,GF-v39-02-A,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,11,2
+37,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+37,ODW-v39-02-F-vs-GF-v39-02-A,2,ODW-v39-02-F,9,PLANT,Flower_14_04,Petal To Die 4,Flower,14,14,2
+38,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,2,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,2
+38,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,3,PLANT,Root_07_04,Root Kindred,Root,7,7,2
+38,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Root_09_04,Root Recall,Root,9,12,1
+38,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,5,PLANT,Vine_11_01,Reap What You Roll,Vine,11,19,2
+38,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,5,PLANT,Root_07_04,Root Kindred,Root,7,8,1
+38,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,6,PLANT,Flower_11_02,Bloom Backbone,Flower,11,12,1
+38,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,20,1
+38,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,8,PLANT,Root_07_04,Root Kindred,Root,7,7,3
+38,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Root_07_04,Root Kindred,Root,7,9,1
+38,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,2
+38,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,20,1
+38,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,17,2
+38,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Root_07_04,Root Kindred,Root,7,7,3
+38,ODW-v39-02-F-vs-HB-v39-02-C,2,HB-v39-02-C,9,PLANT,Flower_11_02,Bloom Backbone,Flower,11,20,4
+38,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,13,1
+38,ODW-v39-02-F-vs-HB-v39-02-C,1,ODW-v39-02-F,9,PLANT,Vine_09_03,Saplink Trellis,Vine,9,10,2
+39,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,2,PLANT,Root_07_04,Root Kindred,Root,7,7,2
+39,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Root_07_04,Root Kindred,Root,7,8,1
+39,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,3,PLANT,Root_07_04,Root Kindred,Root,7,8,2
+39,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,5,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+39,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,5,PLANT,Root_07_04,Root Kindred,Root,7,8,1
+39,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,6,PLANT,Root_07_04,Root Kindred,Root,7,7,1
+39,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,6,PLANT,Root_05_04,Root Well,Root,5,5,1
+39,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,6,PLANT,Vine_09_03,Saplink Trellis,Vine,9,9,2
+39,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,16,1
+39,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,8,PLANT,Flower_17_03,O Edelweiss,Flower,17,19,2
+39,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Root_09_04,Root Recall,Root,9,10,1
+39,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,8,PLANT,Vine_11_01,Reap What You Roll,Vine,11,12,2
+39,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Root_09_04,Root Recall,Root,9,10,1
+39,ODW-v39-02-F-vs-HB-v39-02-C,1,HB-v39-02-C,9,PLANT,Vine_07_04,Vine Yield,Vine,7,8,2
+39,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_07_04,Vine Yield,Vine,7,7,1
+39,ODW-v39-02-F-vs-HB-v39-02-C,2,ODW-v39-02-F,9,PLANT,Vine_11_01,Reap What You Roll,Vine,11,11,2

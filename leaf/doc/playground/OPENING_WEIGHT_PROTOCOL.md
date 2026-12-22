@@ -1,7 +1,7 @@
 # Opening dice-development weight: calibration protocol (PG-07b.2)
 
 Protocol version 1, written 21 Dec 2026 **before any sweep game was played**. It follows the designer's direction
-(`PG-07b.2_Personality_Design.md`, sections 6–8). A change to it after outcomes are seen is a new version with its reason;
+(`PG-07b.2_Personality_Design.md`, sections 6–8, in commit `6f0faaf9`). A change to it after outcomes are seen is a new version with its reason;
 version 1 stays as written.
 
 ## What is varied

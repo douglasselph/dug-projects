@@ -1,0 +1,176 @@
+### weight 100 ODW-v39-02-A
+Playground challenge schedule (dry run: no games played)
+roster=opening-dice-100-v39-02 status=experimental digest=9802af263db43a72e850c7aca42504001ce1b660c4a2df2204f018de7454deac
+format=challenge candidate=ODW-v39-02-A players=2 mode=FULL
+seed pairs=10 games=40 schedule digest=bcf0fa3f481b644a0d38917ccf72a137b0dac379af5ca242bc03845b3ef1af28
+
+Members:
+  GF-v39-02-A family=human-baseline relative of HB-v39-02-C
+  HB-v39-02-C family=human-baseline
+  ODW-v39-02-A family=human-baseline relative of HB-v39-02-C
+Matchups:
+  ODW-v39-02-A-vs-GF-v39-02-A: 20 games, ODW-v39-02-A in seat 1 10x and seat 2 10x
+  ODW-v39-02-A-vs-HB-v39-02-C: 20 games, ODW-v39-02-A in seat 1 10x and seat 2 10x
+Exclusions: none
+Checks:
+  [ok] pair count: 2 matchups for challenge of 3 members (expected 2)
+  [ok] games: 40 = 2 matchups x 10 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 10 seed pairs: mechanical 280000..280009, strategy 380000..380009
+  [ok] exclusions: none
+  [ok] roster digest: opening-dice-100-v39-02 9802af263db43a72e850c7aca42504001ce1b660c4a2df2204f018de7454deac
+
+### weight 105 ODW-v39-02-B
+Playground challenge schedule (dry run: no games played)
+roster=opening-dice-105-v39-02 status=experimental digest=87e029065ad540661ee819284bc20bfc435fde6f3df354a9a87624296d0a6f26
+format=challenge candidate=ODW-v39-02-B players=2 mode=FULL
+seed pairs=10 games=40 schedule digest=da876b4853ca4fd8e1e6b3893974bf0d1fadd21da09db6b1c5244ea4c446599d
+
+Members:
+  GF-v39-02-A family=human-baseline relative of HB-v39-02-C
+  HB-v39-02-C family=human-baseline
+  ODW-v39-02-B family=human-baseline relative of HB-v39-02-C
+Matchups:
+  ODW-v39-02-B-vs-GF-v39-02-A: 20 games, ODW-v39-02-B in seat 1 10x and seat 2 10x
+  ODW-v39-02-B-vs-HB-v39-02-C: 20 games, ODW-v39-02-B in seat 1 10x and seat 2 10x
+Exclusions: none
+Checks:
+  [ok] pair count: 2 matchups for challenge of 3 members (expected 2)
+  [ok] games: 40 = 2 matchups x 10 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 10 seed pairs: mechanical 280000..280009, strategy 380000..380009
+  [ok] exclusions: none
+  [ok] roster digest: opening-dice-105-v39-02 87e029065ad540661ee819284bc20bfc435fde6f3df354a9a87624296d0a6f26
+
+### weight 110 ODW-v39-02-C
+Playground challenge schedule (dry run: no games played)
+roster=opening-dice-110-v39-02 status=experimental digest=a1959a968580fab3c1ab8ee0ec554209254e62e8b0508ebdca17616b77dce4b8
+format=challenge candidate=ODW-v39-02-C players=2 mode=FULL
+seed pairs=10 games=40 schedule digest=5825cf50f67b00f87026571cd3d16321857425dacc5c2e168246e77663a90d19
+
+Members:
+  GF-v39-02-A family=human-baseline relative of HB-v39-02-C
+  HB-v39-02-C family=human-baseline
+  ODW-v39-02-C family=human-baseline relative of HB-v39-02-C
+Matchups:
+  ODW-v39-02-C-vs-GF-v39-02-A: 20 games, ODW-v39-02-C in seat 1 10x and seat 2 10x
+  ODW-v39-02-C-vs-HB-v39-02-C: 20 games, ODW-v39-02-C in seat 1 10x and seat 2 10x
+Exclusions: none
+Checks:
+  [ok] pair count: 2 matchups for challenge of 3 members (expected 2)
+  [ok] games: 40 = 2 matchups x 10 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 10 seed pairs: mechanical 280000..280009, strategy 380000..380009
+  [ok] exclusions: none
+  [ok] roster digest: opening-dice-110-v39-02 a1959a968580fab3c1ab8ee0ec554209254e62e8b0508ebdca17616b77dce4b8
+
+### weight 115 ODW-v39-02-D
+Playground challenge schedule (dry run: no games played)
+roster=opening-dice-115-v39-02 status=experimental digest=0141ec5e7c653dbe94ad8cdae8008b0af78767a0aa464f4bdf03d6ea12a1b4a8
+format=challenge candidate=ODW-v39-02-D players=2 mode=FULL
+seed pairs=10 games=40 schedule digest=d3ad063acbef2ea2fe6bf2452b8c97ca920eb11338ab415d32e7e06302585980
+
+Members:
+  GF-v39-02-A family=human-baseline relative of HB-v39-02-C
+  HB-v39-02-C family=human-baseline
+  ODW-v39-02-D family=human-baseline relative of HB-v39-02-C
+Matchups:
+  ODW-v39-02-D-vs-GF-v39-02-A: 20 games, ODW-v39-02-D in seat 1 10x and seat 2 10x
+  ODW-v39-02-D-vs-HB-v39-02-C: 20 games, ODW-v39-02-D in seat 1 10x and seat 2 10x
+Exclusions: none
+Checks:
+  [ok] pair count: 2 matchups for challenge of 3 members (expected 2)
+  [ok] games: 40 = 2 matchups x 10 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 10 seed pairs: mechanical 280000..280009, strategy 380000..380009
+  [ok] exclusions: none
+  [ok] roster digest: opening-dice-115-v39-02 0141ec5e7c653dbe94ad8cdae8008b0af78767a0aa464f4bdf03d6ea12a1b4a8
+
+### weight 120 ODW-v39-02-E
+Playground challenge schedule (dry run: no games played)
+roster=opening-dice-120-v39-02 status=experimental digest=e69e73dc162881f25d9457ff57762d37c7589eb881fcce007dc6d4dcfa2d64db
+format=challenge candidate=ODW-v39-02-E players=2 mode=FULL
+seed pairs=10 games=40 schedule digest=7c771ad297f046916a029b555a07040243b1c294bc558bb558271d0593c07fd1
+
+Members:
+  GF-v39-02-A family=human-baseline relative of HB-v39-02-C
+  HB-v39-02-C family=human-baseline
+  ODW-v39-02-E family=human-baseline relative of HB-v39-02-C
+Matchups:
+  ODW-v39-02-E-vs-GF-v39-02-A: 20 games, ODW-v39-02-E in seat 1 10x and seat 2 10x
+  ODW-v39-02-E-vs-HB-v39-02-C: 20 games, ODW-v39-02-E in seat 1 10x and seat 2 10x
+Exclusions: none
+Checks:
+  [ok] pair count: 2 matchups for challenge of 3 members (expected 2)
+  [ok] games: 40 = 2 matchups x 10 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 10 seed pairs: mechanical 280000..280009, strategy 380000..380009
+  [ok] exclusions: none
+  [ok] roster digest: opening-dice-120-v39-02 e69e73dc162881f25d9457ff57762d37c7589eb881fcce007dc6d4dcfa2d64db
+
+### weight 125 ODW-v39-02-F
+Playground challenge schedule (dry run: no games played)
+roster=opening-dice-125-v39-02 status=experimental digest=1a05f56ae93bf08ccd0e26dec6cd50f32e9a31054df617e3c3a5f3a34ad092f4
+format=challenge candidate=ODW-v39-02-F players=2 mode=FULL
+seed pairs=10 games=40 schedule digest=7a3a7939ffb038109da2ae9db991a420245b1966c440247ba830370fd44f9d0f
+
+Members:
+  GF-v39-02-A family=human-baseline relative of HB-v39-02-C
+  HB-v39-02-C family=human-baseline
+  ODW-v39-02-F family=human-baseline relative of HB-v39-02-C
+Matchups:
+  ODW-v39-02-F-vs-GF-v39-02-A: 20 games, ODW-v39-02-F in seat 1 10x and seat 2 10x
+  ODW-v39-02-F-vs-HB-v39-02-C: 20 games, ODW-v39-02-F in seat 1 10x and seat 2 10x
+Exclusions: none
+Checks:
+  [ok] pair count: 2 matchups for challenge of 3 members (expected 2)
+  [ok] games: 40 = 2 matchups x 10 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 10 seed pairs: mechanical 280000..280009, strategy 380000..380009
+  [ok] exclusions: none
+  [ok] roster digest: opening-dice-125-v39-02 1a05f56ae93bf08ccd0e26dec6cd50f32e9a31054df617e3c3a5f3a34ad092f4
+
+### weight 130 ODW-v39-02-G
+Playground challenge schedule (dry run: no games played)
+roster=opening-dice-130-v39-02 status=experimental digest=229001e9e01d9b511dd1827d0afaaf650b692f3e2a097714177233ff8c9dbb54
+format=challenge candidate=ODW-v39-02-G players=2 mode=FULL
+seed pairs=10 games=40 schedule digest=ebd169ceb547a378cb0e5627283a3ead23098eb7eb23c34a4d4dd862ab4ec59e
+
+Members:
+  GF-v39-02-A family=human-baseline relative of HB-v39-02-C
+  HB-v39-02-C family=human-baseline
+  ODW-v39-02-G family=human-baseline relative of HB-v39-02-C
+Matchups:
+  ODW-v39-02-G-vs-GF-v39-02-A: 20 games, ODW-v39-02-G in seat 1 10x and seat 2 10x
+  ODW-v39-02-G-vs-HB-v39-02-C: 20 games, ODW-v39-02-G in seat 1 10x and seat 2 10x
+Exclusions: none
+Checks:
+  [ok] pair count: 2 matchups for challenge of 3 members (expected 2)
+  [ok] games: 40 = 2 matchups x 10 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 10 seed pairs: mechanical 280000..280009, strategy 380000..380009
+  [ok] exclusions: none
+  [ok] roster digest: opening-dice-130-v39-02 229001e9e01d9b511dd1827d0afaaf650b692f3e2a097714177233ff8c9dbb54
+
+### weight 135 ODW-v39-02-H
+Playground challenge schedule (dry run: no games played)
+roster=opening-dice-135-v39-02 status=experimental digest=45a21438b8cb15bd005528e91aa51434b73bf5995912f1c396ab64a9131cc52b
+format=challenge candidate=ODW-v39-02-H players=2 mode=FULL
+seed pairs=10 games=40 schedule digest=e69b556f2c6dd4cfb4e851df390ed5219c49111a555cf1a7ddd1a8510c4431e2
+
+Members:
+  GF-v39-02-A family=human-baseline relative of HB-v39-02-C
+  HB-v39-02-C family=human-baseline
+  ODW-v39-02-H family=human-baseline relative of HB-v39-02-C
+Matchups:
+  ODW-v39-02-H-vs-GF-v39-02-A: 20 games, ODW-v39-02-H in seat 1 10x and seat 2 10x
+  ODW-v39-02-H-vs-HB-v39-02-C: 20 games, ODW-v39-02-H in seat 1 10x and seat 2 10x
+Exclusions: none
+Checks:
+  [ok] pair count: 2 matchups for challenge of 3 members (expected 2)
+  [ok] games: 40 = 2 matchups x 10 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 10 seed pairs: mechanical 280000..280009, strategy 380000..380009
+  [ok] exclusions: none
+  [ok] roster digest: opening-dice-135-v39-02 45a21438b8cb15bd005528e91aa51434b73bf5995912f1c396ab64a9131cc52b
+
