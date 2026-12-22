@@ -1,0 +1,1 @@
+rules=v39-02 mode=FULL catalog=298089369cc0e0b9f6f8235ac770a1f96f0016d2c40bea1960a094bbcf2ffa74 battle=THREE_ENGAGEMENTS roster=frozen-v39-02@e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac companion=HB-v39-02-C heldOut=HB-v39-02-D,LB-v39-02-A

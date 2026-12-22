@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'bin'))
 import plant_question_spec as specification
 import plant_question_conditions as conditions
+import plant_question_roster as rosters
 from lib import research_ruleset_provenance as ruleset_provenance
 
 STAGE_ORDER = ('targeted_discovery', 'unrestricted_discovery', 'frozen_comparison',
@@ -37,12 +38,16 @@ def make_plan(question_file):
     validated = specification.validate(raw)
     resolved = conditions.resolve(raw)
     paths = {c['name']: c for c in resolved['conditions']}
+    named = validated['schema_version'] == 2
     units = []
     for condition in raw['conditions']:
         c = paths[condition['name']]
         for players in validated['player_counts']:
             for stage in STAGE_ORDER:
                 if stage not in validated['stages']:
+                    continue
+                # A v2 positive control only re-evaluates the frozen champions.
+                if named and c['kind'] == 'effect_override' and stage not in ('frozen_comparison', 'heldout_evaluation'):
                     continue
                 units.append({
                     'condition': c['name'], 'condition_fingerprint': c['fingerprint'],
@@ -64,6 +69,9 @@ def make_plan(question_file):
         'conditions': resolved['conditions'], 'units': units,
         'status': 'PLAN_ONLY_NO_EVIDENCE',
     }
+    if named:
+        plan.update(plan_schema='plant-question-plan-v2', roster=validated['roster'], controls=validated['controls'],
+                    game_seeds=validated['game_seeds'])
     plan['fingerprint'] = digest({**plan, 'ruleset_provenance': ruleset_provenance.reproducible(plan['ruleset_provenance'])})
     return plan
 
@@ -91,6 +99,8 @@ def execution_args(plan, selected_condition, players):
     stages = {u['stage'] for u in plan['units'] if u['players'] == players and u['condition'] == selected_condition}
     if stages != SUPPORTED_R3A_STAGES:
         raise ValueError('R3A adapter executes exactly targeted_discovery + unrestricted_discovery + heldout_evaluation; it cannot skip/add stages. A1.5 must supply other stage adapters')
+    if 'roster' in plan:
+        return roster_args(plan, selected_condition)
     p = plan['units'][0]['policies']
     if p['frozen_weights'] or p['seat_rotation'] != 'all' or p['search_family'] != 'buy' or p['companion'] != 'human_baseline':
         raise ValueError('requested policies cannot be represented faithfully by legacy R3A')
@@ -111,11 +121,27 @@ def execution_args(plan, selected_condition, players):
             f"output/experiments/plant-questions/{plan['question_id']}/battle-{plan['rules']['battle_structure'].lower()}/{selected_condition}/players-2"]
 
 
+def roster_args(plan, selected_condition):
+    """R3A arguments for a schema v2 question: its exact Grove and its named players."""
+    b, s, roster = plan['units'][0]['budget'], plan['units'][0]['seeds'], plan['roster']
+    return ['--cards', plan['target']['id'], '--contexts', '1', '--market-seed', '0',
+            '--generations', str(b['generations']), '--population', str(b['population']),
+            '--elites', str(b['elites']), '--games', str(b['train_games']),
+            '--holdout-games', str(b['holdout_games']), '--seed', str(s['mechanical']),
+            '--strategy-seed', str(s['strategy']), '--evolution-seed', str(s['evolution']),
+            '--effect-variant', 'official', '--battle-structure', plan['rules']['battle_structure'],
+            '--grove', ','.join(c['id'] for c in plan['grove']),
+            '--roster', roster['path'], '--roster-sha256', roster['sha256'],
+            '--companion', roster['companion'], '--held-out', ','.join(roster['held_out']), '--output-root',
+            f"output/experiments/plant-questions/{plan['question_id']}/battle-{plan['rules']['battle_structure'].lower()}/{selected_condition}/players-2"]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('question_file', type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--plan', action='store_true')
+    mode.add_argument('--roles', action='store_true', help='show which policies discover, play companion and are held out')
     mode.add_argument('--run-paired-frozen', action='store_true', help='execute official discovery plus isolated suppressed frozen comparison (two players)')
     mode.add_argument('--run-adapted-countersearch', action='store_true', help='run adapted suppressed Buy search and official specialist countersearch after paired-frozen')
     mode.add_argument('--run-r3a-official', action='store_true', help='execute only an exactly compatible official two-player R3A cohort')
@@ -127,6 +153,9 @@ def main(argv=None):
         plan = make_plan(args.question_file)
         if args.plan:
             print(json.dumps(plan, sort_keys=True, indent=2))
+            return 0
+        if args.roles:
+            print(rosters.render(plan['roster']['roles'] if 'roster' in plan else rosters.V1_ROLES))
             return 0
         if args.run_paired_frozen:
             if args.condition != 'official' or args.players != 2:

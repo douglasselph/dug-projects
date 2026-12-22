@@ -85,7 +85,7 @@ Families against other families: human-baseline 87.5%, learned-buy 12.5%. No tie
 - the evaluator gives every game the fixed `FirstGameDefault` Grove, the only Grove the learned buyer was trained on;
 - a challenge game uses the normal Full setup, which draws its Grove from the mechanical seed.
 
-The learned buyer is therefore being measured outside its training environment. 10 seed pairs is small, and this run doesn't show the Grove is the cause. Challenge rows don't yet record the Grove, and the challenge has no option to fix it. Both are open for PG-08's configuration readback and policy-compatibility checks.
+The learned buyer is therefore being measured outside its training environment. 10 seed pairs is small, and this run doesn't show the Grove is the cause. Challenge rows don't yet record the Grove, and the challenge has no option to fix it. PG-08 (22 Dec 2026): `observe` now writes the Grove to `groves.csv`; fixing a challenge's Grove is assigned to PG-10a ([inventory](STUDY_PATH_INVENTORY.md)). The question runner plays an exact Grove.
 
 ## Verification
 

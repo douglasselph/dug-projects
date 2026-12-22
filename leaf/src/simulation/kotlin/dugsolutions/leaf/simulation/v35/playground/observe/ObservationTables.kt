@@ -332,7 +332,7 @@ class ObservationTables(private val r: ObservationReport, private val result: Ch
         appendLine("- Legal Growth Pop opportunities in Battle: Battle Support offers are not recorded; only Cultivation decisions list legal options.")
         appendLine("- Whether a Pop's Support displaced another useful Support: not determinable from play records.")
         appendLine("- Water acquired: holdings and uses are measured, acquisition is not.")
-        appendLine("- The Grove each game used is not summarized here (it is in each chronicle's reveal lines only indirectly).")
+        appendLine("- The Grove each game used is not summarized here; its nine Plant stacks are in `groves.csv`.")
         val notes = result.verifications.filter { it.status == "match-with-notes" }
         if (notes.isNotEmpty()) appendLine("- Notes on ${notes.size} games (see `replay-verification.csv`): " + notes.take(3).joinToString("; ") { "game ${it.game.index}: ${it.detail}" })
     }

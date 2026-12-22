@@ -1,0 +1,133 @@
+{
+  "control": "RESEARCH_NO_EFFECT",
+  "untreated_matchups_identical": [
+    "unrestricted_vs_HB-v39-02-D",
+    "unrestricted_vs_LB-v39-02-A",
+    "unrestricted_vs_baseline"
+  ],
+  "mechanical_detection": {
+    "status": "DETECTED",
+    "detail": "8 treated activations produced nothing",
+    "official": {
+      "games": 80,
+      "games_bought": 80,
+      "purchases": 393.0,
+      "games_resolved": 80,
+      "resolutions": 787.0,
+      "immediate_vp": 0.0,
+      "die_raise_pips": 2881.0,
+      "drawn_dice": 0.0,
+      "drawn_pips": 0.0
+    },
+    "treated": {
+      "games": 80,
+      "games_bought": 80,
+      "purchases": 383.0,
+      "games_resolved": 7,
+      "resolutions": 8.0,
+      "immediate_vp": 0.0,
+      "die_raise_pips": 0.0,
+      "drawn_dice": 0.0,
+      "drawn_pips": 0.0
+    }
+  },
+  "outcome_sensitivity": {
+    "targeted_vs_unrestricted": {
+      "games": 20,
+      "games_changed": 20,
+      "win_share": {
+        "mean_change": -0.05,
+        "half_width_95": 0.321209918859434,
+        "status": "NO_CHANGE_SHOWN"
+      },
+      "final_vp": {
+        "mean_change": -2.55,
+        "half_width_95": 5.002675585847721,
+        "status": "NO_CHANGE_SHOWN"
+      },
+      "strike_vp": {
+        "mean_change": 0.45,
+        "half_width_95": 3.117298119302237,
+        "status": "NO_CHANGE_SHOWN"
+      },
+      "plant_vp": {
+        "mean_change": -2.35,
+        "half_width_95": 2.2070719081541403,
+        "status": "CHANGE_SHOWN"
+      }
+    },
+    "targeted_vs_baseline": {
+      "games": 20,
+      "games_changed": 20,
+      "win_share": {
+        "mean_change": 0.025,
+        "half_width_95": 0.160604959429717,
+        "status": "NO_CHANGE_SHOWN"
+      },
+      "final_vp": {
+        "mean_change": -5.25,
+        "half_width_95": 3.3158486981187467,
+        "status": "CHANGE_SHOWN"
+      },
+      "strike_vp": {
+        "mean_change": -1.5,
+        "half_width_95": 2.9657852368390785,
+        "status": "NO_CHANGE_SHOWN"
+      },
+      "plant_vp": {
+        "mean_change": -3.8,
+        "half_width_95": 2.0852746902228994,
+        "status": "CHANGE_SHOWN"
+      }
+    },
+    "targeted_vs_HB-v39-02-D": {
+      "games": 20,
+      "games_changed": 20,
+      "win_share": {
+        "mean_change": 0.0,
+        "half_width_95": 0.2629983690163556,
+        "status": "NO_CHANGE_SHOWN"
+      },
+      "final_vp": {
+        "mean_change": -3.45,
+        "half_width_95": 5.97316138250486,
+        "status": "NO_CHANGE_SHOWN"
+      },
+      "strike_vp": {
+        "mean_change": 0.95,
+        "half_width_95": 3.2724543696509154,
+        "status": "NO_CHANGE_SHOWN"
+      },
+      "plant_vp": {
+        "mean_change": -4.25,
+        "half_width_95": 2.4898182134815006,
+        "status": "CHANGE_SHOWN"
+      }
+    },
+    "targeted_vs_LB-v39-02-A": {
+      "games": 20,
+      "games_changed": 20,
+      "win_share": {
+        "mean_change": -0.15,
+        "half_width_95": 0.17145395998557994,
+        "status": "NO_CHANGE_SHOWN"
+      },
+      "final_vp": {
+        "mean_change": -4.75,
+        "half_width_95": 3.6120410856751426,
+        "status": "CHANGE_SHOWN"
+      },
+      "strike_vp": {
+        "mean_change": -1.6,
+        "half_width_95": 2.953710941207776,
+        "status": "NO_CHANGE_SHOWN"
+      },
+      "plant_vp": {
+        "mean_change": -3.75,
+        "half_width_95": 1.97905180495876,
+        "status": "CHANGE_SHOWN"
+      }
+    }
+  },
+  "status": "EXPLORATORY_ONLY_NO_BALANCE_VERDICT"
+}

@@ -27,6 +27,13 @@ def load(name, path):
 
 launcher = load('question_entrypoint', ROOT/'bin/plant_question')
 r3a = launcher.load_legacy_r3a()
+import plant_question_report as paired_report
+import plant_question_roster as rosters
+
+
+def held_out(plan):
+    """Held-out roster players of a schema v2 plan; none in v1."""
+    return tuple(plan['roster']['held_out']) if 'roster' in plan else ()
 
 
 def paired_inputs(plan):
@@ -74,6 +81,10 @@ def official_run_signature(plan):
         'battle_structure': flags['--battle-structure'],
     })
     # Exactly what R3A stores: the reproducible ruleset, without machine-local fields.
+    extra = {}
+    if 'roster' in plan:
+        extra['roster'] = {'path': flags['--roster'], 'sha256': flags['--roster-sha256'],
+                           'companion': flags['--companion'], 'held_out': flags['--held-out']}
     current_ruleset = r3a.ruleset_provenance.reproducible(plan['ruleset_provenance'])
     return {
         'schema': 'r3a-plant-screen-v1',
@@ -85,6 +96,7 @@ def official_run_signature(plan):
         'selection': [{'target': plan['target']['id'], 'context': 0,
                        'grove': [card['id'] for card in plan['grove']]}],
         'settings': settings,
+        **extra,
     }
 
 
@@ -133,11 +145,15 @@ def frozen_command(plan, original, targeted, unrestricted, output, fingerprint,
     o.generations = b['generations']; o.population = b['population']; o.elites = b['elites']
     o.games = b['train_games']; o.holdout_games = b['holdout_games']
     o.sigma = 0.6; o.mutations = 12
-    o.evolution_seed = seeds['holdout']; o.seed = seeds['mechanical']; o.strategy_seed = seeds['strategy']
+    o.evolution_seed = seeds['evolution' if 'roster' in plan else 'holdout']; o.seed = seeds['mechanical']; o.strategy_seed = seeds['strategy']
     o.battle_structure = plan['rules']['battle_structure']
     o.effect_variant = "official"
     o.target_boost = 15.; o.target_min_purchase_rate = 0.15
     o.target_purchase_bonus = 0.2; o.flower_enabler_boost = 8.
+    if 'roster' in plan:
+        roster = plan['roster']
+        o.roster = roster['path']; o.roster_sha256 = roster['sha256']
+        o.companion = roster['companion']; o.held_out = ','.join(roster['held_out'])
     card = plan['target']['id']; grove = [c['id'] for c in plan['grove']]
     cmd = r3a.args_for_stage(o, card, grove, output, 'targeted', fingerprint, 'evaluate',targeted,unrestricted)
     # R3A accepts research effect enum through the generic effect:NAME selector.
@@ -178,7 +194,7 @@ def check_isolation(base, changed, control='RESEARCH_NO_EFFECT'):
     a={key(x):x for x in base}; b={key(x):x for x in changed}
     if len(a)!=len(base) or len(b)!=len(changed) or a.keys()!=b.keys():
         raise ValueError('paired rows or pairing keys do not align')
-    untreated=[k for k in a if k[0]=='unrestricted_vs_baseline']
+    untreated=[k for k in a if k[0].startswith('unrestricted_vs_')]
     if not untreated or any(a[k]!=b[k] for k in untreated):
         raise ValueError('untreated control differs: effect leakage or RNG non-isolation')
     affected=[r for r in changed if r['matchup'].startswith('targeted_vs_') and r['role']=='targeted']
@@ -218,6 +234,8 @@ def main():
     try:
         plan=launcher.make_plan(o.question_file)
         args=paired_inputs(plan)
+        if 'roster' in plan and o.control not in plan['controls']:
+            raise ValueError(f'{o.control} is not declared by the question; its controls: {sorted(plan["controls"])}')
     except (ValueError,OSError) as exc:
         p.error(str(exc))
     if o.plan or not o.run:
@@ -247,20 +265,25 @@ def main():
     if not suppressed:inputs['control']=o.control  # suppressed keeps its historical fingerprint
     fp=r3a.hashed(inputs)
     frozen=frozen_command(plan,plan,t,u,variant,fp,o.control)
-    if not r3a.holdout_valid(variant,fp,t,u,plan['units'][0]['budget']['holdout_games']):
+    if not r3a.holdout_valid(variant,fp,t,u,plan['units'][0]['budget']['holdout_games'],held_out(plan)):
         with (variant/'evaluate.log').open('a') as log:
             proc=subprocess.run(frozen,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
         if proc.returncode:raise RuntimeError(f'{o.control} evaluation failed; see '+str(variant/'evaluate.log'))
-    if not r3a.holdout_valid(variant,fp,t,u,plan['units'][0]['budget']['holdout_games']):
+    if not r3a.holdout_valid(variant,fp,t,u,plan['units'][0]['budget']['holdout_games'],held_out(plan)):
         raise RuntimeError(f'invalid {o.control} evaluation checkpoint')
-    findings=check_isolation(evidence_rows(official),evidence_rows(variant/'holdout.tsv'),o.control)
+    before,after=evidence_rows(official),evidence_rows(variant/'holdout.tsv')
+    findings=check_isolation(before,after,o.control)
+    reports=()
+    if 'roster' in plan:
+        assessed=paired_report.assess(before,after,o.control,CONTROLS[o.control]['signal'])
+        reports=(paired_report.write(result,plan,assessed,rosters.render(plan['roster']['roles'])),result/'REPORT.md')
     findings_file=result/('paired-findings.json' if suppressed else f'{variant.name}-findings.json')
     findings_file.write_text(json.dumps(findings,indent=2)+'\n')
     (result/'question-plan.json').write_text(json.dumps(plan,sort_keys=True,indent=2)+'\n')
     archive=output/(f'{plan["question_id"]}-paired-frozen.tgz' if suppressed else f'{plan["question_id"]}-{variant.name}.tgz')
     with tarfile.open(archive,'w:gz') as tar:
         for file in (official,variant/'holdout.tsv',findings_file,
-                     t,u,result/'manifest.json',result/'question-plan.json',variant/'evaluate.log'):
+                     t,u,result/'manifest.json',result/'question-plan.json',variant/'evaluate.log',*reports):
             tar.add(file,arcname=str(file.relative_to(result)))
     with tarfile.open(archive,'r:gz') as tar:
         if not tar.getmembers():raise RuntimeError('empty results archive')

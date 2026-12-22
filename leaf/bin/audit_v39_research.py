@@ -58,6 +58,9 @@ def main():
     for kind, folder, suffix in (("weights", "ai", "*.weights"), ("overlay", "research", "*.csv")):
         expected = f"# leaf-{kind}-v1 rules=v39-02 mode=FULL catalog={current}"
         for path in sorted((DATA / folder).rglob(suffix)):
+            # Published evidence is a record of past runs, never a live input.
+            if re.match(r"research/[234]p/results/", path.relative_to(DATA).as_posix()):
+                continue
             lines = path.read_text().splitlines()
             body = [line.split("#")[0].strip() for line in lines if line.split("#")[0].strip()]
             status = "identity matches" if lines[:1] == [expected] else "unsupported"

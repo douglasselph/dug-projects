@@ -7,6 +7,7 @@ import dugsolutions.leaf.simulation.v35.playground.challenge.PlaygroundChallenge
 import dugsolutions.leaf.simulation.v35.playground.challenge.ReplayCheck
 import dugsolutions.leaf.simulation.v35.playground.challenge.ScheduledGame
 import dugsolutions.leaf.v35.chronicle.ChronicleTextRenderer
+import dugsolutions.leaf.v35.plant.domain.PlantCard
 import java.io.File
 
 /**
@@ -21,7 +22,11 @@ class ChallengeObserver(
     private val only: Set<Int>? = null,
     private val log: (String) -> Unit = ::println
 ) {
-    class Observed(val game: ScheduledGame, val observation: GameObservation, val summary: GameSummary, val chronicle: String)
+    /** [grove] is the game's nine Plant stacks, the Grove its mechanical seed drew. */
+    class Observed(
+        val game: ScheduledGame, val observation: GameObservation, val summary: GameSummary, val chronicle: String,
+        val grove: List<PlantCard> = emptyList()
+    )
 
     class Verification(
         val game: ScheduledGame, val status: String, val recorded: Map<String, String>?, val replayed: GameSummary?,
@@ -80,7 +85,8 @@ class ChallengeObserver(
                 } + observation.creatureMismatches.map { "Plant count: $it" }
                 verifications += Verification(game, if (consistency.isEmpty()) "match" else "match-with-notes", recorded,
                     played.summary, consistency.joinToString("; "))
-                observed += Observed(game, observation, played.summary, text)
+                observed += Observed(game, observation, played.summary, text,
+                    played.game.grove.plantMarket.stacks.map { it.card })
                 if ((n + 1) % 10 == 0 || n + 1 == games.size) log("observed ${n + 1}/${games.size} games")
             }
         }

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A declarative, fail-closed Plant research question validator (no game execution).
 
-Schema v1 is defined in doc/research/experiments/card-balance/PLANT_QUESTION_SPECIFICATION.md.
+Schemas v1 and v2 are defined in doc/research/experiments/card-balance/PLANT_QUESTION_SPECIFICATION.md.
+v2 (Playground PG-08) adds named roster players, required controls and an exact Grove; v1 is unchanged.
 """
 import argparse
 import csv
@@ -13,7 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'bin'))
+import plant_question_roster as rosters
 import r0_audit_inputs as audit
+from lib import research_ruleset_provenance as ruleset_provenance
 
 EFFECT_SOURCE = ROOT / 'src/main/kotlin/dugsolutions/leaf/v35/effect/GameEffect.kt'
 RULES = {'THREE_ENGAGEMENTS', 'LEGACY_WHOLE_BATTLE'}
@@ -22,6 +25,9 @@ STAGES = {'targeted_discovery', 'unrestricted_discovery', 'frozen_comparison',
 SCOPES = {'all_players', 'target_seat'}
 CONDITION_KINDS = {'official', 'suppressed', 'effect_override', 'plant_override'}
 SLOTS = tuple(audit.SLOTS)
+SUPPRESSION = 'RESEARCH_NO_EFFECT'
+POSITIVE_CONTROLS = ('RESEARCH_GAIN_TWENTY_VP', 'RESEARCH_RAISE_DIE_PLUS_20', 'RESEARCH_DRAW_FOUR_DICE')
+HOLDOUT_OFFSET = 1_000_000  # R3APlantScreenMain.HOLDOUT_OFFSET
 
 class QuestionError(ValueError):
     pass
@@ -116,10 +122,98 @@ def validate_override_file(name, cards, where):
 
 
 def validate(question):
+    """Resolve a question of either schema."""
+    if isinstance(question, dict) and question.get('schema_version') == 2:
+        return validate_v2(question)
+    return validate_v1(question)
+
+
+def as_v1(question):
+    """The v1 question a v2 one extends: same card, Grove, rules, conditions, stages and budgets."""
+    seeds, policies = question['seeds'], question['policies']
+    return {**question, 'schema_version': 1,
+            'policies': {'search_family': policies['search_family'], 'companion': 'human_baseline',
+                         'frozen_weights': [], 'seat_rotation': policies['seat_rotation']},
+            'seeds': {'market': 0, 'mechanical': seeds['mechanical'], 'strategy': seeds['strategy'],
+                      'holdout': seeds['evolution']}}
+
+
+def validate_v2(question):
+    """v1's checks, plus named roles, a negative and a positive control, and stated game seeds."""
+    need('policies' in question and 'seeds' in question, 'question missing: policies or seeds')
+    policies = question['policies']
+    fields(policies, ('search_family', 'roster', 'companion', 'held_out', 'seat_rotation'), (), 'policies')
+    need(policies['search_family'] == 'buy', 'schema v2 supports Buy discovery only')
+    need(policies['seat_rotation'] == 'all', 'schema v2 rotates seats (seat_rotation: all)')
+    fields(question['seeds'], ('mechanical', 'strategy', 'evolution'), (), 'seeds')
+    result = validate_v1(as_v1(question))
+    need(question['player_counts'] == [2], 'schema v2 supports two players only')
+    need(question['rules']['battle_structure'] == 'THREE_ENGAGEMENTS',
+         'schema v2 plays the current Three Engagements rules only')
+    need(question['budgets']['population'] >= 3 and question['budgets']['elites'] < question['budgets']['population'],
+         'population must be at least 3 and larger than elites')
+    cards = catalog()
+    need([(cards[c]['type'], cards[c]['cost']) for c in question['grove']] == [tuple(s) for s in SLOTS],
+         'grove must list its Plants in slot order: Root 5/7/9, Vine 7/9/11, Flower 11/14/17')
+    controls = control_conditions(question)
+    try:
+        edition = ruleset_provenance.research_identity(ROOT)[0]
+        roster = rosters.resolve(policies['roster'], policies['companion'], policies['held_out'], edition)
+    except ValueError as exc:
+        raise QuestionError(str(exc)) from exc
+    return {**result, 'schema_version': 2, 'policies': policies, 'seeds': question['seeds'],
+            'roster': roster, 'controls': controls,
+            'game_seeds': game_seeds(question, len(roster['held_out']))}
+
+
+def control_conditions(question):
+    """The declared controls by effect; a question without both kinds cannot tell 'no effect' from 'not measured'."""
+    declared = {}
+    for c in question['conditions']:
+        if c['kind'] == 'official':
+            need(c['scope'] == 'all_players' and c['name'] == 'official',
+                 f'{c["name"]}: the official condition is named official and plays for all_players')
+            continue
+        effect = SUPPRESSION if c['kind'] == 'suppressed' else c.get('effect')
+        need(c['kind'] in ('suppressed', 'effect_override') and c['scope'] == 'target_seat' and
+             effect in (SUPPRESSION, *POSITIVE_CONTROLS),
+             f'{c["name"]}: schema v2 runs suppressed and {", ".join(POSITIVE_CONTROLS)} on the target_seat only')
+        need(effect not in declared, f'{c["name"]}: {effect} is declared twice')
+        need(c['kind'] != 'suppressed' or c['name'] == 'suppressed', f'{c["name"]}: name the suppressed condition suppressed')
+        declared[effect] = c['name']
+    need(SUPPRESSION in declared, 'missing negative control: declare a suppressed target_seat condition')
+    need(any(e in declared for e in POSITIVE_CONTROLS),
+         'missing positive control: declare a target_seat effect_override of ' + ' or '.join(POSITIVE_CONTROLS))
+    return declared
+
+
+def cohort_offset(target, grove):
+    """r3a_plant_screen's seed offset for one card and Grove."""
+    return int(hashlib.sha256(f'{target}:{",".join(grove)}'.encode()).hexdigest()[:9], 16)
+
+
+def game_seeds(question, held_out):
+    """First and last seed of each stream, as the runner derives them."""
+    offset = cohort_offset(question['target']['id'], question['grove'])
+    train, held = question['budgets']['train_games'], question['budgets']['holdout_games'] * (3 + 2 * held_out)
+    need(train <= HOLDOUT_OFFSET, f'train_games above {HOLDOUT_OFFSET} would reach the held-out seeds')
+    result = {}
+    for stream in ('mechanical', 'strategy'):
+        start = question['seeds'][stream] + offset
+        result[stream] = {'training': [start, start + train - 1],
+                          'held_out': [start + HOLDOUT_OFFSET, start + HOLDOUT_OFFSET + held - 1]}
+    first, second = (range(r['training'][0], r['held_out'][1] + 1) for r in result.values())
+    need(first.stop <= second.start or second.stop <= first.start,
+         'mechanical and strategy seeds overlap; keep the two streams more than '
+         f'{HOLDOUT_OFFSET + held} apart')
+    return result
+
+
+def validate_v1(question):
     fields(question, ('schema_version', 'question_id', 'question', 'hypothesis', 'target',
                       'grove', 'player_counts', 'rules', 'conditions', 'stages',
                       'policies', 'seeds', 'budgets', 'thresholds'), (), 'question')
-    need(question['schema_version'] == 1, 'unsupported schema_version (expected 1)')
+    need(question['schema_version'] == 1, 'unsupported schema_version (expected 1 or 2)')
     qid = nonempty(question['question_id'], 'question_id')
     need(bool(re.fullmatch(r'[a-z][a-z0-9-]{2,79}', qid)), 'question_id requires lowercase slug')
     nonempty(question['question'], 'question')

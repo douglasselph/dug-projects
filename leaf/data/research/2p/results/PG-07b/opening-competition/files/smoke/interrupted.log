@@ -1,0 +1,35 @@
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/playground/pg07b3-smoke-c1.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+Playground challenge schedule (dry run: no games played)
+roster=opening-competition-v39-02 status=experimental digest=f7743fa0caf287ce8289f369153a9b55f6228772cfe34770e03cb955a266cbc6
+format=round-robin players=2 mode=FULL
+seed pairs=2 games=12 schedule digest=c9f205232506877e22328b7ac43e1121e693beafc16232e8ac37d66d0e93340f
+
+Members:
+  DF-v39-02-C family=human-baseline relative of HB-v39-02-C
+  GF-v39-02-A family=human-baseline relative of HB-v39-02-C
+  HB-v39-02-C family=human-baseline
+Matchups:
+  DF-v39-02-C-vs-GF-v39-02-A: 4 games, DF-v39-02-C in seat 1 2x and seat 2 2x
+  DF-v39-02-C-vs-HB-v39-02-C: 4 games, DF-v39-02-C in seat 1 2x and seat 2 2x
+  GF-v39-02-A-vs-HB-v39-02-C: 4 games, GF-v39-02-A in seat 1 2x and seat 2 2x
+Exclusions: none
+Checks:
+  [ok] pair count: 3 matchups for round-robin of 3 members (expected 3)
+  [ok] games: 12 = 3 matchups x 2 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 2 seed pairs: mechanical 285000..285001, strategy 385000..385001
+  [ok] exclusions: none
+  [ok] roster digest: opening-competition-v39-02 f7743fa0caf287ce8289f369153a9b55f6228772cfe34770e03cb955a266cbc6
+
+
+================================================================
+Run 1 of 3 starting: samples 0-3
+================================================================
+DONE sample-000000-000003 (4 games)
+
+Previous run took 8s; average 8s/run; estimated remaining 16s; ETA Tue Dec 22 10:56 AM
+
+================================================================
+Run 2 of 3 starting: samples 4-7
+================================================================

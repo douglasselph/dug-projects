@@ -40,7 +40,8 @@ class GameObservation private constructor(
     val creatureMismatches: List<String>,
     val awards: List<AwardRecord>,
     val battleOpenings: List<BattleOpening>,
-    val diceEvents: List<DiceEvent>
+    val diceEvents: List<DiceEvent>,
+    val battleDice: List<BattleDice>
 ) {
     companion object {
         val MILESTONES = listOf(5, 8)
@@ -71,6 +72,7 @@ class GameObservation private constructor(
             val size = IntArray(names.size)
             val awardRecords = mutableListOf<AwardRecord>()
             val openings = mutableListOf<BattleOpening>()
+            val battleDice = mutableListOf<BattleDice>()
             val dice = mutableListOf<DiceEvent>()
             // Award reconciliation state, per seat.
             class Crossing(val index: Int, val sequence: Long, val plant: String, val before: Int, val after: Int, var claimed: Boolean = false)
@@ -102,6 +104,7 @@ class GameObservation private constructor(
                         rounds += RoundInfo(round, isBattle, if (isBattle) battle else null, entry.cardName)
                         players.indices.forEach { closePending(it, "no Graft before the next round") }
                         players.indices.forEach { openingDraw[it] = if (isBattle) mutableListOf() else null }
+                        if (isBattle) players.forEach { battleDice += BattleDice(it.seat, it.name, battle, round) }
                         players.forEach { pl ->
                             val r = pl.round(round, info())
                             r.popsOwnedAtStart = pl.awards.size
@@ -246,7 +249,10 @@ class GameObservation private constructor(
                     }
                     is GameEntry.DieRolled -> {
                         val s0 = seat(entry.playerId)
-                        if (entry.reason == RollReason.DRAW) openingDraw[s0]?.add(entry.sides to entry.value)
+                        if (entry.reason == RollReason.DRAW) {
+                            openingDraw[s0]?.add(entry.sides to entry.value)
+                            if (info()?.battle == true) battleDice.last { it.seat == s0 + 1 }.drawn += entry.sides to entry.value
+                        }
                     }
                     is GameEntry.OpeningDrawCompleted -> {
                         val s0 = seat(entry.playerId)
@@ -269,6 +275,9 @@ class GameObservation private constructor(
                     }
                     is GameEntry.StrikeResolved -> {
                         entry.winnerIds.forEach { id -> roundOf(p(id)).let { it.strikesWon++; it.strikeVp += entry.vpPerWinner } }
+                        if (info()?.battle == true) entry.totals.forEach { t ->
+                            battleDice.last { it.seat == seat(t.playerId) + 1 }.strikes += StrikeTotal(t.diceTotal, t.critterTotal, t.total)
+                        }
                     }
                     is GameEntry.RoundCompleted -> {
                         players.indices.forEach { closePending(it, "no Graft before the round ended") }
@@ -313,7 +322,7 @@ class GameObservation private constructor(
             val events = popEvents.map { e ->
                 e.awardIndex?.let { e.copy(creatureSize = awardRecords[it].sizeAfter) } ?: e
             }
-            return GameObservation(players, rounds, events, purchases, activations, mismatches, awardRecords, openings, dice)
+            return GameObservation(players, rounds, events, purchases, activations, mismatches, awardRecords, openings, dice, battleDice)
         }
     }
 
@@ -354,6 +363,17 @@ class GameObservation private constructor(
     data class BattleOpening(
         val seat: Int, val player: String, val battle: Int, val round: Int, val drawn: List<Pair<Int, Int>>, val declared: Int
     )
+
+    /**
+     * Every die a player drew in one Battle round, in draw order (the opening draw first, then Main and effect draws; a
+     * reroll is not a draw), and the player's total in each Strike resolved. A die drawn, discarded and drawn again counts twice.
+     */
+    class BattleDice(val seat: Int, val player: String, val battle: Int, val round: Int) {
+        val drawn = mutableListOf<Pair<Int, Int>>()
+        val strikes = mutableListOf<StrikeTotal>()
+    }
+
+    data class StrikeTotal(val dice: Int, val critters: Int, val total: Int)
 
     /** A change to a player's dice: buy, upgrade, gain, doom, trash (not by Doom) or mulch_store. */
     data class DiceEvent(

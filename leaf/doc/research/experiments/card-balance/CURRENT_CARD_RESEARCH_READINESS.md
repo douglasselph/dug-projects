@@ -1,5 +1,7 @@
 # Current-card research readiness (NC-25–27)
 
+*Historical (v38). The scripts named here were removed from `bin/` on 16 Dec 2026. Recover them from commit `6f7c430b` if needed. Current path: [schema v2](PLANT_QUESTION_SPECIFICATION.md#schema-v2--named-players-pg-08-22-december-2026).*
+
 **November 13, 2026 checkpoint** — a passing mechanical gate is necessary, but it is not a card-balance assessment.
 
 ## Evidence received

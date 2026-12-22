@@ -1,5 +1,7 @@
 # A1.6 — Standardized v38 Plant question evidence (first verified slice)
 
+*Historical (v38). The scripts named here were removed from `bin/` on 16 Dec 2026. Recover them from commit `6f7c430b` if needed. Current path: [schema v2](PLANT_QUESTION_SPECIFICATION.md#schema-v2--named-players-pg-08-22-december-2026).*
+
 Status: **Python implementation validated against the actual November 5 two-question Ubuntu pilot.** This is an engineering evidence-reader, **not** an automatic card-balance assessor.
 
 The corresponding verifier archive is `leaf-v38-question-runner-verification-20261105-144745.tgz`. It reports `PASS_TWO_V38_QUESTION_COHORTS_EXPLORATORY_ONLY` for Root Four More and Sapping Snapdragon under `THREE_ENGAGEMENTS` / v38-01.

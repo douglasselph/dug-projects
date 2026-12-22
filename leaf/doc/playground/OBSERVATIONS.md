@@ -72,3 +72,5 @@ Published as [PG-07a/observational-diagnostics](../../data/research/2p/results/P
 - `opening-tables.md`.
 
 The engine records an award before its Graft entry. PG-07a therefore gave award sizes one short; the corrected values are in [PG-07b/opening-measurements](../../data/research/2p/results/PG-07b/opening-measurements/files/REPORT.md). Dice are split by location, and the next draw is predicted from the engine's rule: the lowest in Supply first, Discard only once Supply is empty, never stored Mulch. All 360 Battle opening draws in the PG-07 games matched that prediction.
+
+**Added 22 Dec 2026 (PG-07b.3).** `observe` also writes `battle-dice.csv`, one row per player and Battle (dice owned, dice the opening draw can reach, every die drawn, Strike totals), and `groves.csv`, the nine Plant stacks of each game. Average roll there is the mean of (sides + 1) / 2.

@@ -29,6 +29,33 @@ The resolver fingerprints all four source CSVs, the current Wisp and research in
 
 **Important limitations:** A named `effect_override` proves a Kotlin enum exists, not that a particular override is mechanically supported by every target. The condition resolver verifies the declared effect constant and expresses target-role isolation; execution-level effect/target compatibility remains a required A1.4 gate. A `plant_override` CSV is checked for known IDs, duplicates, recognized columns, known effect/scoring names and basic value syntax; A1.3 now derives the effective Grove and rejects invalid nine-slot markets. Seat-scoped cost, type, scoring and availability interventions remain unsupported and are explicitly rejected. No first-run manifest should be called evidence of card balance. No canonical or frozen-weight file is modified by validation.
 
+## Schema v2 · named players (PG-08, 22 December 2026)
+
+v2 is v1 with named roster players, required controls and stated seeds. v1 files keep their meaning and results. Example:
+`questions/pg08-root-four-more-diagnostic.json`. Everything not listed here is as in v1.
+
+| Key | v2 content |
+| --- | --- |
+| `schema_version` | integer `2` |
+| `grove` | the exact nine Plants to play, in slot order (Root 5/7/9, Vine 7/9/11, Flower 11/14/17). v1 could only play the Grove its market seed generated |
+| `player_counts` | `[2]` |
+| `rules.battle_structure` | `THREE_ENGAGEMENTS` |
+| `conditions` | `official` for all players; `suppressed` on the target seat (negative control); and at least one positive control: `effect_override` on the target seat with `RESEARCH_GAIN_TWENTY_VP`, `RESEARCH_RAISE_DIE_PLUS_20` or `RESEARCH_DRAW_FOUR_DICE` |
+| `policies.roster` | `path` and `sha256` of a **frozen** roster in `data/players/rosters` |
+| `policies.companion` | the member that plays every decision outside Buy, and the baseline opponent in training. Must be a plain Human Baseline |
+| `policies.held_out` | members that only play in the held-out evaluation. Never the companion or a diagnostic player |
+| `policies.search_family`, `seat_rotation` | `buy`, `all` |
+| `seeds` | `mechanical`, `strategy`, `evolution`. v1's `holdout` seed was really the evolution seed, and v1's `market` seed is not needed. The plan prints the exact training and held-out seed ranges |
+
+- **See the roles:** `python3 bin/plant_question QUESTION.json --roles` (either schema).
+- **Run:** `python3 bin/plant_question_pair.py QUESTION.json --run --control EFFECT` for each declared control. It writes
+  `report-<control>.json` and rebuilds `REPORT.md`, which keeps *did the change arrive* apart from *did it change results*.
+- **Extra matchups:** each held-out player meets both trained buyers, after v1's three matchups.
+- **Refused before any game:** everything outside the table, a changed roster file, a member that no longer matches its
+  recorded inputs, and held-out seeds a learned opponent trained on. The Kotlin runner repeats the player checks.
+- **Not supported:** other search families, companions with a personality or opening profile, price or VP changes, feature
+  switches, and three or four players. See [the inventory](../../../playground/STUDY_PATH_INVENTORY.md) for which task adds each.
+
 ## Generate or update a target fingerprint
 
 From within `leaf`:

@@ -236,3 +236,25 @@ The effect is the same against both opponents (matched Δ dice within 0.15). Cha
 the expected cost of equal catch-up per improving die. Shortage fallback never fired. Plants recover partly in rounds 5–6
 (2.27 → 2.70 at 1.15) but fewer are owned before Battle 2 (5.45 → 4.67). Challenge games record no plan reasoning, so the traces
 show choices and payments without plan scores.
+
+### Designer decision: weight 1.10 accepted (22 Dec 2026)
+
+**`DF-v39-02-C` is the provisional Dice First personality:** weight 1.10, `data/players/opening/opening-dice-110.properties`
+(`1920653f968c…`), byte-identical to the swept profile `ODW-v39-02-C`.
+
+- **Designer-approved exception to B3.** B3 asked for a Plant bought in at least 36/40 openings; 1.10 measured 35/40. Its mean of
+  2.17 Plants (goal 2.0) is satisfactory. B1, B2, B4 and B5 pass. The criteria, the protocol's decision rule ("none") and the
+  measured results above stay as recorded: this is an exception, not a revised criterion.
+- **Reason:** the objective is a meaningfully differentiated, competent dice-oriented buyer, and 1.10 sufficiently represents it.
+- **Not tuned further.** Competitive results never change this personality. Every earlier profile and the whole sweep are kept.
+- **Next:** the matched competition against C and GF-A on roster `opening-competition-v39-02`
+  ([OPENING_COMPETITION_PROTOCOL.md](OPENING_COMPETITION_PROTOCOL.md)).
+
+### Designer review of the competition: PG-07b accepted (22 Dec 2026)
+
+- **PG-07b is complete.** The dice-oriented and Plant-oriented openings are encouraging evidence of competitive viability. No sign
+  of a dominant opening is concerning enough to delay formal research.
+- **Qualifications kept.** Equal strength is not established, and the causal effect of Growth Pops is open (RS-02 to RS-04).
+- **`DF-v39-02-C` stays at 1.10,** without further calibration. All experimental profiles and published evidence are kept.
+- **Battle 2 lead.** Dice First's lower Strike VP at Battle 2 is kept for PG-14a / RS-15a
+  ([DICE_REFINEMENT.md](DICE_REFINEMENT.md#lead-from-pg-07b3-battle-2)). Not investigated now.

@@ -368,4 +368,18 @@ class OpeningProfileV3Test {
             registry.resolve(name, 2, allowProvisional = true)
         }
     }
+
+    @Test
+    fun `designer decision 22 Dec - Dice First DF-v39-02-C is the swept 1_10 profile, on the competition roster`() {
+        val registry = dugsolutions.leaf.simulation.v35.strategy.registry.ReferencePlayerRegistry()
+        val entry = registry.entries.getValue("DF-v39-02-C")
+        val profile = OpeningProfileV3.load(Path.of(""), entry.opening!!)
+        assertEquals(1.10, profile.diceDevelopmentWeight)
+        assertEquals("provisional", entry.status.label)
+        val swept = Path.of("data/research/2p/results/PG-07b/dice-weight-sweep/files/profiles/opening-dice-110.properties")
+        assertEquals(entry.openingSha256, OpeningProfile.sha256(Files.readAllBytes(swept)), "the profile measured in the sweep, byte for byte")
+        val roster = dugsolutions.leaf.simulation.v35.strategy.registry.ReferenceRoster.load(
+            Path.of("data/players/rosters/opening-competition-v39-02.properties"))
+        assertEquals(setOf("HB-v39-02-C", "DF-v39-02-C", "GF-v39-02-A"), roster.members.map { it.name }.toSet())
+    }
 }

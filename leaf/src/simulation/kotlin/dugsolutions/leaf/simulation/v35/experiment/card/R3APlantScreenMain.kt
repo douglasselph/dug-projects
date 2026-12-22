@@ -52,10 +52,15 @@ import kotlin.math.max
  * whole-Battle structure runs only when named explicitly, for historical
  * comparison. Every output folder records its [runIdentity] and refuses reuse
  * under a different one.
+ *
+ * With `--roster` (question schema v2) the companion and extra held-out opponents are named roster members
+ * ([QuestionRoster]). Without it nothing changes: the companion is the canonical Human Baseline.
  */
 object R3APlantScreenMain {
     const val IDENTITY_FILE = "run-identity.txt"
     val MODE = GameMode.FULL
+    /** Added to a run's training seeds to reach its held-out games. */
+    private const val HOLDOUT_OFFSET = 1_000_000L
 
     private val slots = listOf(
         PlantType.ROOT to 5, PlantType.ROOT to 7, PlantType.ROOT to 9,
@@ -68,8 +73,8 @@ object R3APlantScreenMain {
         "${ResearchIdentity.key(MODE)} battle=$battleStructure"
 
     /** Write the identity into a fresh folder, or fail if the folder holds another identity. */
-    fun requireRunIdentity(outputDir: File, battleStructure: BattleStructure) {
-        val expected = runIdentity(battleStructure)
+    fun requireRunIdentity(outputDir: File, battleStructure: BattleStructure, roster: QuestionRoster? = null) {
+        val expected = runIdentity(battleStructure) + (roster?.let { " ${it.identity}" } ?: "")
         val file = File(outputDir, IDENTITY_FILE)
         if (file.isFile) {
             val recorded = file.readText().trim()
@@ -105,7 +110,10 @@ object R3APlantScreenMain {
         val flowerEnablerBoost: Double, val effectVariant: String, val effectAudience: String,
         val grove: List<String>, val outputDir: File, val fingerprint: String,
         val targeted: File?, val unrestricted: File?, val fixedOpponent: File?,
-        val battleStructure: BattleStructure = BattleStructure.THREE_ENGAGEMENTS
+        val battleStructure: BattleStructure = BattleStructure.THREE_ENGAGEMENTS,
+        /** Question schema v2: a frozen roster file, its SHA-256, and the roles its members play. */
+        val roster: File? = null, val rosterSha256: String? = null,
+        val companion: String? = null, val heldOut: List<String> = emptyList()
     ) {
         init {
             require(phase in setOf("train", "evaluate"))
@@ -130,6 +138,10 @@ object R3APlantScreenMain {
             require(grove.size == 9 && grove.distinct().size == 9)
             require(fingerprint.length >= 16)
             if (phase == "evaluate") require(targeted?.isFile == true && unrestricted?.isFile == true)
+            require((roster != null) == (rosterSha256 != null) && (roster != null) == (companion != null) &&
+                (roster != null) == heldOut.isNotEmpty()) {
+                "--roster, --roster-sha256, --companion and --held-out go together"
+            }
             if (fixedOpponent != null) require(phase == "train" && objective == "unrestricted" && fixedOpponent.isFile)
         }
 
@@ -142,7 +154,8 @@ object R3APlantScreenMain {
                 val names = setOf("phase", "objective", "target-id", "generations", "population", "elites", "games",
                     "sigma", "mutations", "evolution-seed", "seed", "strategy-seed", "holdout-games",
                     "target-boost", "target-min-purchase-rate", "target-purchase-bonus", "flower-enabler-boost", "effect-variant", "effect-audience", "grove", "output-dir", "fingerprint")
-                require(fields.keys - names - setOf("targeted", "unrestricted", "fixed-opponent", "battle-structure") == emptySet<String>())
+                require(fields.keys - names - setOf("targeted", "unrestricted", "fixed-opponent", "battle-structure",
+                    "roster", "roster-sha256", "companion", "held-out") == emptySet<String>())
                 require((names - setOf("effect-variant", "effect-audience")).all(fields::containsKey)) { "Missing options: ${names - fields.keys}" }
                 return Options(
                     fields.getValue("phase"), fields.getValue("objective"), fields.getValue("target-id"),
@@ -156,7 +169,9 @@ object R3APlantScreenMain {
                     fields["effect-variant"] ?: "official", fields["effect-audience"] ?: "all", fields.getValue("grove").split(','),
                     File(fields.getValue("output-dir")), fields.getValue("fingerprint"),
                     fields["targeted"]?.let(::File), fields["unrestricted"]?.let(::File), fields["fixed-opponent"]?.let(::File),
-                    fields["battle-structure"]?.let(BattleStructure::valueOf) ?: BattleStructure.THREE_ENGAGEMENTS
+                    fields["battle-structure"]?.let(BattleStructure::valueOf) ?: BattleStructure.THREE_ENGAGEMENTS,
+                    fields["roster"]?.let(::File), fields["roster-sha256"], fields["companion"],
+                    fields["held-out"]?.split(',') ?: emptyList()
                 )
             }
         }
@@ -192,18 +207,35 @@ object R3APlantScreenMain {
             }
             val values = if (calibratedEffect == null || o.effectAudience == "targeted") PlantExperimentConfig.EMPTY else
                 PlantExperimentConfig.of(o.targetId to PlantExperimentOverride(effect = calibratedEffect))
+            val roster = o.roster?.let { QuestionRoster.load(it.toPath(), o.rosterSha256!!, o.companion!!, o.heldOut) }
+            roster?.requireUnseenSeeds(heldOutSeeds(o, o.seed), heldOutSeeds(o, o.strategySeed))
             require(o.outputDir.isDirectory || o.outputDir.mkdirs())
-            requireRunIdentity(o.outputDir, o.battleStructure)
+            requireRunIdentity(o.outputDir, o.battleStructure, roster)
             val initial = LearnedBuyCardCatalog.prepare(LearnedBuyWeights.zeros(), all)
             println("R3A ${o.phase}: ${o.targetId} / ${target.title} / ${o.objective} / effect=${o.effectVariant} / ${runIdentity(o.battleStructure)} / nine official cards")
             println("Grove: " + grove.joinToString("; ") { it.title })
-            if (o.phase == "train") train(o, initial, grove, values, calibratedEffect, koin.get(), koin.get())
-            else evaluate(o, all, grove, values, calibratedEffect, koin.get(), koin.get())
+            roster?.let { println("Roles: discover=Buy (${o.objective}); ${it.identity}") }
+            if (o.phase == "train") train(o, initial, grove, values, calibratedEffect, koin.get(), koin.get(), roster)
+            else evaluate(o, all, grove, values, calibratedEffect, koin.get(), koin.get(), roster)
         } finally { app.close() }
     }
 
+    /** The held-out matchups: v1's three, then each held-out roster member against both frozen Buy policies. */
+    fun pairings(heldOut: List<String>): List<Triple<String, String, String>> = listOf(
+        Triple("targeted_vs_unrestricted", "targeted", "unrestricted"),
+        Triple("targeted_vs_baseline", "targeted", "baseline"),
+        Triple("unrestricted_vs_baseline", "unrestricted", "baseline")
+    ) + heldOut.flatMap { name ->
+        listOf(Triple("targeted_vs_$name", "targeted", name), Triple("unrestricted_vs_$name", "unrestricted", name))
+    }
+
+    /** The held-out game seeds [evaluate] derives from one stream's [base]. */
+    private fun heldOutSeeds(o: Options, base: Long): LongRange =
+        (base + HOLDOUT_OFFSET).let { it until it + pairings(o.heldOut).size.toLong() * o.holdoutGames }
+
     private fun train(o: Options, initial: LearnedBuyWeights, grove: List<PlantCard>, values: PlantExperimentConfig, calibratedEffect: GameEffect?,
-                      factory: GameFactory, runner: GameRunner) {
+                      factory: GameFactory, runner: GameRunner, roster: QuestionRoster?) {
+        val companion = roster?.companionFactory ?: PlayerDecisionFactory.humanBaseline()
         val fixedOpponent = o.fixedOpponent?.let { LearnedBuyCardCatalog.prepare(LearnedBuyWeights.load(it.toPath()), grove) }
         val initialTarget = if (o.objective == "targeted") {
             val key = LearnedBuyWeights.cardFeature(o.targetId)
@@ -248,7 +280,7 @@ object R3APlantScreenMain {
                         val policies = List(2) { seat -> when {
                             seat == targetSeat -> buyFactory(weights)
                             opponent != null -> buyFactory(opponent)
-                            else -> PlayerDecisionFactory.humanBaseline()
+                            else -> companion
                         } }
                         val game = factory(GameConfig(
                             selectedPlantCards = grove, playerDecisionFactories = policies,
@@ -305,26 +337,24 @@ object R3APlantScreenMain {
     }
 
     private fun evaluate(o: Options, all: List<PlantCard>, grove: List<PlantCard>, values: PlantExperimentConfig, calibratedEffect: GameEffect?,
-                         factory: GameFactory, runner: GameRunner) {
+                         factory: GameFactory, runner: GameRunner, roster: QuestionRoster?) {
+        val companion = roster?.companionFactory ?: PlayerDecisionFactory.humanBaseline()
+        val pairings = pairings(o.heldOut)
+        val rows = o.holdoutGames * pairings.size * 2
         val targeted = LearnedBuyCardCatalog.prepare(LearnedBuyWeights.load(requireNotNull(o.targeted).toPath()), all)
         val unrestricted = LearnedBuyCardCatalog.prepare(LearnedBuyWeights.load(requireNotNull(o.unrestricted).toPath()), all)
         val path = File(o.outputDir, "holdout.tsv")
         val marker = File(o.outputDir, "holdout.tsv.complete")
         val evidenceHash = o.fingerprint + ":" + sha256(checkNotNull(o.targeted)) + ":" + sha256(checkNotNull(o.unrestricted))
         if (path.isFile && marker.isFile && marker.readText().trim() == "$evidenceHash:${sha256(path)}" &&
-            path.bufferedReader().use { it.lineSequence().count() == 1 + o.holdoutGames * 3 * 2 }) {
-            println("R3A_EVALUATION_COMPLETE ${o.targetId} skipped=1 rows=${o.holdoutGames * 3 * 2}")
+            path.bufferedReader().use { it.lineSequence().count() == 1 + rows }) {
+            println("R3A_EVALUATION_COMPLETE ${o.targetId} skipped=1 rows=$rows")
             return
         }
         val temp = File(o.outputDir, "holdout.tsv.tmp")
         marker.delete()
         temp.printWriter().use { out ->
             out.println(EVAL)
-            val pairings = listOf(
-                Triple("targeted_vs_unrestricted", "targeted", "unrestricted"),
-                Triple("targeted_vs_baseline", "targeted", "baseline"),
-                Triple("unrestricted_vs_baseline", "unrestricted", "baseline")
-            )
             for ((mi, matchup) in pairings.withIndex()) {
                 val (name, a, b) = matchup
                 repeat(o.holdoutGames) { sample ->
@@ -337,11 +367,13 @@ object R3APlantScreenMain {
                     val roleAt = List(2) { seat -> if (seat == seatA) a else b }
                     val game = factory(GameConfig(
                         selectedPlantCards = grove,
-                        playerDecisionFactories = roleAt.map { role -> getWeights(role)?.let(::buyFactory) ?: PlayerDecisionFactory.humanBaseline() },
+                        playerDecisionFactories = roleAt.map { role ->
+                            getWeights(role)?.let(::buyFactory) ?: if (role in o.heldOut) roster!!.heldOutFactory(role) else companion
+                        },
                         battleStructure = o.battleStructure,
                         gameMode = MODE,
-                        seed = o.seed + 1000000L + mi * o.holdoutGames + sample,
-                        strategySeed = o.strategySeed + 1000000L + mi * o.holdoutGames + sample,
+                        seed = o.seed + HOLDOUT_OFFSET + mi * o.holdoutGames + sample,
+                        strategySeed = o.strategySeed + HOLDOUT_OFFSET + mi * o.holdoutGames + sample,
                         plantValues = values,
                         recordResearchEffectOutputs = true,
                         researchPlantEffectsBySeat = if (o.effectAudience == "targeted" && calibratedEffect != null && "targeted" in roleAt)
@@ -350,7 +382,7 @@ object R3APlantScreenMain {
                     if (System.getenv("LEAF_TRACE_SUPPRESSED_PLANT_ALTERNATIVES") == o.targetId &&
                         o.effectVariant == "effect:RESEARCH_NO_EFFECT") {
                         println("TRACE_SUPPRESSED_GAME\tmatchup=$name\tsample=$sample\t" +
-                            "targetSeat=${roleAt.indexOf("targeted")}\tseed=${o.seed + 1000000L + mi * o.holdoutGames + sample}")
+                            "targetSeat=${roleAt.indexOf("targeted")}\tseed=${o.seed + HOLDOUT_OFFSET + mi * o.holdoutGames + sample}")
                     }
                     val result = runner.run(game)
                     val summaries = GameSummaryExtractor.extract(game, result)
@@ -384,12 +416,12 @@ object R3APlantScreenMain {
                         ).joinToString("\t"))
                     }
                 }
-                println("R3A_EVAL_PROGRESS target=${o.targetId} matchup=${mi+1}/3 name=$name")
+                println("R3A_EVAL_PROGRESS target=${o.targetId} matchup=${mi+1}/${pairings.size} name=$name")
             }
         }
         Files.move(temp.toPath(), path.toPath(), StandardCopyOption.REPLACE_EXISTING)
         marker.writeText("$evidenceHash:${sha256(path)}\n")
-        println("R3A_EVALUATION_COMPLETE ${o.targetId} skipped=0 rows=${o.holdoutGames * 3 * 2}")
+        println("R3A_EVALUATION_COMPLETE ${o.targetId} skipped=0 rows=$rows")
     }
 
     private data class Score(val generation: Int, val candidate: Int, val winShare: Double,

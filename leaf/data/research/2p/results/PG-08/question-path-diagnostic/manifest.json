@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "2p/results/PG-08/question-path-diagnostic",
+  "players": 2,
+  "study": "PG-08",
+  "run": "question-path-diagnostic",
+  "source": "output/playground/pg08-publication",
+  "description": "Question path diagnostic with named roster and four R-05 controls; run on a working tree with uncommitted changes above this revision",
+  "experiment_revision": "90c2708bfc794bf33412ec28ee29fe55e4eb9abb",
+  "published_utc": "2026-12-22T18:43:01.891503+00:00",
+  "checkout_at_publication": "90c2708bfc794bf33412ec28ee29fe55e4eb9abb",
+  "files": [
+    {
+      "path": "files/RAW_ARCHIVE.md",
+      "bytes": 473,
+      "sha256": "4e631f924e12ce1adf437911786acb9bf8065a44c96a603aacf67ee200cd83df"
+    },
+    {
+      "path": "files/REPORT.md",
+      "bytes": 4712,
+      "sha256": "82b76e737fe10a70522fbe856d393df2b5cba9393269dcc5ebf7a34d54ed8c47"
+    },
+    {
+      "path": "files/adapted-countersearch-manifest.json",
+      "bytes": 2019,
+      "sha256": "991b8558296885ebdffb2dc18d8900ddde4eaea097ada14cd8c0e42e1885c9dd"
+    },
+    {
+      "path": "files/holdout-draw_four_dice.tsv",
+      "bytes": 78617,
+      "sha256": "5815a659749991f9932d2473bde80f97448877ed10f8706587fafad6b627bd3f"
+    },
+    {
+      "path": "files/holdout-gain_twenty_vp.tsv",
+      "bytes": 76832,
+      "sha256": "043dc2f0111dfba7afc454334d5485fd8dcc663ebe1646a3b3811709c16cc1b0"
+    },
+    {
+      "path": "files/holdout-official.tsv",
+      "bytes": 77727,
+      "sha256": "b988f3b7e00202195a5fb1148f3ecf05d33dc407e01f1a7706f92f025ca63e85"
+    },
+    {
+      "path": "files/holdout-raise_die_plus_20.tsv",
+      "bytes": 77530,
+      "sha256": "28c1af3e6f8c298c6d96c5014d98739fa393a642c3a7b95c45b78c0ae7caf340"
+    },
+    {
+      "path": "files/holdout-suppressed.tsv",
+      "bytes": 77256,
+      "sha256": "e13e7ecc4b906e756c130161ea959915ec8ae86bd31c76ccc1c076b0b3f96351"
+    },
+    {
+      "path": "files/manifest.json",
+      "bytes": 3791,
+      "sha256": "fd628e15ca875088ec83ff3f39fcfb72f34598d6ce564eb1bbeab7b1761eff2b"
+    },
+    {
+      "path": "files/question-plan.json",
+      "bytes": 36263,
+      "sha256": "a18598d6442ee264febb9b4a54ee8b45db96ba74bdcc95f8c99653828e78d902"
+    },
+    {
+      "path": "files/question.json",
+      "bytes": 2492,
+      "sha256": "0b7c90b8c904d0c8f6d6fa421d106bf9c615c7f3933727041ddc30a0694f5837"
+    },
+    {
+      "path": "files/refusals.txt",
+      "bytes": 979,
+      "sha256": "d2fad7074ba6c155da188768366badda946d6c9e1f7df9ac5a2267d688f3a7d2"
+    },
+    {
+      "path": "files/report-draw_four_dice.json",
+      "bytes": 3428,
+      "sha256": "a0460feed0272bcfacd6dc836c46f29496fe34a1dbd685dd8e00bc4fb3cd54f9"
+    },
+    {
+      "path": "files/report-gain_twenty_vp.json",
+      "bytes": 3435,
+      "sha256": "584d0c7f9b44123b1fc78d7787578d7aa68338295a1a9240d363115733e1b322"
+    },
+    {
+      "path": "files/report-no_effect.json",
+      "bytes": 3442,
+      "sha256": "f1ab1cc26c6b685ca63da5e5127fb526fe16c584d485cb2d80bcc84452c3fafb"
+    },
+    {
+      "path": "files/report-raise_die_plus_20.json",
+      "bytes": 3471,
+      "sha256": "a2246ac92993227e7d6a589603d31fc8e0ed95d7cbf55323dbd3e7b41b8acbdb"
+    },
+    {
+      "path": "files/run-identity.txt",
+      "bytes": 261,
+      "sha256": "0237012b9136fa7ff159fbef8a172c8ac61db8adecc8670babc94dea643cd16c"
+    },
+    {
+      "path": "files/tables.md",
+      "bytes": 4788,
+      "sha256": "a61c97492e1793b5371fabe77554923f9ff0be82388af0864122fc753d1fc20b"
+    },
+    {
+      "path": "files/targeted-champion.weights",
+      "bytes": 8732,
+      "sha256": "f991f9523e3f86a8b61cb67e745854710bae3d5925a668ffe7ad9ced482e0f27"
+    },
+    {
+      "path": "files/unrestricted-champion.weights",
+      "bytes": 8731,
+      "sha256": "94b99da915261f142823d1e9b271699b85f26cb31a9ebc1b358ee292c1e14779"
+    },
+    {
+      "path": "files/v1-unchanged.txt",
+      "bytes": 2374,
+      "sha256": "93d50cd2fe910e1f2139c9a29f832d3a9d020c68b5bddc9274f44f0ec958b7d0"
+    }
+  ],
+  "references": []
+}

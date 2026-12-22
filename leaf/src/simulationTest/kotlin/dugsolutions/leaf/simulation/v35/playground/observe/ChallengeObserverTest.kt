@@ -79,7 +79,22 @@ class ChallengeObserverTest {
         assertEquals(12, opening.playerRows().size)
         assertEquals(36, opening.openingRows().size, "three Battles, two players, six games")
         listOf("awards.csv", "strike-vp-reconciliation.csv", "opening-player-results.csv", "battle-openings.csv",
-            "dice-events.csv", "round-dice.csv", "opening-tables.md").forEach { assertTrue(File(into.toFile(), it).length() > 0, it) }
+            "dice-events.csv", "round-dice.csv", "battle-dice.csv", "groves.csv", "opening-tables.md").forEach { assertTrue(File(into.toFile(), it).length() > 0, it) }
+
+        // Battle dice agree with the opening rows and the Battle Strikes, and each seed pair has one legal Grove.
+        val battleDice = opening.battleDiceRows()
+        assertEquals(36, battleDice.size)
+        battleDice.zip(opening.openingRows().sortedWith(compareBy({ it["game"] as Int }, { it["battle"] as Int }, { it["seat"] as Int }))).forEach { (all, first) ->
+            assertEquals(listOf(first["game"], first["battle"], first["seat"]), listOf(all["game"], all["battle"], all["seat"]))
+            assertEquals(first["drawn"], all["opening_drawn"])
+            assertEquals(all["all_count"] as Int, (all["opening_count"] as Int) + (all["later_count"] as Int))
+            assertEquals(all["owned_count"] as Int, listOf("supply_count", "discard_count", "mulch_count").sumOf { all[it] as Int })
+            assertEquals(3, all["strikes_resolved"])
+        }
+        val groves = opening.groveRows()
+        assertEquals(6, groves.size)
+        assertEquals(1, groves.map { row -> row.filterKeys { it.contains("root_") || it.contains("vine_") || it.contains("flower_") } }.distinct().size)
+        assertEquals(9, groves.first().keys.count { it.startsWith("root_") || it.startsWith("vine_") || it.startsWith("flower_") })
 
         // The same game listed again under another player's name in seat 1 is found as identical play.
         val original = result.observed.first()

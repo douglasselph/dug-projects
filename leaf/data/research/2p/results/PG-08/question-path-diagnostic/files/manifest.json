@@ -1,0 +1,94 @@
+{
+  "schema": "r3a-plant-screen-v1",
+  "ruleset_provenance": {
+    "schema": "leaf-ruleset-provenance-v1",
+    "battle_structure": "THREE_ENGAGEMENTS",
+    "game_revision": "v39-02",
+    "round_pattern": [
+      3,
+      2,
+      2
+    ],
+    "rulebook": {
+      "path": "doc/rules/Leaf_and_Let_Die_v39-02small.pdf",
+      "sha256": "61b6b882c9f4a7a43b3282395ae8c1917b30e20a653a8eaad1584dc63fc48e25"
+    },
+    "catalog_digest": "298089369cc0e0b9f6f8235ac770a1f96f0016d2c40bea1960a094bbcf2ffa74",
+    "inputs_sha256": {
+      "data/Cultivation_Cards - Root.csv": "172a83437b6736b2a8f0dd4d284acfc73b1a213866dc3c3ba05ffcc6e71617a5",
+      "data/Cultivation_Cards - VF.csv": "46b9ebfedd142705808135b9d394216a26dfdbdbc9c4cc6097508218b1587957",
+      "data/Round_Cards.csv": "551f6fd6a0f721bc43dcb9ae4af07a681e757a450a68fb91735cc9a13147e4e2",
+      "data/Wisp_Cards.csv": "5860e1a491a38a3348ed3b4cfe049435c029ed83b466e130535d1bb47d0d25cf",
+      "data/research/resync/resync-current.csv": "c64b7f237909435fb92580e20f7d8e5b5a6927dfa0755114ffcc859685b9fc2f",
+      "data/research/resync/round-resync-current.csv": "0f7e49ddc5f96d4bd224a46060bec46eb05e450197b9917e9441157bf451060e",
+      "data/research/resync/game-rules-current.properties": "05cbb92756557cf564720deddc2b4d0aac4204e14e49eb7cf55cc953ecb3639f"
+    },
+    "source_sha256": "6cbd5f19e1cbad1bbb819cbcf75bc1c5f81ad0925e125c64dead12d53222bb84",
+    "fingerprint": "3b6d1ff1d4f1dd79f17dbfe2dacac8bda1a5906ae18b2814cb499ebb56a3f68e"
+  },
+  "source_sha256": "f60cbe754291ae6b2517b9e4b3824744388ce00a5be51e58b2002faee7f9c6b1",
+  "launcher_sha256": "010486accc51a8cc94738863226f1f75944cd1485ab449208272a8c70b82469e",
+  "inputs_sha256": {
+    "data/Cultivation_Cards - Root.csv": "172a83437b6736b2a8f0dd4d284acfc73b1a213866dc3c3ba05ffcc6e71617a5",
+    "data/Cultivation_Cards - VF.csv": "46b9ebfedd142705808135b9d394216a26dfdbdbc9c4cc6097508218b1587957",
+    "data/Round_Cards.csv": "551f6fd6a0f721bc43dcb9ae4af07a681e757a450a68fb91735cc9a13147e4e2",
+    "data/Wisp_Cards.csv": "5860e1a491a38a3348ed3b4cfe049435c029ed83b466e130535d1bb47d0d25cf",
+    "data/research/resync/resync-current.csv": "c64b7f237909435fb92580e20f7d8e5b5a6927dfa0755114ffcc859685b9fc2f",
+    "data/research/resync/round-resync-current.csv": "0f7e49ddc5f96d4bd224a46060bec46eb05e450197b9917e9441157bf451060e"
+  },
+  "selection": [
+    {
+      "target": "Root_05_02",
+      "context": 0,
+      "grove": [
+        "Root_05_02",
+        "Root_07_01",
+        "Root_09_03",
+        "Vine_07_04",
+        "Vine_09_01",
+        "Vine_11_04",
+        "Flower_11_03",
+        "Flower_14_02",
+        "Flower_17_04"
+      ]
+    }
+  ],
+  "selected_cards": {
+    "Root_05_02": {
+      "id": "Root_05_02",
+      "name": "Root Four More",
+      "type": "Root",
+      "cost": 5,
+      "effect_text": "Raise any die by 1, four times \n(same die allowed).",
+      "vp_icon": "{{ images.victory.url }}"
+    }
+  },
+  "settings": {
+    "cards": "Root_05_02",
+    "contexts": 1,
+    "market_seed": 0,
+    "generations": 1,
+    "population": 3,
+    "elites": 1,
+    "games": 4,
+    "holdout_games": 20,
+    "sigma": 0.6,
+    "mutations": 12,
+    "target_boost": 15.0,
+    "target_min_purchase_rate": 0.15,
+    "target_purchase_bonus": 0.2,
+    "flower_enabler_boost": 8.0,
+    "evolution_seed": 28100000,
+    "seed": 8100000,
+    "strategy_seed": 18100000,
+    "effect_variant": "official",
+    "battle_structure": "THREE_ENGAGEMENTS"
+  },
+  "study": "research calibration official; Buy-only population; not proof of causal contribution or countersearch",
+  "roster": {
+    "path": "data/players/rosters/frozen-v39-02.properties",
+    "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac",
+    "companion": "HB-v39-02-C",
+    "held_out": "HB-v39-02-D,LB-v39-02-A"
+  }
+}

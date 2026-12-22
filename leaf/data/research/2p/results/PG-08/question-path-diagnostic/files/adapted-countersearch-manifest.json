@@ -1,0 +1,44 @@
+{
+  "question_id": "pg08-root-four-more-diagnostic",
+  "plan_fingerprint": "ae81fcfb70df18ce4862991cd67d659ffe1014c06ab6d4a7f59a873f9793953a",
+  "ruleset_provenance": {
+    "schema": "leaf-ruleset-provenance-v1",
+    "battle_structure": "THREE_ENGAGEMENTS",
+    "game_revision": "v39-02",
+    "round_pattern": [
+      3,
+      2,
+      2
+    ],
+    "rulebook": {
+      "path": "doc/rules/Leaf_and_Let_Die_v39-02small.pdf",
+      "sha256": "61b6b882c9f4a7a43b3282395ae8c1917b30e20a653a8eaad1584dc63fc48e25"
+    },
+    "catalog_digest": "298089369cc0e0b9f6f8235ac770a1f96f0016d2c40bea1960a094bbcf2ffa74",
+    "inputs_sha256": {
+      "data/Cultivation_Cards - Root.csv": "172a83437b6736b2a8f0dd4d284acfc73b1a213866dc3c3ba05ffcc6e71617a5",
+      "data/Cultivation_Cards - VF.csv": "46b9ebfedd142705808135b9d394216a26dfdbdbc9c4cc6097508218b1587957",
+      "data/Round_Cards.csv": "551f6fd6a0f721bc43dcb9ae4af07a681e757a450a68fb91735cc9a13147e4e2",
+      "data/Wisp_Cards.csv": "5860e1a491a38a3348ed3b4cfe049435c029ed83b466e130535d1bb47d0d25cf",
+      "data/research/resync/resync-current.csv": "c64b7f237909435fb92580e20f7d8e5b5a6927dfa0755114ffcc859685b9fc2f",
+      "data/research/resync/round-resync-current.csv": "0f7e49ddc5f96d4bd224a46060bec46eb05e450197b9917e9441157bf451060e",
+      "data/research/resync/game-rules-current.properties": "05cbb92756557cf564720deddc2b4d0aac4204e14e49eb7cf55cc953ecb3639f"
+    },
+    "source_sha256": "6cbd5f19e1cbad1bbb819cbcf75bc1c5f81ad0925e125c64dead12d53222bb84",
+    "fingerprint": "3b6d1ff1d4f1dd79f17dbfe2dacac8bda1a5906ae18b2814cb499ebb56a3f68e",
+    "rulebook_check": "verified",
+    "git": {
+      "head": "90c2708bfc794bf33412ec28ee29fe55e4eb9abb",
+      "dirty": true
+    }
+  },
+  "scope": "BUY_POLICY_ONLY",
+  "status": "EXPLORATORY_NO_BALANCE_VERDICT",
+  "stages": [
+    "adapted_training",
+    "adapted_evaluation",
+    "countersearch_training",
+    "countersearch_evaluation"
+  ],
+  "source_hash": "e0b533b103c1c7d97c635de4a4042d11a34c7556d788e9b9c50f96f660708102"
+}

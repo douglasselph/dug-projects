@@ -1,5 +1,7 @@
 # Reusable Plant question launcher
 
+**22 December 2026:** schema v2 adds named players and an exact Grove; see [the specification](PLANT_QUESTION_SPECIFICATION.md#schema-v2--named-players-pg-08-22-december-2026). Everything below describes schema v1, which is unchanged. `bin/verify_v38_question_runner`, named below, was removed on 16 December 2026 (recover it from commit `6f7c430b`).
+
 ## Scope
 
 `bin/plant_question` reads and revalidates schema-v1 questions and A1.3 condition resolutions. Its `--plan` output is stable JSON (`plant-question-plan-v1`) with the effective nine-card Grove, inputs/fingerprints, roles, selected stages, conditions, player counts, seeds, policy inputs, budgets, and intended output locations. This **does not execute games** and is never evidence of balance. Plan output paths designate logical stage folders; historical R3A physical output layout differs.

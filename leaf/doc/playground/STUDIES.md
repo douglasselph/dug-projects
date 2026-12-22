@@ -48,6 +48,8 @@ An RS item closes when the agreed scope was run and reviewed, a report reconcile
 
 **RS-15 · PG-14.** Challenge cheap Roots, D20 concentration, milestones and newly discovered prescriptions. Let advocates develop a plan and unrestricted players refuse it. Remove artificial rewards for evaluation. Seek an affordable counter, test it on fresh opposition and report setup frequency, cost, matchup matrix and where the plan fails. Examine whether rivals must copy the plan. Separate a baseline weakness from strategic collapse.
 
+**RS-15a · Future, after PG-14a and verified study controls.** [Dice Refinement and Root Awakening](DICE_REFINEMENT.md) tests whether upgrading and temporarily removing weak dice creates a repeatable advantage when Root_07_01 is available. Compare matched Grove substitutions and ordinary Mulch targeting. Reuse RS-05, RS-13 and RS-14 observations where available. Keep the opening-only Dice First comparison separate.
+
 **RS-16 · PG-14.** Hold one nine-stack Grove fixed. Group players by actual purchase, retention, activation and cycling behavior. Compare materially different successful builds head-to-head and against the population. Report dependence on related policy families. Repeat in contrasting Groves before generalizing. Distinguish good destinations from feasible paths.
 
 **RS-17 · PG-15.** Repeat material findings at three and four players with validated player eligibility and rotated seats. Declare individual-opponent coverage versus lineup coverage. Report ties, winner share, VP relative to strongest rival and third-party benefits of a counter. Never pool player counts into one conclusion.

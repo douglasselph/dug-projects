@@ -4,6 +4,7 @@ import dugsolutions.leaf.v35.chronicle.domain.ChroniclePhase
 import dugsolutions.leaf.v35.chronicle.domain.ChronicleRollRewardPolicy
 import dugsolutions.leaf.v35.chronicle.domain.DoomDieSnapshot
 import dugsolutions.leaf.v35.chronicle.domain.RollReason
+import dugsolutions.leaf.v35.chronicle.domain.StrikeTotalSnapshot
 import dugsolutions.leaf.v35.chronicle.domain.TrashDestination
 import dugsolutions.leaf.v35.chronicle.domain.UpgradeDestination
 import dugsolutions.leaf.v35.chronicle.domain.EffectSourceKind
@@ -78,6 +79,14 @@ class GameObservationTest {
                 entries += GameEntry.DieRolled(next(), id, sides, value, ChronicleRollRewardPolicy.NORMAL, RollReason.DRAW)
             }
             entries += GameEntry.OpeningDrawCompleted(next(), ChroniclePhase.BATTLE, id, declared)
+        }
+
+        fun roll(id: PlayerId, sides: Int, value: Int, reason: RollReason) {
+            entries += GameEntry.DieRolled(next(), id, sides, value, ChronicleRollRewardPolicy.NORMAL, reason)
+        }
+
+        fun strikeTotals(winner: PlayerId, vp: Int, vararg totals: StrikeTotalSnapshot) {
+            entries += GameEntry.StrikeResolved(next(), StrikeRow.values().first(), totals.toList(), null, listOf(winner), emptyList(), vp)
         }
 
         fun strike(winner: PlayerId, vp: Int) {
@@ -359,6 +368,32 @@ class GameObservationTest {
         val b = o.battleOpenings.single { it.seat == 2 }
         assertEquals(1, b.drawn.size)
         assertEquals(3, b.declared)
+    }
+
+    @Test
+    fun `every die drawn in a Battle is kept with its Strike totals, apart from rerolls and Cultivation draws`() {
+        val c = Chronicle()
+        c.round(1)
+        c.roll(A, 20, 11, RollReason.DRAW)
+        c.complete(1)
+        c.round(2, battle = true)
+        c.battleOpening(A, 4 to 3, 6 to 2)
+        c.battleOpening(B, 6 to 6)
+        c.roll(B, 8, 5, RollReason.DRAW)
+        c.roll(A, 4, 1, RollReason.ROLL)
+        c.roll(A, 12, 9, RollReason.DRAW)
+        c.strikeTotals(A, 2, StrikeTotalSnapshot(B, 11, 0, 11), StrikeTotalSnapshot(A, 12, 2, 14))
+        c.complete(2)
+        c.round(3)
+        c.roll(A, 10, 10, RollReason.DRAW)
+        c.complete(3)
+        c.finish(A)
+        val dice = c.observe().battleDice
+        assertEquals(listOf(1 to 1, 2 to 1), dice.map { it.seat to it.battle })
+        assertEquals(listOf(4 to 3, 6 to 2, 12 to 9), dice[0].drawn, "opening, then later draws; not the reroll or Cultivation")
+        assertEquals(listOf(6 to 6, 8 to 5), dice[1].drawn)
+        assertEquals(listOf(GameObservation.StrikeTotal(12, 2, 14)), dice[0].strikes)
+        assertEquals(listOf(GameObservation.StrikeTotal(11, 0, 11)), dice[1].strikes)
     }
 
     @Test

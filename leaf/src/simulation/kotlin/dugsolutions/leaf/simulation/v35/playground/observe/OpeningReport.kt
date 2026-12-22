@@ -20,6 +20,7 @@ class OpeningReport(private val result: ChallengeObserver.Result) {
         val TIMINGS = listOf("early", "between", "later", "never")
 
         fun dice(xs: List<Int>) = xs.joinToString(" ") { "d$it" }
+        fun averageRoll(sides: List<Int>) = mean(sides.map { (it + 1) / 2.0 })
         fun rolls(xs: List<Pair<Int, Int>>) = xs.joinToString(" ") { "d${it.first}=${it.second}" }
     }
 
@@ -146,6 +147,45 @@ class OpeningReport(private val result: ChallengeObserver.Result) {
         }
     }
 
+    /**
+     * Dice owned against dice available and drawn, one row per player and Battle. Owned: Supply, Discard and stored Mulch
+     * in the snapshot before the Battle. Available to the opening draw: Supply, plus Discard only when Supply holds fewer
+     * dice than the draw. Average roll is the mean of (sides + 1) / 2, so quality is separate from luck.
+     */
+    fun battleDiceRows(): List<Map<String, Any?>> = result.observed.flatMap { o ->
+        o.observation.battleDice.map { b ->
+            val snap = o.observation.players[b.seat - 1].beforeBattle(b.battle)
+            val open = o.observation.battleOpenings.firstOrNull { it.seat == b.seat && it.battle == b.battle }
+            val later = b.drawn.drop(open?.drawn?.size ?: 0)
+            val reach = if (snap == null || open == null) null
+                else if (snap.supply.size >= open.declared) snap.supply else snap.supply + snap.discard
+            linkedMapOf<String, Any?>("game" to o.game.index, "matchup" to o.game.matchup, "pair" to o.game.pair,
+                "order" to o.game.order, "seat" to b.seat, "player" to b.player, "battle" to b.battle, "round" to b.round,
+                "owned" to snap?.dice?.let(::dice), "owned_count" to snap?.dice?.size, "owned_avg_roll" to snap?.dice?.let(::averageRoll),
+                "supply_count" to snap?.supply?.size, "supply_avg_roll" to snap?.supply?.let(::averageRoll),
+                "discard_count" to snap?.discard?.size, "discard_avg_roll" to snap?.discard?.let(::averageRoll),
+                "mulch_count" to snap?.mulch?.size,
+                "available_count" to reach?.size, "available_avg_roll" to reach?.let(::averageRoll),
+                "opening_drawn" to open?.let { rolls(it.drawn) }, "opening_count" to open?.drawn?.size,
+                "opening_avg_roll" to open?.let { averageRoll(it.drawn.map { d -> d.first }) },
+                "opening_total" to open?.drawn?.sumOf { it.second },
+                "later_drawn" to rolls(later), "later_count" to later.size, "later_avg_roll" to averageRoll(later.map { it.first }),
+                "all_count" to b.drawn.size, "all_avg_roll" to averageRoll(b.drawn.map { it.first }),
+                "all_total" to b.drawn.sumOf { it.second },
+                "strike_dice_total" to b.strikes.sumOf { it.dice }, "strike_critter_total" to b.strikes.sumOf { it.critters },
+                "strike_total" to b.strikes.sumOf { it.total }, "strikes_resolved" to b.strikes.size,
+                "strikes_won" to o.observation.players[b.seat - 1].battleRound(b.battle)?.strikesWon,
+                "strike_vp" to o.observation.players[b.seat - 1].battleRound(b.battle)?.strikeVp)
+        }
+    }
+
+    /** The nine Plant stacks of each game's Grove, by type and cost slot. */
+    fun groveRows(): List<Map<String, Any?>> = result.observed.filter { it.grove.isNotEmpty() }.map { o ->
+        linkedMapOf<String, Any?>("game" to o.game.index, "matchup" to o.game.matchup, "pair" to o.game.pair,
+            "order" to o.game.order, "mechanical_seed" to o.game.mechanicalSeed) +
+            o.grove.sortedWith(compareBy({ it.type.ordinal }, { it.cost })).associate { "${it.type.match.lowercase()}_${it.cost}" to it.name }
+    }
+
     fun diceRows(): List<Map<String, Any?>> = result.observed.flatMap { o ->
         o.observation.diceEvents.map { e ->
             linkedMapOf<String, Any?>("game" to o.game.index, "seat" to e.seat, "player" to e.player, "round" to e.round,
@@ -170,6 +210,8 @@ class OpeningReport(private val result: ChallengeObserver.Result) {
         File(dir, "strike-vp-reconciliation.csv").writeText(csv(strikeRows()))
         File(dir, "opening-player-results.csv").writeText(csv(playerRows()))
         File(dir, "battle-openings.csv").writeText(csv(openingRows()))
+        File(dir, "battle-dice.csv").writeText(csv(battleDiceRows()))
+        File(dir, "groves.csv").writeText(csv(groveRows()))
         File(dir, "dice-events.csv").writeText(csv(diceRows()))
         File(dir, "round-dice.csv").writeText(csv(roundDiceRows()))
         File(dir, "opening-tables.md").writeText(render())
@@ -187,7 +229,7 @@ class OpeningReport(private val result: ChallengeObserver.Result) {
         pairSection(6, 7)
         appendLine("## Not observed")
         appendLine()
-        appendLine("- Ready, Spent and Dormant Plant states; legal Growth Pop offers in Battle; Water acquired; the Grove.")
+        appendLine("- Ready, Spent and Dormant Plant states; legal Growth Pop offers in Battle; Water acquired.")
         appendLine("- The hand between draws: inventory is the end-of-round snapshot (Supply, Discard, stored Mulch); what was drawn is the opening draw entries.")
     }
 

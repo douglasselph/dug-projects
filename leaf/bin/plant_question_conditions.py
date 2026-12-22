@@ -19,6 +19,8 @@ class ConditionError(spec.QuestionError):
 def resolve(question):
     """Return condition inputs for existing PlantExperimentConfig and seat-effect mechanisms."""
     validated = spec.validate(question)
+    if validated['schema_version'] == 2:
+        question = spec.as_v1(question)
     cards = {card['id']: card for card in validated['grove']}
     target = validated['target']['id']
     results = []

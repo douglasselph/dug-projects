@@ -1,0 +1,29 @@
+Schema v1 question root-four-more-v39.json, all four controls. SHA-256 (first 16) before and after schema v2 was added:
+216713ecc00ee7c6 216713ecc00ee7c6 ./ASSESSMENT.md
+65b7547557586c10 65b7547557586c10 ./paired-draw_four_dice-findings.json
+691d2ab041e0d618 691d2ab041e0d618 ./paired-draw_four_dice/holdout.tsv
+17d0e2e1a070a295 17d0e2e1a070a295 ./paired-draw_four_dice/run-identity.txt
+460a2caf0e35c938 460a2caf0e35c938 ./paired-findings.json
+08d5e809c32f2783 08d5e809c32f2783 ./paired-gain_twenty_vp-findings.json
+916a5d5eeba20f7c 916a5d5eeba20f7c ./paired-gain_twenty_vp/holdout.tsv
+17d0e2e1a070a295 17d0e2e1a070a295 ./paired-gain_twenty_vp/run-identity.txt
+bca99cf8cfbb7947 bca99cf8cfbb7947 ./paired-raise_die_plus_20-findings.json
+dbc9e4d3ca1c25bd dbc9e4d3ca1c25bd ./paired-raise_die_plus_20/holdout.tsv
+17d0e2e1a070a295 17d0e2e1a070a295 ./paired-raise_die_plus_20/run-identity.txt
+b44307f33c40891b b44307f33c40891b ./paired-suppressed/holdout.tsv
+17d0e2e1a070a295 17d0e2e1a070a295 ./paired-suppressed/run-identity.txt
+7ff3520123e357bb 7ff3520123e357bb ./Root_05_02/context-00/holdout/holdout.tsv
+17d0e2e1a070a295 17d0e2e1a070a295 ./Root_05_02/context-00/holdout/run-identity.txt
+be138430c891a114 be138430c891a114 ./Root_05_02/context-00/targeted/champion.weights
+f991f9523e3f86a8 f991f9523e3f86a8 ./Root_05_02/context-00/targeted/generation-001/candidate-000.weights
+be138430c891a114 be138430c891a114 ./Root_05_02/context-00/targeted/generation-001/candidate-001.weights
+52393f288f0f7343 52393f288f0f7343 ./Root_05_02/context-00/targeted/generation-001/candidate-002.weights
+a093b1b461547811 a093b1b461547811 ./Root_05_02/context-00/targeted/generation-001/scores.tsv
+17d0e2e1a070a295 17d0e2e1a070a295 ./Root_05_02/context-00/targeted/run-identity.txt
+0b90c04daa481013 0b90c04daa481013 ./Root_05_02/context-00/unrestricted/champion.weights
+94b99da915261f14 94b99da915261f14 ./Root_05_02/context-00/unrestricted/generation-001/candidate-000.weights
+0b90c04daa481013 0b90c04daa481013 ./Root_05_02/context-00/unrestricted/generation-001/candidate-001.weights
+2f889e7f8a73d11e 2f889e7f8a73d11e ./Root_05_02/context-00/unrestricted/generation-001/candidate-002.weights
+31740a5cde3936e0 31740a5cde3936e0 ./Root_05_02/context-00/unrestricted/generation-001/scores.tsv
+17d0e2e1a070a295 17d0e2e1a070a295 ./Root_05_02/context-00/unrestricted/run-identity.txt
+27 of 27 identical

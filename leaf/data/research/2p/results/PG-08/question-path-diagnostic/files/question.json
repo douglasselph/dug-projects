@@ -1,0 +1,103 @@
+{
+  "schema_version": 2,
+  "question_id": "pg08-root-four-more-diagnostic",
+  "question": "Does a known change to Root Four More reach the engine, its telemetry and the paired report? (PG-08 diagnostic; not a balance question.)",
+  "hypothesis": "Every control is detected on the treated seat and nowhere else. Results need not change at this budget.",
+  "target": {
+    "id": "Root_05_02",
+    "title": "Root Four More",
+    "fingerprint": "e60e49024fdeb01c24905764ddc1e11199bf0b9d82b1dfe56b79e326b4a0973a"
+  },
+  "grove": [
+    "Root_05_02",
+    "Root_07_01",
+    "Root_09_03",
+    "Vine_07_04",
+    "Vine_09_01",
+    "Vine_11_04",
+    "Flower_11_03",
+    "Flower_14_02",
+    "Flower_17_04"
+  ],
+  "player_counts": [
+    2
+  ],
+  "rules": {
+    "round_pattern": [
+      3,
+      2,
+      2
+    ],
+    "battle_structure": "THREE_ENGAGEMENTS",
+    "plant_data": "data/research/resync/resync-current.csv",
+    "round_data": "data/research/resync/round-resync-current.csv",
+    "wisp_data": "data/Wisp_Cards.csv"
+  },
+  "conditions": [
+    {
+      "name": "official",
+      "kind": "official",
+      "scope": "all_players"
+    },
+    {
+      "name": "suppressed",
+      "kind": "suppressed",
+      "scope": "target_seat"
+    },
+    {
+      "name": "gain-twenty-vp",
+      "kind": "effect_override",
+      "scope": "target_seat",
+      "effect": "RESEARCH_GAIN_TWENTY_VP"
+    },
+    {
+      "name": "raise-die-plus-20",
+      "kind": "effect_override",
+      "scope": "target_seat",
+      "effect": "RESEARCH_RAISE_DIE_PLUS_20"
+    },
+    {
+      "name": "draw-four-dice",
+      "kind": "effect_override",
+      "scope": "target_seat",
+      "effect": "RESEARCH_DRAW_FOUR_DICE"
+    }
+  ],
+  "stages": [
+    "targeted_discovery",
+    "unrestricted_discovery",
+    "frozen_comparison",
+    "adapted_comparison",
+    "heldout_evaluation",
+    "countersearch"
+  ],
+  "policies": {
+    "search_family": "buy",
+    "roster": {
+      "path": "data/players/rosters/frozen-v39-02.properties",
+      "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+    },
+    "companion": "HB-v39-02-C",
+    "held_out": [
+      "HB-v39-02-D",
+      "LB-v39-02-A"
+    ],
+    "seat_rotation": "all"
+  },
+  "seeds": {
+    "mechanical": 8100000,
+    "strategy": 18100000,
+    "evolution": 28100000
+  },
+  "budgets": {
+    "generations": 1,
+    "population": 3,
+    "elites": 1,
+    "train_games": 4,
+    "holdout_games": 20
+  },
+  "thresholds": {
+    "attention_pp": 5,
+    "serious_pp": 10
+  }
+}

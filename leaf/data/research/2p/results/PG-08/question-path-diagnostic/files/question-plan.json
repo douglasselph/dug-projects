@@ -1,0 +1,1222 @@
+{
+  "conditions": [
+    {
+      "effective_grove": [
+        {
+          "available": true,
+          "cost": 5,
+          "id": "Root_05_02",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 7,
+          "id": "Root_07_01",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 9,
+          "id": "Root_09_03",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 7,
+          "id": "Vine_07_04",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 9,
+          "id": "Vine_09_01",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 11,
+          "id": "Vine_11_04",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 11,
+          "id": "Flower_11_03",
+          "type": "Flower"
+        },
+        {
+          "available": true,
+          "cost": 14,
+          "id": "Flower_14_02",
+          "type": "Flower"
+        },
+        {
+          "available": true,
+          "cost": 17,
+          "id": "Flower_17_04",
+          "type": "Flower"
+        }
+      ],
+      "execution_status": "RESOLVED_NOT_EXECUTED",
+      "fingerprint": "2c2f65305953e6f8be231ac983b3ce1beb045d65b528fce84b6d3c62089f77e0",
+      "global_plant_overrides": {},
+      "kind": "official",
+      "name": "official",
+      "scope": "all_players",
+      "target_role_effects": {}
+    },
+    {
+      "effective_grove": [
+        {
+          "available": true,
+          "cost": 5,
+          "id": "Root_05_02",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 7,
+          "id": "Root_07_01",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 9,
+          "id": "Root_09_03",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 7,
+          "id": "Vine_07_04",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 9,
+          "id": "Vine_09_01",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 11,
+          "id": "Vine_11_04",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 11,
+          "id": "Flower_11_03",
+          "type": "Flower"
+        },
+        {
+          "available": true,
+          "cost": 14,
+          "id": "Flower_14_02",
+          "type": "Flower"
+        },
+        {
+          "available": true,
+          "cost": 17,
+          "id": "Flower_17_04",
+          "type": "Flower"
+        }
+      ],
+      "execution_status": "RESOLVED_NOT_EXECUTED",
+      "fingerprint": "ab65e724ec43169e92eb0979d224b7a0f7ae64f87596f0de7f9af05b51977fbf",
+      "global_plant_overrides": {},
+      "kind": "suppressed",
+      "name": "suppressed",
+      "scope": "target_seat",
+      "target_role_effects": {
+        "Root_05_02": "RESEARCH_NO_EFFECT"
+      }
+    },
+    {
+      "effective_grove": [
+        {
+          "available": true,
+          "cost": 5,
+          "id": "Root_05_02",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 7,
+          "id": "Root_07_01",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 9,
+          "id": "Root_09_03",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 7,
+          "id": "Vine_07_04",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 9,
+          "id": "Vine_09_01",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 11,
+          "id": "Vine_11_04",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 11,
+          "id": "Flower_11_03",
+          "type": "Flower"
+        },
+        {
+          "available": true,
+          "cost": 14,
+          "id": "Flower_14_02",
+          "type": "Flower"
+        },
+        {
+          "available": true,
+          "cost": 17,
+          "id": "Flower_17_04",
+          "type": "Flower"
+        }
+      ],
+      "execution_status": "RESOLVED_NOT_EXECUTED",
+      "fingerprint": "dc580b1ab92cfd5e671d7eb34572af4f1caef81803b74c30f7fc63751240788e",
+      "global_plant_overrides": {},
+      "kind": "effect_override",
+      "name": "gain-twenty-vp",
+      "scope": "target_seat",
+      "target_role_effects": {
+        "Root_05_02": "RESEARCH_GAIN_TWENTY_VP"
+      }
+    },
+    {
+      "effective_grove": [
+        {
+          "available": true,
+          "cost": 5,
+          "id": "Root_05_02",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 7,
+          "id": "Root_07_01",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 9,
+          "id": "Root_09_03",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 7,
+          "id": "Vine_07_04",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 9,
+          "id": "Vine_09_01",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 11,
+          "id": "Vine_11_04",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 11,
+          "id": "Flower_11_03",
+          "type": "Flower"
+        },
+        {
+          "available": true,
+          "cost": 14,
+          "id": "Flower_14_02",
+          "type": "Flower"
+        },
+        {
+          "available": true,
+          "cost": 17,
+          "id": "Flower_17_04",
+          "type": "Flower"
+        }
+      ],
+      "execution_status": "RESOLVED_NOT_EXECUTED",
+      "fingerprint": "ea420a5929cd71cfcec7871634dbba652ba330814bc1290143252d95d6e338f3",
+      "global_plant_overrides": {},
+      "kind": "effect_override",
+      "name": "raise-die-plus-20",
+      "scope": "target_seat",
+      "target_role_effects": {
+        "Root_05_02": "RESEARCH_RAISE_DIE_PLUS_20"
+      }
+    },
+    {
+      "effective_grove": [
+        {
+          "available": true,
+          "cost": 5,
+          "id": "Root_05_02",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 7,
+          "id": "Root_07_01",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 9,
+          "id": "Root_09_03",
+          "type": "Root"
+        },
+        {
+          "available": true,
+          "cost": 7,
+          "id": "Vine_07_04",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 9,
+          "id": "Vine_09_01",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 11,
+          "id": "Vine_11_04",
+          "type": "Vine"
+        },
+        {
+          "available": true,
+          "cost": 11,
+          "id": "Flower_11_03",
+          "type": "Flower"
+        },
+        {
+          "available": true,
+          "cost": 14,
+          "id": "Flower_14_02",
+          "type": "Flower"
+        },
+        {
+          "available": true,
+          "cost": 17,
+          "id": "Flower_17_04",
+          "type": "Flower"
+        }
+      ],
+      "execution_status": "RESOLVED_NOT_EXECUTED",
+      "fingerprint": "ab3a201e0b1a99d7b8267bfdc118d9cdbf3ab6ef562010e2eec0791479da0e4e",
+      "global_plant_overrides": {},
+      "kind": "effect_override",
+      "name": "draw-four-dice",
+      "scope": "target_seat",
+      "target_role_effects": {
+        "Root_05_02": "RESEARCH_DRAW_FOUR_DICE"
+      }
+    }
+  ],
+  "controls": {
+    "RESEARCH_DRAW_FOUR_DICE": "draw-four-dice",
+    "RESEARCH_GAIN_TWENTY_VP": "gain-twenty-vp",
+    "RESEARCH_NO_EFFECT": "suppressed",
+    "RESEARCH_RAISE_DIE_PLUS_20": "raise-die-plus-20"
+  },
+  "fingerprint": "ae81fcfb70df18ce4862991cd67d659ffe1014c06ab6d4a7f59a873f9793953a",
+  "game_seeds": {
+    "mechanical": {
+      "held_out": [
+        23322939265,
+        23322939404
+      ],
+      "training": [
+        23321939265,
+        23321939268
+      ]
+    },
+    "strategy": {
+      "held_out": [
+        23332939265,
+        23332939404
+      ],
+      "training": [
+        23331939265,
+        23331939268
+      ]
+    }
+  },
+  "grove": [
+    {
+      "cost": 5,
+      "effect_text": "Raise any die by 1, four times \n(same die allowed).",
+      "fingerprint": "e60e49024fdeb01c24905764ddc1e11199bf0b9d82b1dfe56b79e326b4a0973a",
+      "id": "Root_05_02",
+      "quantity": 6,
+      "title": "Root Four More",
+      "type": "Root"
+    },
+    {
+      "cost": 7,
+      "effect_text": "Upgrade 1 die by 2 steps\nif it shows 3; \notherwise, 1 step. \nUse the new die now.",
+      "fingerprint": "19a2869401dfc9b72575ce0290758f2e1337941b1116c027ae5c9c5f48939bb0",
+      "id": "Root_07_01",
+      "quantity": 6,
+      "title": "Root Awakening",
+      "type": "Root"
+    },
+    {
+      "cost": 9,
+      "effect_text": "Draw any die \nfrom your Dice Supply",
+      "fingerprint": "18c14c6238b78a5c5adb12a75e6cf7719e46d7c565f53e424e513a854ccd4d15",
+      "id": "Root_09_03",
+      "quantity": 6,
+      "title": "Root Loot",
+      "type": "Root"
+    },
+    {
+      "cost": 7,
+      "effect_text": "Gain 1 VP if you have a die showing a 1.\nWith a Flower, gain 1 more VP for a second 1.",
+      "fingerprint": "1865a2f525b47e9a41da345b67de81e980901fd049b353a488c204ffa4ea952f",
+      "id": "Vine_07_04",
+      "quantity": 6,
+      "title": "Vine Yield",
+      "type": "Vine"
+    },
+    {
+      "cost": 9,
+      "effect_text": "Set a die showing your lowest value to its maximum",
+      "fingerprint": "818b8e07083dc56125e677b268e46d3c296f4cc564ffd40da7e6a4eb160670b6",
+      "id": "Vine_09_01",
+      "quantity": 6,
+      "title": "Low & Behold",
+      "type": "Vine"
+    },
+    {
+      "cost": 11,
+      "effect_text": "Set a die up to a D12 \nto its maximum value.\nActivate 1 Ready Root.",
+      "fingerprint": "aae1718ae80b795c1da45584bb420de9bbfbd66bc08b1b980f5b06ba9b38cd1f",
+      "id": "Vine_11_04",
+      "quantity": 6,
+      "title": "Vine's the Limit",
+      "type": "Vine"
+    },
+    {
+      "cost": 11,
+      "effect_text": "Raise one die by 2\nper grafted Vine.\n<battle/> Reduce any die by 2 per grafted Vine.",
+      "fingerprint": "e528480a072aa049c97c17bbbd38cef6514181bb7bb41d06bc2170d1ca878c93",
+      "id": "Flower_11_03",
+      "quantity": 6,
+      "title": "Sapping Snapdragon",
+      "type": "Flower"
+    },
+    {
+      "cost": 14,
+      "effect_text": "Flip one of your dice.\n<battle/> Flip an opponent's die in a later strike.",
+      "fingerprint": "1945dada8584a636c43b2a53447594b4e8ee549ca7b3742dc705ecfdda12841e",
+      "id": "Flower_14_02",
+      "quantity": 6,
+      "title": "Bloom Backflip",
+      "type": "Flower"
+    },
+    {
+      "cost": 17,
+      "effect_text": "Draw 1 die.\nDraw 1 more die or activate 1 Ready Vine.",
+      "fingerprint": "ace65da1f597281b942ede7318b3e07d847a7da195b6c50f1ed39cea2e4a2008",
+      "id": "Flower_17_04",
+      "quantity": 6,
+      "title": "Queen's Blossom",
+      "type": "Flower"
+    }
+  ],
+  "plan_schema": "plant-question-plan-v2",
+  "question_id": "pg08-root-four-more-diagnostic",
+  "roster": {
+    "companion": "HB-v39-02-C",
+    "held_out": [
+      "HB-v39-02-D",
+      "LB-v39-02-A"
+    ],
+    "name": "frozen-v39-02",
+    "path": "data/players/rosters/frozen-v39-02.properties",
+    "roles": [
+      {
+        "in_training": true,
+        "plays": "Buy",
+        "policy": "targeted Buy search",
+        "role": "discovers",
+        "source": "trained by this question, seeking the target"
+      },
+      {
+        "in_training": true,
+        "plays": "Buy",
+        "policy": "unrestricted Buy search",
+        "role": "discovers",
+        "source": "trained by this question"
+      },
+      {
+        "in_training": true,
+        "plays": "every decision area except Buy for both Buy searches; every area as the baseline opponent",
+        "policy": "HB-v39-02-C",
+        "role": "companion",
+        "source": "human-baseline"
+      },
+      {
+        "in_training": false,
+        "plays": "every area, as an opponent",
+        "policy": "HB-v39-02-D",
+        "role": "held out",
+        "source": "human-baseline"
+      },
+      {
+        "in_training": false,
+        "plays": "every area, as an opponent",
+        "policy": "LB-v39-02-A",
+        "role": "held out",
+        "source": "learned-buy"
+      }
+    ],
+    "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+  },
+  "rules": {
+    "battle_structure": "THREE_ENGAGEMENTS",
+    "canonical_files": {
+      "data/Cultivation_Cards - Root.csv": "172a83437b6736b2a8f0dd4d284acfc73b1a213866dc3c3ba05ffcc6e71617a5",
+      "data/Cultivation_Cards - VF.csv": "46b9ebfedd142705808135b9d394216a26dfdbdbc9c4cc6097508218b1587957"
+    },
+    "input_files": {
+      "plant_data": {
+        "path": "data/research/resync/resync-current.csv",
+        "sha256": "c64b7f237909435fb92580e20f7d8e5b5a6927dfa0755114ffcc859685b9fc2f"
+      },
+      "round_data": {
+        "path": "data/research/resync/round-resync-current.csv",
+        "sha256": "0f7e49ddc5f96d4bd224a46060bec46eb05e450197b9917e9441157bf451060e"
+      },
+      "wisp_data": {
+        "path": "data/Wisp_Cards.csv",
+        "sha256": "5860e1a491a38a3348ed3b4cfe049435c029ed83b466e130535d1bb47d0d25cf"
+      }
+    },
+    "plant_data": "data/research/resync/resync-current.csv",
+    "round_data": "data/research/resync/round-resync-current.csv",
+    "round_pattern": [
+      3,
+      2,
+      2
+    ],
+    "wisp_data": "data/Wisp_Cards.csv"
+  },
+  "ruleset_provenance": {
+    "battle_structure": "THREE_ENGAGEMENTS",
+    "catalog_digest": "298089369cc0e0b9f6f8235ac770a1f96f0016d2c40bea1960a094bbcf2ffa74",
+    "fingerprint": "3b6d1ff1d4f1dd79f17dbfe2dacac8bda1a5906ae18b2814cb499ebb56a3f68e",
+    "game_revision": "v39-02",
+    "git": {
+      "dirty": true,
+      "head": "90c2708bfc794bf33412ec28ee29fe55e4eb9abb"
+    },
+    "inputs_sha256": {
+      "data/Cultivation_Cards - Root.csv": "172a83437b6736b2a8f0dd4d284acfc73b1a213866dc3c3ba05ffcc6e71617a5",
+      "data/Cultivation_Cards - VF.csv": "46b9ebfedd142705808135b9d394216a26dfdbdbc9c4cc6097508218b1587957",
+      "data/Round_Cards.csv": "551f6fd6a0f721bc43dcb9ae4af07a681e757a450a68fb91735cc9a13147e4e2",
+      "data/Wisp_Cards.csv": "5860e1a491a38a3348ed3b4cfe049435c029ed83b466e130535d1bb47d0d25cf",
+      "data/research/resync/game-rules-current.properties": "05cbb92756557cf564720deddc2b4d0aac4204e14e49eb7cf55cc953ecb3639f",
+      "data/research/resync/resync-current.csv": "c64b7f237909435fb92580e20f7d8e5b5a6927dfa0755114ffcc859685b9fc2f",
+      "data/research/resync/round-resync-current.csv": "0f7e49ddc5f96d4bd224a46060bec46eb05e450197b9917e9441157bf451060e"
+    },
+    "round_pattern": [
+      3,
+      2,
+      2
+    ],
+    "rulebook": {
+      "path": "doc/rules/Leaf_and_Let_Die_v39-02small.pdf",
+      "sha256": "61b6b882c9f4a7a43b3282395ae8c1917b30e20a653a8eaad1584dc63fc48e25"
+    },
+    "rulebook_check": "verified",
+    "schema": "leaf-ruleset-provenance-v1",
+    "source_sha256": "6cbd5f19e1cbad1bbb819cbcf75bc1c5f81ad0925e125c64dead12d53222bb84"
+  },
+  "status": "PLAN_ONLY_NO_EVIDENCE",
+  "target": {
+    "cost": 5,
+    "effect_text": "Raise any die by 1, four times \n(same die allowed).",
+    "fingerprint": "e60e49024fdeb01c24905764ddc1e11199bf0b9d82b1dfe56b79e326b4a0973a",
+    "id": "Root_05_02",
+    "quantity": 6,
+    "title": "Root Four More",
+    "type": "Root"
+  },
+  "thresholds": {
+    "attention_pp": 5,
+    "serious_pp": 10
+  },
+  "units": [
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "official",
+      "condition_fingerprint": "2c2f65305953e6f8be231ac983b3ce1beb045d65b528fce84b6d3c62089f77e0",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/official/players-2/targeted_discovery",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "targeted",
+      "scope": "all_players",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "targeted_discovery",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "official",
+      "condition_fingerprint": "2c2f65305953e6f8be231ac983b3ce1beb045d65b528fce84b6d3c62089f77e0",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/official/players-2/unrestricted_discovery",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "unrestricted",
+      "scope": "all_players",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "unrestricted_discovery",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "official",
+      "condition_fingerprint": "2c2f65305953e6f8be231ac983b3ce1beb045d65b528fce84b6d3c62089f77e0",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/official/players-2/frozen_comparison",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "all_players",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "frozen_comparison",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "official",
+      "condition_fingerprint": "2c2f65305953e6f8be231ac983b3ce1beb045d65b528fce84b6d3c62089f77e0",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/official/players-2/adapted_comparison",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "all_players",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "adapted_comparison",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "official",
+      "condition_fingerprint": "2c2f65305953e6f8be231ac983b3ce1beb045d65b528fce84b6d3c62089f77e0",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/official/players-2/heldout_evaluation",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "all_players",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "heldout_evaluation",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "official",
+      "condition_fingerprint": "2c2f65305953e6f8be231ac983b3ce1beb045d65b528fce84b6d3c62089f77e0",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/official/players-2/countersearch",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "targeted",
+      "scope": "all_players",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "countersearch",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "suppressed",
+      "condition_fingerprint": "ab65e724ec43169e92eb0979d224b7a0f7ae64f87596f0de7f9af05b51977fbf",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/suppressed/players-2/targeted_discovery",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "targeted",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "targeted_discovery",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "suppressed",
+      "condition_fingerprint": "ab65e724ec43169e92eb0979d224b7a0f7ae64f87596f0de7f9af05b51977fbf",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/suppressed/players-2/unrestricted_discovery",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "unrestricted",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "unrestricted_discovery",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "suppressed",
+      "condition_fingerprint": "ab65e724ec43169e92eb0979d224b7a0f7ae64f87596f0de7f9af05b51977fbf",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/suppressed/players-2/frozen_comparison",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "frozen_comparison",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "suppressed",
+      "condition_fingerprint": "ab65e724ec43169e92eb0979d224b7a0f7ae64f87596f0de7f9af05b51977fbf",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/suppressed/players-2/adapted_comparison",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "adapted_comparison",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "suppressed",
+      "condition_fingerprint": "ab65e724ec43169e92eb0979d224b7a0f7ae64f87596f0de7f9af05b51977fbf",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/suppressed/players-2/heldout_evaluation",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "heldout_evaluation",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "suppressed",
+      "condition_fingerprint": "ab65e724ec43169e92eb0979d224b7a0f7ae64f87596f0de7f9af05b51977fbf",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/suppressed/players-2/countersearch",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "targeted",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "countersearch",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "gain-twenty-vp",
+      "condition_fingerprint": "dc580b1ab92cfd5e671d7eb34572af4f1caef81803b74c30f7fc63751240788e",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/gain-twenty-vp/players-2/frozen_comparison",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "frozen_comparison",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "gain-twenty-vp",
+      "condition_fingerprint": "dc580b1ab92cfd5e671d7eb34572af4f1caef81803b74c30f7fc63751240788e",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/gain-twenty-vp/players-2/heldout_evaluation",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "heldout_evaluation",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "raise-die-plus-20",
+      "condition_fingerprint": "ea420a5929cd71cfcec7871634dbba652ba330814bc1290143252d95d6e338f3",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/raise-die-plus-20/players-2/frozen_comparison",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "frozen_comparison",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "raise-die-plus-20",
+      "condition_fingerprint": "ea420a5929cd71cfcec7871634dbba652ba330814bc1290143252d95d6e338f3",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/raise-die-plus-20/players-2/heldout_evaluation",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "heldout_evaluation",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "draw-four-dice",
+      "condition_fingerprint": "ab3a201e0b1a99d7b8267bfdc118d9cdbf3ab6ef562010e2eec0791479da0e4e",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/draw-four-dice/players-2/frozen_comparison",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "frozen_comparison",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "budget": {
+        "elites": 1,
+        "generations": 1,
+        "holdout_games": 20,
+        "population": 3,
+        "train_games": 4
+      },
+      "condition": "draw-four-dice",
+      "condition_fingerprint": "ab3a201e0b1a99d7b8267bfdc118d9cdbf3ab6ef562010e2eec0791479da0e4e",
+      "output": "output/experiments/plant-questions/pg08-root-four-more-diagnostic/battle-three_engagements/draw-four-dice/players-2/heldout_evaluation",
+      "players": 2,
+      "policies": {
+        "companion": "HB-v39-02-C",
+        "held_out": [
+          "HB-v39-02-D",
+          "LB-v39-02-A"
+        ],
+        "roster": {
+          "path": "data/players/rosters/frozen-v39-02.properties",
+          "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+        },
+        "search_family": "buy",
+        "seat_rotation": "all"
+      },
+      "role": "paired",
+      "scope": "target_seat",
+      "seat_rotation": "all",
+      "seeds": {
+        "evolution": 28100000,
+        "mechanical": 8100000,
+        "strategy": 18100000
+      },
+      "stage": "heldout_evaluation",
+      "status": "PLANNED_NOT_EXECUTED"
+    }
+  ]
+}

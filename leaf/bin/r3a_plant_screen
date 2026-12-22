@@ -35,6 +35,13 @@ EXPECTED_HEADER = ('matchup\tsample\trole\tseat\twin_share\tfinal_vp\tstrike_vp\
                    'output_immediate_vp\toutput_die_raise_pips\toutput_drawn_dice\t'
                    'output_drawn_pips\toutput_resolutions')
 PAIRINGS = ('targeted_vs_unrestricted','targeted_vs_baseline','unrestricted_vs_baseline')
+
+
+def pairings(held_out=()):
+    """v1's three matchups, then each held-out roster player against both frozen Buy policies."""
+    return PAIRINGS + tuple(f'{role}_vs_{name}' for name in held_out for role in ('targeted', 'unrestricted'))
+
+
 ALL_UNITS_PER_COHORT = None  # configured by arguments
 
 
@@ -118,7 +125,7 @@ def validate_generations(folder,fingerprint,generations,population):
     return done
 
 
-def holdout_valid(folder,fingerprint,targeted,unrestricted,games):
+def holdout_valid(folder,fingerprint,targeted,unrestricted,games,held_out=()):
     p=folder/'holdout.tsv'; m=folder/'holdout.tsv.complete'
     if not p.is_file() or not m.is_file() or not identity_matches(folder): return False
     expected=f'{fingerprint}:{audit.sha256(targeted)}:{audit.sha256(unrestricted)}:{audit.sha256(p)}'
@@ -126,10 +133,11 @@ def holdout_valid(folder,fingerprint,targeted,unrestricted,games):
     with p.open(newline='',encoding='utf8') as f:
         if f.readline().rstrip('\r\n')!=EXPECTED_HEADER: return False
         rows=list(csv.DictReader(f,fieldnames=EXPECTED_HEADER.split('\t'),delimiter='\t'))
-    if len(rows)!=games*3*2: return False
+    matchups=pairings(held_out)
+    if len(rows)!=games*len(matchups)*2: return False
     identities={(r['matchup'],int(r['sample']),int(r['seat'])) for r in rows}
     if len(identities)!=len(rows): return False
-    for matchup in PAIRINGS:
+    for matchup in matchups:
         for sample in range(games):
             for seat in (0,1):
                 if (matchup,sample,seat) not in identities: return False
@@ -150,9 +158,16 @@ def args_for_stage(args, card, grove, cohort, objective, fp, phase='train',targe
          f'--target-boost={args.target_boost}',f'--target-min-purchase-rate={args.target_min_purchase_rate}',
          f'--target-purchase-bonus={args.target_purchase_bonus}',f'--flower-enabler-boost={args.flower_enabler_boost}',f'--effect-variant={args.effect_variant}',f'--battle-structure={args.battle_structure}',f'--grove={",".join(grove)}',
          f'--output-dir={cohort}',f'--fingerprint={fp}']
+    if getattr(args,'roster',None):
+        cmd+=[f'--roster={args.roster}',f'--roster-sha256={args.roster_sha256}',
+              f'--companion={args.companion}',f'--held-out={args.held_out}']
     if targeted: cmd.append(f'--targeted={targeted}')
     if unrestricted: cmd.append(f'--unrestricted={unrestricted}')
     return cmd
+
+
+def held_out_names(args):
+    return tuple(args.held_out.split(',')) if args.held_out else ()
 
 
 def report(results_dir,cards,cohorts,args):
@@ -163,7 +178,7 @@ def report(results_dir,cards,cohorts,args):
             with (folder/'holdout'/'holdout.tsv').open(newline='',encoding='utf8') as f:
                 rows=list(csv.DictReader(f,delimiter='\t'))
         except OSError: fail(f'missing heldout for {target} context {context}')
-        for matchup in PAIRINGS:
+        for matchup in pairings(held_out_names(args)):
             for role in matchup.split('_vs_'):
                 subset=[r for r in rows if r['matchup']==matchup and r['role']==role]
                 if len(subset)!=args.holdout_games: fail(f'incomplete {target}/{context}/{matchup}/{role}')
@@ -264,6 +279,9 @@ def main(argv=None):
     p.add_argument('--battle-structure',choices=ruleset_provenance.RULES,default='THREE_ENGAGEMENTS',
                    help='Battle ruleset; defaults to the current Three Engagements rules. '
                         'LEGACY_WHOLE_BATTLE is a historical comparison and must be named explicitly')
+    p.add_argument('--grove',help='exact nine Plant IDs in slot order for one card and context (question schema v2)')
+    p.add_argument('--roster',help='frozen roster file naming the companion and held-out players (question schema v2)')
+    p.add_argument('--roster-sha256');p.add_argument('--companion');p.add_argument('--held-out')
     p.add_argument('--no-build',action='store_true',help='explicitly assert compiled sources are fresh')
     p.add_argument('--plan',action='store_true',help='show all Grove selections and game budget without compiling or running')
     a=p.parse_args(argv)
@@ -284,9 +302,18 @@ def main(argv=None):
     else: selected=list(dict.fromkeys(x.strip() for x in a.cards.split(',') if x.strip()))
     if not selected or any(c not in cards for c in selected):
         fail(f'unknown Plant ID(s): {[c for c in selected if c not in cards]}')
-    cohorts=[{'target':target,'context':ctx,'grove':choose_grove(target,ctx,slots,a.market_seed)}
+    if len({bool(x) for x in (a.roster,a.roster_sha256,a.companion,a.held_out)})!=1:
+        fail('--roster, --roster-sha256, --companion and --held-out go together')
+    explicit=a.grove.split(',') if a.grove else None
+    if explicit:
+        if len(selected)!=1 or a.contexts!=1 or selected[0] not in explicit:
+            fail('--grove takes one card that is in it, and one context')
+        if len(explicit)!=9 or any(c not in slots[tuple(slot)] for c,slot in zip(explicit,audit.SLOTS)):
+            fail('--grove needs one Plant per slot, in slot order')
+    cohorts=[{'target':target,'context':ctx,'grove':explicit or choose_grove(target,ctx,slots,a.market_seed)}
              for target in selected for ctx in range(a.contexts)]
-    games_per_cohort=2*a.generations*a.population*a.games+3*a.holdout_games
+    matchups=len(pairings(held_out_names(a)))
+    games_per_cohort=2*a.generations*a.population*a.games+matchups*a.holdout_games
     print(f'R3A plan: {len(selected)}/36 Plants, {a.contexts} Grove context(s) each, {len(cohorts)} cohorts',flush=True)
     print(f'R3A planned games: {len(cohorts)*games_per_cohort} ({games_per_cohort} per cohort)',flush=True)
     for spec in cohorts:
@@ -305,6 +332,8 @@ def main(argv=None):
             'inputs_sha256':{x:audit.sha256(ROOT/x) for x in audit.DATA_FILES+audit.RESEARCH_FILES},
             'selection':cohorts,'selected_cards':{x:cards[x] for x in selected},'settings':config,
             'study':('research calibration '+a.effect_variant+'; Buy-only population; not proof of causal contribution or countersearch')}
+    if a.roster:
+        common['roster']={'path':a.roster,'sha256':a.roster_sha256,'companion':a.companion,'held_out':a.held_out}
     run_id=hashed(common)[:20]
     run_dir=(ROOT/a.output_root).resolve()/run_id
     run_dir.mkdir(parents=True,exist_ok=True)
@@ -323,7 +352,7 @@ def main(argv=None):
         if rc:fail(f'build failed: {run_dir/"build.log"}')
     elif not (ROOT/'build/simulation-runtime-classpath.txt').is_file():
         fail('--no-build specified without a runtime classpath manifest')
-    total=len(cohorts)*(2*a.generations+3)
+    total=len(cohorts)*(2*a.generations+matchups)
     completed=0;start=time.monotonic(); timings=[]
     def overall(label, skipped=False):
         nonlocal completed
@@ -364,7 +393,7 @@ def main(argv=None):
         evaluation=folder/'holdout';evaluation.mkdir(exist_ok=True)
         fp=hashed({'inputs':common,'card':card,'context':ctx,'phase':'evaluate',
                    'targeted':audit.sha256(targeted),'unrestricted':audit.sha256(unrestricted)})
-        already=holdout_valid(evaluation,fp,targeted,unrestricted,a.holdout_games)
+        already=holdout_valid(evaluation,fp,targeted,unrestricted,a.holdout_games,held_out_names(a))
         cmd=args_for_stage(a,card,grove,evaluation,'targeted',fp,'evaluate',targeted,unrestricted)
         with (folder/'evaluate.log').open('a',encoding='utf8') as log:
             proc=subprocess.Popen(cmd,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
@@ -378,11 +407,11 @@ def main(argv=None):
                     tic=time.monotonic()
             rc=proc.wait()
             if rc:fail(f'JVM exit {rc}; see {folder/"evaluate.log"}')
-        if not holdout_valid(evaluation,fp,targeted,unrestricted,a.holdout_games):
+        if not holdout_valid(evaluation,fp,targeted,unrestricted,a.holdout_games,held_out_names(a)):
             fail(f'bad heldout checkpoint {evaluation}')
         if already and n==0:
-            for _ in range(3):overall(f'{card}/{ctx}/heldout',True)
-        elif n!=3:fail(f'heldout progress count {n} (expected 3) at {folder}')
+            for _ in range(matchups):overall(f'{card}/{ctx}/heldout',True)
+        elif n!=matchups:fail(f'heldout progress count {n} (expected {matchups}) at {folder}')
     results=report(run_dir,cards,cohorts,a)
     archive=run_dir.with_suffix('.tgz')
     tmp=Path(str(archive)+'.tmp')

@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "id": "2p/results/PG-07b/opening-competition",
+  "players": 2,
+  "study": "PG-07b",
+  "run": "opening-competition",
+  "source": "output/playground/pg07b3/pub",
+  "description": "Matched opening competition: Dice First DF-v39-02-C (weight 1.10), Growth First GF-v39-02-A and Balanced HB-v39-02-C; 300 games on 50 fresh seed pairs. Related profiles; not a balance verdict and no claim about the causal effect of Growth Pops.",
+  "experiment_revision": "90c2708bfc794bf33412ec28ee29fe55e4eb9abb+uncommitted",
+  "published_utc": "2026-12-22T17:18:25.736956+00:00",
+  "checkout_at_publication": "90c2708bfc794bf33412ec28ee29fe55e4eb9abb",
+  "files": [
+    {
+      "path": "files/chronicles/game-000.txt",
+      "bytes": 103716,
+      "sha256": "2360be1d55e21f7e01ecef149773ae2f9f58fce574fd263c904e92c6e9a5e80b"
+    },
+    {
+      "path": "files/chronicles/game-001.txt",
+      "bytes": 77367,
+      "sha256": "3ed0d6123b240d4bc997eeba886cb546d994bb5bbca05534d95008603e71600a"
+    },
+    {
+      "path": "files/chronicles/game-007.txt",
+      "bytes": 80356,
+      "sha256": "bdecd7aa68b21f905b6f741844981cae15f143caaed1803aa5154ea81db84499"
+    },
+    {
+      "path": "files/chronicles/game-036.txt",
+      "bytes": 84692,
+      "sha256": "1506146f437f10c2c58d2e30a04a95df28b65e48825941d05e9f096a9f2c5215"
+    },
+    {
+      "path": "files/merged/awards.csv",
+      "bytes": 116725,
+      "sha256": "15a5fa8be996384f06e331f7463ce14d2c8cb6aa42f66ec5185e0942cf33000d"
+    },
+    {
+      "path": "files/merged/battle-dice.csv",
+      "bytes": 315021,
+      "sha256": "227bde33969cf70daa77e587f70b045a8ba2efebbe287e5b003d7da95f10b660"
+    },
+    {
+      "path": "files/merged/battle-summary.csv",
+      "bytes": 281095,
+      "sha256": "a37c7aaf572169126534593bc10720401569c090f527dab6acc3140fba64caf5"
+    },
+    {
+      "path": "files/merged/die-purchases.csv",
+      "bytes": 154160,
+      "sha256": "c8e5cc2f05c93cd68c48b5dea670bb13064c35ff0eca015a07b4c8592bdc44f5"
+    },
+    {
+      "path": "files/merged/game-player-results.csv",
+      "bytes": 194004,
+      "sha256": "0ddf55c39d26d216040a074c978af4c9b7eb11bf47921eb639321b61e4124e7d"
+    },
+    {
+      "path": "files/merged/games.tsv",
+      "bytes": 30272,
+      "sha256": "59f6bf4acc25d478e7e05bfb17ddfd92f6ad7f4511efc592bd207f789bbc3000"
+    },
+    {
+      "path": "files/merged/groves.csv",
+      "bytes": 44343,
+      "sha256": "7a5da730bb58e24839fa05f02672335fe707e4d3aad2218050abdb60d52d1f9b"
+    },
+    {
+      "path": "files/merged/growth-pop-events.csv",
+      "bytes": 393344,
+      "sha256": "89873bef047388b6f6aa876544ba707c06cac8169c0fb97922eb1ecda579bbc5"
+    },
+    {
+      "path": "files/merged/opening-player-results.csv",
+      "bytes": 300488,
+      "sha256": "41d22e0ae0d2149ccdbc874960731cc16a39788405dc4df78e18d06b4085eca1"
+    },
+    {
+      "path": "files/merged/plant-purchases.csv",
+      "bytes": 561516,
+      "sha256": "11a428cb1fb948448ad13369aebc897c1b6abac69780593f9cf6ed8f68ad88b3"
+    },
+    {
+      "path": "files/merged/replay-verification.csv",
+      "bytes": 33344,
+      "sha256": "d8040b2b842a6d91d4cb53f22c6dac71c169d414bbccd9725b270d1c7b74a0b7"
+    },
+    {
+      "path": "files/merged/round-dice.csv",
+      "bytes": 407743,
+      "sha256": "22fdb369d1d1cabc1985641fc1731f2339d4a821536116b238ddc6f631b3f836"
+    },
+    {
+      "path": "files/merged/round-player-results.csv",
+      "bytes": 1119101,
+      "sha256": "3419f57b2c339fe336762f25b126a00338d313813ea6c215b489dbc0ca3795f3"
+    },
+    {
+      "path": "files/merged/schedule.tsv",
+      "bytes": 23903,
+      "sha256": "463c8799c61ef1c0e37a5b0e4cbd1e3094e37470beedd492f99b24f847737ce6"
+    },
+    {
+      "path": "files/merged/strike-vp-reconciliation.csv",
+      "bytes": 127618,
+      "sha256": "aa0c1e9ee3dcbca6c3a075839419d2b3ccdefc0c98a6ec3c0923d2305278e0ce"
+    },
+    {
+      "path": "files/players/growth-first.properties",
+      "bytes": 1222,
+      "sha256": "b787c5698c56a71bf537e0dae9f3fff4b33caf4dcca57b01bb6127644cd622b6"
+    },
+    {
+      "path": "files/players/opening-competition-v39-02.properties",
+      "bytes": 1733,
+      "sha256": "f7743fa0caf287ce8289f369153a9b55f6228772cfe34770e03cb955a266cbc6"
+    },
+    {
+      "path": "files/players/opening-dice-110.properties",
+      "bytes": 822,
+      "sha256": "1920653f968c646ae479836302522c2983e39de1f78cd736c62992e4883b73b0"
+    },
+    {
+      "path": "files/protocol/dry-run.txt",
+      "bytes": 1473,
+      "sha256": "4361655a067a2b0dac3f088cabcba9409793fc588d55d32242885cb87ce5c0e2"
+    },
+    {
+      "path": "files/protocol/protocol-v1.md",
+      "bytes": 4427,
+      "sha256": "aa4fbeced5d5b8a6dbfa5d0f018a250f08ee1e4469ccc6fb2da3683d19b9d746"
+    },
+    {
+      "path": "files/provenance.md",
+      "bytes": 1754,
+      "sha256": "26a48db5f022ce71ce48f16551e14b5300ec9cd1a7600391306e89eb15c1e6d2"
+    },
+    {
+      "path": "files/REPORT.md",
+      "bytes": 6611,
+      "sha256": "c96e797a1ce5fdb40e16335ececf8a9983ceb1c9e5acadeeb1e09e4893cbc5d1"
+    },
+    {
+      "path": "files/shards/challenge-0.properties",
+      "bytes": 1099,
+      "sha256": "3e2968e12bbf4e460d5b3c0cbf59cff353018588315300d36b7777d2c9295675"
+    },
+    {
+      "path": "files/shards/challenge-1.properties",
+      "bytes": 1099,
+      "sha256": "14abb4c42343f8ce5926749ec51ab46587e9600b31780774c9313b945813d6a3"
+    },
+    {
+      "path": "files/shards/challenge-2.properties",
+      "bytes": 1099,
+      "sha256": "fcb572051fa51c51413cda6825198049da70891b59960ff7190ee9c075503b39"
+    },
+    {
+      "path": "files/shards/challenge-3.properties",
+      "bytes": 1099,
+      "sha256": "fe52bf146211acd937a62a1a070a1fb03f61c1b2850628b989b5908eb74ea98b"
+    },
+    {
+      "path": "files/shards/launch.sh",
+      "bytes": 749,
+      "sha256": "2a7e90545f1964a253c3ff39314bfc9f7280ae80d881e5f6e88736276de4174a"
+    },
+    {
+      "path": "files/shards/observe-0.log",
+      "bytes": 486,
+      "sha256": "764bdb66f97114ddb364a5ac943e8c0026d0c96ba60c34ae26502926c0a762ee"
+    },
+    {
+      "path": "files/shards/observe-1.log",
+      "bytes": 486,
+      "sha256": "69cdc9083b1a6d0fa40b11d832d0759b81a53a2c3cdb5c23e952739b1026e56b"
+    },
+    {
+      "path": "files/shards/observe-2.log",
+      "bytes": 486,
+      "sha256": "2d10d960aabb186f9c784aeaf95a7e4eff237fa7a8176b9b1bc35a4ada3db279"
+    },
+    {
+      "path": "files/shards/observe-3.log",
+      "bytes": 485,
+      "sha256": "1df667bb553f10d218ed81b552e9f17222c1e67073d40fdedbb1b8dc66aa2f0d"
+    },
+    {
+      "path": "files/shards/report-0.md",
+      "bytes": 1716,
+      "sha256": "809eb29d1865be9672d394b4b7d0b6e340ebfe6e4a38f3f701a34d5a19562f04"
+    },
+    {
+      "path": "files/shards/report-1.md",
+      "bytes": 1717,
+      "sha256": "a6ba0197388898a89741f92b3125d24c4708cebbdf2f9d5163cfae067d9ace1a"
+    },
+    {
+      "path": "files/shards/report-2.md",
+      "bytes": 1717,
+      "sha256": "94568fa263da4d581ad9e4d7a11792557a797a577df204156caa1a071be43e40"
+    },
+    {
+      "path": "files/shards/report-3.md",
+      "bytes": 1717,
+      "sha256": "73fdbe26161d04a7d1aa53f459070fd454d261808b5066c1e7717d6ae8db6797"
+    },
+    {
+      "path": "files/shards/run-0.log",
+      "bytes": 5780,
+      "sha256": "ba8b6a391ea88425265dcb60d20f8698de878130995039542269bf0176d36318"
+    },
+    {
+      "path": "files/shards/run-1.log",
+      "bytes": 5804,
+      "sha256": "efb5779aa0c582eead1b50de05192042bbc8bb13373c2e50716ca1f89e71417e"
+    },
+    {
+      "path": "files/shards/run-2.log",
+      "bytes": 5813,
+      "sha256": "6b614cdee0cafa812e44525dc100ae6423cdf870fbe5727dbe3d12a0383d4cb2"
+    },
+    {
+      "path": "files/shards/run-3.log",
+      "bytes": 5755,
+      "sha256": "ba66ddadad8ee98bb10aff3375be4ab6c74a589493649860b3af276828b3ff4c"
+    },
+    {
+      "path": "files/smoke/challenge.properties",
+      "bytes": 1097,
+      "sha256": "f137499e37ef3fc9b6a8bea1c64a1e2fec166ac7265ee77c365dff60e7090d58"
+    },
+    {
+      "path": "files/smoke/interrupted.log",
+      "bytes": 1891,
+      "sha256": "674a21722e024b46ba27ebf6e5bbb9a6090fd2acdebe1b0f6f13a23a7cbfa0c1"
+    },
+    {
+      "path": "files/smoke/resumed.log",
+      "bytes": 4146,
+      "sha256": "41784d7225415eb6ae691e38dcf31627af39afb5050acab5f1033cdcfac2c0bb"
+    },
+    {
+      "path": "files/summary.json",
+      "bytes": 11640,
+      "sha256": "513cc206018638762c6ad99fab8ca6d105708d9e78d7bd72b9637f5bda98169c"
+    },
+    {
+      "path": "files/tables.md",
+      "bytes": 9923,
+      "sha256": "3158e1c2e890266e09247bc509c7539e32ca011b0dff5ca60974e66ae35a8773"
+    }
+  ],
+  "references": []
+}

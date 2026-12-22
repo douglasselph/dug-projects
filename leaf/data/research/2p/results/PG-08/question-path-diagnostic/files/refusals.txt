@@ -1,0 +1,19 @@
+Each variant differs from pg08-root-four-more-diagnostic.json in one field. Command: bin/plant_question VARIANT --run-paired-frozen --no-build
+
+== incompatible-companion
+plant_question: error: HB-v39-02-D cannot be the companion: the Buy search builds on the unmodified Human Baseline (implementation human-baseline, personality water-mulch-no-sunlight)
+exit 2
+== missing-negative-control
+plant_question: error: missing negative control: declare a suppressed target_seat condition
+exit 2
+== missing-positive-control
+plant_question: error: missing positive control: declare a target_seat effect_override of RESEARCH_GAIN_TWENTY_VP or RESEARCH_RAISE_DIE_PLUS_20 or RESEARCH_DRAW_FOUR_DICE
+exit 2
+== experimental-roster
+plant_question: error: roster opening-competition-v39-02 is experimental; a Plant question needs a frozen roster
+exit 2
+== three-players
+plant_question: error: schema v2 supports two players only
+exit 2
+
+Files under output/experiments before and after: 236, 236

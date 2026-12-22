@@ -107,7 +107,8 @@ def execute(question, run, no_build):
             target=Path(next(x.split('=',1)[1] for x in cmd if x.startswith('--targeted=')))
             opponent=Path(next(x.split('=',1)[1] for x in cmd if x.startswith('--unrestricted=')))
             if not pair.r3a.holdout_valid(folder,fingerprint,target,opponent,
-                                         plan['units'][0]['budget']['holdout_games']):
+                                         plan['units'][0]['budget']['holdout_games'],
+                                         pair.held_out(plan)):
                 raise RuntimeError(f'{name}: invalid checkpoint')
         commands.append((name,folder,cmd))
     manifest={'question_id':plan['question_id'],'plan_fingerprint':plan['fingerprint'],

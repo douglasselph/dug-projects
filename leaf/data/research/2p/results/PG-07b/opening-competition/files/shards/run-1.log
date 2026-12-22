@@ -1,0 +1,123 @@
+Progress log:  tail -f /home/dug/src/dug-projects/leaf/output/playground/pg07b3/run-1.log
+Newest runPlaygroundChallenge:  tail -F /home/dug/src/dug-projects/leaf/output/logs/latest-runPlaygroundChallenge.log
+Playground challenge schedule (dry run: no games played)
+roster=opening-competition-v39-02 status=experimental digest=f7743fa0caf287ce8289f369153a9b55f6228772cfe34770e03cb955a266cbc6
+format=round-robin players=2 mode=FULL
+seed pairs=13 games=78 schedule digest=0f98be457b1f9968d1cc25db3c33894aae6cb455f0e68e9262d9cccbe69c4af4
+
+Members:
+  DF-v39-02-C family=human-baseline relative of HB-v39-02-C
+  GF-v39-02-A family=human-baseline relative of HB-v39-02-C
+  HB-v39-02-C family=human-baseline
+Matchups:
+  DF-v39-02-C-vs-GF-v39-02-A: 26 games, DF-v39-02-C in seat 1 13x and seat 2 13x
+  DF-v39-02-C-vs-HB-v39-02-C: 26 games, DF-v39-02-C in seat 1 13x and seat 2 13x
+  GF-v39-02-A-vs-HB-v39-02-C: 26 games, GF-v39-02-A in seat 1 13x and seat 2 13x
+Exclusions: none
+Checks:
+  [ok] pair count: 3 matchups for round-robin of 3 members (expected 3)
+  [ok] games: 78 = 3 matchups x 13 seed pairs x 2 seat orders
+  [ok] seat rotation: every matchup plays each seed pair once in each seat order
+  [ok] matched seeds: every matchup uses the same 13 seed pairs: mechanical 290013..290025, strategy 390013..390025
+  [ok] exclusions: none
+  [ok] roster digest: opening-competition-v39-02 f7743fa0caf287ce8289f369153a9b55f6228772cfe34770e03cb955a266cbc6
+
+
+================================================================
+Run 1 of 8 starting: samples 0-9
+================================================================
+DONE sample-000000-000009 (10 games)
+
+Previous run took 3m 35s; average 3m 35s/run; estimated remaining 25m 11s; ETA Tue Dec 22 11:25 AM
+
+================================================================
+Run 2 of 8 starting: samples 10-19
+================================================================
+DONE sample-000010-000019 (10 games)
+
+Previous run took 53s; average 2m 14s/run; estimated remaining 13m 29s; ETA Tue Dec 22 11:15 AM
+
+================================================================
+Run 3 of 8 starting: samples 20-29
+================================================================
+DONE sample-000020-000029 (10 games)
+
+Previous run took 7s; average 1m 32s/run; estimated remaining 7m 41s; ETA Tue Dec 22 11:09 AM
+
+================================================================
+Run 4 of 8 starting: samples 30-39
+================================================================
+DONE sample-000030-000039 (10 games)
+
+Previous run took 6s; average 1m 10s/run; estimated remaining 4m 43s; ETA Tue Dec 22 11:06 AM
+
+================================================================
+Run 5 of 8 starting: samples 40-49
+================================================================
+DONE sample-000040-000049 (10 games)
+
+Previous run took 1m 40s; average 1m 16s/run; estimated remaining 3m 50s; ETA Tue Dec 22 11:07 AM
+
+================================================================
+Run 6 of 8 starting: samples 50-59
+================================================================
+DONE sample-000050-000059 (10 games)
+
+Previous run took 8s; average 1m 05s/run; estimated remaining 2m 10s; ETA Tue Dec 22 11:05 AM
+
+================================================================
+Run 7 of 8 starting: samples 60-69
+================================================================
+DONE sample-000060-000069 (10 games)
+
+Previous run took 47s; average 1m 02s/run; estimated remaining 1m 02s; ETA Tue Dec 22 11:05 AM
+
+================================================================
+Run 8 of 8 starting: samples 70-77
+================================================================
+DONE sample-000070-000077 (8 games)
+
+Final run took 9s; average 56s/run; measured phase total 7m 28s
+
+================================================================
+Experiment phase complete
+================================================================
+Completed 8 chunks; skipped 0; measured 7m 28s
+
+# Playground challenge report
+
+Plumbing check only: no balance verdict.
+
+- Directory: `output/playground/pg07b3/run-1`
+- Roster: `opening-competition-v39-02` `f7743fa0caf287ce8289f369153a9b55f6228772cfe34770e03cb955a266cbc6`
+- Schedule: round-robin, 13 seed pairs, mirrors=false, `0f98be457b1f9968d1cc25db3c33894aae6cb455f0e68e9262d9cccbe69c4af4`
+- Seeds: mechanical from 290013, strategy from 390013; pairing unit: one seed pair in both seat orders
+- revision: 90c2708bfc794bf33412ec28ee29fe55e4eb9abb+uncommitted
+
+## Reconciliation
+
+| Scheduled | Completed | OK | Ties | Errors | Missing | Disagree with schedule |
+|---:|---:|---:|---:|---:|---:|---:|
+| 78 | 78 | 78 | 0 | 0 | 0 | 0 |
+
+## Matchups
+
+Win share of the first-named player over complete seed pairs; ± is a 95% interval with the seed pair as the unit.
+
+| Matchup | Games | Pairs | First's win share | ± | VP first / second | First in seat 1 / seat 2 | Ties | Errors |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `DF-v39-02-C` vs `GF-v39-02-A` | 26/26 | 13 | 50.0% | 15.7% | 35.42 / 38.42 | 38.5% / 61.5% | 0 | 0 |
+| `DF-v39-02-C` vs `HB-v39-02-C` | 26/26 | 13 | 50.0% | 15.7% | 40.12 / 40.31 | 46.2% / 53.8% | 0 | 0 |
+| `GF-v39-02-A` vs `HB-v39-02-C` | 26/26 | 13 | 61.5% | 11.9% | 39.46 / 35.62 | 46.2% / 76.9% | 0 | 0 |
+
+## Families
+
+Equal weight per matchup against other families. Matchups within a family are relatives and are not counted as independent confirmation.
+
+| Family | Members | Win share vs other families | From matchups |
+|---|---|---:|---|
+| human-baseline | `GF-v39-02-A`, `HB-v39-02-C`, `DF-v39-02-C` | n/a |  |
+
+Within-family matchups: `DF-v39-02-C-vs-GF-v39-02-A`, `DF-v39-02-C-vs-HB-v39-02-C`, `GF-v39-02-A-vs-HB-v39-02-C`
+
+Played 78 new games; report: output/playground/pg07b3/run-1/report.md

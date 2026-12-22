@@ -1,0 +1,480 @@
+{
+  "reconciliation": {
+    "scheduled": 300,
+    "recorded": 300,
+    "ok": 300,
+    "disagree": 0,
+    "replays": {
+      "match": 300
+    }
+  },
+  "matchups": {
+    "DF-v39-02-C vs GF-v39-02-A": {
+      "games": 100,
+      "wins": 47,
+      "ties": 1,
+      "losses": 52,
+      "win_share": 0.475,
+      "win_share_half_width": 0.08642317957532532,
+      "margin": -2.05,
+      "margin_half_width": 3.1800425877475202,
+      "seat1": 0.5,
+      "seat2": 0.45
+    },
+    "DF-v39-02-C vs HB-v39-02-C": {
+      "games": 100,
+      "wins": 52,
+      "ties": 0,
+      "losses": 48,
+      "win_share": 0.52,
+      "win_share_half_width": 0.0809958494327346,
+      "margin": -0.3,
+      "margin_half_width": 3.241995519812132,
+      "seat1": 0.52,
+      "seat2": 0.52
+    },
+    "GF-v39-02-A vs HB-v39-02-C": {
+      "games": 100,
+      "wins": 51,
+      "ties": 0,
+      "losses": 49,
+      "win_share": 0.51,
+      "win_share_half_width": 0.07856826074949999,
+      "margin": -0.79,
+      "margin_half_width": 3.7707443419265707,
+      "seat1": 0.42,
+      "seat2": 0.6
+    }
+  },
+  "contrasts": {
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A": {
+      "difference": -0.015,
+      "half_width": 0.10191417274012737,
+      "margin": -2.84,
+      "margin_half_width": 3.498569558874481
+    },
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C": {
+      "difference": 0.045,
+      "half_width": 0.11455442224141923,
+      "margin": 1.75,
+      "margin_half_width": 4.230178036024823
+    }
+  },
+  "openings": {
+    "DF-v39-02-C": {
+      "differ": 56,
+      "of": 100
+    },
+    "GF-v39-02-A": {
+      "differ": 72,
+      "of": 100
+    }
+  },
+  "pops": {
+    "path_games": 61,
+    "path_wins": 30.0
+  },
+  "battles": {
+    "HB-v39-02-C B1": {
+      "owned_count": 7.51,
+      "owned_avg_roll": 3.690792,
+      "available_count": 5.54,
+      "available_avg_roll": 3.785465,
+      "opening_avg_roll": 3.3866645,
+      "opening_total": 10.25,
+      "all_count": 5.005,
+      "all_avg_roll": 3.415274,
+      "all_total": 17.26,
+      "strike_dice_total": 22.74,
+      "strikes_won": 1.4,
+      "strike_vp": 3.585
+    },
+    "DF-v39-02-C B1": {
+      "owned_count": 7.925,
+      "owned_avg_roll": 3.749386,
+      "available_count": 5.54,
+      "available_avg_roll": 3.908549,
+      "opening_avg_roll": 3.4883314999999997,
+      "opening_total": 10.395,
+      "all_count": 4.925,
+      "all_avg_roll": 3.469707,
+      "all_total": 17.355,
+      "strike_dice_total": 23.19,
+      "strikes_won": 1.465,
+      "strike_vp": 3.765
+    },
+    "GF-v39-02-A B1": {
+      "owned_count": 6.875,
+      "owned_avg_roll": 3.5497945,
+      "available_count": 5.305,
+      "available_avg_roll": 3.6740769999999996,
+      "opening_avg_roll": 3.321664,
+      "opening_total": 9.945,
+      "all_count": 5.0,
+      "all_avg_roll": 3.321702,
+      "all_total": 16.76,
+      "strike_dice_total": 22.3,
+      "strikes_won": 1.39,
+      "strike_vp": 3.41
+    },
+    "HB-v39-02-C B2": {
+      "owned_count": 6.905,
+      "owned_avg_roll": 5.207686,
+      "available_count": 5.41,
+      "available_avg_roll": 5.485007,
+      "opening_avg_roll": 4.4266654999999995,
+      "opening_total": 13.585,
+      "all_count": 5.355,
+      "all_avg_roll": 4.968371,
+      "all_total": 27.285,
+      "strike_dice_total": 36.895,
+      "strikes_won": 1.55,
+      "strike_vp": 5.62
+    },
+    "DF-v39-02-C B2": {
+      "owned_count": 7.47,
+      "owned_avg_roll": 5.1588955,
+      "available_count": 5.505,
+      "available_avg_roll": 5.4681565,
+      "opening_avg_roll": 4.378334,
+      "opening_total": 12.86,
+      "all_count": 5.295,
+      "all_avg_roll": 4.9213189999999996,
+      "all_total": 26.19,
+      "strike_dice_total": 33.87,
+      "strikes_won": 1.35,
+      "strike_vp": 4.76
+    },
+    "GF-v39-02-A B2": {
+      "owned_count": 6.75,
+      "owned_avg_roll": 5.128710999999999,
+      "available_count": 5.7,
+      "available_avg_roll": 5.278957,
+      "opening_avg_roll": 4.0349995000000005,
+      "opening_total": 12.005,
+      "all_count": 5.51,
+      "all_avg_roll": 4.7090845,
+      "all_total": 26.005,
+      "strike_dice_total": 35.05,
+      "strikes_won": 1.42,
+      "strike_vp": 5.195
+    },
+    "HB-v39-02-C B3": {
+      "owned_count": 6.2,
+      "owned_avg_roll": 6.4423645,
+      "available_count": 5.005,
+      "available_avg_roll": 6.625716499999999,
+      "opening_avg_roll": 5.4083355,
+      "opening_total": 15.8,
+      "all_count": 5.52,
+      "all_avg_roll": 6.391793,
+      "all_total": 35.325,
+      "strike_dice_total": 48.465,
+      "strikes_won": 1.56,
+      "strike_vp": 7.33
+    },
+    "DF-v39-02-C B3": {
+      "owned_count": 6.565,
+      "owned_avg_roll": 6.2174265,
+      "available_count": 5.095,
+      "available_avg_roll": 6.56915,
+      "opening_avg_roll": 5.451665,
+      "opening_total": 16.145,
+      "all_count": 5.43,
+      "all_avg_roll": 6.284542,
+      "all_total": 34.05,
+      "strike_dice_total": 45.72,
+      "strikes_won": 1.415,
+      "strike_vp": 6.4
+    },
+    "GF-v39-02-A B3": {
+      "owned_count": 6.025,
+      "owned_avg_roll": 6.404475,
+      "available_count": 5.045,
+      "available_avg_roll": 6.589024623115577,
+      "opening_avg_roll": 5.448073366834171,
+      "opening_total": 16.12,
+      "all_count": 5.44,
+      "all_avg_roll": 6.3612385,
+      "all_total": 33.775,
+      "strike_dice_total": 46.3,
+      "strikes_won": 1.46,
+      "strike_vp": 6.8
+    },
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B1 owned_avg_roll": [
+      0.062011000000000004,
+      0.05481315214419644
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B1 available_avg_roll": [
+      0.12956700000000002,
+      0.09222121831545355
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B1 opening_avg_roll": [
+      0.09666700000000002,
+      0.08563834621811757
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B1 all_avg_roll": [
+      0.07127299999999998,
+      0.07975386793833728
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B1 strike_dice_total": [
+      0.22,
+      0.7909934533368906
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B1 strike_vp": [
+      0.17,
+      0.2792381497943364
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B2 owned_avg_roll": [
+      -0.04529200000000001,
+      0.12416367724298835
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B2 available_avg_roll": [
+      -0.02958599999999999,
+      0.21290273731258177
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B2 opening_avg_roll": [
+      -0.13332900000000003,
+      0.25354442768730606
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B2 all_avg_roll": [
+      -0.07295699999999994,
+      0.20405568567332769
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B2 strike_dice_total": [
+      -3.99,
+      2.4306368196644406
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B2 strike_vp": [
+      -0.96,
+      0.7199068567537656
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B3 owned_avg_roll": [
+      -0.292258,
+      0.21232692968153768
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B3 available_avg_roll": [
+      -0.221022,
+      0.24495726507675886
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B3 opening_avg_roll": [
+      -0.06000200000000005,
+      0.31386527835697875
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B3 all_avg_roll": [
+      -0.33253099999999997,
+      0.2621695569004113
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B3 strike_dice_total": [
+      -3.54,
+      2.6132111460524055
+    ],
+    "DF-v39-02-C for HB-v39-02-C against GF-v39-02-A B3 strike_vp": [
+      -0.86,
+      0.9218154604192192
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B1 owned_avg_roll": [
+      -0.150091,
+      0.08076797147398923
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B1 available_avg_roll": [
+      -0.123781,
+      0.09914794040227853
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B1 opening_avg_roll": [
+      -0.06666699999999999,
+      0.11602432489703476
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B1 all_avg_roll": [
+      -0.106715,
+      0.07751806402738286
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B1 strike_dice_total": [
+      -0.3,
+      0.9620465990268999
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B1 strike_vp": [
+      -0.19,
+      0.40588384373046205
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B2 owned_avg_roll": [
+      -0.068737,
+      0.214060603677496
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B2 available_avg_roll": [
+      -0.20830300000000002,
+      0.25480571744050756
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B2 opening_avg_roll": [
+      -0.28999899999999995,
+      0.2880056260282477
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B2 all_avg_roll": [
+      -0.29069999999999996,
+      0.27531971948054834
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B2 strike_dice_total": [
+      -2.48,
+      2.7432440799414506
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B2 strike_vp": [
+      -0.48,
+      0.7578969465744684
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B3 owned_avg_roll": [
+      0.00508,
+      0.2568627205725585
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B3 available_avg_roll": [
+      0.06859799999999996,
+      0.32577583878045796
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B3 opening_avg_roll": [
+      0.004994999999999972,
+      0.372729022228161
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B3 all_avg_roll": [
+      0.080594,
+      0.36372603473474174
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B3 strike_dice_total": [
+      -1.84,
+      3.7834381339169765
+    ],
+    "GF-v39-02-A for HB-v39-02-C against DF-v39-02-C B3 strike_vp": [
+      -0.47,
+      1.0792953608696374
+    ]
+  },
+  "groves": {
+    "pairs_by_df_wins": {
+      "1.0": 31,
+      "0.0": 10,
+      "2.0": 8,
+      "0.5": 1
+    }
+  },
+  "examples": {
+    "Dice First won without an early Pop, Growth First had one": [
+      0,
+      48,
+      102,
+      115,
+      187,
+      193,
+      223,
+      240,
+      252,
+      253,
+      258,
+      270,
+      282
+    ],
+    "Dice First lost although Growth First had no early Pop": [
+      1,
+      6,
+      13,
+      30,
+      31,
+      49,
+      54,
+      66,
+      103,
+      132,
+      133,
+      139,
+      150,
+      168,
+      210,
+      229,
+      247,
+      264,
+      265,
+      271
+    ],
+    "Dice First lost after at least three opening dice": [
+      6,
+      7,
+      13,
+      24,
+      25,
+      31,
+      37,
+      49,
+      54,
+      55,
+      66,
+      114,
+      139,
+      144,
+      168,
+      169,
+      192,
+      210,
+      217,
+      241,
+      247,
+      265,
+      283
+    ],
+    "Dice First won after at most one opening die": [
+      36,
+      42,
+      67,
+      73,
+      78,
+      85,
+      91,
+      96,
+      108,
+      109,
+      127,
+      145,
+      151,
+      156,
+      157,
+      175,
+      180,
+      186,
+      187,
+      204,
+      216,
+      223,
+      282,
+      289
+    ],
+    "Dice First got an early Pop itself": [
+      18,
+      19,
+      36,
+      42,
+      43,
+      67,
+      72,
+      73,
+      78,
+      84,
+      85,
+      91,
+      103,
+      108,
+      109,
+      121,
+      126,
+      127,
+      145,
+      151,
+      156,
+      157,
+      163,
+      174,
+      175,
+      180,
+      181,
+      186,
+      204,
+      222,
+      289
+    ]
+  }
+}

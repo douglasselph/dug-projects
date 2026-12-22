@@ -35,7 +35,8 @@ CODE_TREES = ('src/main/kotlin', 'src/simulation/kotlin')
 RESEARCH_TOOLS = (
     'bin/r3a_plant_screen', 'bin/plant_question', 'bin/plant_question_spec.py',
     'bin/plant_question_conditions.py', 'bin/plant_question_pair.py',
-    'bin/plant_question_adapt.py', 'bin/r0_audit_inputs.py',
+    'bin/plant_question_adapt.py', 'bin/plant_question_roster.py',
+    'bin/plant_question_report.py', 'bin/r0_audit_inputs.py',
     'bin/lib/research_ruleset_provenance.py', 'bin/audit_authoritative_cards.py',
 )
 INPUTS = (
