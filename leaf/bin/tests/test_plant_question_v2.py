@@ -120,12 +120,19 @@ class QuestionV2Tests(unittest.TestCase):
         command = pair.frozen_command(plan, plan, Path('t'), Path('u'), Path('out'), 'f' * 64)
         self.assertFalse([x for x in command if x.startswith(('--roster', '--companion', '--held-out'))])
         self.assertEqual(pair.r3a.PAIRINGS, pair.r3a.pairings())
+        self.assertEqual(pair.r3a.EXPECTED_HEADER, pair.r3a.expected_header())
+
+    def test_opportunity_columns_match_the_kotlin_observer(self):
+        source = (ROOT / 'src/simulation/kotlin/dugsolutions/leaf/simulation/v35/experiment/card/TargetCardObserver.kt').read_text()
+        listed = source.split('COLUMNS = listOf(')[1].split(')')[0]
+        self.assertEqual(list(pair.r3a.OPPORTUNITY), [x.strip().strip('"') for x in listed.split(',')])
 
 
 class PairedReportTests(unittest.TestCase):
     def rows(self, wins, resolutions=1, **outputs):
         base = {'matchup': 'targeted_vs_X', 'role': 'targeted', 'seat': '0', 'target_purchases': '1',
                 'output_resolutions': str(resolutions), 'strike_vp': '0', 'plant_vp': '0', 'final_vp': '10',
+                **{k: '0' for k in pair.r3a.OPPORTUNITY},
                 **{f'output_{k}': str(outputs.get(k, 0)) for k in report.OUTPUTS}}
         return [{**base, 'sample': str(i), 'win_share': str(w)} for i, w in enumerate(wins)]
 

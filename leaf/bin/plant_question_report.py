@@ -15,6 +15,13 @@ T95 = (12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.
        2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042)
 
 
+# From "could have" to "did": each step is counted in rounds or Strikes, once per player.
+STEPS = (('Buy rounds', 'buy_rounds'), ('in stock', 'target_buy_rounds_in_stock'), ('legal to buy', 'target_buy_rounds_legal'),
+         ('games bought', None), ('Cultivations legal', 'target_cultivations_legal'), ('chosen', 'target_cultivations_chosen'),
+         ('Strikes faced', 'strikes_faced'), ('legal', 'target_strikes_legal'), ('chosen', 'target_strikes_chosen'),
+         ('all activations', 'output_resolutions'))
+
+
 def half_width(values):
     n = len(values)
     if n < 2:
@@ -32,7 +39,19 @@ def seat_totals(rows):
             'purchases': total('target_purchases'),
             'games_resolved': sum(float(r['output_resolutions']) > 0 for r in rows),
             'resolutions': total('output_resolutions'),
-            **{k: total(f'output_{k}') for k in OUTPUTS}}
+            **{k: total(f'output_{k}') for k in OUTPUTS},
+            'opponent_pips': total('output_opponent_pips_reduced')}
+
+
+def opportunities(rows):
+    """Per role, over all its held-out games: every step from a chance to buy to an activation."""
+    result = {}
+    for role in dict.fromkeys(r['role'] for r in rows):
+        mine = [r for r in rows if r['role'] == role]
+        result[role] = {'games': len(mine), 'steps': [
+            [label, sum(int(r[key]) for r in mine) if key else sum(int(r['target_purchases']) > 0 for r in mine)]
+            for label, key in STEPS]}
+    return result
 
 
 def detection(control, signal, official, treated):
@@ -71,6 +90,7 @@ def assess(official, treated, control, signal):
     matchups = list(dict.fromkeys(r['matchup'] for r in official if r['matchup'].startswith('targeted_vs_')))
     untreated = sorted({r['matchup'] for r in official if r['matchup'].startswith('unrestricted_vs_')})
     return {'control': control, 'untreated_matchups_identical': untreated,
+            'official_opportunities': opportunities(official),
             'mechanical_detection': {'status': status, 'detail': detail, 'official': before, 'treated': after},
             'outcome_sensitivity': {m: outcomes(official, treated, m) for m in matchups},
             'status': 'EXPLORATORY_ONLY_NO_BALANCE_VERDICT'}
@@ -87,13 +107,22 @@ def render(plan, reports, roles_table):
                  for stream, s in plan['game_seeds'].items()) + '.', '',
              '## Did the change arrive?', '',
              'The treated seat only. Games without the treated seat were identical row for row under every control.', '',
-             '| Control | Detection | Games bought (official → treated) | Activations | VP | Raise pips | Dice drawn |',
-             '|---|---|---:|---:|---:|---:|---:|']
+             '| Control | Detection | Games bought (official → treated) | Activations | VP | Raise pips | Dice drawn | Opponent pips removed |',
+             '|---|---|---:|---:|---:|---:|---:|---:|']
     for r in reports:
         m = r['mechanical_detection']; a, b = m['official'], m['treated']
         cell = lambda key: f'{a[key]:.0f} → {b[key]:.0f}'
         lines.append(f'| `{r["control"]}` | {m["status"]}: {m["detail"]} | {cell("games_bought")} of {a["games"]} | '
-                     f'{cell("resolutions")} | {cell("immediate_vp")} | {cell("die_raise_pips")} | {cell("drawn_dice")} |')
+                     f'{cell("resolutions")} | {cell("immediate_vp")} | {cell("die_raise_pips")} | {cell("drawn_dice")} | {cell("opponent_pips")} |')
+    if reports:
+        found = reports[0]['official_opportunities']
+        labels = [label for label, _ in next(iter(found.values()))['steps']]
+        lines += ['', '## Could it be used, and was it? (official card)', '',
+                  'Totals over all held-out games of each role. Cultivation and Strike columns count a player\'s rounds or '
+                  'Strikes where activating the card was a legal Main Action with some effect, Sunlight-funded in Battle '
+                  'included. All activations also counts those made by other cards and Growth Pops.', '',
+                  '| Role | Games | ' + ' | '.join(labels) + ' |', '|---|---:|' + '---:|' * len(labels)]
+        lines += [f'| {role} | {r["games"]} | ' + ' | '.join(str(n) for _, n in r['steps']) + ' |' for role, r in found.items()]
     lines += ['', '## Did it change results?', '',
               'Mean paired change for the treated seat with an approximate 95% interval. Bold marks an interval that '
               'excludes zero. The intervals are not adjusted for how many there are, and describe one fixed pair of '

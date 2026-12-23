@@ -1,0 +1,103 @@
+{
+  "schema_version": 2,
+  "question_id": "rs01-sapping-snapdragon",
+  "question": "Does Sapping Snapdragon contribute too much or too little to winning two-player Full games in the first-game Grove? (RS-01 pilot)",
+  "hypothesis": "Sapping Snapdragon is used when it can be, and removing its effect or replacing it with a known effect shifts results by a size the pilot can see.",
+  "target": {
+    "id": "Flower_11_03",
+    "title": "Sapping Snapdragon",
+    "fingerprint": "e528480a072aa049c97c17bbbd38cef6514181bb7bb41d06bc2170d1ca878c93"
+  },
+  "grove": [
+    "Root_05_02",
+    "Root_07_01",
+    "Root_09_03",
+    "Vine_07_04",
+    "Vine_09_01",
+    "Vine_11_04",
+    "Flower_11_03",
+    "Flower_14_02",
+    "Flower_17_04"
+  ],
+  "player_counts": [
+    2
+  ],
+  "rules": {
+    "round_pattern": [
+      3,
+      2,
+      2
+    ],
+    "battle_structure": "THREE_ENGAGEMENTS",
+    "plant_data": "data/research/resync/resync-current.csv",
+    "round_data": "data/research/resync/round-resync-current.csv",
+    "wisp_data": "data/Wisp_Cards.csv"
+  },
+  "conditions": [
+    {
+      "name": "official",
+      "kind": "official",
+      "scope": "all_players"
+    },
+    {
+      "name": "suppressed",
+      "kind": "suppressed",
+      "scope": "target_seat"
+    },
+    {
+      "name": "gain-twenty-vp",
+      "kind": "effect_override",
+      "scope": "target_seat",
+      "effect": "RESEARCH_GAIN_TWENTY_VP"
+    },
+    {
+      "name": "raise-die-plus-20",
+      "kind": "effect_override",
+      "scope": "target_seat",
+      "effect": "RESEARCH_RAISE_DIE_PLUS_20"
+    },
+    {
+      "name": "draw-four-dice",
+      "kind": "effect_override",
+      "scope": "target_seat",
+      "effect": "RESEARCH_DRAW_FOUR_DICE"
+    }
+  ],
+  "stages": [
+    "targeted_discovery",
+    "unrestricted_discovery",
+    "frozen_comparison",
+    "adapted_comparison",
+    "heldout_evaluation",
+    "countersearch"
+  ],
+  "policies": {
+    "search_family": "buy",
+    "roster": {
+      "path": "data/players/rosters/frozen-v39-02.properties",
+      "sha256": "e8b10fd99196241a724f7a187c47ef0be7a2fbb0eaaca9ff2042625d255ca9ac"
+    },
+    "companion": "HB-v39-02-C",
+    "held_out": [
+      "HB-v39-02-D",
+      "LB-v39-02-A"
+    ],
+    "seat_rotation": "all"
+  },
+  "seeds": {
+    "mechanical": 8400000,
+    "strategy": 18400000,
+    "evolution": 28400000
+  },
+  "budgets": {
+    "generations": 20,
+    "population": 16,
+    "elites": 4,
+    "train_games": 40,
+    "holdout_games": 400
+  },
+  "thresholds": {
+    "attention_pp": 5,
+    "serious_pp": 10
+  }
+}

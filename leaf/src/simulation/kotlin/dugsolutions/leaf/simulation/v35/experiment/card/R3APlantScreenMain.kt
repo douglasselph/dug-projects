@@ -1,6 +1,7 @@
 package dugsolutions.leaf.simulation.v35.experiment.card
 
 import dugsolutions.leaf.simulation.v35.analysis.GameSummaryExtractor
+import dugsolutions.leaf.simulation.v35.analysis.PlayerGameSummary
 import dugsolutions.leaf.simulation.v35.experiment.baseline.loadCatalogs
 import dugsolutions.leaf.simulation.v35.experiment.plant.PlantExperimentConfig
 import dugsolutions.leaf.simulation.v35.experiment.plant.PlantExperimentOverride
@@ -14,6 +15,7 @@ import dugsolutions.leaf.v35.chronicle.domain.PurchaseKind
 import dugsolutions.leaf.v35.common.ResearchIdentity
 import dugsolutions.leaf.v35.di.appModules
 import dugsolutions.leaf.v35.effect.GameEffect
+import dugsolutions.leaf.v35.game.Game
 import dugsolutions.leaf.v35.game.GameConfig
 import dugsolutions.leaf.v35.game.BattleStructure
 import dugsolutions.leaf.v35.game.GameMode
@@ -87,6 +89,9 @@ object R3APlantScreenMain {
     }
 
     private const val EVAL = "matchup\tsample\trole\tseat\twin_share\tfinal_vp\tstrike_vp\tplant_vp\ttarget_purchases\ttarget_cultivation_resolutions\ttarget_battle_resolutions\ttarget_other_resolutions\ttarget_grafted\tnamed_plant_purchases\tfinal_named_plants\tfinal_dice\tstored_mulch_dice\toutput_immediate_vp\toutput_die_raise_pips\toutput_drawn_dice\toutput_drawn_pips\toutput_resolutions"
+
+    /** [EVAL] and what [TargetCardObserver] saw. */
+    internal val observedHeader = (listOf(EVAL) + TargetCardObserver.COLUMNS).joinToString("\t")
 
     /**
      * In a fixed-specialist countersearch, the learner occupies targetSeat but
@@ -216,7 +221,9 @@ object R3APlantScreenMain {
             println("Grove: " + grove.joinToString("; ") { it.title })
             roster?.let { println("Roles: discover=Buy (${o.objective}); ${it.identity}") }
             if (o.phase == "train") train(o, initial, grove, values, calibratedEffect, koin.get(), koin.get(), roster)
-            else evaluate(o, all, grove, values, calibratedEffect, koin.get(), koin.get(), roster)
+            else evaluate(o, all, grove, values, calibratedEffect, koin.get(), koin.get(), roster,
+                // Schema v2 also reports opportunity; v1 output stays exactly as it was.
+                roster?.let { ObservedGames(koin.get(), koin.get()) })
         } finally { app.close() }
     }
 
@@ -337,7 +344,7 @@ object R3APlantScreenMain {
     }
 
     private fun evaluate(o: Options, all: List<PlantCard>, grove: List<PlantCard>, values: PlantExperimentConfig, calibratedEffect: GameEffect?,
-                         factory: GameFactory, runner: GameRunner, roster: QuestionRoster?) {
+                         factory: GameFactory, runner: GameRunner, roster: QuestionRoster?, observed: ObservedGames?) {
         val companion = roster?.companionFactory ?: PlayerDecisionFactory.humanBaseline()
         val pairings = pairings(o.heldOut)
         val rows = o.holdoutGames * pairings.size * 2
@@ -354,7 +361,7 @@ object R3APlantScreenMain {
         val temp = File(o.outputDir, "holdout.tsv.tmp")
         marker.delete()
         temp.printWriter().use { out ->
-            out.println(EVAL)
+            out.println(if (observed == null) EVAL else observedHeader)
             for ((mi, matchup) in pairings.withIndex()) {
                 val (name, a, b) = matchup
                 repeat(o.holdoutGames) { sample ->
@@ -365,11 +372,12 @@ object R3APlantScreenMain {
                         else -> null
                     }
                     val roleAt = List(2) { seat -> if (seat == seatA) a else b }
+                    val observer = observed?.let { TargetCardObserver(o.targetId) }
                     val game = factory(GameConfig(
                         selectedPlantCards = grove,
                         playerDecisionFactories = roleAt.map { role ->
                             getWeights(role)?.let(::buyFactory) ?: if (role in o.heldOut) roster!!.heldOutFactory(role) else companion
-                        },
+                        }.mapIndexed { seat, player -> observer?.watch(seat, player) ?: player },
                         battleStructure = o.battleStructure,
                         gameMode = MODE,
                         seed = o.seed + HOLDOUT_OFFSET + mi * o.holdoutGames + sample,
@@ -384,36 +392,12 @@ object R3APlantScreenMain {
                         println("TRACE_SUPPRESSED_GAME\tmatchup=$name\tsample=$sample\t" +
                             "targetSeat=${roleAt.indexOf("targeted")}\tseed=${o.seed + HOLDOUT_OFFSET + mi * o.holdoutGames + sample}")
                     }
-                    val result = runner.run(game)
+                    val result = if (observer == null) runner.run(game) else observed.run(game, observer)
                     val summaries = GameSummaryExtractor.extract(game, result)
                     for (seat in 0..1) {
-                        val player = game.players[seat]
-                        val entries = game.chronicle.entries
-                        val purchased = entries.filterIsInstance<GameEntry.Purchase>().filter {
-                            it.playerId == player.id && it.kind == PurchaseKind.PLANT
-                        }
-                        val resolutions = entries.filterIsInstance<GameEntry.EffectResolved>().filter { e ->
-                            e.playerId == player.id && e.sourceKind == EffectSourceKind.PLANT && e.sourceName == o.targetId
-                        }
-                        val cultivation = resolutions.count { it.phase == ChroniclePhase.CULTIVATION }
-                        val battle = resolutions.count { it.phase == ChroniclePhase.BATTLE }
-                        val other = resolutions.size - cultivation - battle
-                        val dice = player.dice.supply + player.dice.hand + player.dice.discard
-                        val diceShape = listOf(4,6,8,10,12,20).joinToString("|") { s -> "D$s:${dice.count { it.sides == s }}" }
-                        val mulchShape = listOf(4,6,8,10,12,20).joinToString("|") { s ->
-                            "D$s:${player.tokens.mulchTokens.count { it.sides?.value == s } + player.tokens.pendingMulchTokens.count { it.sides?.value == s }}"
-                        }
-                        val named = purchased.map { p -> grove.firstOrNull { it.name == p.itemName }?.title ?: p.itemName }
-                        val summary = summaries.players[seat]
-                        val outputs = game.researchEffectOutputs.filter { it.playerSeat == seat && it.plantId == o.targetId }
-                        out.println(listOf(name, sample, roleAt[seat], seat, summary.winShare,
-                            summary.totalVp, summary.battleStrikeVp, summary.plantVp,
-                            purchased.count { it.itemName == o.targetId }, cultivation, battle, other,
-                            player.creature.cards.count { it.card.name == o.targetId },
-                            copies(named), copies(player.creature.cards.map { it.card.title }), diceShape, mulchShape,
-                            outputs.sumOf { it.immediateVpDelta }, outputs.sumOf { it.existingHandDieValueDelta },
-                            outputs.sumOf { it.newHandDice }, outputs.sumOf { it.newHandDicePips }, outputs.size
-                        ).joinToString("\t"))
+                        out.println((listOf(name, sample, roleAt[seat], seat) +
+                            seatEvidence(game, summaries.players[seat], seat, o.targetId, grove) +
+                            (observer?.seat(seat) ?: emptyList())).joinToString("\t"))
                     }
                 }
                 println("R3A_EVAL_PROGRESS target=${o.targetId} matchup=${mi+1}/${pairings.size} name=$name")
@@ -422,6 +406,36 @@ object R3APlantScreenMain {
         Files.move(temp.toPath(), path.toPath(), StandardCopyOption.REPLACE_EXISTING)
         marker.writeText("$evidenceHash:${sha256(path)}\n")
         println("R3A_EVALUATION_COMPLETE ${o.targetId} skipped=0 rows=$rows")
+    }
+
+    /** One seat's results and use of the target, in [EVAL] order after the seat. */
+    internal fun seatEvidence(game: Game, summary: PlayerGameSummary, seat: Int, targetId: String, grove: List<PlantCard>): List<Any> {
+        val player = game.players[seat]
+        val entries = game.chronicle.entries
+        val purchased = entries.filterIsInstance<GameEntry.Purchase>().filter {
+            it.playerId == player.id && it.kind == PurchaseKind.PLANT
+        }
+        val resolutions = entries.filterIsInstance<GameEntry.EffectResolved>().filter { e ->
+            e.playerId == player.id && e.sourceKind == EffectSourceKind.PLANT && e.sourceName == targetId
+        }
+        val cultivation = resolutions.count { it.phase == ChroniclePhase.CULTIVATION }
+        val battle = resolutions.count { it.phase == ChroniclePhase.BATTLE }
+        val other = resolutions.size - cultivation - battle
+        val dice = player.dice.supply + player.dice.hand + player.dice.discard
+        val diceShape = listOf(4,6,8,10,12,20).joinToString("|") { s -> "D$s:${dice.count { it.sides == s }}" }
+        val mulchShape = listOf(4,6,8,10,12,20).joinToString("|") { s ->
+            "D$s:${player.tokens.mulchTokens.count { it.sides?.value == s } + player.tokens.pendingMulchTokens.count { it.sides?.value == s }}"
+        }
+        val named = purchased.map { p -> grove.firstOrNull { it.name == p.itemName }?.title ?: p.itemName }
+        val outputs = game.researchEffectOutputs.filter { it.playerSeat == seat && it.plantId == targetId }
+        return listOf(summary.winShare,
+            summary.totalVp, summary.battleStrikeVp, summary.plantVp,
+            purchased.count { it.itemName == targetId }, cultivation, battle, other,
+            player.creature.cards.count { it.card.name == targetId },
+            copies(named), copies(player.creature.cards.map { it.card.title }), diceShape, mulchShape,
+            outputs.sumOf { it.immediateVpDelta }, outputs.sumOf { it.existingHandDieValueDelta },
+            outputs.sumOf { it.newHandDice }, outputs.sumOf { it.newHandDicePips }, outputs.size
+        )
     }
 
     private data class Score(val generation: Int, val candidate: Int, val winShare: Double,

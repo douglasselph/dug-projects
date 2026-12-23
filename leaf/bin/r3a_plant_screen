@@ -34,12 +34,20 @@ EXPECTED_HEADER = ('matchup\tsample\trole\tseat\twin_share\tfinal_vp\tstrike_vp\
                    'final_named_plants\tfinal_dice\tstored_mulch_dice\t'
                    'output_immediate_vp\toutput_die_raise_pips\toutput_drawn_dice\t'
                    'output_drawn_pips\toutput_resolutions')
+# Schema v2 adds what Kotlin's TargetCardObserver saw: chances to buy and activate, and the opponent's dice.
+OPPORTUNITY = ('buy_rounds','target_buy_rounds_in_stock','target_buy_rounds_legal','target_cultivations_legal',
+               'target_cultivations_chosen','strikes_faced','target_strikes_legal','target_strikes_chosen',
+               'target_rounds_activated_twice','output_opponent_dice_reduced','output_opponent_pips_reduced')
 PAIRINGS = ('targeted_vs_unrestricted','targeted_vs_baseline','unrestricted_vs_baseline')
 
 
 def pairings(held_out=()):
     """v1's three matchups, then each held-out roster player against both frozen Buy policies."""
     return PAIRINGS + tuple(f'{role}_vs_{name}' for name in held_out for role in ('targeted', 'unrestricted'))
+
+
+def expected_header(held_out=()):
+    return '\t'.join((EXPECTED_HEADER,)+OPPORTUNITY) if held_out else EXPECTED_HEADER
 
 
 ALL_UNITS_PER_COHORT = None  # configured by arguments
@@ -131,8 +139,9 @@ def holdout_valid(folder,fingerprint,targeted,unrestricted,games,held_out=()):
     expected=f'{fingerprint}:{audit.sha256(targeted)}:{audit.sha256(unrestricted)}:{audit.sha256(p)}'
     if m.read_text().strip()!=expected: return False
     with p.open(newline='',encoding='utf8') as f:
-        if f.readline().rstrip('\r\n')!=EXPECTED_HEADER: return False
-        rows=list(csv.DictReader(f,fieldnames=EXPECTED_HEADER.split('\t'),delimiter='\t'))
+        header=expected_header(held_out)
+        if f.readline().rstrip('\r\n')!=header: return False
+        rows=list(csv.DictReader(f,fieldnames=header.split('\t'),delimiter='\t'))
     matchups=pairings(held_out)
     if len(rows)!=games*len(matchups)*2: return False
     identities={(r['matchup'],int(r['sample']),int(r['seat'])) for r in rows}

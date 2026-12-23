@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# RS-01 pilot (Playground PG-09): three cards with all four controls, and the Root Well rule comparison.
+#
+#   bin/rs01_pilot            show the plan; plays nothing
+#   bin/rs01_pilot run        play it, or resume it. Long: ask before starting.
+#
+# Runs three jobs at once (more is no faster on four cores), at low priority. Every stage keeps its checkpoints, so
+# stopping and starting again repeats at most one training generation or one evaluation per job. Do not edit
+# src/main, src/simulation or the plant_question tools during a run: a change starts the study again from the beginning.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+CARDS=(rs01-root-four-more rs01-vine-yield rs01-sapping-snapdragon)
+CONTROLS=(RESEARCH_NO_EFFECT RESEARCH_GAIN_TWENTY_VP RESEARCH_RAISE_DIE_PLUS_20 RESEARCH_DRAW_FOUR_DICE)
+QUESTIONS=doc/research/experiments/card-balance/questions
+OUT=output/playground/rs01
+if [[ "${1:-}" != run ]]; then
+  for card in "${CARDS[@]}"; do python3 bin/plant_question_pair.py "$QUESTIONS/$card.json" --plan > /dev/null; echo "valid: $card"; done
+  echo "Each card: 2 x 20 x 16 x 40 = 25,600 training games, then 5 conditions x 7 matchups x 400 = 14,000 held-out games."
+  echo "Root Well: 2 conditions x ${ROOT_WELL_GAMES:-1000} games. Start with: bin/rs01_pilot run"
+  exit 0
+fi
+mkdir -p "$OUT"
+exec 9> "$OUT/.lock"; flock -n 9 || { echo "RS-01 is already running" >&2; exit 1; }
+export JAVA_OPTS="${JAVA_OPTS:--XX:+UseSerialGC -Xmx3g}"
+./gradlew --no-daemon writeSimulationRuntimeClasspath > "$OUT/build.log" 2>&1 || { echo "Build failed: $OUT/build.log" >&2; exit 1; }
+card_job() {
+  for control in "${CONTROLS[@]}"; do
+    echo "== $(date '+%F %T') $1 $control"
+    nice -n 10 python3 bin/plant_question_pair.py "$QUESTIONS/$1.json" --run --no-build --control "$control" || return 1
+  done
+}
+status=0
+echo "Root Well first (two processes), then the three cards together. Logs: tail -f $OUT/*.log"
+nice -n 10 python3 bin/root_well_rule.py run --games "${ROOT_WELL_GAMES:-1000}" --out "$OUT/root-well" > "$OUT/root-well.log" 2>&1 \
+  && echo "done: root-well" || { echo "FAILED: root-well, see $OUT/root-well.log" >&2; status=1; }
+pids=()
+for card in "${CARDS[@]}"; do card_job "$card" > "$OUT/$card.log" 2>&1 9>&- & pids+=($!); done
+for i in "${!pids[@]}"; do
+  wait "${pids[$i]}" && echo "done: ${CARDS[$i]}" || { echo "FAILED: ${CARDS[$i]}, see $OUT/${CARDS[$i]}.log" >&2; status=1; }
+done
+exit "$status"

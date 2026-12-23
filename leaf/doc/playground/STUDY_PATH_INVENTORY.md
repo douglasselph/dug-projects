@@ -27,8 +27,8 @@ The recording code is in `src/main`, which every reference player is frozen agai
 
 | Element | Available | Legal opportunity | Selected | Realized effect | Missing, and who adds it |
 |---|---|---|---|---|---|
-| Plant: buying | ✓ stock at each Buy | ✓ affordable, graftable, legal | ✓ | ✓ cost, payment, final VP | Neither runner puts opportunity in its tables: **PG-09** |
-| Plant: activating | ◐ Ready counts, not by card | ◐ Cultivation only | ✓ | ◐ see below | Battle opportunity: **PG-09** for its cards, **PG-10b** for all |
+| Plant: buying | ✓ stock at each Buy | ✓ affordable, graftable, legal | ✓ | ✓ cost, payment, final VP | In the question runner for its target card. All cards: **PG-10b** |
+| Plant: activating | ◐ Ready counts, not by card | ◐ Cultivation only | ✓ | ◐ see below | Battle opportunity in the question runner for its target card. All cards: **PG-10b** |
 | Growth Pops | ✓ awards by milestone | ◐ Cultivation only | ✓ use and target | ◐ activation, not its worth | Battle opportunity, unused Pops: **PG-10b** |
 | Round effects | ✓ card revealed | ◐ Cultivation only, with contention | ✓ | ◐ activation only | Battle opportunity and size of effect: **RS-10** |
 | Wisps | ✓ acquired, held, unplayed VP | ◐ Cultivation only | ✓ | ◐ activation only | Battle opportunity and size of effect: **RS-09** |
@@ -42,8 +42,8 @@ The recording code is in `src/main`, which every reference player is frozen agai
 - changes to an opponent's dice, tokens, Refresh, upgrades, or chained activations credited to the first card;
 - what the effect was worth at the Strike.
 
-For the pilot cards, that covers Root Four More and Vine Yield. **Sapping Snapdragon also acts on the opponent's dice, which
-is not measured: PG-09 must add it** or report the card's effect as partly measured.
+For the pilot cards, that covers Root Four More and Vine Yield. Sapping Snapdragon also acts on the opponent's
+dice, which schema v2 now reports.
 
 **Competitive outcome** is recorded everywhere: win share, ties, final, Strike and Plant VP, by game and seat.
 
@@ -53,7 +53,7 @@ is not measured: PG-09 must add it** or report the card's effect as partly measu
 |---|---|---|
 | Named players and roles | Question schema v2: companion, held-out opponents, frozen roster only | — |
 | An exact Grove | Question schema v2. The challenge runner draws its Grove from the seed and reports it only after `observe` | **PG-10a**. Matters for `LB-v39-02-A`, which was trained on one Grove and lost 90% to `HB-v39-02-C` on random ones |
-| Root Well's same-round Water, on or off | The engine switch exists and is tested. **No runner exposes it** | **PG-09**, needed for its Root Well comparison |
+| Root Well's same-round Water, on or off | The engine switch exists and is tested. `bin/root_well_rule.py` runs both, reading the setting back from the built game | — |
 | Growth Pops, Butterflies, Wisps, Wispquake on or off | The same: engine switches only | **PG-10a** |
 | Five-Plant Pop without the eight-Plant one | No switch. It needs a separate research condition | **RS-03** |
 | Price, VP or availability changes | Engine overrides exist. The question runner refuses them | **RS-08** |
@@ -69,22 +69,14 @@ game, including feature switches, is **PG-10a**.
 question runner starts a separate folder. Feature switches must join that
 identity when they are exposed (**PG-10a**).
 
-## For PG-09 in particular
+## Added for PG-09 (22 December 2026)
 
-1. Add opportunity to the held-out tables: in stock, legal to buy, Ready and legal to activate, in both phases.
-2. Measure Sapping Snapdragon's effect on the opponent's dice.
-3. Expose the Root Well switch for a matched pair of Human Baseline runs.
-4. **Decide the training budget.** The PG-08 buyers trained for one generation and won 5–15% against named players. That is too
-   weak to judge a card. `LB-v39-02-A` needed 20 generations of 16 candidates and 40 games to reach parity.
-5. Choose controls that contrast with the card. For Root Four More, "+20 to a die" raised only 36% more pips than the card itself.
+Questions in schema v2, and the Root Well comparison, now also report for **their one target card**:
 
-**Rough cost,** from PG-08's 0.4 seconds a game with one run at a time:
+- Buy rounds, and those where the card was in stock and legal to buy;
+- Cultivations and Strikes where activating it was legal and would do something, and where it was chosen;
+- pips taken from opponents' dice by Sapping Snapdragon.
 
-| Part | Games | Time |
-|---|---:|---:|
-| Held out, per card: 400 per matchup, 7 matchups, 5 conditions | 14,000 | 1.7 hours |
-| Training, per card, at `LB-v39-02-A`'s budget: two buyers | 25,600 | 3 hours |
-| Root Well: 1,000 on, 1,000 off | 2,000 | 15 minutes |
-| **All three cards and Root Well** | **about 121,000** | **about 14 hours** |
-
-A smoke run at the chosen settings should replace this estimate before approval is asked for.
+`TargetCardObserver` does this from `src/simulation`. An observed game is identical to the ordinary game, entry for entry.
+The plan and budget are in [RS01_PILOT.md](RS01_PILOT.md). Still missing: the same for all Plants, Growth Pops, Round effects
+and Wisps in Battle (owners in the table above).

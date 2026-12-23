@@ -50,6 +50,7 @@ v2 is v1 with named roster players, required controls and stated seeds. v1 files
 - **See the roles:** `python3 bin/plant_question QUESTION.json --roles` (either schema).
 - **Run:** `python3 bin/plant_question_pair.py QUESTION.json --run --control EFFECT` for each declared control. It writes
   `report-<control>.json` and rebuilds `REPORT.md`, which keeps *did the change arrive* apart from *did it change results*.
+- **Extra columns (PG-09):** chances to buy and activate the target, in Cultivation and Battle, and pips taken from opponents' dice.
 - **Extra matchups:** each held-out player meets both trained buyers, after v1's three matchups.
 - **Refused before any game:** everything outside the table, a changed roster file, a member that no longer matches its
   recorded inputs, and held-out seeds a learned opponent trained on. The Kotlin runner repeats the player checks.
