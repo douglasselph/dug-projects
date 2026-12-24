@@ -1,6 +1,6 @@
 # RS-01 pilot: three cards and the Root Well rule
 
-**Plan, fixed 22 December 2026, before any pilot game.** Long run not yet approved. [Contract](DESIGN.md#pilot-contract) ·
+**Plan fixed 22 December 2026, before any pilot game. Run 23 December at `fb4ba323`; [results](#results-23-december-2026) await the designer's review.** [Contract](DESIGN.md#pilot-contract) ·
 [Tasks](../../TASKS.md) · [What is measured](STUDY_PATH_INVENTORY.md)
 
 ## Questions
@@ -66,3 +66,26 @@ generations of 4 × 12 games, 10 held-out games a matchup. Early signs about mea
 ## Not covered
 
 Countersearch and retraining around a changed card (their tools exist), price or VP changes, other Groves, three or four players.
+
+## Results, 23 December 2026
+
+**All three cards: Investigate, by the rule above.** The card-pushing buyers won only 11–13% against `HB-v39-02-C`, though they
+bought their card in effectively every game. Root Well is unsettled.
+
+**Follow-up, chosen after seeing that result:** the same controls on the *free* buyers (`bin/free_buyer_controls.py`; same plan,
+weights and budget, exchanged roles). Win-share points gained from the card's effect, i.e. minus the change when it does nothing:
+
+| Card | Free buyer's wins vs C, two sets of 400 | vs C | vs D | vs LB-A | Mean of the three | Activations per game |
+|---|---|---:|---:|---:|---:|---:|
+| Root Four More | 63.5%, 59.0% | -0.8 ± 4.2 | +1.8 ± 4.3 | +3.2 ± 4.1 | +1.4 ± 2.4 | 1.5–1.8 |
+| Sapping Snapdragon | 47.0%, 42.4% | +0.2 ± 2.0 | +2.1 ± 1.7 | +1.0 ± 1.4 | +1.1 ± 1.0 | 0.4–0.5 |
+| Vine Yield | 37.0%, 40.9% | -0.2 ± 0.9 | -0.5 ± 1.2 | -1.0 ± 1.0 | -0.6 ± 0.6 | 0.04–0.07 |
+
+- **Sensitivity:** +20 VP moved win share by 13–26 points against all three named players, for every card. The smaller controls
+  mostly showed no change in win share.
+- **Limits:** one trained buyer per card, one Grove. `HB-v39-02-C` decides every activation, so low use may be its judgement rather
+  than the card's worth. The buyer still buys and pays for a card that does nothing, so price and printed VP are not tested. The
+  mean of three was not planned, and no interval is adjusted for the number of comparisons.
+- **Root Well:** +2.4 ± 3.4 points for the owner in 1,000 games a side; activations per owner 2.10 against 1.61.
+- **Raw output:** `output/playground/rs01/`, `output/playground/rs01-free-buyers/` and
+  `output/experiments/plant-questions/rs01-*/` (not in git, not yet published).
