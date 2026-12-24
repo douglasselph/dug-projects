@@ -740,7 +740,7 @@ object CardScoringHelpers {
         // Vines C (17 Dec): the mandatory chained Ready Root, worth its gain now less its hold-for-Battle cost.
         if (phase == CardPhase.CULTIVATION && effect in VinesCCardPlay.CHAIN) {
             val sourceId = context.self.board.creature.firstOrNull { it.isFaceUp && it.effect == effect }?.id
-            VinesCCardPlay.chainedRoot(context, sourceId, HumanBaselineCardScorerRegistry())?.let { (root, value) ->
+            VinesCCardPlay.chainedRoot(context, effect, sourceId, HumanBaselineCardScorerRegistry())?.let { (root, value) ->
                 score = score.adjusted(value, "Activates ${root.title}: its gain now less its hold-for-Battle cost")
             }
         }

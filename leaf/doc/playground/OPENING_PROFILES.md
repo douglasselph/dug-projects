@@ -25,6 +25,7 @@
 **Calibration** (designer, 21 Dec 2026). Each strength is the smallest whole-pip nudge that flips the designer's own Buy scenario (DesignerScenarioTest.ValueBasedBuy, 18 Dec), comparing worths as those scenarios do:
 - Dice First, scenario E (round 2, starting dice, no Plants, 12 to spend): a D12 (54.0) against Root Awakening + Root Four More (72.8). 19 makes the D12 worth more; 18 does not.
 - Growth First, scenario A (round 2, starting dice, Root Four More and Low & Behold, 12 to spend): Vine's the Limit (45.9) against a D12 (54.0). 9 flips it; 8 does not.
+  - **Since 23 December:** a Vine's Root is scored after the Vine's own step, so Vine's the Limit is worth less there. The smallest nudge that flips the scenario is now 14 (designer), in `growth-first-14.properties`. It is not registered yet: it needs the new Human Baseline's name. `GF-v39-02-A` keeps 9.
 - Both are codified as tests named "designer scenario E/A - …".
 
 **Soft, with exceptions.** A preference is a worth beside C's own, so a purchase C values more than the nudge still wins. Nothing is forced, and no option is removed. If the preferred purchase is unavailable or unaffordable, the profile takes its next best legal plan by the same scoring. That plan can be a non-preferred purchase, or Done.

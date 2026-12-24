@@ -138,6 +138,15 @@ class RootsBBattlePriority(
         return setDieToMatch(context = context, pair = pair, realization = pair)?.tacticalValue
     }
 
+    /** Kindred when it must be used: the least harmful legal copy, up or down; null when no copy is legal. */
+    fun forcedKindred(context: DecisionContext): Double? {
+        val dice = openDice(context).map { EffectDieChoice(it.die.handIndex, it.die.sides, it.die.value) }
+        return dice.flatMap { source ->
+            dice.filter { it.index != source.index && source.value <= it.sides }
+                .mapNotNull { target -> EffectDiePairChoice(source, target).let { setDieToMatch(context, it, it)?.tacticalValue } }
+        }.maxOrNull()
+    }
+
     /** Root Well: the best two-die Water reroll it makes free, when any Water can be spent this Battle. */
     private fun rootWellScore(context: DecisionContext, dice: List<Located>): PriorityScore {
         val gainsNow = context.grove.rootWellWaterSameRound && context.grove.water > 0

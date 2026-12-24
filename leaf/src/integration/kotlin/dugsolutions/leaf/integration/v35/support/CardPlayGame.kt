@@ -1,5 +1,15 @@
 package dugsolutions.leaf.integration.v35.support
 
+import dugsolutions.leaf.v35.player.decision.battle.ChooseBattleTurnActionRequest
+import dugsolutions.leaf.v35.player.decision.battle.BattleTurnAction
+import dugsolutions.leaf.v35.player.decision.trace.DecisionReasoningSink
+import dugsolutions.leaf.v35.player.decision.random.StrategyRandomizer
+import dugsolutions.leaf.v35.player.decision.battle.ChooseBattleFirstMainActionRequest
+import dugsolutions.leaf.v35.player.decision.battle.BattleStrategy
+import dugsolutions.leaf.v35.player.decision.battle.BattleMainAction
+import dugsolutions.leaf.v35.player.decision.DecisionDirector
+import dugsolutions.leaf.v35.game.Game
+import dugsolutions.leaf.v35.effect.GameEffect
 import dugsolutions.leaf.v35.chronicle.domain.EffectSourceKind
 import dugsolutions.leaf.v35.chronicle.domain.GameEntry
 import dugsolutions.leaf.v35.chronicle.domain.MainActionKind
@@ -30,6 +40,8 @@ object CardPlayGame {
     /** The seeds card-play tests draw from. */
     val SEEDS: LongRange = 1L..40L
     val BOTH_PHASES: Set<String> = setOf("CULTIVATION", "BATTLE")
+    private val DIE_CHOICE = Regex("""DIE:\d+:D(\d+)@(\d+)""")
+    private val BATTLE_DIE_CHOICE = Regex("""BDIE:P(\d+):\w+:DIE:\d+:D\d+@(\d+)""")
     private const val SEED_PROPERTY = "leaf.cardplay.seed"
     private const val EXHAUSTIVE_PROPERTY = "leaf.cardplay.exhaustive"
 
@@ -59,10 +71,13 @@ object CardPlayGame {
         /**
          * Of [noEffectActivations], those not followed by that player's Refresh in the same round. Spending the
          * last Ready Plant to Refresh the Spent Plants is a fair use (designer, 17 Dec 2026; applied to card-play
-         * tests, 20 Dec 2026); any other activation only to spend the card is wasted.
+         * tests, 20 Dec 2026), and so is a Battle Main Action that had to be taken with no Draw available; any other
+         * activation only to spend the card is wasted.
          */
         val noEffectActivationsWithoutRefresh: Int,
-        val chronicle: List<GameEntry>
+        val chronicle: List<GameEntry>,
+        /** Chronicle indices at which a Battle Main Action was chosen with no Draw among the legal ones. */
+        val battleMainsWithoutDraw: Set<Int> = emptySet()
     ) {
         val used: Boolean get() = resolutions.isNotEmpty()
 
@@ -94,6 +109,8 @@ object CardPlayGame {
         fun drawUnavailable(index: Int, player: PlayerId): Boolean {
             val main = chronicle.getOrNull(index - 1)
             if (main !is GameEntry.MainAction || main.playerId != player) return false
+            // Battles played as three Strikes record no RoundEffectChoice; [play] observes the legal actions instead.
+            if (index - 1 in battleMainsWithoutDraw) return true
             val choice = chronicle.subList(0, index - 1).asReversed().takeWhile {
                 it !is GameEntry.RoundCompleted && !(it is GameEntry.MainAction && it.playerId == player)
             }.firstOrNull { it is GameEntry.RoundEffectChoice && it.playerId == player } as GameEntry.RoundEffectChoice?
@@ -133,17 +150,43 @@ object CardPlayGame {
         /**
          * Each use that [mustGain] gains something: a raise, a new die, or a die stored as Mulch by the Root it
          * activates (Root Recall), which the measured output omits. Designer, 20 Dec 2026, for Berry Tasty;
-         * applied to every card that activates a Root.
+         * applied to every card that activates a Root. Three more gains count (designer, 23 Dec 2026): a Critter, a cut
+         * to an opponent's die, and a raise that the Root the card must activate then undoes.
          */
         fun assertEveryUseGains() {
             kotlin.test.assertEquals(resolutions.size, outputs.size, "every resolution is measured")
             resolutions.zip(outputs).filter { (use, _) -> mustGain(use) }.forEach { (use, output) ->
-                val mulched = chronicle.drop(chronicle.indexOf(use) + 1).takeWhile { it !is GameEntry.MainAction }
-                    .any { it is GameEntry.MulchStored && it.playerId == use.playerId }
-                kotlin.test.assertTrue(output.existingHandDieValueDelta > 0 || output.newHandDice > 0 || mulched,
+                val during = chronicle.drop(chronicle.indexOf(use) + 1).takeWhile { it !is GameEntry.MainAction && it !is GameEntry.SupportAction }
+                val mulched = during.any { it is GameEntry.MulchStored && it.playerId == use.playerId }
+                kotlin.test.assertTrue(output.existingHandDieValueDelta > 0 || output.newHandDice > 0 || mulched ||
+                    gainedCritter(use, during) || cutOpponent(use, during) || raiseUndone(use, during),
                     "gained nothing: $output")
             }
         }
+
+        /** A Root [use] activated gained a Critter; the Chronicle has no entry for the Critter itself. */
+        private fun gainedCritter(use: GameEntry.EffectResolved, during: List<GameEntry>): Boolean =
+            during.any { it is GameEntry.EffectResolved && it.playerId == use.playerId && it.hierarchyDepth > use.hierarchyDepth &&
+                it.effect == GameEffect.GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT }
+
+        /** [use]'s own choice reduced an opponent's die that could still go down. */
+        private fun cutOpponent(use: GameEntry.EffectResolved, during: List<GameEntry>): Boolean =
+            use.effect == GameEffect.RAISE_AND_REDUCE_TWO_PER_VINE && during.any {
+                it is GameEntry.PlantEffectDecision && it.playerId == use.playerId && it.effect == use.effect &&
+                    BATTLE_DIE_CHOICE.matchEntire(it.selectedChoiceId.orEmpty())?.let { m ->
+                        m.groupValues[1].toInt() != use.playerId.value && m.groupValues[2].toInt() > 1
+                    } == true
+            }
+
+        /** Vine's the Limit set a die below its maximum to its maximum, then the Root it must activate changed a die. */
+        private fun raiseUndone(use: GameEntry.EffectResolved, during: List<GameEntry>): Boolean =
+            use.effect == GameEffect.MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT &&
+                during.any {
+                    it is GameEntry.PlantEffectDecision && it.playerId == use.playerId && it.effect == use.effect &&
+                        DIE_CHOICE.matchEntire(it.selectedChoiceId.orEmpty())?.let { m -> m.groupValues[2].toInt() < m.groupValues[1].toInt() } == true
+                } &&
+                during.any { it is GameEntry.EffectResolved && it.playerId == use.playerId && it.hierarchyDepth > use.hierarchyDepth &&
+                    it.effect in setOf(GameEffect.REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS, GameEffect.FLIP_OWN_DIE_TO_OPPOSITE_FACE) }
 
         /**
          * Whether the activation behind chronicle entry [index] was a free Growth Pop rather than a Main Action.
@@ -160,18 +203,22 @@ object CardPlayGame {
     }
 
     fun play(cardId: String, seed: Long, players: Int = 2): Evidence {
+        lateinit var game: Game
+        val withoutDraw = mutableSetOf<Int>()
         val scenario = GameScenario(
             numPlayers = players,
             selectedPlantNames = listOf(cardId),
             roundSetup = GameRoundSetup.standard(),
             seed = seed,
             strategySeed = seed + 1,
-            decisionFactories = List(players) { PlayerDecisionFactory.humanBaseline() },
+            decisionFactories = List(players) { observed { legal ->
+                if (BattleMainAction.Draw !in legal) withoutDraw += game.chronicle.entries.size
+            } },
             battleStructure = BattleStructure.THREE_ENGAGEMENTS,
             recordResearchEffectOutputs = true
         )
         IntegrationGameHarness(scenario).use { harness ->
-            val game = harness.game
+            game = harness.game
             CardEffectReadiness.requireExecutableGame(game)
             val name = harness.catalog.plants(listOf(cardId)).single().name
             val offered = game.grove.plantMarket.stacks.any { it.card.name == name }
@@ -191,15 +238,37 @@ object CardPlayGame {
                 outputs = game.researchEffectOutputs.filter { it.plantId == name },
                 noEffectActivations = entries.count { isNoEffect(it, name) },
                 noEffectActivationsWithoutRefresh = entries.withIndex().count { (i, e) ->
-                    isNoEffect(e, name) && run {
+                    isNoEffect(e, name) && i - 1 !in withoutDraw && run {
                         val player = (e as GameEntry.Marker).message.removePrefix("No-effect activation: ").substringBefore(" spends ")
                         entries.drop(i + 1).takeWhile { it !is GameEntry.RoundCompleted }
                             .none { it is GameEntry.Refresh && it.playerId.value.toString() == player }
                     }
                 },
-                chronicle = entries
+                chronicle = entries,
+                battleMainsWithoutDraw = withoutDraw
             )
         }
+    }
+
+    /** The Human Baseline with each Battle Main Action choice shown to [see]; its choices and random draws are unchanged. */
+    private fun observed(see: (List<BattleMainAction>) -> Unit) = object : PlayerDecisionFactory {
+        private val delegate = PlayerDecisionFactory.humanBaseline()
+        override fun create(): DecisionDirector = error("seeded creation only")
+        override fun create(strategyRandomizer: StrategyRandomizer): DecisionDirector = watch(delegate.create(strategyRandomizer))
+        override fun create(strategyRandomizer: StrategyRandomizer, reasoningSink: DecisionReasoningSink): DecisionDirector =
+            watch(delegate.create(strategyRandomizer, reasoningSink))
+
+        private fun watch(director: DecisionDirector): DecisionDirector = director.copy(battle = object : BattleStrategy by director.battle {
+            override fun chooseFirstMainAction(request: ChooseBattleFirstMainActionRequest): BattleMainAction {
+                see(request.legalChoices)
+                return director.battle.chooseFirstMainAction(request)
+            }
+
+            override fun chooseTurnAction(request: ChooseBattleTurnActionRequest): BattleTurnAction {
+                request.legalChoices.filterIsInstance<BattleTurnAction.FinalMain>().map { it.action }.takeIf { it.isNotEmpty() }?.let(see)
+                return director.battle.chooseTurnAction(request)
+            }
+        })
     }
 
     private fun isNoEffect(entry: GameEntry, name: String): Boolean =

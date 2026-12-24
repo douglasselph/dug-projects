@@ -43,8 +43,8 @@ class RootLootCharacterizationCaptureTest {
         private val GROVE = listOf("Root_05_02", "Root_07_01", "Root_09_03", "Vine_07_04", "Vine_09_01",
             "Vine_11_04", "Flower_11_03", "Flower_14_02", "Flower_17_04")
         private val OUT: Path = Path.of("build/playground/pg01-root-loot-traces.txt")
-        /** The candidate reference (19 Dec 2026, PG-02): the original is kept in evidence/pg01 as evidence only. */
-        private val REFERENCE: Path = Path.of("doc/playground/evidence/pg02-candidate/root-loot-traces.txt")
+        /** The approved recording (designer, 23 Dec 2026). Earlier ones stay in evidence/pg01 and, for HB-v39-02-C, evidence/pg02-candidate. */
+        private val REFERENCE: Path = Path.of("doc/playground/evidence/dec23-scoring/root-loot-traces.txt")
 
         /** Chosen by scanning seeds 1-40: Root Loot is grafted by both players, Ready and Spent, and resolves in both phases. */
         private const val SEED = 4L

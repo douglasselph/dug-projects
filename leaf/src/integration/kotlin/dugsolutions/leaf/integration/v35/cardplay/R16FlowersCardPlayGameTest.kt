@@ -22,8 +22,8 @@ class R16FlowersCardPlayGameTest {
 
     /** Snapdragon arrives Spent and is rarely Ready in Battle. */
     @Test
-    fun `Sapping Snapdragon is bought and raises a die each use`() {
-        CardPlayGame.sweep("Flower_11_03") { it.assertEveryUseRaises() }
+    fun `Sapping Snapdragon is bought and raises or cuts a die each use`() {
+        CardPlayGame.sweep("Flower_11_03") { it.assertEveryUseGains() }
     }
 
     @Test

@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.cardplay
 
+import kotlin.test.assertFailsWith
 import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.effect.FixedEffectDie
 import dugsolutions.leaf.v35.effect.SequenceEffectDie
@@ -117,6 +118,19 @@ class R13VinesCardPlayTest {
         val table = CardPlayTable(false, listOf(CardPlayTable.Graft(YIELD), CardPlayTable.Graft(BACKBONE)),
             hand = listOf(d(6, 1), d(4, 1), d(8, 5)), laterCultivationRounds = 1)
         assertEquals(2, table.resolve(YIELD).vpDelta)
+    }
+
+    @Test
+    fun `Vine Yield with no die showing 1 counts as no effect, in Cultivation and in Battle`() {
+        // Designer ruling, 23 Dec 2026: with no 1 showing, no part of the effect can be performed.
+        fun battle(first: Int) = CardPlayTable(true, listOf(CardPlayTable.Graft(YIELD)),
+            hand = listOf(d(6, first), d(8, 5), d(4, 3)), opponentHand = listOf(d(8, 7), d(6, 6), d(4, 4)))
+            .legalBattleMains().filterIsInstance<BattleMainAction.ActivatePlant>().single()
+        assertTrue(battle(2).noEffect)
+        assertFalse(battle(1).noEffect)
+        val none = CardPlayTable(false, listOf(CardPlayTable.Graft(YIELD)), hand = listOf(d(6, 2), d(8, 5)))
+        assertFailsWith<IllegalStateException> { none.resolve(YIELD) }
+        assertEquals(1, CardPlayTable(false, listOf(CardPlayTable.Graft(YIELD)), hand = listOf(d(6, 1), d(8, 5))).resolve(YIELD).vpDelta)
     }
 
     // Shift Happens

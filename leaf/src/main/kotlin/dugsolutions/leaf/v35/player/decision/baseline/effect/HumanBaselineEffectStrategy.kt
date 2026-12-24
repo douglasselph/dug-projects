@@ -28,6 +28,8 @@ import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleDiePlacementA
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleDeterministicStrikeRowTargetAnalyzer
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleOwnDieCollateralAnalyzer
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleSappingSnapdragonProjector
+import dugsolutions.leaf.v35.player.decision.baseline.battle.SnapdragonBattlePriority
+import dugsolutions.leaf.v35.player.decision.baseline.battle.VinesCBattlePriority
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleOwnDieSwapPairAnalyzer
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleOwnTotalChangeAnalyzer
 import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleEnabledPlantAnalyzer
@@ -154,6 +156,18 @@ class HumanBaselineEffectStrategy(
                     }
                 )
             }
+        }
+        if (request.effect == SnapdragonBattlePriority.EFFECT &&
+            request.context.phase == dugsolutions.leaf.v35.round.domain.RoundCardType.BATTLE
+        ) {
+            // The die whose Raise, with the best cut after it, does most for the Strikes.
+            val priority = SnapdragonBattlePriority(policy)
+            val candidates = request.legalChoices.mapNotNull { choice ->
+                priority.raiseValue(request.context, choice.index)?.let {
+                    DecisionCandidate(choice, PriorityScore(it.roundToInt()).adjusted(0, "Raise with the best cut after it"))
+                }
+            }
+            if (candidates.isNotEmpty()) return choose(request.context, candidates)
         }
         // C04: For compound collateral effects the activation and downstream
         // own-die target MUST use the same complete tactical projections.
@@ -319,6 +333,15 @@ class HumanBaselineEffectStrategy(
 
     override fun chooseBattleDie(request: ChooseEffectBattleDieRequest): EffectBattleDieChoice {
         if (request.context == DecisionContext.EMPTY) return delegate.chooseBattleDie(request)
+        if (request.effect == SnapdragonBattlePriority.EFFECT) {
+            val priority = SnapdragonBattlePriority(policy)
+            val candidates = request.legalChoices.mapNotNull { choice ->
+                priority.cutValue(request.context, choice.ownerId, choice.die.index)?.let {
+                    DecisionCandidate(choice, PriorityScore(it.roundToInt()).adjusted(0, "The cut's Strike consequence"))
+                }
+            }
+            if (candidates.isNotEmpty()) return choose(request.context, candidates)
+        }
         return choose(
             request.context,
             request.legalChoices.map { choice ->
@@ -703,6 +726,9 @@ class HumanBaselineEffectStrategy(
                 ) {
                     if (request.effect == GameEffect.REUSE_SPENT_ROOT_OR_VINE_EFFECT) {
                         VinesABattlePriority(cardScorers).effectScore(request.context, view) ?: PriorityScore(0)
+                    } else if (request.effect in VinesCCardPlay.CHAIN) {
+                        // The value that chose the Vine, now on the Strikes its own step left (designer, 23 Dec 2026).
+                        PriorityScore(VinesCBattlePriority(cardScorers, policy).rootValue(request.context, view))
                     } else enabledPlantAnalyzer(request.context, view).priority
                 } else if (view != null && (request.effect in VinesCCardPlay.CHAIN || request.effect in FlowersCCardPlay.VINE_CHAIN)) {
                     // Vines C and Flowers C (17 Dec): the Plant with the best gain now less its hold-for-Battle cost.

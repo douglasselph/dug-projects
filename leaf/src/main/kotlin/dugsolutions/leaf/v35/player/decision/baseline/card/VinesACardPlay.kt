@@ -38,7 +38,9 @@ object VinesACardPlay {
         context: DecisionContext,
         card: CreatureCardView,
         registry: HumanBaselineCardScorerRegistry,
-        laterRound: Boolean = false
+        laterRound: Boolean = false,
+        /** Whether the effect must be used, so a loss counts (designer, 20 Dec 2026: no floor at zero). */
+        forced: Boolean = false
     ): Int {
         if (card.effect in NESTED) return 0
         val score = registry.forPlant(card).playScore(context, CardPhase.CULTIVATION, card.name)
@@ -46,7 +48,7 @@ object VinesACardPlay {
         val buyCost = if (laterRound) {
             score.adjustments.filter { it.reason in CardScoringHelpers.BUY_COST_REASONS }.sumOf { it.amount }
         } else 0
-        return (score.total - score.base - buyCost).coerceAtLeast(0)
+        return (score.total - score.base - buyCost).let { if (forced) it else it.coerceAtLeast(0) }
     }
 
     /** Spent Roots and Vines whose effect Vine and Again may use. */

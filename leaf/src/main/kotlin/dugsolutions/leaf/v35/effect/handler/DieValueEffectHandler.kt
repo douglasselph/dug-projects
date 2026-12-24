@@ -49,7 +49,8 @@ class DieValueEffectHandler : EffectHandler {
         request: GameEffectRequest
     ): Boolean =
         when (request.effect) {
-            GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS -> true
+            // Designer ruling, 23 Dec 2026: with no die showing 1, no part of Vine Yield can be performed.
+            GameEffect.GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS -> modifiableDice(request).any { it.value == 1 }
             GameEffect.DISTRIBUTE_FOUR_RAISES ->
                 raiseTargets(request).isNotEmpty()
 

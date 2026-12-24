@@ -45,8 +45,8 @@ class BaselineCharacterizationCaptureTest {
         private val CARDS = GROVE_IDS.map { checkNotNull(CardPlayTable.REGISTRY.getCard(it)) }
         private val MARKET: List<BuyItem> = CARDS.map { BuyItem.Plant(it) } + DieSides.entries.map { BuyItem.Die(it) }
         private val OUT: Path = Path.of("build/playground/pg01-buy-fixture-traces.txt")
-        /** The candidate reference (19 Dec 2026, PG-02): the original is kept in evidence/pg01 as evidence only. */
-        private val REFERENCE: Path = Path.of("doc/playground/evidence/pg02-candidate/buy-fixture-traces.txt")
+        /** The approved recording (designer, 23 Dec 2026). Earlier ones stay in evidence/pg01 and, for HB-v39-02-C, evidence/pg02-candidate. */
+        private val REFERENCE: Path = Path.of("doc/playground/evidence/dec23-scoring/buy-fixture-traces.txt")
 
         /** Round chart: 1-3 Cultivation, 4 Battle, 5-6 Cultivation, 7 Battle, 8-9 Cultivation, 10 Battle. */
         private fun remaining(round: Int): Pair<Int, Int> = when (round) {

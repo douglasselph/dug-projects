@@ -2,6 +2,7 @@ package dugsolutions.leaf.v35.cardplay
 
 import dugsolutions.leaf.v35.effect.FixedEffectDie
 import dugsolutions.leaf.v35.player.decision.baseline.HumanBaselinePolicy
+import dugsolutions.leaf.v35.player.decision.baseline.battle.BattleMainPriority
 import dugsolutions.leaf.v35.player.decision.baseline.card.CardCalibration
 import dugsolutions.leaf.v35.player.decision.baseline.card.HumanBaselineCardScorerRegistry
 import dugsolutions.leaf.v35.player.decision.baseline.cultivation.PlantActivationPriority
@@ -24,6 +25,7 @@ class R15VinesCardPlayTest {
         const val BERRY = "Vine_11_02"
         const val RISE = "Vine_11_03"
         const val LIMIT = "Vine_11_04"
+        const val ON_A_ROLL = "Root_05_03"
         const val FOUR_MORE = "Root_05_02"
         const val CAUSE = "Root_09_02"
         private val SCORERS = HumanBaselineCardScorerRegistry()
@@ -90,5 +92,37 @@ class R15VinesCardPlayTest {
         val table = CardPlayTable(true, listOf(CardPlayTable.Graft(RISE)),
             hand = listOf(d(8, 6), d(6, 1), d(4, 1)), opponentHand = listOf(d(8, 7), d(20, 20), d(20, 19)))
         assertEquals(RISE, table.battleChoice().plantName())
+    }
+
+    // Designer, 23 Dec 2026: the Root a Vine must activate is worth what it does after the Vine's own step.
+
+    private fun CardPlayTable.battleRootPoints(vine: String, root: String): Int {
+        val score = BattleMainPriority.score(context(), round, legalBattleMains().first { it.plantName() == vine })
+        return score.adjustments.single { it.reason == "Activates $root" }.amount
+    }
+
+    @Test
+    fun `designer decision - Vine's the Limit in Battle does not count the same D4 again for its Root`() {
+        // From a real game: the D4 goes 1 to 4 and ties Bottom. Root on a Roll must then reroll a die already at its best.
+        val table = CardPlayTable(true, listOf(CardPlayTable.Graft(ON_A_ROLL), CardPlayTable.Graft(LIMIT)),
+            hand = listOf(d(20, 20), d(12, 12), d(4, 1)), opponentHand = listOf(d(20, 1), d(6, 6), d(6, 4)))
+        assertTrue(table.battleRootPoints(LIMIT, "Root on a Roll") <= 0, "${table.battleRootPoints(LIMIT, "Root on a Roll")}")
+    }
+
+    @Test
+    fun `designer decision - a Root that still helps after the Vine's own step keeps its value`() {
+        // Berry Tasty wins Top with its D8; Four More can still win Middle.
+        val table = CardPlayTable(true, listOf(CardPlayTable.Graft(FOUR_MORE), CardPlayTable.Graft(BERRY)),
+            hand = listOf(d(8, 4), d(20, 5), d(20, 1)), opponentHand = listOf(d(8, 6), d(8, 7), d(20, 20)))
+        assertTrue(table.battleRootPoints(BERRY, "Root Four More") > 100)
+    }
+
+    @Test
+    fun `designer decision - in Cultivation a Root cannot raise dice the Vine has already raised to their maximum`() {
+        fun points(hand: List<Die>) = cultivation(listOf(CardPlayTable.Graft(FOUR_MORE), CardPlayTable.Graft(RISE)), hand)
+            .score(RISE).adjustments.single { it.reason.startsWith("Activates Root Four More") }.amount
+        // +2 fills both D4s, so Four More adds nothing; on a D20 it still adds 4.
+        assertTrue(points(listOf(d(4, 2), d(4, 2))) < points(listOf(d(20, 2), d(4, 2))))
+        assertTrue(points(listOf(d(4, 2), d(4, 2))) <= 0)
     }
 }

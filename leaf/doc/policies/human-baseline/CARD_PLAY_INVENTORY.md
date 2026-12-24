@@ -14,14 +14,14 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 |---|---|---|---|---|---|---|---|
 | R-10 | `Root_05_01` | Root Double Down | `DOUBLE_DIE_DRAW_IF_MAX` | 35 / 55 | battle_die_placement, die, reward_critter | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
 | R-10 | `Root_05_02` | Root Four More | `DISTRIBUTE_FOUR_RAISES` | 35 / 68 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
-| R-11 | `Root_05_03` | Root on a Roll | `REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS` | 35 / 45 | die | card-specific | BattleEnabledPlantAnalyzer, BattleMainPriority, BattleRerollActivationPriority, CardScoringHelpers, HumanBaselineEffectStrategy, RootsCCardPlay |
+| R-11 | `Root_05_03` | Root on a Roll | `REROLL_DIE_UNTIL_3_PLUS_IGNORE_ROLL_REWARDS` | 35 / 45 | die | card-specific | BattleEnabledPlantAnalyzer, BattleMainPriority, BattleRerollActivationPriority, CardScoringHelpers, HumanBaselineEffectStrategy, RootsCCardPlay, VinesCCardPlay |
 | R-10 | `Root_05_04` | Root Well | `GAIN_WATER_ENHANCE_REROLL_AND_FREE_SUPPORT` | 35 / 65 | — | card-specific | PlantActivationPriority, RootsBBattlePriority |
 | R-11 | `Root_07_01` | Root Awakening | `UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW` | 35 / 75 | die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, PlantActivationPriority, RootsCBattlePriority, RootsCCardPlay |
 | R-11 | `Root_07_02` | Root Appreciation | `GAIN_WORM_BOOST_AND_FREE_BATTLE_SUPPORT` | 35 / 60 | — | card-specific | CardScoringHelpers, RootsCBattlePriority, RootsCCardPlay |
 | R-08 | `Root_07_03` | Root Transplant | `TRANSPLANT_GRAFT_PLUS_TWO_READY` | 35 / 45 | transplant_pair | card-specific | CardScoringHelpers, RootCardPlay |
-| R-10 | `Root_07_04` | Root Kindred | `SET_DIE_TO_MATCH_ANOTHER` | 35 / 55 | die_pair | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority |
+| R-10 | `Root_07_04` | Root Kindred | `SET_DIE_TO_MATCH_ANOTHER` | 35 / 55 | die_pair | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsBBattlePriority, VinesCBattlePriority |
 | R-08 | `Root_09_01` | Root & Scoot | `DISCARD_SUPPLY_UP_TO_THREE_AND_WITHDRAW` | 35 / 55 | dice_set, strike_row | card-specific | BattleDeterministicStrikeRowTargetAnalyzer, BattleWithdrawalActivationPriority, CardScoringHelpers, HumanBaselineEffectStrategy |
-| R-11 | `Root_09_02` | Root Cause | `FLIP_OWN_DIE_TO_OPPOSITE_FACE` | 35 / 75 | die | card-specific | BattleDirectDieActivationPriority, BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsCCardPlay, SharedDieEffectOutcome |
+| R-11 | `Root_09_02` | Root Cause | `FLIP_OWN_DIE_TO_OPPOSITE_FACE` | 35 / 75 | die | card-specific | BattleDirectDieActivationPriority, BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, RootsCCardPlay, SharedDieEffectOutcome, VinesCCardPlay |
 | R-08 | `Root_09_03` | Root Loot | `DRAW_CHOSEN_SUPPLY_DIE` | 35 / 65 | battle_die_placement, die_size, reward_critter | card-specific | CardScoringHelpers |
 | R-08 | `Root_09_04` | Root Recall | `MULCH_CHOSEN_DISCARD_DIE` | 35 / 55 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
 
@@ -37,10 +37,10 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 | R-14 | `Vine_09_02` | Parting Thorn | `FLIP_OWN_PLANT_OR_WOUND_CHOSEN_OPPONENT_CHOOSE_CARD_IN_BATTLE` | 35 / 35 | opponent_plant_wound, optional_plant | card-specific | BattleOpponentPlantTargetAnalyzer, CardScoringHelpers, VinesACardPlay, VinesBCardPlay |
 | R-14 | `Vine_09_03` | Saplink Trellis | `RAISE_TWO_DICE_PLUS_1_PER_ROOT_OR_VINE` | 35 / 35 | die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, VinesBBattlePriority |
 | R-14 | `Vine_09_04` | Vine and Dine | `SPEND_CRITTER_TO_RAISE_FIVE` | 35 / 35 | critter_and_die | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineEffectStrategy, VinesBCardPlay |
-| R-15 | `Vine_11_01` | Reap What You Roll | `DISCARD_DRAW_TWO_ACTIVATE_ROOT` | 35 / 35 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy, VinesACardPlay, VinesCCardPlay |
-| R-15 | `Vine_11_02` | Berry Tasty | `RAISE_D8S_FOUR_ACTIVATE_ROOT` | 35 / 35 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy, VinesACardPlay, VinesCBattlePriority, VinesCCardPlay |
-| R-15 | `Vine_11_03` | Rise and Vine | `RAISE_ALL_TWO_ACTIVATE_ROOT` | 35 / 35 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy, VinesACardPlay, VinesCBattlePriority, VinesCCardPlay |
-| R-15 | `Vine_11_04` | Vine's the Limit | `MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT` | 35 / 35 | die, plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, FlowersCCardPlay, HumanBaselineContextValues, HumanBaselineEffectStrategy, VinesACardPlay, VinesCBattlePriority, VinesCCardPlay |
+| R-15 | `Vine_11_01` | Reap What You Roll | `DISCARD_DRAW_TWO_ACTIVATE_ROOT` | 35 / 35 | battle_die_placement, die, plant_effect, reward_critter | card-specific | CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy, VineFirstStepProjection, VinesACardPlay, VinesCCardPlay |
+| R-15 | `Vine_11_02` | Berry Tasty | `RAISE_D8S_FOUR_ACTIVATE_ROOT` | 35 / 35 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy, VineFirstStepProjection, VinesACardPlay, VinesCBattlePriority, VinesCCardPlay |
+| R-15 | `Vine_11_03` | Rise and Vine | `RAISE_ALL_TWO_ACTIVATE_ROOT` | 35 / 35 | plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, HumanBaselineContextValues, HumanBaselineEffectStrategy, VineFirstStepProjection, VinesACardPlay, VinesCBattlePriority, VinesCCardPlay |
+| R-15 | `Vine_11_04` | Vine's the Limit | `MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT` | 35 / 35 | die, plant_effect | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, FlowersCCardPlay, HumanBaselineContextValues, HumanBaselineEffectStrategy, VineFirstStepProjection, VinesACardPlay, VinesCBattlePriority, VinesCCardPlay |
 
 ## Flowers
 
@@ -48,7 +48,7 @@ Rules: v39-02. The agreed human use for each card lives in [CARD_PLAY_GUIDE.md](
 |---|---|---|---|---|---|---|---|
 | R-16 | `Flower_11_01` | Alluring Nectar | `GAIN_OR_STEAL_BUTTERFLY_REFRESH_AND_FREE_BATTLE_SUPPORT` | 35 / 35 | butterfly_target | card-specific | CardScoringHelpers, FlowersACardPlay, PlantResourceProjection |
 | R-16 | `Flower_11_02` | Bloom Backbone | `RAISE_ALL_TWO_PER_FLOWER` | 35 / 35 | — | card-specific | BattleEnabledPlantAnalyzer, CardScoringHelpers, FlowersABattlePriority |
-| R-16 | `Flower_11_03` | Sapping Snapdragon | `RAISE_AND_REDUCE_TWO_PER_VINE` | 35 / 35 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy |
+| R-16 | `Flower_11_03` | Sapping Snapdragon | `RAISE_AND_REDUCE_TWO_PER_VINE` | 35 / 35 | battle_die, die | card-specific | CardScoringHelpers, HumanBaselineEffectStrategy, SnapdragonBattlePriority |
 | R-16 | `Flower_11_04` | Someday Sunflower | `GAIN_TWO_SUNLIGHT_TOKENS` | 35 / 35 | — | card-specific | CardScoringHelpers, FlowersABattlePriority |
 | R-17 | `Flower_14_01` | Bee-loved Bloom | `GAIN_OR_STEAL_BEE_BOOST_AND_FREE_BATTLE_SUPPORT` | 35 / 35 | bee_source | card-specific | CardScoringHelpers, FlowersBCardPlay |
 | R-17 | `Flower_14_02` | Bloom Backflip | `FLIP_OWN_AND_LATER_OPPONENT_DIE` | 35 / 35 | battle_die, die | card-specific | CardScoringHelpers, FlowersBCardPlay, HumanBaselineEffectStrategy |

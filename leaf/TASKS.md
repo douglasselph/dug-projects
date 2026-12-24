@@ -2,11 +2,47 @@
 
 **December 19, 2026 · v39-02 · updated 22 December: PG-01 to PG-08 done; PG-09 / RS-01 played 23 December, awaiting the designer's review.** Published reference: `HB-v39-02-C` ([REFERENCE_PLAYERS.md](doc/playground/REFERENCE_PLAYERS.md)). Completion entries are at the end. The plan supersedes the ordering in [the prior task record](doc/playground/PRIOR_TASKS.md) and retains its evidence, unresolved issues and research gates.
 
+## Current status — 23 December 2026
+
+| Area | Status |
+|---|---|
+| Playground build (PG-01 to PG-08) | Done. |
+| First card study (PG-09 / RS-01) | Played. All three cards need more investigation; Root Well's same-round Water is worth +3.0 ± 1.5 points, below the 5-point alert. [Results](doc/playground/RS01_PILOT.md). |
+| Human Baseline scoring | Changed and committed on this branch, not yet a named player: Sapping Snapdragon, Battle Draw, and the Root a Vine activates. Vine Yield without a 1 has no effect. [Changes and test results](doc/rules/V39_01_MIGRATION.md#vine-yield-without-a-1-sapping-snapdragon-and-draw-in-battle). |
+| Published players | `HB-v39-02-C` and the others **do not load on this code**; they still load at commit `50132872`. No study can run here until a new version is approved. |
+
+**Next, in order:**
+
+1. Register the new Human Baseline and compare it with `HB-v39-02-C`. Designer: approve publishing it and the roster that uses it. The opening profiles, with Growth First at 14 pips, need new names on it too.
+2. Re-run the Sapping Snapdragon question; the pilot's answer describes the old player.
+3. Designer: review the RS-01 pilot. Then PG-10 / RS-02 (Growth Pops). The broad card screen stays on hold until that review.
+
+### Files in Downloads
+
+**Do not unzip the `Leaf_*.zip` files.** They are planning updates delivered on 19-22 December, meant to be unzipped over `leaf/` once. The project already has newer versions of what they hold, so unzipping one now would put old copies of `TASKS.md`, `README.md` and others over current work. Edits are now made directly in the project (`AGENTS.md`), so no zip needs applying.
+
+| Zip | What it delivered | In the project? |
+|---|---|---|
+| `Leaf_Playground_Plan` (19 Dec) | This plan and the design contract | Yes, since updated |
+| `Leaf_Research_Studies` (21 Dec) | Study contracts, coverage list, Growth Pops plan | Yes, some since updated |
+| `Leaf_Publishing` (21 Dec) | Scripts to pack the project and publish results | Yes; `pack_leaf` was replaced by the next zip |
+| `Leaf_Pack_Check` (21 Dec) | Corrected `pack_leaf`, and `check_pg06` | Yes, identical |
+| `Leaf_IDE_Guidance` (21 Dec) | Advice for starting a task in the IDE | Yes, README since updated |
+| `Leaf_PG-07b` (21 Dec) | The opening-strategy task (this file only) | Yes, since updated |
+| `Leaf_Dice_Refinement` (22 Dec) | Future dice-specialist plan (PG-14a, RS-15a) | Yes, since extended |
+
+All seven can be deleted. Every file in them was compared with the project and its git history on 23 December; the few versions not in git are earlier drafts of text or scripts the project now has in a later form.
+
+The `.tgz` files are results, not updates:
+
+- `rs01-*.tgz` (12): automatic copies of the pilot's results, identical to those under `output/experiments/plant-questions/`. The copies can be deleted. **Keep the ones in `output/`**: they are not in git or published yet.
+- `root-four-more-v39-mechanics-smoke-*.tgz` (4) and `leaf-current-card-mechanics-*.tgz` (1), 16 December: early test runs, with no identical archive in `output/`. The [migration record](doc/rules/V39_01_MIGRATION.md) cites them as evidence, so keep them, ideally moved out of Downloads.
+
 Read the [design contract](doc/playground/DESIGN.md), [README](README.md), [agent rules](AGENTS.md) and [Claude notes](CLAUDE.md). Keep one reviewable change per task. Split a task further if necessary. Use the dependency notes to resume a study without completing every optional player improvement.
 
 ## Two tracks, one next action
 
-**Next: the designer reviews the RS-01 pilot ([results](doc/playground/RS01_PILOT.md#results-23-december-2026)).** PG-08 is complete ([report](data/research/2p/results/PG-08/question-path-diagnostic/files/REPORT.md), [what studies can measure](doc/playground/STUDY_PATH_INVENTORY.md)). **Priority (designer, 22 December 2026): enable and conduct the formal Section E studies, beginning with PG-09 / RS-01.** Other tracks wait unless a study needs them. PG-05 established per-seat settings and the published reference. HB-v39-02-A and HB-v39-02-B are archive-only. Preserve the original PG text and dated records below as evidence of the decisions at the time. Later registration rules and the current registry take precedence over historical proposals.
+**Next: see [Current status](#current-status--23-december-2026). The designer's review of the RS-01 pilot is open ([results](doc/playground/RS01_PILOT.md#results-23-december-2026)).** PG-08 is complete ([report](data/research/2p/results/PG-08/question-path-diagnostic/files/REPORT.md), [what studies can measure](doc/playground/STUDY_PATH_INVENTORY.md)). **Priority (designer, 22 December 2026): enable and conduct the formal Section E studies, beginning with PG-09 / RS-01.** Other tracks wait unless a study needs them. PG-05 established per-seat settings and the published reference. HB-v39-02-A and HB-v39-02-B are archive-only. Preserve the original PG text and dated records below as evidence of the decisions at the time. Later registration rules and the current registry take precedence over historical proposals.
 
 Use the [study contracts](doc/playground/STUDIES.md) for RS work. A PG check means the capability met its exit criteria. An RS check requires a reviewable study report, coverage and a recorded disposition. Never propagate a check automatically from one track to the other. Retain inconclusive outcomes.
 
@@ -149,10 +185,14 @@ For each completed change append a dated entry here or link its versioned report
   - **Reconstruction:** `verify --replay` extracted `d416d41a` with `git archive` into an empty temporary folder, rebuilt the identity there (match), compiled and replayed the pilot game (seeds 19121/29121): chronicle `c5ff6c4c…`, equal to the PG-02 fixture. About 1m40s.
   - Ran: `python3 -m unittest discover -s bin/tests -p 'test_*.py'` (86, OK; 17 new); `record`, `compare`, `verify --replay` as above. No Kotlin changed; Gradle suites not re-run.
   - **Limits:** the ID covers all of `src/main` and the build files, so a change that cannot affect play (a new test task in `build.gradle.kts`) still gives a new ID; the wiring check reads the director source text, not the running object; the JDK is noted, not bound; the weights and Battle-structure files still load relative to the working directory (verify runs from the reconstructed root); the replay covers one 2-player game.
+- **23 Dec 2026 · Declined activations explained; designer answered.** [Findings](doc/playground/RS01_PILOT.md#why-two-cards-are-declined-23-december-2026). `HB-v39-02-C` does not score Sapping Snapdragon's cut or Strike result in Battle. Vine Yield is usually offered with no 1 showing.
+  - New: `DeclinedActivationCaptureTest` (positions with every option's score; watched games equal ordinary ones). Ran: that test alone, at 12 and 300 games, passed. Full Gradle suites not re-run. No player or engine code changed at that point.
+  - **Answers applied:** Sapping Snapdragon scored by both its parts, Vine Yield without a 1 has no effect, and a Battle Draw worth its chance of winning. [Changes, evidence and open gates](doc/rules/V39_01_MIGRATION.md#vine-yield-without-a-1-sapping-snapdragon-and-draw-in-battle).
+  - **Open:** `HB-v39-02-C` and every published player refuse to load on this code. Designer approved the Root fix, the card-use check and the Root Loot recording (all applied), then the Buy recording, Growth First at 14 pips and Battle-only coverage for three rare Flowers. Still needed: a new player version. Then re-run the Sapping Snapdragon question.
 - **23 Dec 2026 · Root Well extension done: below the alert.** 4,000 fresh games a side: the rule is worth **+3.0 ± 1.5 points** of win share to a sole owner. A real but moderate advantage; the 5-point alert is ruled out for `HB-v39-02-C` in this Grove. [Results](doc/playground/RS01_PILOT.md#root-well-extension-23-december-2026).
   - Judged as fixed before any game: the pilot's measure and alert, on these 4,000 alone. `bin/root_well_rule.py` gained `--first` (fresh seeds) and pooled reports; two halves of 4 games equal one run of 8, and the pilot's summary is unchanged.
   - Ran: `bin/root_well_rule.py run` in two parts, then `report`; Python `bin/tests` 125 OK. No Kotlin changed; Gradle suites not re-run.
-  - **Next, before the broad screen:** find out why `HB-v39-02-C` declines legal Vine Yield and Sapping Snapdragon activations (designer scenarios). Open: designer review of the pilot; raw output not published.
+  - Open: designer review of the pilot; raw output not published.
 - **23 Dec 2026 · RS-01 pilot played; designer review open.** [Results](doc/playground/RS01_PILOT.md#results-23-december-2026): all three cards Investigate (card-pushing buyers not competitive); Root Well +2.4 ± 3.4 points, unsettled (settled by the extension above).
   - Ran: `bin/rs01_pilot run` at `fb4ba323`, then `bin/free_buyer_controls.py` for the three questions (new, with tests; a follow-up chosen after seeing results). All isolation checks passed. No Kotlin changed; Gradle suites not re-run.
   - Open: raw output is not published.

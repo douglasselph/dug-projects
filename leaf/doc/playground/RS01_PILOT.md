@@ -102,3 +102,21 @@ independent halves gave +2.0 ± 2.1 and +4.1 ± 2.3.
 - Activations per owner: 2.08 against 1.63. Rounds activated twice or more, per owner: 0.25 against 0.17.
 - **Limits:** one player in both seats, one Grove. A player who builds around the rule could gain more; that was not tested.
 - Output: `output/playground/rs01-root-well-4000/` (not in git, not yet published).
+
+## Why two cards are declined, 23 December 2026
+
+300 fresh games, `HB-v39-02-C` against itself and against `LB-v39-02-A`; every activation is Human Baseline's choice. Positions with
+each option's score: `output/playground/rs01-activation-positions/` (not in git), made by `DeclinedActivationCaptureTest`.
+
+- **Sapping Snapdragon: a gap in Human Baseline.** In Battle it is scored only as "raise one die". The cut to the opponent's die and
+  the Strike result are left out: `RAISE_AND_REDUCE_TWO_PER_VINE` has no Battle scorer and falls back to the general card score. In 124
+  of 205 declined Battle turns the card alone would have swung a Strike from lost to won (or two by half a step). It scored 24-91
+  there; options credited with winning a Strike score about 500. Its low use, and so its small measured effect, is not evidence of a weak card.
+- **Vine Yield: mostly nothing to gain.** 577 of 681 recorded Battle decisions and 486 of 582 in Cultivation had no die showing 1. The
+  engine still offers those as having an effect, so the pilot's "legal" counts for this card are too high. Its scoring follows the agreed
+  scenarios; with a 1 showing it loses mainly to stronger plays.
+- **Designer answers, 23 December:** Sapping Snapdragon comes first in both positions shown; Vine Yield with no 1 has no effect. Both are
+  now in the code and tests, with a Battle Draw valued by its chance of winning ([record](../rules/V39_01_MIGRATION.md#vine-yield-without-a-1-sapping-snapdragon-and-draw-in-battle)).
+  The changed Human Baseline uses Sapping Snapdragon in 0.21 Battle turns a game against itself, up from 0.10. **The pilot's Sapping
+  Snapdragon result describes `HB-v39-02-C` only; the question should be re-run once a new version is approved.**
+- **Limits:** the Strike arithmetic ignores the opponent's replies. Activations made through a Growth Pop count as declined here.

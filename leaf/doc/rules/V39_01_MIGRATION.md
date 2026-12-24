@@ -27,6 +27,28 @@ These are approved rules interpretations, not experimental variants. They supers
 | Root Well's Water used at once | **Answered 17 Dec (R-10).** Permissive: the Water Root Well gives may be spent the same round, including to Refresh, and that Refresh readies Root Well itself. The designer prefers the rule that is easiest to teach; a restriction is acceptable only if it clearly feels right. A research switch keeps the restrictive version (Root Well's Water usable only in a later round, as with Mulch) available; R-21 (renumbered from R-20) checks the permissive rule for an unfair exploit. | Already compliant (permissive). `GameFeatures.rootWellWaterSameRound` (on in both modes) keeps the restrictive version. | `R10RootsCardPlayTest` Root Well cases, `GameFeaturesTest` |
 | Late-purchased Flowers | **Answered after acceptance.** Rarely becoming Ready within ten rounds is intended. Making grafted cards usable (Worm, Water, planning) is part of the game's skill. | No change | Not applicable |
 
+## Vine Yield without a 1; Sapping Snapdragon and Draw in Battle
+
+23 Dec 2026. One rules answer and two Human Baseline scoring changes. Card data unchanged. **The published players are pinned to the earlier code and do not load until a new version is registered and approved.**
+
+- **Designer answers.** Vine Yield with no die showing 1 has no effect to perform. Sapping Snapdragon comes first in both positions taken from real games. A Battle Draw is worth its chance of winning a Strike ("keep the Battle Draw change").
+- **Vine Yield.** `DieValueEffectHandler` offers it as an effect only with a 1 showing. Human Baseline may still spend it as a no-effect activation; players that do not consider those are no longer offered it.
+- **Sapping Snapdragon.** New `SnapdragonBattlePriority` projects the Raise and the cut together. The activation, the die raised and the die cut all use it. Before, Battle counted only the Raise.
+- **Battle Draw.** `BattleDrawUtility` places each face in its best Strike and averages. Before, the average roll was treated as certain, so a D20 that wins on 7 or more scored as a sure win. Every Battle Draw is affected.
+- **A Vine's Root.** The cost-11 Vines score the Root they must activate on the dice as the Vine's own step leaves them, in Battle and Cultivation (`VineFirstStepProjection`). Before, the Root was scored as if the Vine had not acted, so one improvement could count twice. A forced Root on a Roll, Root Kindred or Root & Scoot that can only hurt now scores as a loss (no floor at zero, 20 Dec ruling). In Battle the Root is chosen by the same value. Reap What You Roll's unknown Draws take their average roll.
+- **Card-use check.** A use also counts as a gain when it gains a Critter, cuts an opponent's die, or raises a die that the required Root then changes (designer, 23 Dec). Sapping Snapdragon uses this check instead of "raises each use".
+- **Root Loot recording** replaced with the designer's approval: `doc/playground/evidence/dec23-scoring/`. The old one stays in `evidence/pg02-candidate`, which is `HB-v39-02-C`'s record.
+- **Tests.** `DesignerScenarioTest.SappingSnapdragonBattle`, `R13VinesCardPlayTest`, `R15VinesCardPlayTest`, `V39VinesTest`.
+- **Not changed.** Bursting Blossom, Forget-Me-Not and Queen's Blossom still score the Vine they activate on the dice as they stood before their own step.
+- **Effect on play** (Human Baseline against itself, 300 games): Sapping Snapdragon used in 0.21 Battle turns a game, up from 0.10 (150 games of the old player).
+- **Designer answers on what the changes moved (23 Dec).**
+  - Buy recording replaced: all 12 recorded choices are the same; Vine's the Limit is worth less (a use gains 12.2 pips, was 14.1). In `evidence/dec23-scoring/`; the old one stays with `HB-v39-02-C`.
+  - Growth First's nudge is 14 pips, was 9 (4.7 pips short in scenario A). New profile file `growth-first-14.properties`; `GF-v39-02-A` keeps 9.
+  - Gust of Petals, Queen's Blossom and Bursting Blossom need only Battle use in their game tests, as Forget-Me-Not does. No game in seeds 1-40 used them in Cultivation. In 40 more games each (seeds 41-80, old player then new), games with a Cultivation use were 0 then 1, 6 then 4, and 1 then 0; copies bought fell from 63 to 46 over the three cards. Too few games to tell a real drop from chance.
+- **Ran 23 Dec.** `test` 2,231 OK. Python 125 OK. `integrationTest` 125 of 128 and `cardPlayExhaustiveTest` 33 of 36, failing only on the three Flowers; both Flower classes then passed over all 40 seeds with the answer above. `simulationTest` 434 with 31 failed and 1 skipped; the stale card-play inventory and Growth First's scenario A then passed on their own.
+- **Open.** The other 29 `simulationTest` failures come from the published players, which are pinned to the earlier code. Three test classes could not start, so their tests did not run. They need a new player version.
+- **Checks extended under the 20 Dec ruling** (a use with no gain is fair when no Draw is legal): three-Strike Battles never recorded the legal actions, so `CardPlayGame` now observes them. Two uses were flagged for that reason only.
+
 ## PG-02 · Reference review: Human Baseline corrections
 
 20 Dec 2026. **Done: candidate and its fixtures recorded, including Growth Pop positions.** Closes R-20b. Rules and card data unchanged; Human Baseline decisions changed with designer approval. Report: [BASELINE_REVIEW.md § PG-02](../playground/BASELINE_REVIEW.md#pg-02--reference-review-and-candidate).

@@ -28,6 +28,10 @@ class BattleWithdrawalActivationPriority(
             assessment.available && assessment.woundRisk && assessment.potentiallyHopeless
         }
 
+    /** The least harmful withdrawal when one must be made; null when no Strike is left to leave. */
+    fun forcedValue(context: DecisionContext, effect: GameEffect): Double? =
+        StrikeRow.entries.mapNotNull { analyzer(context, effect, it)?.tacticalValue }.maxOrNull()
+
     fun score(context: DecisionContext, effect: GameEffect): PriorityScore? {
         if (effect !in EFFECTS || context.battle == null) return null
         val best = hopelessRows(context).mapNotNull { analyzer(context, effect, it)?.tacticalValue }.maxOrNull()

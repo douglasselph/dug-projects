@@ -12,9 +12,10 @@ import kotlin.test.assertTrue
  */
 class R18FlowersCardPlayGameTest {
 
+    /** Battle coverage only (designer, 23 Dec 2026): no game in seeds 1..40 used it in Cultivation. Any such use is still checked. */
     @Test
-    fun `Bursting Blossom is bought and used in both phases`() {
-        CardPlayGame.sweep("Flower_17_01")
+    fun `Bursting Blossom is bought and used in Battle`() {
+        CardPlayGame.sweep("Flower_17_01", covered = { "BATTLE" in it.phases })
     }
 
     /**
@@ -31,8 +32,9 @@ class R18FlowersCardPlayGameTest {
         CardPlayGame.sweep("Flower_17_03")
     }
 
+    /** Battle coverage only (designer, 23 Dec 2026): no game in seeds 1..40 used it in Cultivation. Any such use is still checked. */
     @Test
-    fun `Queen's Blossom is bought and used in both phases`() {
-        CardPlayGame.sweep("Flower_17_04")
+    fun `Queen's Blossom is bought and used in Battle`() {
+        CardPlayGame.sweep("Flower_17_04", covered = { "BATTLE" in it.phases })
     }
 }

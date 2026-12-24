@@ -14,6 +14,7 @@ import kotlin.math.roundToInt
 /**
  * Flowers A in Battle (designer-agreed 17 Dec 2026), 1 point per pip of Strike margin, a VP at `vp`:
  * - Bloom Backbone: every die raised 2 per grafted Flower, by the Raise planner.
+ * - Sapping Snapdragon: the Raise and the cut together ([SnapdragonBattlePriority]).
  * - Alluring Nectar: the Butterfly gained or stolen (its pips, VP included) and the refresh, plus each Ready
  *   Butterfly's free keep-the-better reroll on the own Strike die with most to gain. Its gain is what matters
  *   (designer): it beats a +4 that changes nothing, and loses to a +4 that changes a Strike.
@@ -22,7 +23,7 @@ import kotlin.math.roundToInt
  */
 class FlowersABattlePriority(
     private val cardScorers: HumanBaselineCardScorerRegistry = HumanBaselineCardScorerRegistry(),
-    policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
+    private val policy: HumanBaselinePolicy = HumanBaselinePolicy.active()
 ) {
     private val origin = BattleUtilityPolicy.ORIGIN
     private val vinesC = VinesCBattlePriority(cardScorers, policy)
@@ -34,6 +35,7 @@ class FlowersABattlePriority(
                 val amount = 2 * context.self.board.creature.count { it.type == PlantType.FLOWER }
                 BattleProjectedActionScore.fromCompleteProjection(vinesC.raiseAllOpen(context, amount), "+$amount on every die")
             }
+            SnapdragonBattlePriority.EFFECT -> SnapdragonBattlePriority(policy).score(context)
             FlowersACardPlay.NECTAR -> {
                 val butterflies = FlowersACardPlay.nectarPips(context)
                 val ready = context.self.board.butterflies.size + (if (butterflies > 0.0) 1 else 0)

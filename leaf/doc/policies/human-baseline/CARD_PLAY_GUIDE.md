@@ -290,9 +290,10 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 - Activate (Cultivation): VP × `vp` (5 pips; 12 in the last Cultivation round). The 1 is not used up, so with a 1 showing it beats a D6 Draw.
 - Activate (Battle): each VP worth `vp` at 1 point per pip of Strike margin, the same 5 as Cultivation (designer scenarios): above a +4 Raise that changes no outcome, below a Raise that secures, ties or flips a Strike. The same weight now values VP Round effects in Battle.
 - Target: none.
+- No 1 showing: no effect; it may still be spent, as any Ready Plant may (designer, 23 Dec).
 - Avoid: none; it arrives Spent and is often Transplanted before it is Ready.
 
-**Tests.** `R13VinesCardPlayTest` (beats a D6 Draw with a 1, held without; 2 VP from two 1s with a Flower); `DesignerScenarioTest.BattleVp` (3 scenarios); `R13VinesCardPlayGameTest` (seed 9, Cultivation; seed 1 until R-15; every use gains VP; no game in seeds 1–60 uses it in Battle, and with no 1 in a Strike it scores below the origin). Official Vine Yield now resolves in `V39ResearchControlTest` (3 times in 30 games) and its three controls are detected; the pins are removed.
+**Tests.** `R13VinesCardPlayTest` (beats a D6 Draw with a 1, held without; no effect with no 1; 2 VP from two 1s with a Flower); `DesignerScenarioTest.BattleVp` (3 scenarios); `R13VinesCardPlayGameTest` (seed 9, Cultivation; seed 1 until R-15; every use gains VP; no game in seeds 1–60 uses it in Battle, and with no 1 in a Strike it scores below the origin). Official Vine Yield now resolves in `V39ResearchControlTest` (3 times in 30 games) and its three controls are detected; the pins are removed.
 
 **Status.** Done.
 
@@ -367,7 +368,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Discard 1 die; draw 2. Activate 1 Ready Root. (cost 11)
 
-**Human use.** Discard the die with the lowest face and draw two: worth the two draws' expected rolls less that face. In Battle, the drawn dice go to the Strikes and are scored by projection. Without a die to discard the Root still activates. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score.
+**Human use.** Discard the die with the lowest face and draw two: worth the two draws' expected rolls less that face. In Battle, the drawn dice go to the Strikes and are scored by projection. Without a die to discard the Root still activates. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score. The Root is scored on the dice as this card's own step leaves them, and a forced loss counts (designer, 23 Dec).
 - Buy:
 - Activate:
 - Target:
@@ -381,7 +382,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Raise all your D8s +4. Activate 1 Ready Root. (cost 11)
 
-**Human use.** The capped +4 on every D8; other sizes unchanged. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score. Holding for Battle: with Battle next, the chain spends two cards and each carries the full hold cost (designer: save both and Draw); two rounds away, no hold cost ("a lot can happen in a full extra round").
+**Human use.** The capped +4 on every D8; other sizes unchanged. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score. The Root is scored on the dice as this card's own step leaves them, and a forced loss counts (designer, 23 Dec). Holding for Battle: with Battle next, the chain spends two cards and each carries the full hold cost (designer: save both and Draw); two rounds away, no hold cost ("a lot can happen in a full extra round").
 - Buy:
 - Activate:
 - Target:
@@ -395,7 +396,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Raise all your dice +2. Activate 1 Ready Root. (cost 11)
 
-**Human use.** The capped +2 on every die. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score. Holding for Battle: with Battle next, the chain spends two cards and each carries the full hold cost (designer: save both and Draw); two rounds away, no hold cost ("a lot can happen in a full extra round").
+**Human use.** The capped +2 on every die. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score. The Root is scored on the dice as this card's own step leaves them, and a forced loss counts (designer, 23 Dec). Holding for Battle: with Battle next, the chain spends two cards and each carries the full hold cost (designer: save both and Draw); two rounds away, no hold cost ("a lot can happen in a full extra round").
 - Buy:
 - Activate:
 - Target:
@@ -409,7 +410,7 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Set a die up to a D12 to its maximum value. Activate 1 Ready Root. (cost 11)
 
-**Human use.** Set the die with most room, up to a D12 (never a D20), to its maximum. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score. Holding for Battle: with Battle next, the chain spends two cards and each carries the full hold cost (designer: save both and Draw); two rounds away, no hold cost ("a lot can happen in a full extra round").
+**Human use.** Set the die with most room, up to a D12 (never a D20), to its maximum. Then it must activate one Ready Root that can act (the engine requires it); that Root is Spent. Activate the Root with the best gain now less its hold-for-Battle cost; its Buy cost is not counted twice. Battle: the first step's Strike projection plus the chained Root's own Battle score. The Root is scored on the dice as this card's own step leaves them, and a forced loss counts (designer, 23 Dec). Holding for Battle: with Battle next, the chain spends two cards and each carries the full hold cost (designer: save both and Draw); two rounds away, no hold cost ("a lot can happen in a full extra round").
 - Buy:
 - Activate:
 - Target:
@@ -457,13 +458,14 @@ R-07, 16 Dec 2026. One section per official card: the printed text, how a sensib
 
 **Text.** Raise one die by 2 per grafted Vine. [battle] Reduce any die by 2 per grafted Vine. (cost 11)
 
-**Human use.** The capped +2 per grafted Vine on the die with most room. Battle: the existing raise-and-reduce Strike projection (`BattleSappingActivationPriority`). It arrives Spent and is rarely Ready in Battle.
+**Human use.** *Battle agreed 23 Dec (two designer scenarios).* It arrives Spent and is rarely Ready in Battle.
 - Buy:
-- Activate:
-- Target:
+- Activate (Cultivation): the capped +2 per grafted Vine on the die with most room.
+- Activate (Battle): the Raise and the cut together, worth what they do to the Strikes (`SnapdragonBattlePriority`). Until 23 Dec only the Raise was counted. A sure Strike win beats a D20 Draw that wins on 7 or more.
+- Target: the Raise that does most with the best cut after it, then the best cut. The same projection scores the card.
 - Avoid:
 
-**Tests.** `R16FlowersCardPlayTest`; `R16FlowersCardPlayGameTest` (seed 61, searched to 160; every use raises; seed 87 until R-18).
+**Tests.** `DesignerScenarioTest.SappingSnapdragonBattle`; `R16FlowersCardPlayTest`; `R16FlowersCardPlayGameTest` (seed 61, searched to 160; every use raises; seed 87 until R-18).
 
 **Status.** Done.
 

@@ -56,6 +56,8 @@ class OpeningProfileTest {
         private val root = Path.of("")
         private val df: OpeningPreferenceModifier by lazy { OpeningProfile.load(root, "data/players/opening/dice-first.properties").modifier }
         private val gf: OpeningPreferenceModifier by lazy { OpeningProfile.load(root, "data/players/opening/growth-first.properties").modifier }
+        /** Growth First recalibrated on 23 Dec 2026; [gf] stays the profile of GF-v39-02-A. */
+        private val gf14: OpeningPreferenceModifier by lazy { OpeningProfile.load(root, "data/players/opening/growth-first-14.properties").modifier }
     }
 
     @TempDir
@@ -83,13 +85,13 @@ class OpeningProfileTest {
     }
 
     @Test
-    fun `designer scenario A - Growth First's 9 pips is the smallest nudge that makes Vine's the Limit worth more than a D12`() {
+    fun `designer scenario A - Growth First's 14 pips is the smallest nudge that makes Vine's the Limit worth more than a D12`() {
         val a = OpeningPositions.scenarioA()
-        assertEquals(9, gf.nudgePips)
+        assertEquals(14, gf14.nudgePips)
         fun margin(nudge: Int) = decide(a, OpeningPreferenceModifier(OpeningPreference.GROWTH_FIRST, nudge))
             .let { it.worthOf(VINE_LIMIT) - it.worthOf("D12") }
-        assertTrue(margin(9) > 0.0, "9 pips: ${margin(9)}")
-        assertTrue(margin(8) < 0.0, "8 pips: ${margin(8)}")
+        assertTrue(margin(14) > 0.0, "14 pips: ${margin(14)}")
+        assertTrue(margin(13) < 0.0, "13 pips: ${margin(13)}")
     }
 
     // --- identical legal choices ---------------------------------------------------------------------------------------

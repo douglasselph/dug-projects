@@ -5,8 +5,8 @@ import dugsolutions.leaf.v35.player.decision.context.DecisionContext
 import kotlin.math.roundToInt
 
 /**
- * Battle-specific Draw value: one expected die face may be placed in the best
- * currently legal Strike row. The face value is NOT multiplied by the old
+ * Battle-specific Draw value: each face the die may roll is placed in its best
+ * currently legal Strike row, and the faces are averaged. The face value is NOT multiplied by the old
  * Cultivation-specific four-points-per-pip coefficient.
  *
  * Non-tactical benefit of gaining an extra Battle die is valued at one
@@ -31,12 +31,16 @@ internal object BattleDrawUtility {
             (expected + rewardOption).roundToInt(),
             "Battle D$sides expected pips and available roll rewards (not Cultivation x4)"
         )
-        val best = evaluator.placedDie(context, expected, BattleAnalysisMode.EXPECTED)
-            .filter { it.legal }.maxByOrNull { it.tacticalPreference }
-            ?: return intrinsic.adjusted(0, "No projectable legal Strike row")
+        // The die is placed after it is rolled, so each face takes its own best Strike; average over the faces.
+        // Scoring the average roll as if it were certain made a likely win equal to a sure one (designer, 23 Dec 2026).
+        val outcomes = (1..sides).mapNotNull { face ->
+            evaluator.placedDie(context, face.toDouble(), BattleAnalysisMode.EXPECTED)
+                .filter { it.legal }.maxOfOrNull { it.tacticalPreference }
+        }
+        if (outcomes.isEmpty()) return intrinsic.adjusted(0, "No projectable legal Strike row")
         return intrinsic.adjusted(
-            best.tacticalPreference.roundToInt(),
-            "Projected Battle Strike consequence at ${best.target}; Strike VP included once"
+            outcomes.average().roundToInt(),
+            "Projected Battle Strike consequence, averaged over the die's faces; Strike VP included once"
         )
     }
 }

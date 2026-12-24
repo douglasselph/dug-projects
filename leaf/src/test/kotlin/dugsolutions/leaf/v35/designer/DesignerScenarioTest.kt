@@ -1,5 +1,6 @@
 package dugsolutions.leaf.v35.designer
 
+import dugsolutions.leaf.v35.battle.domain.StrikeRow
 import dugsolutions.leaf.v35.cardplay.CardPlayTable
 import dugsolutions.leaf.v35.effect.FixedEffectDie
 import dugsolutions.leaf.v35.effect.GameEffect
@@ -384,6 +385,60 @@ class DesignerScenarioTest {
         fun `designer scenario - losing a Strike by 3, a Raise that ties it beats +1 VP`() {
             val (vp, raise) = scores(listOf(d(8, 5), d(6, 1), d(4, 4)), listOf(d(12, 8), d(20, 20), d(20, 19)))
             assertTrue(raise > vp, "Vine Yield $vp vs Four More $raise")
+        }
+    }
+
+    /**
+     * Sapping Snapdragon in the last Battle, first Main at the Top Strike (designer, 23 Dec 2026): both parts, the Raise
+     * and the cut to an opponent's die, are worth what they do to the Strikes. Positions from real Human Baseline games.
+     */
+    @Nested
+    inner class SappingSnapdragonBattle {
+        private val snapdragon = "Flower_11_03"
+        private val limit = "Vine_11_04"
+        private val behold = "Vine_09_01"
+
+        @Test
+        fun `designer scenario - four Vines, a sure cut from 14 to 6 that wins Top comes before drawing a D20`() {
+            val table = CardPlayTable(true,
+                listOf(CardPlayTable.Graft(limit, ready = false), CardPlayTable.Graft(behold, ready = false),
+                    CardPlayTable.Graft("Vine_07_04", ready = false), CardPlayTable.Graft(limit, ready = false),
+                    CardPlayTable.Graft(snapdragon)),
+                // The opponent's Bottom was two D20s totalling 13; one die showing 13 stands for them.
+                hand = listOf(d(8, 8), d(8, 3), d(8, 3)), supply = listOf(d(20, 10), d(20, 10)),
+                opponentHand = listOf(d(20, 14), d(20, 13), d(20, 13)))
+            assertEquals(snapdragon, (table.battleChoice() as? BattleMainAction.ActivatePlant)?.card?.card?.name)
+            table.resolve(snapdragon)
+            val top = checkNotNull(table.state).grid.square(table.opponent.id, StrikeRow.TOP).dice.single()
+            assertEquals(6, top.value)
+        }
+
+        @Test
+        fun `designer decision - a Battle Draw is worth its chance of winning a Strike, not its average roll`() {
+            // Designer, 23 Dec 2026. Only Top can be won: from 8, a D20 needs 7 or more against 14, but only 2 or more against 9.
+            fun draw(opponentTop: Int): Int {
+                val table = CardPlayTable(true, listOf(CardPlayTable.Graft(FOUR_MORE)), hand = listOf(d(8, 8), d(8, 1), d(8, 1)),
+                    supply = listOf(d(20, 10)), opponentHand = listOf(d(20, opponentTop), d(100, 90), d(100, 90)))
+                return BattleMainPriority.score(table.context(), table.round, BattleMainAction.Draw).total
+            }
+            assertTrue(draw(9) - draw(14) > 50, "2 or more ${draw(9)}, 7 or more ${draw(14)}")
+        }
+
+        @Test
+        fun `designer scenario - three Vines, winning a Strike outright comes before upgrading a die with Root Awakening`() {
+            val table = CardPlayTable(true,
+                listOf(CardPlayTable.Graft(AWAKENING), CardPlayTable.Graft(limit, ready = false),
+                    CardPlayTable.Graft(behold, ready = false), CardPlayTable.Graft("Vine_07_04", ready = false),
+                    CardPlayTable.Graft(snapdragon)),
+                hand = listOf(d(20, 18), d(8, 8), d(4, 4)), opponentHand = listOf(d(20, 16), d(10, 8), d(6, 6)))
+            assertEquals(snapdragon, (table.battleChoice() as? BattleMainAction.ActivatePlant)?.card?.card?.name)
+            table.resolve(snapdragon)
+            // The designer did not say which die to cut; either choice must win its Strike.
+            val grid = checkNotNull(table.state).grid
+            val won = StrikeRow.entries.count { row ->
+                grid.square(table.actor.id, row).dice.sumOf { it.value } > grid.square(table.opponent.id, row).dice.sumOf { it.value }
+            }
+            assertEquals(2, won)
         }
     }
 

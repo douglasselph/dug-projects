@@ -22,9 +22,10 @@ class R17FlowersCardPlayGameTest {
         CardPlayGame.sweep("Flower_14_02")
     }
 
+    /** Battle coverage only (designer, 23 Dec 2026): no game in seeds 1..40 used it in Cultivation. Any such use is still checked. */
     @Test
-    fun `Gust of Petals is bought and used in both phases`() {
-        CardPlayGame.sweep("Flower_14_03")
+    fun `Gust of Petals is bought and used in Battle`() {
+        CardPlayGame.sweep("Flower_14_03", covered = { "BATTLE" in it.phases })
     }
 
     @Test

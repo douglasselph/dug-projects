@@ -247,9 +247,8 @@ If randomness is revealed before a later placement/target choice, use the actual
 Before Draw:
 
 1. determine the next die size under normal Supply/Discard rules;
-2. use its expected roll;
-3. try that expected value in all currently legal rows;
-4. use the best expected placement to value Draw.
+2. for each face it may roll, find the best currently legal row;
+3. average those results over the faces to value Draw (designer, 23 Dec 2026; before, the average roll was treated as certain).
 
 This does not pre-commit the eventual row and consumes no mechanical RNG.
 

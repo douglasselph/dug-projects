@@ -171,7 +171,8 @@ class V39VinesTest {
                 if (flower) graft("Flower_11_04", false)
                 assertTrue(actor.dice.hand.size >= ones)
                 actor.dice.hand.take(ones).forEach { it.adjustTo(1) }
-                play()
+                // Designer ruling, 23 Dec 2026: with no 1 showing the card has no effect to perform.
+                if (ones == 0) assertTrue(!engine.canExecute(request)) else play()
                 assertEquals(minOf(ones, if (flower) 2 else 1), actor.vp)
                 assertEquals(0, other.vp)
             }
