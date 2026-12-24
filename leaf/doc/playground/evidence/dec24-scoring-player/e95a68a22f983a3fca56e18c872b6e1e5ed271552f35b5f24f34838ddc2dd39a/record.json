@@ -1,0 +1,58 @@
+{
+  "candidate_id": "e95a68a22f983a3fca56e18c872b6e1e5ed271552f35b5f24f34838ddc2dd39a",
+  "compatibility": {
+    "modes": [
+      "FULL",
+      "TRAINING"
+    ],
+    "player_counts_unverified": [
+      3,
+      4
+    ],
+    "player_counts_verified": [
+      2
+    ],
+    "rules": [
+      "v39-02"
+    ]
+  },
+  "created_utc": "2026-12-24T20:37:54Z",
+  "evidence": {
+    "folder": "doc/playground/evidence/dec24-scoring-player",
+    "replay": {
+      "chronicle": "output/smoke/human-baseline/2-player-mechanical-19121-strategy-29121/chronicle.txt",
+      "chronicle_sha256": "f7ec6db7d2bd689ec35141e56aa2b6408aee08f282d384826f7adaf269cd46b4",
+      "command": [
+        "bin/baseline-game",
+        "--detail",
+        "--players",
+        "2",
+        "--grove",
+        "213414324",
+        "19121",
+        "29121"
+      ]
+    },
+    "sha256sums_sha256": "27562b784eccd6108c0453f15db812c92e91a44329ae9969f7ed5c6882e956b8"
+  },
+  "excluded_inputs": {
+    "data/ai/decision-experiment.properties": "read only when GameConfig.decisionExperiment is set",
+    "data/ai/human-scoring.properties": "read only when GameConfig.humanScoring is set (Compost sweep runners)",
+    "data/research/resync/resync-current.csv": "pre-v39 resync data; not read by v39 Human Baseline games",
+    "data/research/resync/round-resync-current.csv": "pre-v39 resync data; not read by v39 Human Baseline games"
+  },
+  "known_weaknesses": "doc/playground/BASELINE_REVIEW.md (strategic quirks; PG-02 remaining limits)",
+  "recovery": {
+    "branch": "(detached)",
+    "commit": "317c946e7d62fe352a60d346b86f12ed54166989",
+    "path_in_repository": "leaf/",
+    "tree": "4f4ab0d6e7e25d4c3194d04b30f27f93136ef3fe"
+  },
+  "runtime_note": "the weights and Battle-structure files load relative to the working directory: run from the reconstructed leaf/ root",
+  "status": "draft",
+  "tool_version": 1,
+  "toolchain": {
+    "java": "openjdk version \"11.0.33.1\" 2026-11-17",
+    "python": "3.14.4"
+  }
+}

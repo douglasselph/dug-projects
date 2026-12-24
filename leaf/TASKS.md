@@ -1,19 +1,20 @@
 # Leaf & Let Die — Playground development plan
 
-**December 19, 2026 · v39-02 · updated 22 December: PG-01 to PG-08 done; PG-09 / RS-01 played 23 December, awaiting the designer's review.** Published reference: `HB-v39-02-C` ([REFERENCE_PLAYERS.md](doc/playground/REFERENCE_PLAYERS.md)). Completion entries are at the end. The plan supersedes the ordering in [the prior task record](doc/playground/PRIOR_TASKS.md) and retains its evidence, unresolved issues and research gates.
+**December 19, 2026 · v39-02 · updated 24 December: PG-01 to PG-08 done; PG-09 / RS-01 played 23 December, awaiting the designer's review.** Published reference: `HB-v39-02-C` ([REFERENCE_PLAYERS.md](doc/playground/REFERENCE_PLAYERS.md)). Completion entries are at the end. The plan supersedes the ordering in [the prior task record](doc/playground/PRIOR_TASKS.md) and retains its evidence, unresolved issues and research gates.
 
-## Current status — 23 December 2026
+## Current status — 24 December 2026
 
 | Area | Status |
 |---|---|
 | Playground build (PG-01 to PG-08) | Done. |
 | First card study (PG-09 / RS-01) | Played. All three cards need more investigation; Root Well's same-round Water is worth +3.0 ± 1.5 points, below the 5-point alert. [Results](doc/playground/RS01_PILOT.md). |
-| Human Baseline scoring | Changed and committed on this branch, not yet a named player: Sapping Snapdragon, Battle Draw, and the Root a Vine activates. Vine Yield without a 1 has no effect. [Changes and test results](doc/rules/V39_01_MIGRATION.md#vine-yield-without-a-1-sapping-snapdragon-and-draw-in-battle). |
+| Human Baseline scoring | Changed and committed (`c0325f78`), now the provisional player `HB-v39-02-E`: Sapping Snapdragon, Battle Draw, and the Root a Vine activates. Vine Yield without a 1 has no effect. [Changes and test results](doc/rules/V39_01_MIGRATION.md#vine-yield-without-a-1-sapping-snapdragon-and-draw-in-battle). |
 | Published players | `HB-v39-02-C` and the others **do not load on this code**; they still load at commit `50132872`. No study can run here until a new version is approved. |
+| New player `HB-v39-02-E` | Registered as **provisional** 24 December, not published. Not yet compared with `HB-v39-02-C`, so whether it plays better or worse is unknown. |
 
 **Next, in order:**
 
-1. Register the new Human Baseline and compare it with `HB-v39-02-C`. Designer: approve publishing it and the roster that uses it. The opening profiles, with Growth First at 14 pips, need new names on it too.
+1. Compare `HB-v39-02-E` with `HB-v39-02-C`. A plan is drafted and awaits the designer: build a runner that lets both play in one game, prove it fair, 40 test games, then 2,000 games after approval. Then the designer decides on publishing E and the roster that uses it. The opening profiles, with Growth First at 14 pips, need new names on it too.
 2. Re-run the Sapping Snapdragon question; the pilot's answer describes the old player.
 3. Designer: review the RS-01 pilot. Then PG-10 / RS-02 (Growth Pops). The broad card screen stays on hold until that review.
 
@@ -42,7 +43,7 @@ Read the [design contract](doc/playground/DESIGN.md), [README](README.md), [agen
 
 ## Two tracks, one next action
 
-**Next: see [Current status](#current-status--23-december-2026). The designer's review of the RS-01 pilot is open ([results](doc/playground/RS01_PILOT.md#results-23-december-2026)).** PG-08 is complete ([report](data/research/2p/results/PG-08/question-path-diagnostic/files/REPORT.md), [what studies can measure](doc/playground/STUDY_PATH_INVENTORY.md)). **Priority (designer, 22 December 2026): enable and conduct the formal Section E studies, beginning with PG-09 / RS-01.** Other tracks wait unless a study needs them. PG-05 established per-seat settings and the published reference. HB-v39-02-A and HB-v39-02-B are archive-only. Preserve the original PG text and dated records below as evidence of the decisions at the time. Later registration rules and the current registry take precedence over historical proposals.
+**Next: see [Current status](#current-status--24-december-2026). The designer's review of the RS-01 pilot is open ([results](doc/playground/RS01_PILOT.md#results-23-december-2026)).** PG-08 is complete ([report](data/research/2p/results/PG-08/question-path-diagnostic/files/REPORT.md), [what studies can measure](doc/playground/STUDY_PATH_INVENTORY.md)). **Priority (designer, 22 December 2026): enable and conduct the formal Section E studies, beginning with PG-09 / RS-01.** Other tracks wait unless a study needs them. PG-05 established per-seat settings and the published reference. HB-v39-02-A and HB-v39-02-B are archive-only. Preserve the original PG text and dated records below as evidence of the decisions at the time. Later registration rules and the current registry take precedence over historical proposals.
 
 Use the [study contracts](doc/playground/STUDIES.md) for RS work. A PG check means the capability met its exit criteria. An RS check requires a reviewable study report, coverage and a recorded disposition. Never propagate a check automatically from one track to the other. Retain inconclusive outcomes.
 
@@ -185,6 +186,10 @@ For each completed change append a dated entry here or link its versioned report
   - **Reconstruction:** `verify --replay` extracted `d416d41a` with `git archive` into an empty temporary folder, rebuilt the identity there (match), compiled and replayed the pilot game (seeds 19121/29121): chronicle `c5ff6c4c…`, equal to the PG-02 fixture. About 1m40s.
   - Ran: `python3 -m unittest discover -s bin/tests -p 'test_*.py'` (86, OK; 17 new); `record`, `compare`, `verify --replay` as above. No Kotlin changed; Gradle suites not re-run.
   - **Limits:** the ID covers all of `src/main` and the build files, so a change that cannot affect play (a new test task in `build.gradle.kts`) still gives a new ID; the wiring check reads the director source text, not the running object; the JDK is noted, not bound; the weights and Battle-structure files still load relative to the working directory (verify runs from the reconstructed root); the replay covers one 2-player game.
+- **24 Dec 2026 · New Human Baseline registered as provisional; comparison planned, not run.** `HB-v39-02-E`, candidate `e95a68a2…`, revision `317c946e` (same code as `c0325f78`), parent `HB-v39-02-C` ([registry](data/players/reference-players.properties), [record](doc/playground/evidence/dec24-scoring-player/)). Not published.
+  - Checked: rebuilds from a clean copy; loads by name only when provisional players are allowed; `verify --replay` rebuilt it at `317c946e` and matched its replay game (seeds 19121/29121, 55-45).
+  - Scratch test (not kept in the project): C's old decision code and E's can share one game. 18 mixed games ran without errors. E's code loaded that way gave the normal results in 9 of 9 seeds, three seatings each. No win rates were taken from it.
+  - Ran: Python candidate tests 28 OK; `ReferencePlayerRegistryTest` 13 of 14, failing only because `HB-v39-02-C` is pinned to the earlier code. The full suites were not re-run: no code changed since `c0325f78`.
 - **23 Dec 2026 · Declined activations explained; designer answered.** [Findings](doc/playground/RS01_PILOT.md#why-two-cards-are-declined-23-december-2026). `HB-v39-02-C` does not score Sapping Snapdragon's cut or Strike result in Battle. Vine Yield is usually offered with no 1 showing.
   - New: `DeclinedActivationCaptureTest` (positions with every option's score; watched games equal ordinary ones). Ran: that test alone, at 12 and 300 games, passed. Full Gradle suites not re-run. No player or engine code changed at that point.
   - **Answers applied:** Sapping Snapdragon scored by both its parts, Vine Yield without a 1 has no effect, and a Battle Draw worth its chance of winning. [Changes, evidence and open gates](doc/rules/V39_01_MIGRATION.md#vine-yield-without-a-1-sapping-snapdragon-and-draw-in-battle).
