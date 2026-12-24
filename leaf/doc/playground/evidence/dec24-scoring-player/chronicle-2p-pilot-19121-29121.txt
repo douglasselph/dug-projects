@@ -1,0 +1,1124 @@
+PLANTS (9)
+  R5  Root Four More [Root_05_02] DISTRIBUTE_FOUR_RAISES
+  R7  Root Awakening [Root_07_01] UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+  R9  Root Loot [Root_09_03] DRAW_CHOSEN_SUPPLY_DIE
+  V7  Vine Yield [Vine_07_04] GAIN_VP_FOR_ONE_WITH_FLOWER_BONUS
+  V9  Low & Behold [Vine_09_01] SET_LOWEST_VALUE_DIE_TO_MAX
+  V11  Vine's the Limit [Vine_11_04] MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT
+  F11  Sapping Snapdragon [Flower_11_03] RAISE_AND_REDUCE_TWO_PER_VINE
+  F14  Bloom Backflip [Flower_14_02] FLIP_OWN_AND_LATER_OPPONENT_DIE
+  F17  Queen's Blossom [Flower_17_04] DRAW_THEN_DRAW_OR_ACTIVATE_VINE
+
+01.001  ROUND 1 REVEAL CULTIVATION: Resource_Compost_Mulch [UPGRADE_DIE_FROM_HAND | MULCH_DIE_FROM_HAND]
+01.002  P1 ROLL D4=3 reason=DRAW
+01.003  P1 ROLL D4=3 reason=DRAW
+01.004  P1 ROLL D4=4 reason=DRAW
+01.005  P1 CULTIVATION OPENING DRAW complete (3 dice)
+01.006  P2 ROLL D4=3 reason=DRAW
+01.007  P2 ROLL D4=1 reason=DRAW
+01.008  P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+01.009    P2 ROLL REWARD CRITTER_GAINED critter=BEE
+01.010  P2 ROLL D4=3 reason=DRAW
+01.011  P2 CULTIVATION OPENING DRAW complete (3 dice)
+01.012  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Compost_Mulch [1=true:UPGRADE_DIE_FROM_HAND | 2=true:MULCH_DIE_FROM_HAND]
+01.013  P1 DECISION Main(Draw) score=61 (base=35, +14 D6: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=6, avgSides=5.00, rollRewardChance=0.333, cultivationRoundsRemaining=7, buyPower=10, affordableTier=10, +12 Chance the drawn die reaches a new Buy cost)
+01.014  Round effect choice: 1 selected=DRAW legal=DRAW,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=UPGRADE_DIE_FROM_HAND,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=3 BattleNext=false
+01.015  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Compost_Mulch [1=true:UPGRADE_DIE_FROM_HAND | 2=true:MULCH_DIE_FROM_HAND]
+01.016  P2 DECISION Main(Draw) score=61 (base=35, +14 D6: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=6, avgSides=5.00, rollRewardChance=0.333, cultivationRoundsRemaining=7, buyPower=9, affordableTier=9, +12 Chance the drawn die reaches a new Buy cost)
+01.017  Round effect choice: 2 selected=DRAW legal=DRAW,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=UPGRADE_DIE_FROM_HAND,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=3 BattleNext=false
+01.018  P1 CULTIVATION MAIN DRAW #1
+01.019    P1 ROLL D6=4 reason=DRAW
+01.020  P2 CULTIVATION MAIN DRAW #1
+01.021    P2 ROLL D6=1 reason=DRAW
+01.022    P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+01.023      P2 ROLL REWARD CRITTER_GAINED critter=BEE
+01.024  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Compost_Mulch [1=true:UPGRADE_DIE_FROM_HAND | 2=true:MULCH_DIE_FROM_HAND]
+01.025  P1 DECISION Main(Draw) score=57 (base=35, +14 D6: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=6, avgSides=5.00, rollRewardChance=0.333, cultivationRoundsRemaining=7, buyPower=14, affordableTier=14, +8 Chance the drawn die reaches a new Buy cost)
+01.026  Round effect choice: 1 selected=DRAW legal=DRAW,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=UPGRADE_DIE_FROM_HAND,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=3 BattleNext=false
+01.027  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Compost_Mulch [1=true:UPGRADE_DIE_FROM_HAND | 2=true:MULCH_DIE_FROM_HAND]
+01.028  P2 DECISION Main(Draw) score=59 (base=35, +14 D6: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=6, avgSides=5.00, rollRewardChance=0.333, cultivationRoundsRemaining=7, buyPower=12, affordableTier=12, +10 Chance the drawn die reaches a new Buy cost)
+01.029  Round effect choice: 2 selected=DRAW legal=DRAW,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=UPGRADE_DIE_FROM_HAND,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=3 BattleNext=false
+01.030  P1 CULTIVATION MAIN DRAW #2
+01.031    P1 ROLL D6=3 reason=DRAW
+01.032  P2 CULTIVATION MAIN DRAW #2
+01.033    P2 ROLL D6=3 reason=DRAW
+01.034  P1 DECISION Done score=35 (base=35)
+01.035  P2 DECISION Done score=35 (base=35)
+01.036  BUY ORDER P1(D4=3 D4=3 D4=4 D6=4 D6=3 -> 17) -> P2(D4=3 D4=1 D4=3 D6=1 D6=3 B+2 B+2 -> 15)
+01.037  P1 DECISION Buy Root Awakening + Root Awakening score=386 (base=0, +40 2 VP at 5.0 pips, +153 Effect gains 9.83 pips a use x 3.9 uses left, +40 2 VP at 5.0 pips, +153 Effect gains 9.83 pips a use x 3.9 uses left)
+01.038  P1 BUY DECISION round=1 cult=1 stage=0 power=17 outcome=PURCHASE selected=Root_07_01
+01.039  P1 DECISION GraftPlacement(LEFT@-1,-1) score=80 (base=60, +20 Future growth is constrained)
+01.040  P1 PURCHASE PLANT Root_07_01 cost=7 paid=7 overpay=0
+01.041    P1 GRAFT Root_07_01
+01.042  P1 BUY DECISION round=1 cult=1 stage=1 power=10 outcome=PURCHASE selected=Root_07_01
+01.043  P1 DECISION GraftPlacement(RIGHT@1,-1) score=81 (base=60, +20 Future growth is constrained, +1 Prefer the less-developed side when topology is equivalent)
+01.044  P1 PURCHASE PLANT Root_07_01 cost=7 paid=7 overpay=0
+01.045    P1 GRAFT Root_07_01
+01.046  P1 BUY DECISION round=1 cult=1 stage=2 power=3 outcome=NO_LEGAL_ITEMS selected=none
+01.047  P2 DECISION Buy Root Awakening + Root Awakening score=356 (base=0, +40 2 VP at 5.0 pips, +150 Effect gains 9.58 pips a use x 3.9 uses left, -24 Spends 2 bee(s), +40 2 VP at 5.0 pips, +150 Effect gains 9.58 pips a use x 3.9 uses left)
+01.048  P2 BUY DECISION round=1 cult=1 stage=0 power=15 outcome=PURCHASE selected=Root_07_01
+01.049  P2 DECISION GraftPlacement(RIGHT@1,-1) score=80 (base=60, +20 Future growth is constrained)
+01.050  P2 PURCHASE PLANT Root_07_01 cost=7 paid=7 overpay=0
+01.051    P2 GRAFT Root_07_01
+01.052  P2 BUY DECISION round=1 cult=1 stage=1 power=8 outcome=PURCHASE selected=Root_07_01
+01.053  P2 DECISION GraftPlacement(LEFT@-1,-1) score=81 (base=60, +20 Future growth is constrained, +1 Prefer the less-developed side when topology is equivalent)
+01.054  P2 PURCHASE PLANT Root_07_01 cost=7 paid=7 overpay=0
+01.055    P2 GRAFT Root_07_01
+01.056  P2 BUY DECISION round=1 cult=1 stage=2 power=1 outcome=NO_LEGAL_ITEMS selected=none
+01.057  P1 CULTIVATION CLEANUP discardedDice=1 returnedCritters=0 refreshed=true
+01.058    P1 REFRESH
+01.059  P2 CULTIVATION CLEANUP discardedDice=1 returnedCritters=0 refreshed=true
+01.060    P2 REFRESH
+01.061  ROUND 1 COMPLETE CULTIVATION: Resource_Compost_Mulch
+
+01.062  P1 VP=0 S=1D6 D=3D4,2D6 G[2R7]
+01.063  P2 VP=0 S=1D6 D=3D4,2D6 G[2R7]
+
+02.001  ROUND 2 REVEAL CULTIVATION: Resource_Sunlight_Compost [GAIN_SUNLIGHT_TOKEN | UPGRADE_DIE_FROM_HAND]
+02.002  P1 ROLL D6=3 reason=DRAW
+02.003  P1 ROLL D4=2 reason=DRAW
+02.004    P1 ROLL REWARD WISP_GAINED wisp=Wisp_Gain_Purple
+02.005  P1 ROLL D4=4 reason=DRAW
+02.006  P1 CULTIVATION OPENING DRAW complete (3 dice)
+02.007  P2 ROLL D6=2 reason=DRAW
+02.008    P2 ROLL REWARD WISP_GAINED wisp=Wisp_Gain_Red
+02.009  P2 ROLL D4=4 reason=DRAW
+02.010  P2 ROLL D4=1 reason=DRAW
+02.011  P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+02.012    P2 ROLL REWARD CRITTER_GAINED critter=BEE
+02.013  P2 CULTIVATION OPENING DRAW complete (3 dice)
+02.014  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Compost [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+02.015  P1 DECISION Main(ActivatePlant(Root_07_01#1/FACE_UP)) score=81 (base=35, +10 Best upgraded die's average minus its current face, +12 Improves an available Buy tier, +18 Upgrade remains useful in later rounds, +6 Behind permanent dice-development target)
+02.016  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Purple legal=Wisp_Gain_Purple
+02.017  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WISP:Wisp_Gain_Purple mainsRemaining=2
+02.018  Round effect choice: 1 selected=ACTIVATE_PLANT legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=3 BattleNext=false
+02.019  P1 DECISION D6=3@0 score=92 (base=50, +12 Target value swing, +30 Target crosses Buy threshold)
+02.020  P1 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:0:D6@3 reference=DIE:0:D6@3
+02.021  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Compost [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+02.022  P2 DECISION Main(ActivatePlant(Root_07_01#2/FACE_UP)) score=81 (base=35, +10 Best upgraded die's average minus its current face, +12 Improves an available Buy tier, +18 Upgrade remains useful in later rounds, +6 Behind permanent dice-development target)
+02.023  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+02.024  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=2
+02.025  Round effect choice: 2 selected=ACTIVATE_PLANT legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=3 BattleNext=false
+02.026  P2 DECISION D6=2@0 score=92 (base=50, +12 Target value swing, +30 Target crosses Buy threshold)
+02.027  P2 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:0:D6@2 reference=DIE:0:D6@2
+02.028  P1 CULTIVATION MAIN ACTIVATE_PLANT #1
+02.029    P1 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+02.030      P1 UPGRADE D6=3 -> D10 destination=HAND
+02.031      P1 ROLL D10=4 reason=ROLL
+02.032  P2 CULTIVATION MAIN ACTIVATE_PLANT #1
+02.033    P2 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+02.034      P2 UPGRADE D6=2 -> D8 destination=HAND
+02.035      P2 ROLL D8=8 reason=ROLL
+02.036  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Compost [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+02.037  P1 DECISION Main(ActivatePlant(Root_07_01#2/FACE_UP)) score=109 (base=35, +10 Best upgraded die's average minus its current face, +12 Improves an available Buy tier, +18 Upgrade remains useful in later rounds, +32 Shared Creature Refresh Value, +2 Behind permanent dice-development target)
+02.038  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Purple legal=Wisp_Gain_Purple
+02.039  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WISP:Wisp_Gain_Purple mainsRemaining=1
+02.040  Round effect choice: 1 selected=ACTIVATE_PLANT legal=DRAW,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=3 BattleNext=false
+02.041  P1 DECISION D10=4@2 score=82 (base=50, +12 Target value swing, +20 Target crosses Buy threshold)
+02.042  P1 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:2:D10@4 reference=DIE:2:D10@4
+02.043  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Compost [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+02.044  P2 DECISION Main(ActivatePlant(Root_07_01#1/FACE_UP)) score=111 (base=35, +10 Best upgraded die's average minus its current face, +12 Improves an available Buy tier, +18 Upgrade remains useful in later rounds, +32 Shared Creature Refresh Value, +4 Behind permanent dice-development target)
+02.045  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+02.046  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=1
+02.047  Round effect choice: 2 selected=ACTIVATE_PLANT legal=DRAW,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=3 BattleNext=false
+02.048  P2 DECISION D4=1@1 score=72 (base=50, +12 Target value swing, +10 Target crosses Buy threshold)
+02.049  P2 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:1:D4@1 reference=DIE:1:D4@1
+02.050  P1 CULTIVATION MAIN ACTIVATE_PLANT #2
+02.051    P1 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+02.052      P1 UPGRADE D10=4 -> D12 destination=HAND
+02.053      P1 ROLL D12=9 reason=ROLL
+02.054  P2 CULTIVATION MAIN ACTIVATE_PLANT #2
+02.055    P2 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+02.056      P2 UPGRADE D4=1 -> D6 destination=HAND
+02.057      P2 ROLL D6=6 reason=ROLL
+02.058  P1 DECISION Support(PlayWisp(Wisp_Gain_Purple/Pollinating Wisp effect=GAIN_OR_REFRESH_PURPLE_BUTTERFLY VP=1)) score=75 (base=35, +60 Butterfly gained for the rest of the game, or refreshed, -20 Gives up the Wisp's 1 VP)
+02.059  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Purple legal=Wisp_Gain_Purple
+02.060  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:WISP:Wisp_Gain_Purple legal=CULT_SUPPORT:WISP:Wisp_Gain_Purple mainsRemaining=0
+02.061  P1 CULTIVATION SUPPORT WISP
+02.062    P1 CULTIVATION EFFECT WISP Wisp_Gain_Purple: GAIN_OR_REFRESH_PURPLE_BUTTERFLY
+02.063      P1 BUTTERFLIES PB
+02.064  P2 DECISION Support(PlayWisp(Wisp_Gain_Red/Pollinating Wisp effect=GAIN_OR_REFRESH_RED_BUTTERFLY VP=1)) score=75 (base=35, +60 Butterfly gained for the rest of the game, or refreshed, -20 Gives up the Wisp's 1 VP)
+02.065  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+02.066  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:WISP:Wisp_Gain_Red legal=CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=0
+02.067  P2 CULTIVATION SUPPORT WISP
+02.068    P2 CULTIVATION EFFECT WISP Wisp_Gain_Red: GAIN_OR_REFRESH_RED_BUTTERFLY
+02.069      P2 BUTTERFLIES RB
+02.070  P1 DECISION Support(UseButterfly(PURPLE, D4=2@0)) score=38 (base=35, +3 Expected keep-the-better reroll gain)
+02.071  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:BUTTERFLY:PURPLE:D4#0@2 legal=CULT_SUPPORT:BUTTERFLY:PURPLE:D4#0@2,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#1@4,CULT_SUPPORT:BUTTERFLY:PURPLE:D12#2@9 mainsRemaining=0
+02.072  P1 CULTIVATION SUPPORT BUTTERFLY
+02.073    P1 ROLL D4=3 reason=ROLL rewards=DEFER
+02.074    P1 DECISION REROLLED score=15 (base=15)
+02.075  P2 DECISION Done score=35 (base=35)
+02.076  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:BUTTERFLY:RED:D4#0@4,CULT_SUPPORT:BUTTERFLY:RED:D8#1@8,CULT_SUPPORT:BUTTERFLY:RED:D6#2@6 mainsRemaining=0
+02.077  P1 DECISION Done score=35 (base=35)
+02.078  BUY ORDER P1(D4=3 D4=4 D12=9 -> 16) -> P2(D4=4 D8=8 D6=6 B+2 -> 20)
+02.079  P1 DECISION Buy Root Awakening + Root Awakening score=350 (base=0, +40 2 VP at 5.0 pips, +135 Effect gains 9.67 pips a use x 3.5 uses left, +40 2 VP at 5.0 pips, +135 Effect gains 9.67 pips a use x 3.5 uses left)
+02.080  P1 BUY DECISION round=2 cult=2 stage=0 power=16 outcome=PURCHASE selected=Root_07_01
+02.081  P1 DECISION GraftPlacement(LEFT@-2,-1) score=80 (base=60, +20 Future growth is constrained)
+02.082  P1 PURCHASE PLANT Root_07_01 cost=7 paid=7 overpay=0
+02.083    P1 GRAFT Root_07_01
+02.084  P1 BUY DECISION round=2 cult=2 stage=1 power=9 outcome=PURCHASE selected=Root_07_01
+02.085  P1 DECISION GraftPlacement(RIGHT@2,-1) score=81 (base=60, +20 Future growth is constrained, +1 Prefer the less-developed side when topology is equivalent)
+02.086  P1 PURCHASE PLANT Root_07_01 cost=7 paid=9 overpay=2
+02.087    P1 GRAFT Root_07_01
+02.088  P1 BUY DECISION round=2 cult=2 stage=2 power=0 outcome=NO_LEGAL_ITEMS selected=none
+02.089  P2 DECISION Buy Vine's the Limit + Root Four More score=335 (base=0, +40 2 VP at 5.0 pips, +180 Effect gains 12.83 pips a use x 3.5 uses left, +20 1 VP at 5.0 pips, +95 Effect gains 6.75 pips a use x 3.5 uses left)
+02.090  P2 BUY DECISION round=2 cult=2 stage=0 power=20 outcome=PURCHASE selected=Vine_11_04
+02.091  P2 DECISION GraftPlacement(RIGHT@1,0) score=100 (base=60, +40 Future growth is adequate)
+02.092  P2 PURCHASE PLANT Vine_11_04 cost=11 paid=12 overpay=1
+02.093    P2 GRAFT Vine_11_04
+02.094  P2 BUY DECISION round=2 cult=2 stage=1 power=8 outcome=PURCHASE selected=Root_05_02
+02.095  P2 DECISION GraftPlacement(LEFT@-2,-1) score=101 (base=60, +40 Future growth is adequate, +1 Prefer the less-developed side when topology is equivalent)
+02.096  P2 PURCHASE PLANT Root_05_02 cost=5 paid=6 overpay=1
+02.097    P2 GRAFT Root_05_02
+02.098  P2 BUY DECISION round=2 cult=2 stage=2 power=2 outcome=NO_LEGAL_ITEMS selected=none
+02.099  P1 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=true
+02.100    P1 REFRESH
+02.101  P2 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=true
+02.102    P2 REFRESH
+02.103  ROUND 2 COMPLETE CULTIVATION: Resource_Sunlight_Compost
+
+02.104  P1 VP=0 S=1D4,2D6 D=2D4,1D12 BF[PB] G[4R7]
+02.105  P2 VP=0 S=1D4,2D6 D=1D4,1D6,1D8 B=1 BF[RB] G[1R5 2R7 1V11]
+
+03.001  ROUND 3 REVEAL CULTIVATION: Resource_Sunlight_Water [GAIN_SUNLIGHT_TOKEN | GAIN_WATER_TOKEN]
+03.002  P1 ROLL D4=4 reason=DRAW
+03.003  P1 ROLL D6=3 reason=DRAW
+03.004  P1 ROLL D6=4 reason=DRAW
+03.005  P1 CULTIVATION OPENING DRAW complete (3 dice)
+03.006  P2 ROLL D4=1 reason=DRAW
+03.007  P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+03.008    P2 ROLL REWARD CRITTER_GAINED critter=BEE
+03.009  P2 ROLL D6=6 reason=DRAW
+03.010  P2 ROLL D6=5 reason=DRAW
+03.011  P2 CULTIVATION OPENING DRAW complete (3 dice)
+03.012  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Water [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:GAIN_WATER_TOKEN]
+03.013  P1 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+03.014  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:BUTTERFLY:PURPLE:D4#0@4,CULT_SUPPORT:BUTTERFLY:PURPLE:D6#1@3,CULT_SUPPORT:BUTTERFLY:PURPLE:D6#2@4 mainsRemaining=2
+03.015  Round effect choice: 1 selected=ROUND_EFFECT_2 legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=GAIN_WATER_TOKEN] Sunlight=0 BattlesRemaining=3 BattleNext=true
+03.016  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Water [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:GAIN_WATER_TOKEN]
+03.017  P2 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+03.018  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:BUTTERFLY:RED:D4#0@1,CULT_SUPPORT:BUTTERFLY:RED:D6#1@6,CULT_SUPPORT:BUTTERFLY:RED:D6#2@5 mainsRemaining=2
+03.019  Round effect choice: 2 selected=ROUND_EFFECT_2 legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=GAIN_WATER_TOKEN] Sunlight=0 BattlesRemaining=3 BattleNext=true
+03.020  P1 CULTIVATION MAIN ROUND_EFFECT_2 #1
+03.021    P1 CULTIVATION EFFECT ROUND Resource_Sunlight_Water:SECOND: GAIN_WATER_TOKEN
+03.022  P2 CULTIVATION MAIN ROUND_EFFECT_2 #1
+03.023    P2 CULTIVATION EFFECT ROUND Resource_Sunlight_Water:SECOND: GAIN_WATER_TOKEN
+03.024  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Water [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:GAIN_WATER_TOKEN]
+03.025  P1 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+03.026  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:BUTTERFLY:PURPLE:D4#0@4,CULT_SUPPORT:BUTTERFLY:PURPLE:D6#1@3,CULT_SUPPORT:BUTTERFLY:PURPLE:D6#2@4 mainsRemaining=1
+03.027  Round effect choice: 1 selected=ROUND_EFFECT_2 legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=GAIN_WATER_TOKEN] Sunlight=0 BattlesRemaining=3 BattleNext=true
+03.028  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Water [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:GAIN_WATER_TOKEN]
+03.029  P2 DECISION Main(RoundEffect2) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+03.030  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:BUTTERFLY:RED:D4#0@1,CULT_SUPPORT:BUTTERFLY:RED:D6#1@6,CULT_SUPPORT:BUTTERFLY:RED:D6#2@5 mainsRemaining=1
+03.031  Round effect choice: 2 selected=ROUND_EFFECT_2 legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=GAIN_WATER_TOKEN] Sunlight=0 BattlesRemaining=3 BattleNext=true
+03.032  P1 CULTIVATION MAIN ROUND_EFFECT_2 #2
+03.033    P1 CULTIVATION EFFECT ROUND Resource_Sunlight_Water:SECOND: GAIN_WATER_TOKEN
+03.034  P2 CULTIVATION MAIN ROUND_EFFECT_2 #2
+03.035    P2 CULTIVATION EFFECT ROUND Resource_Sunlight_Water:SECOND: GAIN_WATER_TOKEN
+03.036  P1 DECISION Done score=35 (base=35)
+03.037  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:BUTTERFLY:PURPLE:D4#0@4,CULT_SUPPORT:BUTTERFLY:PURPLE:D6#1@3,CULT_SUPPORT:BUTTERFLY:PURPLE:D6#2@4 mainsRemaining=0
+03.038  P2 DECISION Done score=35 (base=35)
+03.039  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:BUTTERFLY:RED:D4#0@1,CULT_SUPPORT:BUTTERFLY:RED:D6#1@6,CULT_SUPPORT:BUTTERFLY:RED:D6#2@5 mainsRemaining=0
+03.040  BUY ORDER P2(D4=1 D6=6 D6=5 B+2 B+2 -> 16) -> P1(D4=4 D6=3 D6=4 -> 11)
+03.041  P2 DECISION Buy Low & Behold + Root Four More score=324 (base=0, +40 2 VP at 5.0 pips, +78 Effect gains 6.25 pips a use x 3.1 uses left, +114 Reaches a Growth Pop: 7.35 pips a use x 7.75 rounds x 0.5, -12 Spends 1 bee(s), +20 1 VP at 5.0 pips, +84 Effect gains 6.75 pips a use x 3.1 uses left)
+03.042  P2 BUY DECISION round=3 cult=3 stage=0 power=16 outcome=PURCHASE selected=Vine_09_01
+03.043  P2 DECISION GraftPlacement(RIGHT@1,1) score=100 (base=60, +40 Future growth is adequate)
+03.044  P2 PURCHASE PLANT Vine_09_01 cost=9 paid=9 overpay=0
+03.045    P2 Growth Pop 5 earned
+03.046    P2 GRAFT Vine_09_01
+03.047  P2 BUY DECISION round=3 cult=3 stage=1 power=7 outcome=PURCHASE selected=Root_05_02
+03.048  P2 DECISION GraftPlacement(LEFT@-3,-1) score=101 (base=60, +40 Future growth is adequate, +1 Prefer the less-developed side when topology is equivalent)
+03.049  P2 PURCHASE PLANT Root_05_02 cost=5 paid=5 overpay=0
+03.050    P2 GRAFT Root_05_02
+03.051  P2 BUY DECISION round=3 cult=3 stage=2 power=2 outcome=NO_LEGAL_ITEMS selected=none
+03.052  P1 DECISION Buy Low & Behold score=231 (base=0, +40 2 VP at 5.0 pips, +66 Effect gains 5.33 pips a use x 3.1 uses left, +125 Reaches a Growth Pop: 8.07 pips a use x 7.75 rounds x 0.5)
+03.053  P1 BUY DECISION round=3 cult=3 stage=0 power=11 outcome=PURCHASE selected=Vine_09_01
+03.054  P1 DECISION GraftPlacement(RIGHT@1,0) score=100 (base=60, +40 Future growth is adequate)
+03.055  P1 PURCHASE PLANT Vine_09_01 cost=9 paid=11 overpay=2
+03.056    P1 Growth Pop 5 earned
+03.057    P1 GRAFT Vine_09_01
+03.058  P1 BUY DECISION round=3 cult=3 stage=1 power=0 outcome=NO_LEGAL_ITEMS selected=none
+03.059  P1 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=false
+03.060  P2 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=false
+03.061  ROUND 3 COMPLETE CULTIVATION: Resource_Sunlight_Water
+
+03.062  P1 VP=0 S=- D=3D4,2D6,1D12 Wa=2 BF[PB] G[4R7 1V9]
+03.063  P2 VP=0 S=- D=2D4,3D6,1D8 B=1 Wa=2 BF[RB] G[2R5 2R7 1V9 1V11]
+
+04.001  ROUND 4 REVEAL BATTLE: Battle_Barkskin_Swish [BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.002  P1 ROLL D4=1 reason=DRAW
+04.003  P1 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+04.004    P1 ROLL REWARD CRITTER_GAINED critter=BEE
+04.005  P1 ROLL D4=3 reason=DRAW
+04.006  P1 ROLL D4=2 reason=DRAW
+04.007    P1 ROLL REWARD WISP_GAINED wisp=Wisp_Swap_Die
+04.008  P1 BATTLE OPENING DRAW complete (3 dice)
+04.009  P2 ROLL D4=1 reason=DRAW
+04.010  P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+04.011    P2 ROLL REWARD CRITTER_GAINED critter=BEE
+04.012  P2 ROLL D4=1 reason=DRAW
+04.013  P2 DECISION WORM score=70 (base=50, +20 Ordinary Critter reward preference)
+04.014    P2 ROLL REWARD CRITTER_GAINED critter=WORM
+04.015  P2 ROLL D6=4 reason=DRAW
+04.016  P2 BATTLE OPENING DRAW complete (3 dice)
+04.017  BATTLE ORDER P2(D6=4) -> P1(D4=3)
+04.018  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.019  P2 DECISION ActivatePlant(Vine_11_04#3/FACE_UP) score=1042 (base=35, +503 Best die up to a D12 set to its maximum, +504 Activates Root Four More)
+04.020  Round effect choice: 2 selected=ACTIVATE_PLANT legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=FIRST effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.021  P2 BATTLE MAIN ACTIVATE_PLANT stage=FIRST
+04.022    P2 BATTLE EFFECT PLANT Vine_11_04: MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT
+04.023      P2 DECISION D4=1@1 score=503 (base=503, +0 Immediate Battle realization for deterministic own-die transform)
+04.024      P2 PLANT EFFECT DECISION Vine_11_04 MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT DIE selected=DIE:1:D4@1 reference=DIE:1:D4@1
+04.025      P2 DECISION Plant(Root_05_02#4, FACE_UP) score=504 (base=504)
+04.026      P2 PLANT EFFECT DECISION Vine_11_04 MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT PLANT_EFFECT selected=PLANT:Root_05_02:4:true reference=PLANT:Root_05_02:4:true
+04.027      P2 BATTLE EFFECT PLANT Root_05_02: DISTRIBUTE_FOUR_RAISES
+04.028        P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:0:D4@1 reference=DIE:0:D4@1
+04.029        P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:0:D4@2 reference=DIE:0:D4@2
+04.030        P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:0:D4@3 reference=DIE:0:D4@3
+04.031        P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:2:D6@4 reference=DIE:2:D6@4
+04.032  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.033  P1 DECISION Draw score=444 (base=35, +5 Battle D6 expected pips and available roll rewards (not Cultivation x4), +404 Projected Battle Strike consequence, averaged over the die's faces; Strike VP included once)
+04.034  Round effect choice: 1 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=FIRST effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.035  P1 BATTLE MAIN DRAW stage=FIRST
+04.036    P1 ROLL D6=3 reason=DRAW
+04.037    P1 DECISION MIDDLE score=503 (base=503)
+04.038    P1 BATTLE DIE D6=3 -> ROW#2
+04.039  GRID ROW #1 [P2 D6=5 -> 5] [P1 D4=3 -> 3]
+04.040  GRID ROW #2 [P2 D4=4 -> 4] [P1 D4=2 D6=3 -> 5]
+04.041  GRID ROW #3 [P2 D4=4 -> 4] [P1 D4=1 -> 1]
+04.042  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.043  P2 DECISION Support(PlaceCritter(BEE -> MIDDLE)) score=502 (base=502, +0 Projected direct Battle Swing)
+04.044  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.045  P2 BATTLE SUPPORT CRITTER_BEE row=MIDDLE
+04.046  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.047  P1 DECISION Support(PlaceCritter(BEE -> MIDDLE)) score=502 (base=502, +0 Projected direct Battle Swing)
+04.048  P1 BATTLE WISP DECISION selected=Wisp_Swap_Die legal=Wisp_Swap_Die
+04.049  Round effect choice: 1 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.050  P1 BATTLE SUPPORT CRITTER_BEE row=MIDDLE
+04.051  GRID ROW #1 [P2 D6=5 -> 5] [P1 D4=3 -> 3]
+04.052  GRID ROW #2 [P2 D4=4 B+2 -> 6] [P1 D4=2 D6=3 B+2 -> 7]
+04.053  GRID ROW #3 [P2 D4=4 -> 4] [P1 D4=1 -> 1]
+04.054  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.055  P2 DECISION Support(PlaceCritter(BEE -> MIDDLE)) score=502 (base=502, +0 Projected direct Battle Swing)
+04.056  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.057  P2 BATTLE SUPPORT CRITTER_BEE row=MIDDLE
+04.058  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.059  P1 DECISION Support(PlayWisp(Wisp_Swap_Die/Pollen Theft effect=SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE VP=1)) score=937 (base=35, +906 Battle value of B13-selected Pollen Theft swap, -5 Gives up the Wisp's 1 VP, +1 Acting-last tempo modifies useful soft Support)
+04.060  P1 BATTLE WISP DECISION selected=Wisp_Swap_Die legal=Wisp_Swap_Die
+04.061  Round effect choice: 1 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.062  P1 BATTLE SUPPORT WISP
+04.063    P1 BATTLE EFFECT WISP Wisp_Swap_Die: SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE
+04.064      P1 DECISION Swap(P1 BOTTOM D4=1@0 <-> P2 MIDDLE D4=4@0) score=906 (base=906, +0 Complete Pollen Theft Battle Swing)
+04.065  GRID ROW #1 [P2 D6=5 -> 5] [P1 D4=3 -> 3]
+04.066  GRID ROW #2 [P2 D4=1 B+2 B+2 -> 5] [P1 D4=2 D6=3 B+2 -> 7]
+04.067  GRID ROW #3 [P2 D4=4 -> 4] [P1 D4=4 -> 4]
+04.068  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.069  P2 DECISION Support(UseButterfly(RED, D4=1@0)) score=2 (base=2, +0 Projected direct Battle Swing)
+04.070  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.071  P2 BATTLE SUPPORT BUTTERFLY
+04.072    P2 ROLL D4=3 reason=ROLL rewards=DEFER
+04.073    P2 BATTLE DIE D4=3 -> ROW#2
+04.074    P2 DECISION REROLLED score=15 (base=15)
+04.075  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.076  P1 DECISION Support(UseWaterReroll(D6=3@3)) score=501 (base=501, +0 Projected direct Battle Swing)
+04.077  Round effect choice: 1 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.078  P1 BATTLE SUPPORT WATER_REROLL
+04.079    P1 ROLL D6=6 reason=ROLL
+04.080    P1 BATTLE DIE D6=6 -> ROW#2
+04.081  GRID ROW #1 [P2 D6=5 -> 5] [P1 D4=3 -> 3]
+04.082  GRID ROW #2 [P2 D4=3 B+2 B+2 -> 7] [P1 D4=2 D6=6 B+2 -> 10]
+04.083  GRID ROW #3 [P2 D4=4 -> 4] [P1 D4=4 -> 4]
+04.084  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.085  P2 DECISION FinalMain(Draw) score=544 (base=35, +5 Battle D6 expected pips and available roll rewards (not Cultivation x4), +504 Projected Battle Strike consequence, averaged over the die's faces; Strike VP included once)
+04.086  Round effect choice: 2 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=FINAL effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.087  P2 BATTLE MAIN DRAW stage=FINAL
+04.088    P2 ROLL D6=1 reason=DRAW
+04.089    P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+04.090      P2 ROLL REWARD CRITTER_GAINED critter=BEE
+04.091    P2 DECISION BOTTOM score=501 (base=501)
+04.092    P2 BATTLE DIE D6=1 -> ROW#3
+04.093  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.094  P1 DECISION Support(UseButterfly(PURPLE, D4=2@2)) score=1 (base=1, +0 Projected direct Battle Swing)
+04.095  Round effect choice: 1 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.096  P1 BATTLE SUPPORT BUTTERFLY
+04.097    P1 ROLL D4=3 reason=ROLL rewards=DEFER
+04.098    P1 BATTLE DIE D4=3 -> ROW#2
+04.099    P1 DECISION REROLLED score=15 (base=15)
+04.100  GRID ROW #1 [P2 D6=5 -> 5] [P1 D4=3 -> 3]
+04.101  GRID ROW #2 [P2 D4=3 B+2 B+2 -> 7] [P1 D4=3 D6=6 B+2 -> 11]
+04.102  GRID ROW #3 [P2 D4=4 D6=1 -> 5] [P1 D4=4 -> 4]
+04.103  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Barkskin_Swish [1=true:BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS | 2=true:IGNORE_SUPPORT_LIMIT_THIS_ROUND]
+04.104  P1 DECISION FinalMain(Draw) score=527 (base=35, +5 Battle D6 expected pips and available roll rewards (not Cultivation x4), +487 Projected Battle Strike consequence, averaged over the die's faces; Strike VP included once)
+04.105  Round effect choice: 1 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=FINAL effects=[1=BARKSKIN_WOUND_ONLY_IF_LOSE_BY_10_PLUS,2=IGNORE_SUPPORT_LIMIT_THIS_ROUND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+04.106  P1 BATTLE MAIN DRAW stage=FINAL
+04.107    P1 ROLL D6=4 reason=DRAW
+04.108    P1 DECISION TOP score=504 (base=504)
+04.109    P1 BATTLE DIE D6=4 -> ROW#1
+04.110  GRID ROW #1 [P2 D6=5 -> 5] [P1 D4=3 D6=4 -> 7]
+04.111  GRID ROW #2 [P2 D4=3 B+2 B+2 -> 7] [P1 D4=3 D6=6 B+2 -> 11]
+04.112  GRID ROW #3 [P2 D4=4 D6=1 -> 5] [P1 D4=4 -> 4]
+04.113  RESOLVE [5 7] [7 11] [5 4]
+04.114  GRID ROW #1 [P2 D6=5 -> 5] [P1 D4=3 D6=4 -> 7] winners=P1 wounded=none vpPerWinner=2
+04.115  GRID ROW #2 [P2 D4=3 B+2 B+2 -> 7] [P1 D4=3 D6=6 B+2 -> 11] winners=P1 wounded=none vpPerWinner=3
+04.116  GRID ROW #3 [P2 D4=4 D6=1 -> 5] [P1 D4=4 -> 4] winners=P2 wounded=none vpPerWinner=1
+04.117  DOOM count=4 [P2 BOTTOM D6=1 -> out, P2 MIDDLE D4=3 -> GraftBed, P1 TOP D4=3 -> GraftBed, P1 MIDDLE D4=3 -> GraftBed]
+04.118    P2 TRASH D6 destination=OUT_OF_GAME
+04.119    P2 TRASH D4 destination=GRAFT_BED
+04.120    P1 TRASH D4 destination=GRAFT_BED
+04.121    P1 TRASH D4 destination=GRAFT_BED
+04.122  P2 BATTLE CLEANUP discardedDice=2 returnedCritters=2 refreshed=false
+04.123  P1 BATTLE CLEANUP discardedDice=3 returnedCritters=1 refreshed=false
+04.124  ROUND 4 COMPLETE BATTLE: Battle_Barkskin_Swish
+
+04.125  P1 VP=5 S=1D12 D=1D4,2D6 Wa=1 BF[pb] G[4R7 1V9]
+04.126  P2 VP=1 S=1D6,1D8 D=1D4,1D6 B=1 W=1 Wa=2 BF[rb] G[2R5 2R7 1V9 1V11]
+
+05.001  ROUND 5 REVEAL CULTIVATION: Resource_Water_Compost [GAIN_WATER_TOKEN | UPGRADE_DIE_FROM_HAND]
+05.002  P1 ROLL D12=3 reason=DRAW
+05.003  P1 ROLL D4=2 reason=DRAW
+05.004    P1 ROLL REWARD WISP_GAINED wisp=Wisp_Mulch_Die
+05.005  P1 ROLL D6=3 reason=DRAW
+05.006  P1 CULTIVATION OPENING DRAW complete (3 dice)
+05.007  P2 ROLL D6=5 reason=DRAW
+05.008  P2 ROLL D8=1 reason=DRAW
+05.009  P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+05.010    P2 ROLL REWARD CRITTER_GAINED critter=BEE
+05.011  P2 ROLL D4=3 reason=DRAW
+05.012  P2 CULTIVATION OPENING DRAW complete (3 dice)
+05.013  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Compost [1=true:GAIN_WATER_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+05.014  P1 DECISION Support(GrowthPop(5, card#3)) score=78 (base=35, +10 Best upgraded die's average minus its current face, +12 Improves an available Buy tier, +12 Upgrade remains useful in later rounds, +9 Behind permanent dice-development target)
+05.015  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:5:3 legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D12#0@3,CULT_SUPPORT:WATER_REROLL:D4#1@2,CULT_SUPPORT:WATER_REROLL:D6#2@3 mainsRemaining=2
+05.016  Round effect choice: 1 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+05.017  P1 DECISION D6=3@2 score=92 (base=50, +12 Target value swing, +30 Target crosses Buy threshold)
+05.018  P1 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:2:D6@3 reference=DIE:2:D6@3
+05.019  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Compost [1=true:GAIN_WATER_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+05.020  P2 DECISION Main(ActivatePlant(Root_07_01#2/FACE_UP)) score=92 (base=35, +18 Best upgraded die's average minus its current face, +12 Improves an available Buy tier, +12 Upgrade remains useful in later rounds, +6 Shared Creature Refresh Value, +9 Behind permanent dice-development target)
+05.021  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@5,CULT_SUPPORT:WATER_REROLL:D8#1@1,CULT_SUPPORT:WATER_REROLL:D4#2@3,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6 mainsRemaining=2
+05.022  Round effect choice: 2 selected=ACTIVATE_PLANT legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+05.023  P2 DECISION D8=1@1 score=80 (base=50, +20 Target value swing, +10 Target crosses Buy threshold)
+05.024  P2 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:1:D8@1 reference=DIE:1:D8@1
+05.025  P1 CULTIVATION SUPPORT GROWTH_POP
+05.026    P1 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+05.027      P1 UPGRADE D6=3 -> D10 destination=HAND
+05.028      P1 ROLL D10=9 reason=ROLL
+05.029    P1 Growth Pop 5 used on Root_07_01 #3
+05.030  P2 CULTIVATION MAIN ACTIVATE_PLANT #1
+05.031    P2 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+05.032      P2 UPGRADE D8=1 -> D10 destination=HAND
+05.033      P2 ROLL D10=1 reason=ROLL
+05.034      P2 DECISION WORM score=70 (base=50, +20 Ordinary Critter reward preference)
+05.035        P2 ROLL REWARD CRITTER_GAINED critter=WORM
+05.036  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Compost [1=true:GAIN_WATER_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+05.037  P1 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+05.038  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D12#0@3,CULT_SUPPORT:WATER_REROLL:D4#1@2,CULT_SUPPORT:WATER_REROLL:D10#2@9 mainsRemaining=2
+05.039  Round effect choice: 1 selected=ROUND_EFFECT_1 legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+05.040  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Compost [1=true:GAIN_WATER_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+05.041  P2 DECISION Support(GrowthPop(5, card#1)) score=122 (base=35, +22 Best upgraded die's average minus its current face, +12 Improves an available Buy tier, +12 Upgrade remains useful in later rounds, +32 Shared Creature Refresh Value, +9 Behind permanent dice-development target)
+05.042  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:5:1 legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@5,CULT_SUPPORT:WATER_REROLL:D4#1@3,CULT_SUPPORT:WATER_REROLL:D10#2@1,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6 mainsRemaining=1
+05.043  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+05.044  P2 DECISION D10=1@2 score=94 (base=50, +24 Target value swing, +20 Target crosses Buy threshold)
+05.045  P2 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:2:D10@1 reference=DIE:2:D10@1
+05.046  P1 CULTIVATION MAIN ROUND_EFFECT_1 #1
+05.047    P1 CULTIVATION EFFECT ROUND Resource_Water_Compost:FIRST: GAIN_WATER_TOKEN
+05.048  P2 CULTIVATION SUPPORT GROWTH_POP
+05.049    P2 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+05.050      P2 UPGRADE D10=1 -> D12 destination=HAND
+05.051      P2 ROLL D12=9 reason=ROLL
+05.052    P2 Growth Pop 5 used on Root_07_01 #1
+05.053  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Compost [1=true:GAIN_WATER_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+05.054  P1 DECISION Main(RoundEffect1) score=63 (base=35, +28 Gain a Water, worth a kept Water)
+05.055  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D12#0@3,CULT_SUPPORT:WATER_REROLL:D4#1@2,CULT_SUPPORT:WATER_REROLL:D10#2@9 mainsRemaining=1
+05.056  Round effect choice: 1 selected=ROUND_EFFECT_1 legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+05.057  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Compost [1=true:GAIN_WATER_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+05.058  P2 DECISION Support(UseWaterRefresh) score=129 (base=35, +122 Spent Plants and Butterflies made Ready, -28 Spends Water, worth 7.0 pips)
+05.059  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:WATER_REFRESH legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@5,CULT_SUPPORT:WATER_REROLL:D4#1@3,CULT_SUPPORT:WATER_REROLL:D12#2@9,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6 mainsRemaining=1
+05.060  Round effect choice: 2 selected=support/done legal=DRAW,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+05.061  P2 CULTIVATION SUPPORT WATER_REFRESH
+05.062    P2 REFRESH
+05.063  P1 CULTIVATION MAIN ROUND_EFFECT_1 #2
+05.064    P1 CULTIVATION EFFECT ROUND Resource_Water_Compost:FIRST: GAIN_WATER_TOKEN
+05.065  P1 DECISION Support(UseWaterRefresh) score=52 (base=35, +45 Spent Plants and Butterflies made Ready, -28 Spends Water, worth 7.0 pips)
+05.066  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:WATER_REFRESH legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D12#0@3,CULT_SUPPORT:WATER_REROLL:D4#1@2,CULT_SUPPORT:WATER_REROLL:D10#2@9 mainsRemaining=0
+05.067  P1 CULTIVATION SUPPORT WATER_REFRESH
+05.068    P1 REFRESH
+05.069  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Compost [1=true:GAIN_WATER_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+05.070  P2 DECISION Main(ActivatePlant(Vine_11_04#3/FACE_UP)) score=65 (base=35, +12 Best eligible die-to-maximum gain, +18 Activates Root Awakening: its gain now less its hold-for-Battle cost)
+05.071  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@5,CULT_SUPPORT:WATER_REROLL:D4#1@3,CULT_SUPPORT:WATER_REROLL:D12#2@9,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6,CULT_SUPPORT:BUTTERFLY:RED:D6#0@5,CULT_SUPPORT:BUTTERFLY:RED:D4#1@3,CULT_SUPPORT:BUTTERFLY:RED:D12#2@9 mainsRemaining=1
+05.072  Round effect choice: 2 selected=ACTIVATE_PLANT legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=false
+05.073  P2 CULTIVATION MAIN ACTIVATE_PLANT #2
+05.074    P2 CULTIVATION EFFECT PLANT Vine_11_04: MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT
+05.075      P2 DECISION D12=9@2 score=62 (base=50, +12 Target value swing)
+05.076      P2 PLANT EFFECT DECISION Vine_11_04 MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT DIE selected=DIE:2:D12@9 reference=DIE:2:D12@9
+05.077      P2 DECISION Plant(Root_07_01#1, FACE_UP) score=18 (base=18)
+05.078      P2 PLANT EFFECT DECISION Vine_11_04 MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT PLANT_EFFECT selected=PLANT:Root_07_01:1:true reference=PLANT:Root_07_01:1:true
+05.079      P2 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+05.080        P2 DECISION D4=3@1 score=58 (base=50, +8 Target value swing)
+05.081        P2 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:1:D4@3 reference=DIE:1:D4@3
+05.082        P2 UPGRADE D4=3 -> D8 destination=HAND
+05.083        P2 ROLL D8=1 reason=ROLL
+05.084        P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+05.085          P2 ROLL REWARD CRITTER_GAINED critter=BEE
+05.086  P1 DECISION Support(UseButterfly(PURPLE, D12=3@0)) score=38 (base=35, +15 Expected keep-the-better reroll gain, -12 Spends Butterfly, worth 3.0 pips)
+05.087  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:BUTTERFLY:PURPLE:D12#0@3 legal=CULT_SUPPORT:BUTTERFLY:PURPLE:D12#0@3,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#1@2,CULT_SUPPORT:BUTTERFLY:PURPLE:D10#2@9 mainsRemaining=0
+05.088  P1 CULTIVATION SUPPORT BUTTERFLY
+05.089    P1 ROLL D12=10 reason=ROLL rewards=DEFER
+05.090    P1 DECISION REROLLED score=50 (base=50)
+05.091  P2 DECISION Support(UseWormFlip(card#1)) score=57 (base=35, +47 Half the flipped Plant's value, -25 Spends Worm, worth 6.25 pips)
+05.092  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:WORM_FLIP:1 legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@5,CULT_SUPPORT:WATER_REROLL:D12#1@12,CULT_SUPPORT:WATER_REROLL:D8#2@1,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6,CULT_SUPPORT:BUTTERFLY:RED:D6#0@5,CULT_SUPPORT:BUTTERFLY:RED:D12#1@12,CULT_SUPPORT:BUTTERFLY:RED:D8#2@1 mainsRemaining=0
+05.093  P2 CULTIVATION SUPPORT WORM_FLIP
+05.094  P1 DECISION Done score=35 (base=35)
+05.095  P2 DECISION Support(UseButterfly(RED, D8=1@2)) score=37 (base=35, +14 Expected keep-the-better reroll gain, -12 Spends Butterfly, worth 3.0 pips)
+05.096  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:BUTTERFLY:RED:D8#2@1 legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@5,CULT_SUPPORT:WATER_REROLL:D12#1@12,CULT_SUPPORT:WATER_REROLL:D8#2@1,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6,CULT_SUPPORT:BUTTERFLY:RED:D6#0@5,CULT_SUPPORT:BUTTERFLY:RED:D12#1@12,CULT_SUPPORT:BUTTERFLY:RED:D8#2@1 mainsRemaining=0
+05.097  P2 CULTIVATION SUPPORT BUTTERFLY
+05.098    P2 ROLL D8=2 reason=ROLL rewards=DEFER
+05.099    P2 DECISION REROLLED score=10 (base=10)
+05.100      P2 ROLL REWARD WISP_GAINED wisp=Wisp_Mulch_Die
+05.101  P2 DECISION Done score=35 (base=35)
+05.102  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@5,CULT_SUPPORT:WATER_REROLL:D12#1@12,CULT_SUPPORT:WATER_REROLL:D8#2@2,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6 mainsRemaining=0
+05.103  BUY ORDER P2(D6=5 D12=12 D8=2 B+2 B+2 W+1 B+2 -> 26) -> P1(D12=10 D4=2 D10=9 -> 21)
+05.104  P2 DECISION Buy Root Four More + D20 score=620 (base=0, +20 1 VP at 5.0 pips, +48 Effect gains 5.5 pips a use x 2.2 uses left, +216 D20: 6.0 pips against your dice's average of 4.5, +36 Your dice average 1.0 pips below 5.5, +336 Only 4 dice, short of 5: a whole D20 in your hands, -36 Spends 3 bee(s))
+05.105  P2 BUY DECISION round=5 cult=4 stage=0 power=26 outcome=PURCHASE selected=Root_05_02
+05.106  P2 DECISION GraftPlacement(LEFT@-4,-1) score=100 (base=60, +40 Future growth is adequate)
+05.107  P2 PURCHASE PLANT Root_05_02 cost=5 paid=5 overpay=0
+05.108    P2 GRAFT Root_05_02
+05.109  P2 BUY DECISION round=5 cult=4 stage=1 power=21 outcome=PURCHASE selected=D20
+05.110  P2 PURCHASE DIE D20 cost=20 paid=20 overpay=0
+05.111  P2 BUY DECISION round=5 cult=4 stage=2 power=1 outcome=NO_LEGAL_ITEMS selected=none
+05.112  P1 DECISION Buy D20 score=588 (base=0, +216 D20: 6.0 pips against your dice's average of 4.5, +36 Your dice average 1.0 pips below 5.5, +336 Only 4 dice, short of 5: a whole D20 in your hands)
+05.113  P1 BUY DECISION round=5 cult=4 stage=0 power=21 outcome=PURCHASE selected=D20
+05.114  P1 PURCHASE DIE D20 cost=20 paid=21 overpay=1
+05.115  P1 BUY DECISION round=5 cult=4 stage=1 power=0 outcome=NO_LEGAL_ITEMS selected=none
+05.116  P1 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=false
+05.117  P2 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=false
+05.118  ROUND 5 COMPLETE CULTIVATION: Resource_Water_Compost
+
+05.119  P1 VP=5 S=1D6 D=1D4,1D10,1D12,1D20 Wa=2 Wi=1 BF[pb] G[4R7 1V9]
+05.120  P2 VP=1 S=1D6 D=1D6,1D8,1D12,1D20 W=1 Wa=1 Wi=1 BF[rb] G[3R5 2R7 1V9 1V11]
+
+06.001  ROUND 6 REVEAL CULTIVATION: Resource_Water_Mulch [GAIN_WATER_TOKEN | MULCH_DIE_FROM_HAND]
+06.002  P1 ROLL D6=2 reason=DRAW
+06.003    P1 ROLL REWARD WISP_GAINED wisp=Wisp_Gain_Critters
+06.004  P1 ROLL D4=4 reason=DRAW
+06.005  P1 ROLL D10=6 reason=DRAW
+06.006  P1 CULTIVATION OPENING DRAW complete (3 dice)
+06.007  P2 ROLL D6=6 reason=DRAW
+06.008  P2 ROLL D6=4 reason=DRAW
+06.009  P2 ROLL D8=7 reason=DRAW
+06.010  P2 CULTIVATION OPENING DRAW complete (3 dice)
+06.011  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Mulch [1=true:GAIN_WATER_TOKEN | 2=true:MULCH_DIE_FROM_HAND]
+06.012  P1 DECISION Main(Draw) score=72 (base=35, +26 D12: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=10.40, rollRewardChance=0.167, cultivationRoundsRemaining=3, buyPower=12, affordableTier=12, +11 Chance the drawn die reaches a new Buy cost)
+06.013  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+06.014  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@2,CULT_SUPPORT:WATER_REROLL:D4#1@4,CULT_SUPPORT:WATER_REROLL:D10#2@6,CULT_SUPPORT:WISP:Wisp_Gain_Critters mainsRemaining=2
+06.015  Round effect choice: 1 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=true
+06.016  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Mulch [1=true:GAIN_WATER_TOKEN | 2=true:MULCH_DIE_FROM_HAND]
+06.017  P2 DECISION Main(Draw) score=72 (base=35, +26 D12: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=10.40, rollRewardChance=0.167, cultivationRoundsRemaining=3, buyPower=18, affordableTier=17, +11 Chance the drawn die reaches a new Buy cost)
+06.018  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@6,CULT_SUPPORT:WATER_REROLL:D6#1@4,CULT_SUPPORT:WATER_REROLL:D8#2@7,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6,CULT_SUPPORT:WORM_FLIP:7 mainsRemaining=2
+06.019  Round effect choice: 2 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=true
+06.020  P1 CULTIVATION MAIN DRAW #1
+06.021    P1 ROLL D12=10 reason=DRAW
+06.022  P2 CULTIVATION MAIN DRAW #1
+06.023    P2 ROLL D12=6 reason=DRAW
+06.024  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Mulch [1=true:GAIN_WATER_TOKEN | 2=true:MULCH_DIE_FROM_HAND]
+06.025  P1 DECISION Main(Draw) score=77 (base=35, +42 D20: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=10.40, rollRewardChance=0.100, cultivationRoundsRemaining=3, buyPower=22, affordableTier=20)
+06.026  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+06.027  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@2,CULT_SUPPORT:WATER_REROLL:D4#1@4,CULT_SUPPORT:WATER_REROLL:D10#2@6,CULT_SUPPORT:WATER_REROLL:D12#3@10,CULT_SUPPORT:WISP:Wisp_Gain_Critters mainsRemaining=1
+06.028  Round effect choice: 1 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=true
+06.029  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Water_Mulch [1=true:GAIN_WATER_TOKEN | 2=true:MULCH_DIE_FROM_HAND]
+06.030  P2 DECISION Main(Draw) score=77 (base=35, +42 D20: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=10.40, rollRewardChance=0.100, cultivationRoundsRemaining=3, buyPower=24, affordableTier=20)
+06.031  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@6,CULT_SUPPORT:WATER_REROLL:D6#1@4,CULT_SUPPORT:WATER_REROLL:D8#2@7,CULT_SUPPORT:WATER_REROLL:D12#3@6,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6,CULT_SUPPORT:WORM_FLIP:7 mainsRemaining=1
+06.032  Round effect choice: 2 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_WATER_TOKEN,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=2 BattleNext=true
+06.033  P1 CULTIVATION MAIN DRAW #2
+06.034    P1 ROLL D20=1 reason=DRAW
+06.035    P1 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+06.036      P1 ROLL REWARD CRITTER_GAINED critter=BEE
+06.037  P2 CULTIVATION MAIN DRAW #2
+06.038    P2 ROLL D20=5 reason=DRAW
+06.039  P1 DECISION Support(GrowthPop(5, card#5)) score=96 (base=35, +76 Best lowest-value die can be set to maximum, -15 Hold for Battle)
+06.040  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+06.041  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:5:5 legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@2,CULT_SUPPORT:WATER_REROLL:D4#1@4,CULT_SUPPORT:WATER_REROLL:D10#2@6,CULT_SUPPORT:WATER_REROLL:D12#3@10,CULT_SUPPORT:WATER_REROLL:D20#4@1,CULT_SUPPORT:WISP:Wisp_Gain_Critters mainsRemaining=0
+06.042  P2 DECISION Support(GrowthPop(5, card#1)) score=47 (base=35, +18 Best upgraded die's average minus its current face, +9 Upgrade remains useful in later rounds, -15 Hold for Battle)
+06.043  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:5:1 legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@6,CULT_SUPPORT:WATER_REROLL:D6#1@4,CULT_SUPPORT:WATER_REROLL:D8#2@7,CULT_SUPPORT:WATER_REROLL:D12#3@6,CULT_SUPPORT:WATER_REROLL:D20#4@5,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6,CULT_SUPPORT:WORM_FLIP:7 mainsRemaining=0
+06.044  P2 DECISION D12=6@3 score=70 (base=50, +20 Target value swing)
+06.045  P2 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:3:D12@6 reference=DIE:3:D12@6
+06.046  P1 CULTIVATION SUPPORT GROWTH_POP
+06.047    P1 CULTIVATION EFFECT PLANT Vine_09_01: SET_LOWEST_VALUE_DIE_TO_MAX
+06.048      P1 DECISION D20=1@4 score=126 (base=50, +76 Target value swing)
+06.049      P1 PLANT EFFECT DECISION Vine_09_01 SET_LOWEST_VALUE_DIE_TO_MAX DIE selected=DIE:4:D20@1 reference=DIE:4:D20@1
+06.050    P1 Growth Pop 5 used on Vine_09_01 #5
+06.051  P2 CULTIVATION SUPPORT GROWTH_POP
+06.052    P2 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+06.053      P2 UPGRADE D12=6 -> D20 destination=HAND
+06.054      P2 ROLL D20=3 reason=ROLL
+06.055    P2 Growth Pop 5 used on Root_07_01 #1
+06.056  P1 DECISION Support(PlayWisp(Wisp_Gain_Critters/Whispering Wings effect=GAIN_ANY_TWO_CRITTERS VP=1)) score=39 (base=35, +24 Two critters held, -20 Gives up the Wisp's 1 VP)
+06.057  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+06.058  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:WISP:Wisp_Gain_Critters legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@2,CULT_SUPPORT:WATER_REROLL:D4#1@4,CULT_SUPPORT:WATER_REROLL:D10#2@6,CULT_SUPPORT:WATER_REROLL:D12#3@10,CULT_SUPPORT:WATER_REROLL:D20#4@20,CULT_SUPPORT:WISP:Wisp_Gain_Critters mainsRemaining=0
+06.059  P1 CULTIVATION SUPPORT WISP
+06.060    P1 CULTIVATION EFFECT WISP Wisp_Gain_Critters: GAIN_ANY_TWO_CRITTERS
+06.061      P1 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+06.062      P1 DECISION WORM score=70 (base=50, +20 Ordinary Critter reward preference)
+06.063  P2 DECISION Support(UseWaterRefresh) score=68 (base=35, +65 Spent Plants and Butterflies made Ready, -32 Spends Water, worth 8.0 pips)
+06.064  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:WATER_REFRESH legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@6,CULT_SUPPORT:WATER_REROLL:D6#1@4,CULT_SUPPORT:WATER_REROLL:D8#2@7,CULT_SUPPORT:WATER_REROLL:D20#3@5,CULT_SUPPORT:WATER_REROLL:D20#4@3,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6,CULT_SUPPORT:WORM_FLIP:7 mainsRemaining=0
+06.065  P2 CULTIVATION SUPPORT WATER_REFRESH
+06.066    P2 REFRESH
+06.067  P1 DECISION Done score=35 (base=35)
+06.068  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D6#0@2,CULT_SUPPORT:WATER_REROLL:D4#1@4,CULT_SUPPORT:WATER_REROLL:D10#2@6,CULT_SUPPORT:WATER_REROLL:D12#3@10,CULT_SUPPORT:WATER_REROLL:D20#4@20,CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5 mainsRemaining=0
+06.069  P2 DECISION Support(UseButterfly(RED, D20=3@4)) score=54 (base=35, +31 Expected keep-the-better reroll gain, -12 Spends Butterfly, worth 3.0 pips)
+06.070  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:BUTTERFLY:RED:D20#4@3 legal=CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6,CULT_SUPPORT:WORM_FLIP:7,CULT_SUPPORT:BUTTERFLY:RED:D6#0@6,CULT_SUPPORT:BUTTERFLY:RED:D6#1@4,CULT_SUPPORT:BUTTERFLY:RED:D8#2@7,CULT_SUPPORT:BUTTERFLY:RED:D20#3@5,CULT_SUPPORT:BUTTERFLY:RED:D20#4@3 mainsRemaining=0
+06.071  P2 CULTIVATION SUPPORT BUTTERFLY
+06.072    P2 ROLL D20=15 reason=ROLL rewards=DEFER
+06.073    P2 DECISION REROLLED score=75 (base=75)
+06.074  P2 DECISION Done score=35 (base=35)
+06.075  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WORM_FLIP:1,CULT_SUPPORT:WORM_FLIP:2,CULT_SUPPORT:WORM_FLIP:3,CULT_SUPPORT:WORM_FLIP:4,CULT_SUPPORT:WORM_FLIP:5,CULT_SUPPORT:WORM_FLIP:6,CULT_SUPPORT:WORM_FLIP:7 mainsRemaining=0
+06.076  BUY ORDER P1(D6=2 D4=4 D10=6 D12=10 D20=20 B+2 B+2 W+1 -> 47) -> P2(D6=6 D6=4 D8=7 D20=5 D20=15 W+1 -> 38)
+06.077  P1 DECISION Buy Bloom Backflip + D20 score=280 (base=0, +40 2 VP at 5.0 pips, +67 Effect gains 9.33 pips a use x 1.8 uses left, +173 D20: 4.8 pips against your dice's average of 5.7)
+06.078  P1 BUY DECISION round=6 cult=5 stage=0 power=47 outcome=PURCHASE selected=Flower_14_02
+06.079  P1 DECISION GraftPlacement(RIGHT@1,1) score=80 (base=60, +20 Future growth is constrained)
+06.080  P1 PURCHASE PLANT Flower_14_02 cost=14 paid=14 overpay=0
+06.081    P1 GRAFT Flower_14_02
+06.082  P1 BUY DECISION round=6 cult=5 stage=1 power=33 outcome=PURCHASE selected=D20
+06.083  P1 PURCHASE DIE D20 cost=20 paid=20 overpay=0
+06.084  P1 DECISION Buy Root Four More + Root Four More score=163 (base=0, +20 1 VP at 5.0 pips, +41 Effect gains 5.75 pips a use x 1.8 uses left, -12 Spends 1 bee(s), -8 Spends 1 worm(s), +20 1 VP at 5.0 pips, +41 Effect gains 5.75 pips a use x 1.8 uses left, +61 Reaches a Growth Pop: 6.74 pips a use x 4.5 rounds x 0.5)
+06.085  P1 BUY DECISION round=6 cult=5 stage=2 power=13 outcome=PURCHASE selected=Root_05_02
+06.086  P1 DECISION GraftPlacement(LEFT@-3,-1) score=81 (base=60, +20 Future growth is constrained, +1 Prefer the less-developed side when topology is equivalent)
+06.087  P1 PURCHASE PLANT Root_05_02 cost=5 paid=5 overpay=0
+06.088    P1 GRAFT Root_05_02
+06.089  P1 BUY DECISION round=6 cult=5 stage=3 power=8 outcome=PURCHASE selected=Root_05_02
+06.090  P1 DECISION GraftPlacement(LEFT@-4,-1) score=81 (base=60, +20 Future growth is constrained, +1 Prefer the less-developed side when topology is equivalent)
+06.091  P1 PURCHASE PLANT Root_05_02 cost=5 paid=6 overpay=1
+06.092    P1 Growth Pop 8 earned
+06.093    P1 GRAFT Root_05_02
+06.094  P1 BUY DECISION round=6 cult=5 stage=4 power=2 outcome=NO_LEGAL_ITEMS selected=none
+06.095  P2 DECISION Buy Low & Behold + D20 score=288 (base=0, +40 2 VP at 5.0 pips, +58 Effect gains 8.0 pips a use x 1.8 uses left, +46 Reaches a Growth Pop: 5.09 pips a use x 4.5 rounds x 0.5, +144 D20: 4.0 pips against your dice's average of 6.5)
+06.096  P2 BUY DECISION round=6 cult=5 stage=0 power=38 outcome=PURCHASE selected=Vine_09_01
+06.097  P2 DECISION GraftPlacement(RIGHT@2,0) score=101 (base=60, +40 Future growth is adequate, +1 Prefer the less-developed side when topology is equivalent)
+06.098  P2 PURCHASE PLANT Vine_09_01 cost=9 paid=10 overpay=1
+06.099    P2 Growth Pop 8 earned
+06.100    P2 GRAFT Vine_09_01
+06.101  P2 BUY DECISION round=6 cult=5 stage=1 power=28 outcome=PURCHASE selected=D20
+06.102  P2 PURCHASE DIE D20 cost=20 paid=22 overpay=2
+06.103  P2 DECISION Buy Root Four More score=70 (base=0, +20 1 VP at 5.0 pips, +50 Effect gains 7.0 pips a use x 1.8 uses left)
+06.104  P2 BUY DECISION round=6 cult=5 stage=2 power=6 outcome=PURCHASE selected=Root_05_02
+06.105  P2 DECISION GraftPlacement(LEFT@-5,-1) score=100 (base=60, +40 Future growth is adequate)
+06.106  P2 PURCHASE PLANT Root_05_02 cost=5 paid=5 overpay=0
+06.107    P2 GRAFT Root_05_02
+06.108  P2 BUY DECISION round=6 cult=5 stage=3 power=1 outcome=NO_LEGAL_ITEMS selected=none
+06.109  P1 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=false
+06.110  P2 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=false
+06.111  ROUND 6 COMPLETE CULTIVATION: Resource_Water_Mulch
+
+06.112  P1 VP=5 S=- D=1D4,1D6,1D10,1D12,2D20 B=1 Wa=2 Wi=1 BF[pb] G[2R5 4R7 1V9 1F14]
+06.113  P2 VP=1 S=- D=2D6,1D8,3D20 W=1 Wi=1 BF[rb] G[4R5 2R7 2V9 1V11]
+
+07.001  ROUND 7 REVEAL BATTLE: Battle_Bubble_Burrow [UPGRADE_DISCARD_IN_PLACE | GAIN_TWO_WORMS]
+07.002  P1 ROLL D4=4 reason=DRAW
+07.003  P1 ROLL D6=3 reason=DRAW
+07.004  P1 ROLL D10=10 reason=DRAW
+07.005  P1 BATTLE OPENING DRAW complete (3 dice)
+07.006  P2 ROLL D6=2 reason=DRAW
+07.007    P2 ROLL REWARD WISP_GAINED wisp=Wisp_Gain_Critters
+07.008  P2 ROLL D6=1 reason=DRAW
+07.009  P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+07.010    P2 ROLL REWARD CRITTER_GAINED critter=BEE
+07.011  P2 ROLL D8=4 reason=DRAW
+07.012  P2 BATTLE OPENING DRAW complete (3 dice)
+07.013  BATTLE ORDER P1(D10=10) -> P2(D8=4)
+07.014  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Bubble_Burrow [1=false:UPGRADE_DISCARD_IN_PLACE | 2=true:GAIN_TWO_WORMS]
+07.015  P1 DECISION Draw score=215 (base=35, +7 Battle D12 expected pips and available roll rewards (not Cultivation x4), +173 Projected Battle Strike consequence, averaged over the die's faces; Strike VP included once)
+07.016  Round effect choice: 1 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_2 stage=FIRST effects=[1=UPGRADE_DISCARD_IN_PLACE,2=GAIN_TWO_WORMS] Sunlight=0 BattlesRemaining=1 BattleNext=false
+07.017  P1 BATTLE MAIN DRAW stage=FIRST
+07.018    P1 ROLL D12=10 reason=DRAW
+07.019    P1 DECISION BOTTOM score=210 (base=210)
+07.020    P1 BATTLE DIE D12=10 -> ROW#3
+07.021  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Bubble_Burrow [1=false:UPGRADE_DISCARD_IN_PLACE | 2=true:GAIN_TWO_WORMS]
+07.022  P2 DECISION ActivatePlant(Vine_11_04#3/FACE_UP) score=843 (base=35, +504 Best die up to a D12 set to its maximum, +304 Activates Root Four More)
+07.023  Round effect choice: 2 selected=ACTIVATE_PLANT legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_2 stage=FIRST effects=[1=UPGRADE_DISCARD_IN_PLACE,2=GAIN_TWO_WORMS] Sunlight=0 BattlesRemaining=1 BattleNext=false
+07.024  P2 BATTLE MAIN ACTIVATE_PLANT stage=FIRST
+07.025    P2 BATTLE EFFECT PLANT Vine_11_04: MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT
+07.026      P2 DECISION D6=2@0 score=504 (base=504, +0 Immediate Battle realization for deterministic own-die transform)
+07.027      P2 PLANT EFFECT DECISION Vine_11_04 MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT DIE selected=DIE:0:D6@2 reference=DIE:0:D6@2
+07.028      P2 DECISION Plant(Root_05_02#4, FACE_UP) score=304 (base=304)
+07.029      P2 PLANT EFFECT DECISION Vine_11_04 MAXIMIZE_UP_TO_D12_ACTIVATE_ROOT PLANT_EFFECT selected=PLANT:Root_05_02:4:true reference=PLANT:Root_05_02:4:true
+07.030      P2 BATTLE EFFECT PLANT Root_05_02: DISTRIBUTE_FOUR_RAISES
+07.031        P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:1:D6@1 reference=DIE:1:D6@1
+07.032        P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:2:D8@4 reference=DIE:2:D8@4
+07.033        P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:1:D6@2 reference=DIE:1:D6@2
+07.034        P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:2:D8@5 reference=DIE:2:D8@5
+07.035  GRID ROW #1 [P1 D10=10 -> 10] [P2 D8=6 -> 6]
+07.036  GRID ROW #2 [P1 D4=4 -> 4] [P2 D6=6 -> 6]
+07.037  GRID ROW #3 [P1 D6=3 D12=10 -> 13] [P2 D6=3 -> 3]
+07.038  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Bubble_Burrow [1=false:UPGRADE_DISCARD_IN_PLACE | 2=true:GAIN_TWO_WORMS]
+07.039  P1 DECISION Support(PlaceCritter(BEE -> MIDDLE)) score=402 (base=402, +0 Projected direct Battle Swing)
+07.040  Round effect choice: 1 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=UPGRADE_DISCARD_IN_PLACE,2=GAIN_TWO_WORMS] Sunlight=0 BattlesRemaining=1 BattleNext=false
+07.041  P1 BATTLE SUPPORT CRITTER_BEE row=MIDDLE
+07.042  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Bubble_Burrow [1=false:UPGRADE_DISCARD_IN_PLACE | 2=true:GAIN_TWO_WORMS]
+07.043  P2 DECISION Support(PlaceCritter(BEE -> MIDDLE)) score=502 (base=502, +0 Projected direct Battle Swing)
+07.044  P2 BATTLE WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+07.045  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=UPGRADE_DISCARD_IN_PLACE,2=GAIN_TWO_WORMS] Sunlight=0 BattlesRemaining=1 BattleNext=false
+07.046  P2 BATTLE SUPPORT CRITTER_BEE row=MIDDLE
+07.047  GRID ROW #1 [P1 D10=10 -> 10] [P2 D8=6 -> 6]
+07.048  GRID ROW #2 [P1 D4=4 B+2 -> 6] [P2 D6=6 B+2 -> 8]
+07.049  GRID ROW #3 [P1 D6=3 D12=10 -> 13] [P2 D6=3 -> 3]
+07.050  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Bubble_Burrow [1=false:UPGRADE_DISCARD_IN_PLACE | 2=true:GAIN_TWO_WORMS]
+07.051  P1 DECISION FinalMain(Draw) score=537 (base=35, +11 Battle D20 expected pips and available roll rewards (not Cultivation x4), +491 Projected Battle Strike consequence, averaged over the die's faces; Strike VP included once)
+07.052  Round effect choice: 1 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_2 stage=FINAL effects=[1=UPGRADE_DISCARD_IN_PLACE,2=GAIN_TWO_WORMS] Sunlight=0 BattlesRemaining=1 BattleNext=false
+07.053  P1 BATTLE MAIN DRAW stage=FINAL
+07.054    P1 ROLL D20=5 reason=DRAW
+07.055    P1 DECISION MIDDLE score=505 (base=505)
+07.056    P1 BATTLE DIE D20=5 -> ROW#2
+07.057  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Bubble_Burrow [1=false:UPGRADE_DISCARD_IN_PLACE | 2=true:GAIN_TWO_WORMS]
+07.058  P2 DECISION Support(PlayWisp(Wisp_Gain_Critters/Whispering Wings effect=GAIN_ANY_TWO_CRITTERS VP=1)) score=36 (base=35, +6 Two critters held, -5 Gives up the Wisp's 1 VP, +0 Acting-last tempo modifies useful soft Support)
+07.059  P2 BATTLE WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+07.060  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=UPGRADE_DISCARD_IN_PLACE,2=GAIN_TWO_WORMS] Sunlight=0 BattlesRemaining=1 BattleNext=false
+07.061  P2 BATTLE SUPPORT WISP
+07.062    P2 BATTLE EFFECT WISP Wisp_Gain_Critters: GAIN_ANY_TWO_CRITTERS
+07.063      P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+07.064      P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+07.065  GRID ROW #1 [P1 D10=10 -> 10] [P2 D8=6 -> 6]
+07.066  GRID ROW #2 [P1 D4=4 D20=5 B+2 -> 11] [P2 D6=6 B+2 -> 8]
+07.067  GRID ROW #3 [P1 D6=3 D12=10 -> 13] [P2 D6=3 -> 3]
+07.068  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Bubble_Burrow [1=false:UPGRADE_DISCARD_IN_PLACE | 2=true:GAIN_TWO_WORMS]
+07.069  P2 DECISION Support(PlaceCritter(BEE -> TOP)) score=2 (base=2, +0 Projected direct Battle Swing)
+07.070  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=UPGRADE_DISCARD_IN_PLACE,2=GAIN_TWO_WORMS] Sunlight=0 BattlesRemaining=1 BattleNext=false
+07.071  P2 BATTLE SUPPORT CRITTER_BEE row=TOP
+07.072  GRID ROW #1 [P1 D10=10 -> 10] [P2 D8=6 B+2 -> 8]
+07.073  GRID ROW #2 [P1 D4=4 D20=5 B+2 -> 11] [P2 D6=6 B+2 -> 8]
+07.074  GRID ROW #3 [P1 D6=3 D12=10 -> 13] [P2 D6=3 -> 3]
+07.075  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Bubble_Burrow [1=false:UPGRADE_DISCARD_IN_PLACE | 2=true:GAIN_TWO_WORMS]
+07.076  P2 DECISION Support(PlaceCritter(BEE -> TOP)) score=402 (base=402, +0 Projected direct Battle Swing)
+07.077  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=UPGRADE_DISCARD_IN_PLACE,2=GAIN_TWO_WORMS] Sunlight=0 BattlesRemaining=1 BattleNext=false
+07.078  P2 BATTLE SUPPORT CRITTER_BEE row=TOP
+07.079  GRID ROW #1 [P1 D10=10 -> 10] [P2 D8=6 B+2 B+2 -> 10]
+07.080  GRID ROW #2 [P1 D4=4 D20=5 B+2 -> 11] [P2 D6=6 B+2 -> 8]
+07.081  GRID ROW #3 [P1 D6=3 D12=10 -> 13] [P2 D6=3 -> 3]
+07.082  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Bubble_Burrow [1=false:UPGRADE_DISCARD_IN_PLACE | 2=true:GAIN_TWO_WORMS]
+07.083  P2 DECISION Support(PlaceCritter(WORM -> TOP)) score=501 (base=501, +0 Projected direct Battle Swing)
+07.084  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=UPGRADE_DISCARD_IN_PLACE,2=GAIN_TWO_WORMS] Sunlight=0 BattlesRemaining=1 BattleNext=false
+07.085  P2 BATTLE SUPPORT CRITTER_WORM row=TOP
+07.086  GRID ROW #1 [P1 D10=10 -> 10] [P2 D8=6 B+2 B+2 W+1 -> 11]
+07.087  GRID ROW #2 [P1 D4=4 D20=5 B+2 -> 11] [P2 D6=6 B+2 -> 8]
+07.088  GRID ROW #3 [P1 D6=3 D12=10 -> 13] [P2 D6=3 -> 3]
+07.089  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Bubble_Burrow [1=false:UPGRADE_DISCARD_IN_PLACE | 2=true:GAIN_TWO_WORMS]
+07.090  P2 DECISION FinalMain(Draw) score=502 (base=35, +11 Battle D20 expected pips and available roll rewards (not Cultivation x4), +456 Projected Battle Strike consequence, averaged over the die's faces; Strike VP included once)
+07.091  Round effect choice: 2 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_2 stage=FINAL effects=[1=UPGRADE_DISCARD_IN_PLACE,2=GAIN_TWO_WORMS] Sunlight=0 BattlesRemaining=1 BattleNext=false
+07.092  P2 BATTLE MAIN DRAW stage=FINAL
+07.093    P2 ROLL D20=14 reason=DRAW
+07.094    P2 DECISION BOTTOM score=514 (base=514)
+07.095    P2 BATTLE DIE D20=14 -> ROW#3
+07.096  GRID ROW #1 [P1 D10=10 -> 10] [P2 D8=6 B+2 B+2 W+1 -> 11]
+07.097  GRID ROW #2 [P1 D4=4 D20=5 B+2 -> 11] [P2 D6=6 B+2 -> 8]
+07.098  GRID ROW #3 [P1 D6=3 D12=10 -> 13] [P2 D6=3 D20=14 -> 17]
+07.099  RESOLVE [10 11] [11 8] [13 17]
+07.100  GRID ROW #1 [P1 D10=10 -> 10] [P2 D8=6 B+2 B+2 W+1 -> 11] winners=P2 wounded=none vpPerWinner=3
+07.101  GRID ROW #2 [P1 D4=4 D20=5 B+2 -> 11] [P2 D6=6 B+2 -> 8] winners=P1 wounded=none vpPerWinner=3
+07.102  GRID ROW #3 [P1 D6=3 D12=10 -> 13] [P2 D6=3 D20=14 -> 17] winners=P2 wounded=none vpPerWinner=4
+07.103  DOOM count=2 [P1 BOTTOM D6=3 -> out, P2 BOTTOM D6=3 -> out]
+07.104    P1 TRASH D6 destination=OUT_OF_GAME
+07.105    P2 TRASH D6 destination=OUT_OF_GAME
+07.106  P1 BATTLE CLEANUP discardedDice=4 returnedCritters=1 refreshed=false
+07.107  P2 BATTLE CLEANUP discardedDice=3 returnedCritters=4 refreshed=false
+07.108  ROUND 7 COMPLETE BATTLE: Battle_Bubble_Burrow
+
+07.109  P1 VP=8 S=1D20 D=1D4,1D10,1D12,1D20 Wa=2 Wi=1 BF[pb] G[2R5 4R7 1V9 1F14]
+07.110  P2 VP=8 S=2D20 D=1D6,1D8,1D20 Wi=1 BF[rb] G[4R5 2R7 2V9 1V11]
+
+08.001  ROUND 8 REVEAL CULTIVATION: Resource_Sunlight_Compost [GAIN_SUNLIGHT_TOKEN | UPGRADE_DIE_FROM_HAND]
+08.002  P1 ROLL D20=8 reason=DRAW
+08.003  P1 ROLL D4=1 reason=DRAW
+08.004  P1 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+08.005    P1 ROLL REWARD CRITTER_GAINED critter=BEE
+08.006  P1 ROLL D10=3 reason=DRAW
+08.007  P1 CULTIVATION OPENING DRAW complete (3 dice)
+08.008  P2 ROLL D20=14 reason=DRAW
+08.009  P2 ROLL D20=20 reason=DRAW
+08.010  P2 ROLL D6=2 reason=DRAW
+08.011    P2 ROLL REWARD WISP_GAINED wisp=Wisp_Gain_Red
+08.012  P2 CULTIVATION OPENING DRAW complete (3 dice)
+08.013  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Compost [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+08.014  P1 DECISION Support(GrowthPop(8, card#2)) score=83 (base=35, +30 Best upgraded die's average minus its current face, +12 Improves an available Buy tier, +6 Upgrade remains useful in later rounds)
+08.015  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:8:2 legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:3,CULT_SUPPORT:GROWTH_POP:8:4,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D20#0@8,CULT_SUPPORT:WATER_REROLL:D4#1@1,CULT_SUPPORT:WATER_REROLL:D10#2@3 mainsRemaining=2
+08.016  Round effect choice: 1 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=1 BattleNext=false
+08.017  P1 DECISION D10=3@2 score=102 (base=50, +32 Target value swing, +20 Target crosses Buy threshold)
+08.018  P1 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:2:D10@3 reference=DIE:2:D10@3
+08.019  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Compost [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+08.020  P2 DECISION Main(Draw) score=53 (base=35, +18 D8: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=14.80, rollRewardChance=0.250, cultivationRoundsRemaining=2, buyPower=36, affordableTier=20)
+08.021  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+08.022  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:5,CULT_SUPPORT:GROWTH_POP:8:6,CULT_SUPPORT:GROWTH_POP:8:7,CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=2
+08.023  Round effect choice: 2 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=1 BattleNext=false
+08.024  P1 CULTIVATION SUPPORT GROWTH_POP
+08.025    P1 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+08.026      P1 UPGRADE D10=3 -> D20 destination=HAND
+08.027      P1 ROLL D20=14 reason=ROLL
+08.028    P1 Growth Pop 8 used on Root_07_01 #2
+08.029  P2 CULTIVATION MAIN DRAW #1
+08.030    P2 ROLL D8=8 reason=DRAW
+08.031  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Compost [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+08.032  P1 DECISION Support(UseWaterRefresh) score=105 (base=35, +98 Spent Plants and Butterflies made Ready, -28 Spends Water, worth 7.0 pips)
+08.033  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:WATER_REFRESH legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D20#0@8,CULT_SUPPORT:WATER_REROLL:D4#1@1,CULT_SUPPORT:WATER_REROLL:D20#2@14 mainsRemaining=2
+08.034  Round effect choice: 1 selected=support/done legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=1 BattleNext=false
+08.035  P1 CULTIVATION SUPPORT WATER_REFRESH
+08.036    P1 REFRESH
+08.037  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Compost [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+08.038  P2 DECISION Main(Draw) score=77 (base=35, +42 D20: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=14.80, rollRewardChance=0.100, cultivationRoundsRemaining=2, buyPower=44, affordableTier=20)
+08.039  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+08.040  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:5,CULT_SUPPORT:GROWTH_POP:8:6,CULT_SUPPORT:GROWTH_POP:8:7,CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=1
+08.041  Round effect choice: 2 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=1 BattleNext=false
+08.042  P2 CULTIVATION MAIN DRAW #2
+08.043    P2 ROLL D20=4 reason=DRAW
+08.044  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Compost [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+08.045  P1 DECISION Main(Draw) score=61 (base=35, +26 D12: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=15.20, rollRewardChance=0.167, cultivationRoundsRemaining=2, buyPower=25, affordableTier=20)
+08.046  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:5:8,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D20#0@8,CULT_SUPPORT:WATER_REROLL:D4#1@1,CULT_SUPPORT:WATER_REROLL:D20#2@14,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#0@8,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#1@1,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#2@14 mainsRemaining=2
+08.047  Round effect choice: 1 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=1 BattleNext=false
+08.048  P2 DECISION Support(GrowthPop(8, card#6)) score=51 (base=35, +16 Four Raises distributed across eligible dice)
+08.049  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+08.050  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:8:6 legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:5,CULT_SUPPORT:GROWTH_POP:8:6,CULT_SUPPORT:GROWTH_POP:8:7,CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=0
+08.051  P1 CULTIVATION MAIN DRAW #1
+08.052    P1 ROLL D12=8 reason=DRAW
+08.053  P2 CULTIVATION SUPPORT GROWTH_POP
+08.054    P2 CULTIVATION EFFECT PLANT Root_05_02: DISTRIBUTE_FOUR_RAISES
+08.055      P2 DECISION D6=2@2 score=54 (base=50, +4 Target value swing)
+08.056      P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:2:D6@2 reference=DIE:2:D6@2
+08.057      P2 DECISION D20=4@4 score=54 (base=50, +4 Target value swing)
+08.058      P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:4:D20@4 reference=DIE:4:D20@4
+08.059      P2 DECISION D20=14@0 score=54 (base=50, +4 Target value swing)
+08.060      P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:0:D20@14 reference=DIE:0:D20@14
+08.061      P2 DECISION D20=15@0 score=54 (base=50, +4 Target value swing)
+08.062      P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:0:D20@15 reference=DIE:0:D20@15
+08.063    P2 Growth Pop 8 used on Root_05_02 #6
+08.064  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Compost [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:UPGRADE_DIE_FROM_HAND]
+08.065  P1 DECISION Main(Draw) score=77 (base=35, +42 D20: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=15.20, rollRewardChance=0.100, cultivationRoundsRemaining=2, buyPower=33, affordableTier=20)
+08.066  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:5:8,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D20#0@8,CULT_SUPPORT:WATER_REROLL:D4#1@1,CULT_SUPPORT:WATER_REROLL:D20#2@14,CULT_SUPPORT:WATER_REROLL:D12#3@8,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#0@8,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#1@1,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#2@14,CULT_SUPPORT:BUTTERFLY:PURPLE:D12#3@8 mainsRemaining=1
+08.067  Round effect choice: 1 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=UPGRADE_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=1 BattleNext=false
+08.068  P2 DECISION Support(GrowthPop(5, card#7)) score=51 (base=35, +16 Four Raises distributed across eligible dice)
+08.069  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+08.070  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:5:7 legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=0
+08.071  P1 CULTIVATION MAIN DRAW #2
+08.072    P1 ROLL D20=20 reason=DRAW
+08.073  P2 CULTIVATION SUPPORT GROWTH_POP
+08.074    P2 CULTIVATION EFFECT PLANT Root_05_02: DISTRIBUTE_FOUR_RAISES
+08.075      P2 DECISION D20=16@0 score=54 (base=50, +4 Target value swing)
+08.076      P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:0:D20@16 reference=DIE:0:D20@16
+08.077      P2 DECISION D6=3@2 score=54 (base=50, +4 Target value swing)
+08.078      P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:2:D6@3 reference=DIE:2:D6@3
+08.079      P2 DECISION D6=4@2 score=54 (base=50, +4 Target value swing)
+08.080      P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:2:D6@4 reference=DIE:2:D6@4
+08.081      P2 DECISION D20=17@0 score=54 (base=50, +4 Target value swing)
+08.082      P2 PLANT EFFECT DECISION Root_05_02 DISTRIBUTE_FOUR_RAISES DIE selected=DIE:0:D20@17 reference=DIE:0:D20@17
+08.083    P2 Growth Pop 5 used on Root_05_02 #7
+08.084  P1 DECISION Support(GrowthPop(5, card#6)) score=55 (base=35, +20 Best own opposite-face Flip)
+08.085  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:5:6 legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:5:8,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D20#0@8,CULT_SUPPORT:WATER_REROLL:D4#1@1,CULT_SUPPORT:WATER_REROLL:D20#2@14,CULT_SUPPORT:WATER_REROLL:D12#3@8,CULT_SUPPORT:WATER_REROLL:D20#4@20,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#0@8,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#1@1,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#2@14,CULT_SUPPORT:BUTTERFLY:PURPLE:D12#3@8,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#4@20 mainsRemaining=0
+08.086  P2 DECISION Done score=35 (base=35)
+08.087  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+08.088  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=0
+08.089  P1 CULTIVATION SUPPORT GROWTH_POP
+08.090    P1 CULTIVATION EFFECT PLANT Flower_14_02: FLIP_OWN_AND_LATER_OPPONENT_DIE
+08.091      P1 DECISION D20=8@0 score=70 (base=50, +20 Target value swing)
+08.092      P1 PLANT EFFECT DECISION Flower_14_02 FLIP_OWN_AND_LATER_OPPONENT_DIE DIE selected=DIE:0:D20@8 reference=DIE:0:D20@8
+08.093    P1 Growth Pop 5 used on Flower_14_02 #6
+08.094  P1 DECISION Done score=35 (base=35)
+08.095  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D20#0@13,CULT_SUPPORT:WATER_REROLL:D4#1@1,CULT_SUPPORT:WATER_REROLL:D20#2@14,CULT_SUPPORT:WATER_REROLL:D12#3@8,CULT_SUPPORT:WATER_REROLL:D20#4@20,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#0@13,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#1@1,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#2@14,CULT_SUPPORT:BUTTERFLY:PURPLE:D12#3@8,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#4@20 mainsRemaining=0
+08.096  BUY ORDER P2(D20=18 D20=20 D6=5 D8=8 D20=5 -> 56) -> P1(D20=13 D4=1 D20=14 D12=8 D20=20 B+2 -> 58)
+08.097  P2 DECISION Buy Bloom Backflip + Sapping Snapdragon score=161 (base=0, +40 2 VP at 5.0 pips, +39 Effect gains 10.75 pips a use x 0.9 uses left, +60 3 VP at 5.0 pips, +22 Effect gains 6.0 pips a use x 0.9 uses left)
+08.098  P2 BUY DECISION round=8 cult=6 stage=0 power=56 outcome=PURCHASE selected=Flower_14_02
+08.099  P2 DECISION GraftPlacement(RIGHT@3,0) score=101 (base=60, +40 Future growth is adequate, +1 Prefer the less-developed side when topology is equivalent)
+08.100  P2 PURCHASE PLANT Flower_14_02 cost=14 paid=18 overpay=4
+08.101    P2 GRAFT Flower_14_02
+08.102  P2 BUY DECISION round=8 cult=6 stage=1 power=38 outcome=PURCHASE selected=Flower_11_03
+08.103  P2 DECISION GraftPlacement(RIGHT@2,1) score=100 (base=60, +40 Future growth is adequate)
+08.104  P2 PURCHASE PLANT Flower_11_03 cost=11 paid=20 overpay=9
+08.105    P2 GRAFT Flower_11_03
+08.106  P2 DECISION Buy Vine Yield + Low & Behold score=131 (base=0, +20 1 VP at 5.0 pips, +5 Effect gains 1.25 pips a use x 0.9 uses left, +4 Changes your other Plants' gains by 1.08 pips a use, +20 Changes your other Plants' VP by 1, +40 2 VP at 5.0 pips, +19 Effect gains 5.33 pips a use x 0.9 uses left, +3 Changes your other Plants' gains by 0.92 pips a use, +20 Changes your other Plants' VP by 1)
+08.107  P2 BUY DECISION round=8 cult=6 stage=2 power=18 outcome=PURCHASE selected=Vine_07_04
+08.108  P2 DECISION GraftPlacement(LEFT@-1,0) score=101 (base=60, +40 Future growth is adequate, +1 Prefer the less-developed side when topology is equivalent)
+08.109  P2 PURCHASE PLANT Vine_07_04 cost=7 paid=8 overpay=1
+08.110    P2 GRAFT Vine_07_04
+08.111  P2 BUY DECISION round=8 cult=6 stage=3 power=10 outcome=PURCHASE selected=Vine_09_01
+08.112  P2 DECISION GraftPlacement(RIGHT@1,2) score=100 (base=60, +40 Future growth is adequate)
+08.113  P2 PURCHASE PLANT Vine_09_01 cost=9 paid=10 overpay=1
+08.114    P2 GRAFT Vine_09_01
+08.115  P2 BUY DECISION round=8 cult=6 stage=4 power=0 outcome=NO_LEGAL_ITEMS selected=none
+08.116  P1 DECISION Buy Low & Behold + Bloom Backflip score=156 (base=0, +40 2 VP at 5.0 pips, +35 Effect gains 9.83 pips a use x 0.9 uses left, +40 2 VP at 5.0 pips, +41 Effect gains 11.25 pips a use x 0.9 uses left)
+08.117  P1 BUY DECISION round=8 cult=6 stage=0 power=58 outcome=PURCHASE selected=Vine_09_01
+08.118  P1 DECISION GraftPlacement(RIGHT@2,0) score=100 (base=60, +40 Future growth is adequate)
+08.119  P1 PURCHASE PLANT Vine_09_01 cost=9 paid=13 overpay=4
+08.120    P1 GRAFT Vine_09_01
+08.121  P1 BUY DECISION round=8 cult=6 stage=1 power=45 outcome=PURCHASE selected=Flower_14_02
+08.122  P1 DECISION GraftPlacement(RIGHT@2,1) score=80 (base=60, +20 Future growth is constrained)
+08.123  P1 PURCHASE PLANT Flower_14_02 cost=14 paid=14 overpay=0
+08.124    P1 GRAFT Flower_14_02
+08.125  P1 DECISION Buy Vine's the Limit + Queen's Blossom score=184 (base=0, +40 2 VP at 5.0 pips, +36 Effect gains 10.0 pips a use x 0.9 uses left, -12 Spends 1 bee(s), +40 2 VP at 5.0 pips, +80 Effect gains 22.08 pips a use x 0.9 uses left)
+08.126  P1 BUY DECISION round=8 cult=6 stage=2 power=31 outcome=PURCHASE selected=Vine_11_04
+08.127  P1 DECISION GraftPlacement(LEFT@-1,0) score=101 (base=60, +40 Future growth is adequate, +1 Prefer the less-developed side when topology is equivalent)
+08.128  P1 PURCHASE PLANT Vine_11_04 cost=11 paid=11 overpay=0
+08.129    P1 GRAFT Vine_11_04
+08.130  P1 BUY DECISION round=8 cult=6 stage=3 power=20 outcome=PURCHASE selected=Flower_17_04
+08.131  P1 DECISION GraftPlacement(LEFT@-2,0) score=81 (base=60, +20 Future growth is constrained, +1 Prefer the less-developed side when topology is equivalent)
+08.132  P1 PURCHASE PLANT Flower_17_04 cost=17 paid=20 overpay=3
+08.133    P1 GRAFT Flower_17_04
+08.134  P1 BUY DECISION round=8 cult=6 stage=4 power=0 outcome=NO_LEGAL_ITEMS selected=none
+08.135  P1 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=false
+08.136  P2 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=false
+08.137  ROUND 8 COMPLETE CULTIVATION: Resource_Sunlight_Compost
+
+08.138  P1 VP=8 S=- D=1D4,1D12,3D20 Wa=1 Wi=1 BF[PB] G[2R5 4R7 2V9 1V11 2F14 1F17]
+08.139  P2 VP=8 S=- D=1D6,1D8,3D20 Wi=2 BF[rb] G[4R5 2R7 1V7 3V9 1V11 1F11 1F14]
+
+09.001  ROUND 9 REVEAL CULTIVATION: Resource_Sunlight_Mulch [GAIN_SUNLIGHT_TOKEN | MULCH_DIE_FROM_HAND]
+09.002  P1 ROLL D4=2 reason=DRAW
+09.003    P1 ROLL REWARD WISP_GAINED wisp=Wisp_Gain_Critters
+09.004  P1 ROLL D12=12 reason=DRAW
+09.005  P1 ROLL D20=15 reason=DRAW
+09.006  P1 CULTIVATION OPENING DRAW complete (3 dice)
+09.007  P2 ROLL D6=4 reason=DRAW
+09.008  P2 ROLL D8=3 reason=DRAW
+09.009  P2 ROLL D20=4 reason=DRAW
+09.010  P2 CULTIVATION OPENING DRAW complete (3 dice)
+09.011  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Mulch [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:MULCH_DIE_FROM_HAND]
+09.012  P1 DECISION Main(Draw) score=77 (base=35, +42 D20: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=15.20, rollRewardChance=0.100, cultivationRoundsRemaining=1, buyPower=29, affordableTier=20)
+09.013  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+09.014  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:5:8,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:3,CULT_SUPPORT:GROWTH_POP:8:4,CULT_SUPPORT:GROWTH_POP:8:5,CULT_SUPPORT:GROWTH_POP:8:7,CULT_SUPPORT:GROWTH_POP:8:8,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D4#0@2,CULT_SUPPORT:WATER_REROLL:D12#1@12,CULT_SUPPORT:WATER_REROLL:D20#2@15,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#0@2,CULT_SUPPORT:BUTTERFLY:PURPLE:D12#1@12,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#2@15,CULT_SUPPORT:WISP:Wisp_Gain_Critters mainsRemaining=2
+09.015  Round effect choice: 1 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=1 BattleNext=true
+09.016  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Mulch [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:MULCH_DIE_FROM_HAND]
+09.017  P2 DECISION Main(Draw) score=89 (base=35, +42 D20: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=14.80, rollRewardChance=0.100, cultivationRoundsRemaining=1, buyPower=11, affordableTier=11, +12 Chance the drawn die reaches a new Buy cost)
+09.018  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+09.019  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:5,CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=2
+09.020  Round effect choice: 2 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=1 BattleNext=true
+09.021  P1 CULTIVATION MAIN DRAW #1
+09.022    P1 ROLL D20=5 reason=DRAW
+09.023  P2 CULTIVATION MAIN DRAW #1
+09.024    P2 ROLL D20=3 reason=DRAW
+09.025  P1 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Mulch [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:MULCH_DIE_FROM_HAND]
+09.026  P1 DECISION Main(Draw) score=77 (base=35, +42 D20: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=15.20, rollRewardChance=0.100, cultivationRoundsRemaining=1, buyPower=34, affordableTier=20)
+09.027  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+09.028  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:5:8,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:3,CULT_SUPPORT:GROWTH_POP:8:4,CULT_SUPPORT:GROWTH_POP:8:5,CULT_SUPPORT:GROWTH_POP:8:7,CULT_SUPPORT:GROWTH_POP:8:8,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D4#0@2,CULT_SUPPORT:WATER_REROLL:D12#1@12,CULT_SUPPORT:WATER_REROLL:D20#2@15,CULT_SUPPORT:WATER_REROLL:D20#3@5,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#0@2,CULT_SUPPORT:BUTTERFLY:PURPLE:D12#1@12,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#2@15,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#3@5,CULT_SUPPORT:WISP:Wisp_Gain_Critters mainsRemaining=1
+09.029  Round effect choice: 1 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=1 BattleNext=true
+09.030  P2 CULTIVATION ROUND EFFECT OPPORTUNITY Resource_Sunlight_Mulch [1=true:GAIN_SUNLIGHT_TOKEN | 2=true:MULCH_DIE_FROM_HAND]
+09.031  P2 DECISION Main(Draw) score=88 (base=35, +42 D20: expected draw pips converted to legacy Cultivation priority points, +0 Draw reference: ownedDice=5, avgSides=14.80, rollRewardChance=0.100, cultivationRoundsRemaining=1, buyPower=14, affordableTier=14, +11 Chance the drawn die reaches a new Buy cost)
+09.032  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+09.033  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:5,CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=1
+09.034  Round effect choice: 2 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=CULTIVATION effects=[1=GAIN_SUNLIGHT_TOKEN,2=MULCH_DIE_FROM_HAND] Sunlight=0 BattlesRemaining=1 BattleNext=true
+09.035  P1 CULTIVATION MAIN DRAW #2
+09.036    P1 ROLL D20=11 reason=DRAW
+09.037  P2 CULTIVATION MAIN DRAW #2
+09.038    P2 ROLL D20=7 reason=DRAW
+09.039  P1 DECISION Support(UseWaterRefresh) score=71 (base=35, +68 Spent Plants and Butterflies made Ready, -32 Spends Water, worth 8.0 pips)
+09.040  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+09.041  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:WATER_REFRESH legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:5:8,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:3,CULT_SUPPORT:GROWTH_POP:8:4,CULT_SUPPORT:GROWTH_POP:8:5,CULT_SUPPORT:GROWTH_POP:8:7,CULT_SUPPORT:GROWTH_POP:8:8,CULT_SUPPORT:WATER_REFRESH,CULT_SUPPORT:WATER_REROLL:D4#0@2,CULT_SUPPORT:WATER_REROLL:D12#1@12,CULT_SUPPORT:WATER_REROLL:D20#2@15,CULT_SUPPORT:WATER_REROLL:D20#3@5,CULT_SUPPORT:WATER_REROLL:D20#4@11,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#0@2,CULT_SUPPORT:BUTTERFLY:PURPLE:D12#1@12,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#2@15,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#3@5,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#4@11,CULT_SUPPORT:WISP:Wisp_Gain_Critters mainsRemaining=0
+09.042  P1 CULTIVATION SUPPORT WATER_REFRESH
+09.043    P1 REFRESH
+09.044  P2 DECISION Support(GrowthPop(5, card#5)) score=73 (base=35, +68 Best lowest-value die can be set to maximum, -30 Hold for Battle)
+09.045  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+09.046  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:5:5 legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:5,CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=0
+09.047  P2 CULTIVATION SUPPORT GROWTH_POP
+09.048    P2 CULTIVATION EFFECT PLANT Vine_09_01: SET_LOWEST_VALUE_DIE_TO_MAX
+09.049      P2 DECISION D20=3@3 score=118 (base=50, +68 Target value swing)
+09.050      P2 PLANT EFFECT DECISION Vine_09_01 SET_LOWEST_VALUE_DIE_TO_MAX DIE selected=DIE:3:D20@3 reference=DIE:3:D20@3
+09.051    P2 Growth Pop 5 used on Vine_09_01 #5
+09.052  P1 DECISION Support(GrowthPop(8, card#10)) score=49 (base=35, +44 Best own opposite-face Flip, -30 Hold for Battle)
+09.053  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+09.054  P1 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:8:10 legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:5:8,CULT_SUPPORT:GROWTH_POP:5:9,CULT_SUPPORT:GROWTH_POP:5:10,CULT_SUPPORT:GROWTH_POP:5:11,CULT_SUPPORT:GROWTH_POP:5:12,CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:GROWTH_POP:8:3,CULT_SUPPORT:GROWTH_POP:8:4,CULT_SUPPORT:GROWTH_POP:8:5,CULT_SUPPORT:GROWTH_POP:8:6,CULT_SUPPORT:GROWTH_POP:8:7,CULT_SUPPORT:GROWTH_POP:8:8,CULT_SUPPORT:GROWTH_POP:8:9,CULT_SUPPORT:GROWTH_POP:8:10,CULT_SUPPORT:GROWTH_POP:8:11,CULT_SUPPORT:GROWTH_POP:8:12,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#0@2,CULT_SUPPORT:BUTTERFLY:PURPLE:D12#1@12,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#2@15,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#3@5,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#4@11,CULT_SUPPORT:WISP:Wisp_Gain_Critters mainsRemaining=0
+09.055  P2 DECISION Support(GrowthPop(8, card#1)) score=51 (base=35, +14 Best upgraded die's average minus its current face, +3 Upgrade remains useful in later rounds, +14 Shared Creature Refresh Value, -15 Hold for Battle)
+09.056  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+09.057  P2 CULTIVATION SUPPORT DECISION selected=CULT_SUPPORT:GROWTH_POP:8:1 legal=CULT_SUPPORT:GROWTH_POP:8:1,CULT_SUPPORT:GROWTH_POP:8:2,CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=0
+09.058  P2 DECISION D8=3@1 score=66 (base=50, +16 Target value swing)
+09.059  P2 PLANT EFFECT DECISION Root_07_01 UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW DIE selected=DIE:1:D8@3 reference=DIE:1:D8@3
+09.060  P1 CULTIVATION SUPPORT GROWTH_POP
+09.061    P1 CULTIVATION EFFECT PLANT Flower_14_02: FLIP_OWN_AND_LATER_OPPONENT_DIE
+09.062      P1 DECISION D20=5@3 score=94 (base=50, +44 Target value swing)
+09.063      P1 PLANT EFFECT DECISION Flower_14_02 FLIP_OWN_AND_LATER_OPPONENT_DIE DIE selected=DIE:3:D20@5 reference=DIE:3:D20@5
+09.064    P1 Growth Pop 8 used on Flower_14_02 #10
+09.065  P2 CULTIVATION SUPPORT GROWTH_POP
+09.066    P2 CULTIVATION EFFECT PLANT Root_07_01: UPGRADE_DIE_CONDITIONAL_TWO_STEPS_AND_USE_NOW
+09.067      P2 UPGRADE D8=3 -> D12 destination=HAND
+09.068      P2 ROLL D12=10 reason=ROLL
+09.069    P2 Growth Pop 8 used on Root_07_01 #1
+09.070  P1 DECISION Done score=35 (base=35)
+09.071  P1 CULTIVATION WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+09.072  P1 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:GROWTH_POP:5:1,CULT_SUPPORT:GROWTH_POP:5:2,CULT_SUPPORT:GROWTH_POP:5:3,CULT_SUPPORT:GROWTH_POP:5:4,CULT_SUPPORT:GROWTH_POP:5:5,CULT_SUPPORT:GROWTH_POP:5:6,CULT_SUPPORT:GROWTH_POP:5:7,CULT_SUPPORT:GROWTH_POP:5:8,CULT_SUPPORT:GROWTH_POP:5:9,CULT_SUPPORT:GROWTH_POP:5:11,CULT_SUPPORT:GROWTH_POP:5:12,CULT_SUPPORT:BUTTERFLY:PURPLE:D4#0@2,CULT_SUPPORT:BUTTERFLY:PURPLE:D12#1@12,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#2@15,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#3@16,CULT_SUPPORT:BUTTERFLY:PURPLE:D20#4@11,CULT_SUPPORT:WISP:Wisp_Gain_Critters mainsRemaining=0
+09.073  P2 DECISION Done score=35 (base=35)
+09.074  P2 CULTIVATION WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+09.075  P2 CULTIVATION SUPPORT DECISION selected=PASS legal=CULT_SUPPORT:WISP:Wisp_Gain_Red mainsRemaining=0
+09.076  BUY ORDER P2(D6=4 D20=4 D20=20 D20=7 D12=10 -> 45) -> P1(D4=2 D12=12 D20=15 D20=16 D20=11 -> 56)
+09.077  P2 DECISION Buy Sapping Snapdragon + Sapping Snapdragon score=520 (base=0, +240 5 VP at 12.0 pips, +20 Effect gains 9.92 pips a use x 0.5 uses left, +240 5 VP at 12.0 pips, +20 Effect gains 9.92 pips a use x 0.5 uses left)
+09.078  P2 BUY DECISION round=9 cult=7 stage=0 power=45 outcome=PURCHASE selected=Flower_11_03
+09.079  P2 DECISION GraftPlacement(LEFT@-1,1) score=61 (base=60, +1 Prefer the less-developed side when topology is equivalent)
+09.080  P2 PURCHASE PLANT Flower_11_03 cost=11 paid=20 overpay=9
+09.081    P2 GRAFT Flower_11_03
+09.082  P2 BUY DECISION round=9 cult=7 stage=1 power=25 outcome=PURCHASE selected=Flower_11_03
+09.083  P2 DECISION GraftPlacement(LEFT@-2,0) score=60 (base=60)
+09.084  P2 PURCHASE PLANT Flower_11_03 cost=11 paid=11 overpay=0
+09.085    P2 GRAFT Flower_11_03
+09.086  P2 DECISION Buy Vine's the Limit score=253 (base=0, +96 2 VP at 12.0 pips, +8 Effect gains 4.17 pips a use x 0.5 uses left, +5 Changes your other Plants' gains by 2.5 pips a use, +144 Changes your other Plants' VP by 3)
+09.087  P2 BUY DECISION round=9 cult=7 stage=2 power=14 outcome=PURCHASE selected=Vine_11_04
+09.088  P2 DECISION GraftPlacement(RIGHT@1,3) score=61 (base=60, +1 Prefer the less-developed side when topology is equivalent)
+09.089  P2 PURCHASE PLANT Vine_11_04 cost=11 paid=14 overpay=3
+09.090    P2 GRAFT Vine_11_04
+09.091  P2 BUY DECISION round=9 cult=7 stage=3 power=0 outcome=NO_LEGAL_ITEMS selected=none
+09.092  P1 DECISION Buy Vine's the Limit + Sapping Snapdragon score=310 (base=0, +96 2 VP at 12.0 pips, +6 Effect gains 2.83 pips a use x 0.5 uses left, +192 4 VP at 12.0 pips, +16 Effect gains 8.0 pips a use x 0.5 uses left)
+09.093  P1 BUY DECISION round=9 cult=7 stage=0 power=56 outcome=PURCHASE selected=Vine_11_04
+09.094  P1 DECISION GraftPlacement(LEFT@-1,1) score=60 (base=60)
+09.095  P1 PURCHASE PLANT Vine_11_04 cost=11 paid=12 overpay=1
+09.096    P1 GRAFT Vine_11_04
+09.097  P1 BUY DECISION round=9 cult=7 stage=1 power=44 outcome=PURCHASE selected=Flower_11_03
+09.098  P1 DECISION GraftPlacement(RIGHT@3,0) score=61 (base=60, +1 Prefer the less-developed side when topology is equivalent)
+09.099  P1 PURCHASE PLANT Flower_11_03 cost=11 paid=15 overpay=4
+09.100    P1 GRAFT Flower_11_03
+09.101  P1 DECISION Buy Vine's the Limit + Sapping Snapdragon score=413 (base=0, +96 2 VP at 12.0 pips, +7 Effect gains 3.71 pips a use x 0.5 uses left, +3 Changes your other Plants' gains by 1.25 pips a use, +48 Changes your other Plants' VP by 1, +240 5 VP at 12.0 pips, +19 Effect gains 9.67 pips a use x 0.5 uses left)
+09.102  P1 BUY DECISION round=9 cult=7 stage=2 power=29 outcome=PURCHASE selected=Vine_11_04
+09.103  P1 DECISION GraftPlacement(LEFT@-2,1) score=60 (base=60)
+09.104  P1 PURCHASE PLANT Vine_11_04 cost=11 paid=16 overpay=5
+09.105    P1 GRAFT Vine_11_04
+09.106  P1 BUY DECISION round=9 cult=7 stage=3 power=13 outcome=PURCHASE selected=Flower_11_03
+09.107  P1 DECISION GraftPlacement(LEFT@-1,2) score=60 (base=60)
+09.108  P1 PURCHASE PLANT Flower_11_03 cost=11 paid=11 overpay=0
+09.109    P1 GRAFT Flower_11_03
+09.110  P1 BUY DECISION round=9 cult=7 stage=4 power=2 outcome=NO_LEGAL_ITEMS selected=none
+09.111  P1 CULTIVATION CLEANUP discardedDice=1 returnedCritters=0 refreshed=false
+09.112  P2 CULTIVATION CLEANUP discardedDice=0 returnedCritters=0 refreshed=false
+09.113  ROUND 9 COMPLETE CULTIVATION: Resource_Sunlight_Mulch
+
+09.114  P1 VP=8 S=- D=1D4,1D12,3D20 Wi=2 BF[PB] G[2R5 4R7 2V9 3V11 2F11 2F14 1F17]
+09.115  P2 VP=8 S=- D=1D6,1D12,3D20 Wi=2 BF[rb] G[4R5 2R7 1V7 3V9 2V11 3F11 1F14]
+
+10.001  ROUND 10 REVEAL BATTLE: Battle_Swell_Endure [GAIN_UP_TO_D10_TO_DISCARD | SPARE_OWN_DOOMED_DICE]
+10.002  P1 ROLL D4=3 reason=DRAW
+10.003  P1 ROLL D12=6 reason=DRAW
+10.004  P1 ROLL D20=13 reason=DRAW
+10.005  P1 BATTLE OPENING DRAW complete (3 dice)
+10.006  P2 ROLL D6=5 reason=DRAW
+10.007  P2 ROLL D12=1 reason=DRAW
+10.008  P2 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+10.009    P2 ROLL REWARD CRITTER_GAINED critter=BEE
+10.010  P2 ROLL D20=4 reason=DRAW
+10.011  P2 BATTLE OPENING DRAW complete (3 dice)
+10.012  BATTLE ORDER P1(D20=13) -> P2(D6=5)
+10.013  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.014  P1 DECISION ActivatePlant(Flower_17_04#12/FACE_UP) score=456 (base=35, +421 Two Draws)
+10.015  Round effect choice: 1 selected=ACTIVATE_PLANT legal=DRAW,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=FIRST effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.016  P1 BATTLE MAIN ACTIVATE_PLANT stage=FIRST
+10.017    P1 BATTLE EFFECT PLANT Flower_17_04: DRAW_THEN_DRAW_OR_ACTIVATE_VINE
+10.018      P1 ROLL D20=9 reason=DRAW
+10.019      P1 DECISION MIDDLE score=209 (base=209)
+10.020      P1 BATTLE DIE D20=9 -> ROW#2
+10.021      P1 PLANT EFFECT DECISION Flower_17_04 DRAW_THEN_DRAW_OR_ACTIVATE_VINE DRAW_OR_VINE selected=DRAW_OR_VINE:DRAW reference=DRAW_OR_VINE:DRAW
+10.022      P1 ROLL D20=2 reason=DRAW
+10.023        P1 ROLL REWARD WISP_GAINED wisp=Wisp_Swap_Die
+10.024      P1 DECISION TOP score=102 (base=102)
+10.025      P1 BATTLE DIE D20=2 -> ROW#1
+10.026  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.027  P2 DECISION Draw score=527 (base=35, +11 Battle D20 expected pips and available roll rewards (not Cultivation x4), +481 Projected Battle Strike consequence, averaged over the die's faces; Strike VP included once)
+10.028  Round effect choice: 2 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=FIRST effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.029  P2 BATTLE MAIN DRAW stage=FIRST
+10.030    P2 ROLL D20=10 reason=DRAW
+10.031    P2 DECISION BOTTOM score=510 (base=510)
+10.032    P2 BATTLE DIE D20=10 -> ROW#3
+10.033  GRID ROW #1 [P1 D20=13 D20=2 -> 15] [P2 D6=5 -> 5]
+10.034  GRID ROW #2 [P1 D12=6 D20=9 -> 15] [P2 D20=4 -> 4]
+10.035  GRID ROW #3 [P1 D4=3 -> 3] [P2 D12=1 D20=10 -> 11]
+10.036  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.037  P1 DECISION Support(PlayWisp(Wisp_Swap_Die/Pollen Theft effect=SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE VP=1)) score=446 (base=35, +416 Battle value of B13-selected Pollen Theft swap, -5 Gives up the Wisp's 1 VP, +0 Acting-last tempo modifies useful soft Support)
+10.038  P1 BATTLE WISP DECISION selected=Wisp_Swap_Die legal=Wisp_Gain_Critters,Wisp_Swap_Die
+10.039  Round effect choice: 1 selected=support/done legal=ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.040  P1 BATTLE SUPPORT WISP
+10.041    P1 BATTLE EFFECT WISP Wisp_Swap_Die: SWAP_OWN_DIE_WITH_OPPONENT_SAME_SIZE
+10.042      P1 DECISION Swap(P1 TOP D20=2@4 <-> P2 BOTTOM D20=10@3) score=416 (base=416, +0 Complete Pollen Theft Battle Swing)
+10.043  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.044  P2 DECISION Support(PlaceCritter(BEE -> BOTTOM)) score=502 (base=502, +0 Projected direct Battle Swing)
+10.045  P2 BATTLE WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+10.046  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.047  P2 BATTLE SUPPORT CRITTER_BEE row=BOTTOM
+10.048  GRID ROW #1 [P1 D20=13 D20=10 -> 23] [P2 D6=5 -> 5]
+10.049  GRID ROW #2 [P1 D12=6 D20=9 -> 15] [P2 D20=4 -> 4]
+10.050  GRID ROW #3 [P1 D4=3 -> 3] [P2 D12=1 D20=2 B+2 -> 5]
+10.051  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.052  P1 DECISION Support(PlayWisp(Wisp_Gain_Critters/Whispering Wings effect=GAIN_ANY_TWO_CRITTERS VP=1)) score=37 (base=35, +6 Two critters held, -5 Gives up the Wisp's 1 VP, +1 Acting-last tempo modifies useful soft Support)
+10.053  P1 BATTLE WISP DECISION selected=Wisp_Gain_Critters legal=Wisp_Gain_Critters
+10.054  Round effect choice: 1 selected=support/done legal=ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.055  P1 BATTLE SUPPORT WISP
+10.056    P1 BATTLE EFFECT WISP Wisp_Gain_Critters: GAIN_ANY_TWO_CRITTERS
+10.057      P1 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+10.058      P1 DECISION BEE score=70 (base=50, +20 Ordinary Critter reward preference)
+10.059  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.060  P2 DECISION Support(PlayWisp(Wisp_Gain_Red/Pollinating Wisp effect=GAIN_OR_REFRESH_RED_BUTTERFLY VP=1)) score=34 (base=35, +3 Butterfly gained for the rest of the game, or refreshed, -5 Gives up the Wisp's 1 VP, +1 Acting-last tempo modifies useful soft Support)
+10.061  P2 BATTLE WISP DECISION selected=Wisp_Gain_Red legal=Wisp_Gain_Red
+10.062  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.063  P2 BATTLE SUPPORT WISP
+10.064    P2 BATTLE EFFECT WISP Wisp_Gain_Red: GAIN_OR_REFRESH_RED_BUTTERFLY
+10.065      P2 BUTTERFLIES RB
+10.066  GRID ROW #1 [P1 D20=13 D20=10 -> 23] [P2 D6=5 -> 5]
+10.067  GRID ROW #2 [P1 D12=6 D20=9 -> 15] [P2 D20=4 -> 4]
+10.068  GRID ROW #3 [P1 D4=3 -> 3] [P2 D12=1 D20=2 B+2 -> 5]
+10.069  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.070  P1 DECISION Support(PlaceCritter(BEE -> BOTTOM)) score=402 (base=402, +0 Projected direct Battle Swing)
+10.071  Round effect choice: 1 selected=support/done legal=ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.072  P1 BATTLE SUPPORT CRITTER_BEE row=BOTTOM
+10.073  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.074  P2 DECISION Support(UseButterfly(RED, D20=2@3)) score=509 (base=509, +0 Projected direct Battle Swing)
+10.075  Round effect choice: 2 selected=support/done legal=DRAW,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.076  P2 BATTLE SUPPORT BUTTERFLY
+10.077    P2 ROLL D20=6 reason=ROLL rewards=DEFER
+10.078    P2 BATTLE DIE D20=6 -> ROW#3
+10.079    P2 DECISION REROLLED score=30 (base=30)
+10.080  GRID ROW #1 [P1 D20=13 D20=10 -> 23] [P2 D6=5 -> 5]
+10.081  GRID ROW #2 [P1 D12=6 D20=9 -> 15] [P2 D20=4 -> 4]
+10.082  GRID ROW #3 [P1 D4=3 B+2 -> 5] [P2 D12=1 D20=6 B+2 -> 9]
+10.083  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.084  P1 DECISION Support(UseButterfly(PURPLE, D20=10@4)) score=3 (base=3, +0 Projected direct Battle Swing)
+10.085  Round effect choice: 1 selected=support/done legal=ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.086  P1 BATTLE SUPPORT BUTTERFLY
+10.087    P1 ROLL D20=17 reason=ROLL rewards=DEFER
+10.088    P1 BATTLE DIE D20=17 -> ROW#1
+10.089    P1 DECISION REROLLED score=85 (base=85)
+10.090  P2 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.091  P2 DECISION FinalMain(Draw) score=422 (base=35, +11 Battle D20 expected pips and available roll rewards (not Cultivation x4), +376 Projected Battle Strike consequence, averaged over the die's faces; Strike VP included once)
+10.092  Round effect choice: 2 selected=DRAW legal=DRAW,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=FINAL effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.093  P2 BATTLE MAIN DRAW stage=FINAL
+10.094    P2 ROLL D20=13 reason=DRAW
+10.095    P2 DECISION MIDDLE score=513 (base=513)
+10.096    P2 BATTLE DIE D20=13 -> ROW#2
+10.097  GRID ROW #1 [P1 D20=13 D20=17 -> 30] [P2 D6=5 -> 5]
+10.098  GRID ROW #2 [P1 D12=6 D20=9 -> 15] [P2 D20=4 D20=13 -> 17]
+10.099  GRID ROW #3 [P1 D4=3 B+2 -> 5] [P2 D12=1 D20=6 B+2 -> 9]
+10.100  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.101  P1 DECISION Support(PlaceCritter(BEE -> MIDDLE)) score=402 (base=402, +0 Projected direct Battle Swing)
+10.102  Round effect choice: 1 selected=support/done legal=ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=SUNLIGHT effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.103  P1 BATTLE SUPPORT CRITTER_BEE row=MIDDLE
+10.104  GRID ROW #1 [P1 D20=13 D20=17 -> 30] [P2 D6=5 -> 5]
+10.105  GRID ROW #2 [P1 D12=6 D20=9 B+2 -> 17] [P2 D20=4 D20=13 -> 17]
+10.106  GRID ROW #3 [P1 D4=3 B+2 -> 5] [P2 D12=1 D20=6 B+2 -> 9]
+10.107  P1 BATTLE ROUND EFFECT OPPORTUNITY Battle_Swell_Endure [1=true:GAIN_UP_TO_D10_TO_DISCARD | 2=true:SPARE_OWN_DOOMED_DICE]
+10.108  P1 DECISION FinalMain(ActivatePlant(Flower_14_02#6/FACE_UP)) score=1043 (base=35, +1008 Best own flip, and an opponent's die flipped in a later Strike)
+10.109  Round effect choice: 1 selected=ACTIVATE_PLANT legal=ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ACTIVATE_PLANT,ROUND_EFFECT_1,ROUND_EFFECT_2 stage=FINAL effects=[1=GAIN_UP_TO_D10_TO_DISCARD,2=SPARE_OWN_DOOMED_DICE] Sunlight=0 BattlesRemaining=0 BattleNext=false
+10.110  P1 BATTLE MAIN ACTIVATE_PLANT stage=FINAL
+10.111    P1 BATTLE EFFECT PLANT Flower_14_02: FLIP_OWN_AND_LATER_OPPONENT_DIE
+10.112      P1 DECISION D20=9@3 score=62 (base=50, +12 Target value swing)
+10.113      P1 PLANT EFFECT DECISION Flower_14_02 FLIP_OWN_AND_LATER_OPPONENT_DIE DIE selected=DIE:3:D20@9 reference=DIE:3:D20@9
+10.114      P1 DECISION P2 MIDDLE D20=13@4 score=83 (base=70, +13 Disrupt a strong opposing die)
+10.115      P1 PLANT EFFECT DECISION Flower_14_02 FLIP_OWN_AND_LATER_OPPONENT_DIE BATTLE_DIE selected=BDIE:P2:MIDDLE:DIE:4:D20@13 reference=BDIE:P2:MIDDLE:DIE:4:D20@13
+10.116  GRID ROW #1 [P1 D20=13 D20=17 -> 30] [P2 D6=5 -> 5]
+10.117  GRID ROW #2 [P1 D12=6 D20=12 B+2 -> 20] [P2 D20=4 D20=8 -> 12]
+10.118  GRID ROW #3 [P1 D4=3 B+2 -> 5] [P2 D12=1 D20=6 B+2 -> 9]
+10.119  RESOLVE [30 5] [20 12] [5 9]
+10.120  GRID ROW #1 [P1 D20=13 D20=17 -> 30] [P2 D6=5 -> 5] winners=P1 wounded=P2 vpPerWinner=6
+10.121    P2 DECISION Flip(Root_07_01#2/FACE_UP) score=-323 (base=0, -323 Preserve stronger immediate Battle Plant contribution)
+10.122    P2 WOUND FLIPPED Root_07_01
+10.123  GRID ROW #2 [P1 D12=6 D20=12 B+2 -> 20] [P2 D20=4 D20=8 -> 12] winners=P1 wounded=P2 vpPerWinner=4
+10.124    P2 DECISION Snip(Vine_11_04#16/FACE_DOWN) score=-77 (base=0, -77 Preserve greater permanent Plant value)
+10.125    P2 WOUND SNIPPED Vine_11_04
+10.126  GRID ROW #3 [P1 D4=3 B+2 -> 5] [P2 D12=1 D20=6 B+2 -> 9] winners=P2 wounded=none vpPerWinner=2
+10.127  DOOM count=2 [P2 BOTTOM D12=1 -> out, P1 BOTTOM D4=3 -> GraftBed]
+10.128    P2 TRASH D12 destination=OUT_OF_GAME
+10.129    P1 TRASH D4 destination=GRAFT_BED
+10.130  P1 BATTLE CLEANUP discardedDice=4 returnedCritters=2 refreshed=false
+10.131  P2 BATTLE CLEANUP discardedDice=4 returnedCritters=1 refreshed=true
+10.132    P2 REFRESH
+10.133  ROUND 10 COMPLETE BATTLE: Battle_Swell_Endure
+
+10.134  P1 VP=18 S=- D=1D12,3D20 Wi=1 BF[pb] G[2R5 4R7 2V9 3V11 2F11 2F14 1F17]
+10.135  P2 VP=10 S=- D=1D6,3D20 Wi=1 BF[RB] G[4R5 2R7 1V7 3V9 1V11 3F11 1F14]
+
+10.136  FINAL SCORE P1 total=55 existing=18 plants=36 wisps=1 graftedPlants=16
+10.137  FINAL SCORE P2 total=45 existing=10 plants=34 wisps=1 graftedPlants=15
+10.138  WINNER(S) P1
+10.139  GAME COMPLETE rounds=10
