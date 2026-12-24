@@ -70,7 +70,8 @@ Countersearch and retraining around a changed card (their tools exist), price or
 ## Results, 23 December 2026
 
 **All three cards: Investigate, by the rule above.** The card-pushing buyers won only 11–13% against `HB-v39-02-C`, though they
-bought their card in effectively every game. Root Well is unsettled.
+bought their card in effectively every game. Root Well was unsettled at 1,000
+games and is below the alert after [4,000 more](#root-well-extension-23-december-2026).
 
 **Follow-up, chosen after seeing that result:** the same controls on the *free* buyers (`bin/free_buyer_controls.py`; same plan,
 weights and budget, exchanged roles). Win-share points gained from the card's effect, i.e. minus the change when it does nothing:
@@ -89,3 +90,15 @@ weights and budget, exchanged roles). Win-share points gained from the card's ef
 - **Root Well:** +2.4 ± 3.4 points for the owner in 1,000 games a side; activations per owner 2.10 against 1.61.
 - **Raw output:** `output/playground/rs01/`, `output/playground/rs01-free-buyers/` and
   `output/experiments/plant-questions/rs01-*/` (not in git, not yet published).
+
+## Root Well extension, 23 December 2026
+
+4,000 fresh games a side, judged alone on the pilot's measure and alert, as fixed before any game. Seeds start 1,000 after the pilot's.
+
+**Same-round Water is worth +3.0 ± 1.5 points of win share to a sole owner: below the 5-point alert, and above zero.** The two
+independent halves gave +2.0 ± 2.1 and +4.1 ± 2.3.
+
+- Sole owners won 50.5% with the rule and 47.4% without it. Owning Root Well is no visible advantage overall.
+- Activations per owner: 2.08 against 1.63. Rounds activated twice or more, per owner: 0.25 against 0.17.
+- **Limits:** one player in both seats, one Grove. A player who builds around the rule could gain more; that was not tested.
+- Output: `output/playground/rs01-root-well-4000/` (not in git, not yet published).

@@ -42,6 +42,14 @@ class RootWellRuleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'same-round Water off'):
                 well.rows_of(path, 'off')
 
+    def test_parts_with_shared_seeds_or_other_settings_are_refused(self):
+        part = lambda first, games=100, player='A': {'player': player, 'games': games, 'seeds': {k: v + first for k, v in well.SEEDS.items()}}
+        well.check_parts([part(100), part(0)])
+        with self.assertRaisesRegex(ValueError, 'share seed'):
+            well.check_parts([part(0), part(99)])
+        with self.assertRaisesRegex(ValueError, 'different code'):
+            well.check_parts([part(0), part(100, player='B')])
+
 
 if __name__ == '__main__':
     unittest.main()

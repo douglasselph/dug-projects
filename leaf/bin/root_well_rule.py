@@ -10,6 +10,9 @@ measure, fixed before any run:
 
   bin/root_well_rule.py run --games 1000 --out output/playground/<run>    both conditions at once, one JVM each
   bin/root_well_rule.py report --out output/playground/<run>
+  bin/root_well_rule.py report --out PART PART ... --to DIR               one report over parts with separate seeds
+
+--first N starts N games into the seed range, so a later run or part plays games no earlier one has.
 """
 import argparse
 import csv
@@ -123,17 +126,40 @@ def render(result):
                       'Intervals are approximate 95%; the difference is resolved game by game on the shared seeds.', ''])
 
 
-def report(out):
-    conditions = [rows_of(out / f'water-{c}.tsv', c) for c in CONDITIONS]
+def check_parts(manifests):
+    """Parts may be pooled only if they differ in seeds and size alone, and share no seed."""
+    fixed = lambda m: {k: v for k, v in m.items() if k not in ('seeds', 'games')}
+    if any(fixed(m) != fixed(manifests[0]) for m in manifests):
+        raise ValueError('the parts were played with different code, inputs or settings')
+    for stream in SEEDS:
+        ranges = sorted((m['seeds'][stream], m['seeds'][stream] + m['games']) for m in manifests)
+        if any(a[1] > b[0] for a, b in zip(ranges, ranges[1:])):
+            raise ValueError(f'the parts share {stream} values')
+
+
+def report(parts, out):
+    manifests = [json.loads((part / 'manifest.json').read_text()) for part in parts]
+    check_parts(manifests)
+    conditions = []
+    for c in CONDITIONS:
+        games = {}
+        for i, (part, manifest) in enumerate(zip(parts, manifests)):
+            found = rows_of(part / f'water-{c}.tsv', c)
+            if found.keys() != set(range(manifest['games'])):
+                raise ValueError(f'{part} does not hold its {manifest["games"]} games')
+            games.update({(i, k): g for k, g in found.items()})
+        conditions.append(games)
+    out.mkdir(parents=True, exist_ok=True)
     result = compare(*conditions)
     (out / 'summary.json').write_text(json.dumps(result, indent=2) + '\n')
     (out / 'REPORT.md').write_text(render(result), encoding='utf-8')
     print(render(result))
 
 
-def run(out, games):
+def run(out, games, first=0):
+    seeds = {k: v + first for k, v in SEEDS.items()}
     manifest = {'schema': 'root-well-rule-v1', 'games': games, 'grove': GROVE.split(','), 'player': PLAYER,
-                'roster': {'path': ROSTER, 'sha256': provenance.checksum(ROOT / ROSTER)}, 'seeds': SEEDS, 'alert_pp': ALERT_PP,
+                'roster': {'path': ROSTER, 'sha256': provenance.checksum(ROOT / ROSTER)}, 'seeds': seeds, 'alert_pp': ALERT_PP,
                 'ruleset': provenance.reproducible(provenance.collect('THREE_ENGAGEMENTS')),
                 'runner': provenance.checksum(Path(__file__))}
     out.mkdir(parents=True, exist_ok=True)
@@ -151,7 +177,7 @@ def run(out, games):
         print(f'water-{condition}: tail -f {log.name}', flush=True)
         running.append((condition, subprocess.Popen(
             ['bin/lib/run_simulation_java', MAIN, f'--same-round-water={condition}', f'--games={games}', f'--grove={GROVE}',
-             f'--roster={ROSTER}', f'--player={PLAYER}', f'--out={target}', *(f'--{k}={v}' for k, v in SEEDS.items())],
+             f'--roster={ROSTER}', f'--player={PLAYER}', f'--out={target}', *(f'--{k}={v}' for k, v in seeds.items())],
             cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)))
     failed = [c for c, process in running if process.wait()]
     if failed:
@@ -161,15 +187,21 @@ def run(out, games):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('command', choices=('run', 'report'))
-    p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--out', type=Path, nargs='+', required=True)
+    p.add_argument('--to', type=Path, help='where a report over several parts goes')
+    p.add_argument('--first', type=int, default=0)
     p.add_argument('--games', type=int, default=1000)
     o = p.parse_args()
     if o.games < 1:
         p.error('--games must be positive')
-    out = o.out.resolve()
+    if o.first < 0:
+        p.error('--first must not be negative')
+    if len(o.out) > 1 and (o.command == 'run' or not o.to):
+        p.error('several parts can only be reported, with --to')
+    parts = [x.resolve() for x in o.out]
     if o.command == 'run':
-        run(out, o.games)
-    report(out)
+        run(parts[0], o.games, o.first)
+    report(parts, o.to.resolve() if o.to else parts[0])
 
 
 if __name__ == '__main__':
